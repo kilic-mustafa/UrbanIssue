@@ -24,4 +24,6 @@ Personal long-lived branches: `mustafa` and `ertugrul`. Never commit to `main` d
 
 ## Finishing a task
 
-Besides `dotnet build` and `dotnet test`, verify every new flow in the browser as a real user (form submits, validation messages, redirects, interactions, error paths, phone width). Integration tests alone are not enough. Fix what you find, add a test for it and rerun the tests. Details: section 0.5 of the plan.
+- Write unit or integration tests for all new code as you write it (a feature is not done without them); `dotnet test` must pass.
+- Besides `dotnet build` and `dotnet test`, verify every new flow in the browser as a real user (form submits, validation messages, redirects, interactions, error paths, phone width). Integration tests alone are not enough. Fix what you find, add a test for it and rerun the tests.
+- Details: section 0, rule 5 of the plan.
