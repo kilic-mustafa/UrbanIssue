@@ -1,0 +1,15 @@
+@model SideLinkViewModel
+@{
+    var routeArea = ViewContext.RouteData.Values["area"]?.ToString() ?? string.Empty;
+    var routeController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var routeAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+
+    var sameController = string.Equals(routeArea, Model.Area, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(routeController, Model.Controller, StringComparison.OrdinalIgnoreCase);
+    // The map is its own menu item; every other action of a controller (list, details) belongs to its "Index" item.
+    var isMapItem = Model.Action == "Map";
+    var active = sameController && (isMapItem ? routeAction == "Map" : routeAction != "Map");
+}
+<a asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="@Model.Action" class="side-link @(active ? "active" : null)" aria-current="@(active ? "page" : null)">
+    <i class="bi @Model.Icon"></i><span>@L[Model.TitleKey]</span>
+</a>

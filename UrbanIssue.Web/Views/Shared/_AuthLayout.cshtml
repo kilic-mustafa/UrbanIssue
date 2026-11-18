@@ -1,0 +1,22 @@
+@* Login and register pages: no navbar and no bottom bar; footer is shown (PROJECT_PLAN 8.3). *@
+<!DOCTYPE html>
+<html lang="@CultureHelper.CurrentLanguage">
+<head>
+    <partial name="_Head" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="layout-auth">
+    <a href="#view" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary" style="z-index:3000">@L["Nav_SkipToContent"]</a>
+    <div class="auth-topbar">
+        <partial name="_Brand" model="(string?)null" />
+        <partial name="_LanguageSwitch" />
+    </div>
+    <main id="view">
+        @RenderBody()
+    </main>
+    <partial name="_Footer" />
+    <partial name="_Toasts" />
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

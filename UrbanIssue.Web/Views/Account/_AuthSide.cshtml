@@ -1,0 +1,16 @@
+@using System.Text.Encodings.Web
+@inject HtmlEncoder Encoder
+@* Dark promo panel on the left of login and register (hidden on mobile). *@
+@{
+    var heading = L["Home_Hero"].Value.Replace("{hl}", $"<span class=\"hl-pill\" style=\"color:var(--ui-text)\">{Encoder.Encode(L["Home_HeroHighlight"].Value)}</span>", StringComparison.Ordinal);
+}
+<div class="auth-side">
+    <div class="blob" style="width:320px;height:320px;background:rgba(47,107,255,.35);right:-80px;top:-80px"></div>
+    <div class="blob" style="width:180px;height:180px;background:rgba(18,184,134,.25);left:-50px;bottom:120px"></div>
+    <a href="/" class="brand text-white position-relative"><span class="brand-mark"><i class="bi bi-geo-alt-fill"></i></span>UrbanIssue</a>
+    <div class="position-relative">
+        <h2 class="display-6 fw-bold mb-3">@Html.Raw(heading)</h2>
+        <p style="color:#aab3d1;max-width:420px">@L["Auth_SideText"]</p>
+    </div>
+    <div></div>
+</div>

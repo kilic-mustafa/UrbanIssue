@@ -1,0 +1,21 @@
+@model IssueCardViewModel
+@* Incident card used in Explore and on the landing page (PROJECT_PLAN 8.3). *@
+<a href="@Model.Href" class="ui-card ui-card-hover issue-card">
+    <div class="cover">
+        <partial name="_PhotoBox" model="new PhotoBoxViewModel(Model.CoverPhotoPath, Model.CategoryIcon, Model.CategoryTone, Model.CategoryName)" />
+        <partial name="_StatusBadge" model="Model.Status" />
+        @if (Model.PhotoCount > 1)
+        {
+            <span class="count-tag"><i class="bi bi-images me-1"></i>@Model.PhotoCount</span>
+        }
+    </div>
+    <div class="body">
+        <partial name="_CategoryLine" model="new CategoryLineViewModel(Model.CategoryIcon, Model.CategoryTone, Model.CategoryName)" />
+        <div class="desc">@Model.Description</div>
+        <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>@Model.DistrictName, @Model.CityName</div>
+        <div class="meta">
+            <span><i class="bi bi-clock me-1"></i>@DateTimeHelper.Relative(Model.CreatedAt, L)</span>
+            <partial name="_SupportButton" model="new SupportButtonViewModel(Model.Id, Model.SupportCount, Model.IsSupported, Model.IsOwn)" />
+        </div>
+    </div>
+</a>

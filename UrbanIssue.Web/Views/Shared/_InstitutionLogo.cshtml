@@ -1,0 +1,14 @@
+@model InstitutionLogoViewModel
+@* Institution logo (transparent, object-fit: contain) or, when there is no logo, the initials in a colored box (PROJECT_PLAN 6.8). *@
+@{
+    var tones = new[] { "blue", "mint", "violet", "sun", "coral" };
+    var tone = tones[Math.Abs(Model.Id ?? Model.Name.Sum(c => c)) % tones.Length];
+    var fontSize = Math.Max(10, (int)Math.Round(Model.Size * 0.27));
+}
+<span class="inst-logo tone-@tone @(string.IsNullOrEmpty(Model.LogoPath) ? null : "has-logo")" style="width:@(Model.Size)px;height:@(Model.Size)px;font-size:@(fontSize)px" aria-hidden="true">
+    <span class="mono">@StatusHelper.Initials(Model.Name)</span>
+    @if (!string.IsNullOrEmpty(Model.LogoPath))
+    {
+        <img src="~/@Model.LogoPath" alt="" onerror="this.remove();this.parentNode.classList.remove('has-logo')" />
+    }
+</span>

@@ -1,0 +1,38 @@
+@model bool
+@* Account dropdown of the signed-in user. The model tells whether it sits on the dark panel top bar. *@
+@{
+    var dark = Model;
+    var name = User.GetFullName();
+    var email = User.Identity?.Name ?? string.Empty;
+    var role = User.IsInRole(AppRoles.SuperAdmin) ? "Role_SuperAdmin" : User.IsInRole(AppRoles.InstitutionUser) ? "Role_InstitutionUser" : "Role_Citizen";
+}
+<div class="dropdown">
+    <button class="btn p-0 border-0 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@L["Nav_Account"]">
+        <partial name="_Avatar" model="new AvatarViewModel(name)" />
+        <span class="d-none d-xl-inline text-start lh-sm @(dark ? "text-white" : null)">
+            <span class="d-block fw-bold small">@name</span>
+            <span class="d-block" style="font-size:11px;opacity:.7">@L[role]</span>
+        </span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li class="px-3 py-2"><div class="fw-bold">@name</div><div class="small text-muted">@email</div></li>
+        <li><hr class="dropdown-divider"></li>
+        @if (User.UsesPanelLayout())
+        {
+            <li><a class="dropdown-item" href="@User.GetHomePath()"><i class="bi bi-grid-1x2"></i>@L["Nav_Panel"]</a></li>
+        }
+        else
+        {
+            <li><a class="dropdown-item" asp-area="" asp-controller="Incidents" asp-action="Index"><i class="bi bi-inboxes"></i>@L["Nav_MyIssues"]</a></li>
+        }
+        <li><a class="dropdown-item" asp-area="" asp-controller="Notifications" asp-action="Index"><i class="bi bi-bell"></i>@L["Nav_Notifications"]</a></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>@L["Nav_Profile"]</a></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="ChangePassword"><i class="bi bi-shield-lock"></i>@L["Nav_ChangePassword"]</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right text-danger"></i>@L["Nav_Logout"]</button>
+            </form>
+        </li>
+    </ul>
+</div>

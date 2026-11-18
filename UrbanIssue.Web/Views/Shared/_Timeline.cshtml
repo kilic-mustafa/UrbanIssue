@@ -1,0 +1,21 @@
+@model TimelineViewModel
+@* Vertical incident timeline, newest entry first. Build the model with TimelineBuilder.Build(...). *@
+<ul class="timeline">
+    @for (var i = 0; i < Model.Items.Count; i++)
+    {
+        var item = Model.Items[i];
+        <li>
+            <span class="tl-dot @(i == 0 ? "vivid-" : "tone-")@item.Tone"><i class="bi @item.Icon"></i></span>
+            <div class="tl-title">@item.Title</div>
+            @if (!string.IsNullOrEmpty(item.SubText) || !string.IsNullOrEmpty(item.SubStrong))
+            {
+                <div class="small text-muted">@item.SubText@if (!string.IsNullOrEmpty(item.SubStrong)) {<b>@item.SubStrong</b>}</div>
+            }
+            <div class="tl-time">@DateTimeHelper.Format(item.At, withTime: true)@(string.IsNullOrEmpty(item.Actor) ? null : " · " + item.Actor)</div>
+            @if (!string.IsNullOrWhiteSpace(item.Note))
+            {
+                <div class="tl-note"><i class="bi bi-chat-left-quote me-1 text-muted"></i>@item.Note</div>
+            }
+        </li>
+    }
+</ul>

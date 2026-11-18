@@ -1,0 +1,61 @@
+/* UrbanIssue — theme variables (PROJECT_PLAN §8.1) */
+:root {
+  --ui-blue: #2F6BFF;   --ui-blue-soft: #E5EDFF;   --ui-blue-ink: #1D4ED8;
+  --ui-coral: #FF5C4D;  --ui-coral-soft: #FFE8E5;  --ui-coral-ink: #C2332A;
+  --ui-sun: #FFC531;    --ui-sun-soft: #FFF4D1;    --ui-sun-ink: #8A5A00;
+  --ui-mint: #12B886;   --ui-mint-soft: #DDF7EE;   --ui-mint-ink: #0B7A58;
+  --ui-violet: #7C5CFF; --ui-violet-soft: #ECE7FF; --ui-violet-ink: #5B3FD6;
+
+  --ui-bg: #F6F5F1;
+  --ui-surface: #FFFFFF;
+  --ui-text: #14161F;
+  --ui-muted: #667085;
+  --ui-border: #E6E4DD;
+  --ui-panel-dark: #101935;
+
+  --ui-radius-card: 20px;
+  --ui-radius-input: 14px;
+  --ui-radius-pill: 999px;
+  --ui-shadow: 0 6px 24px rgba(20, 22, 31, .06);
+  --ui-ease: 180ms ease;
+  --ui-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Bootstrap mapping */
+  --bs-primary: var(--ui-blue);
+  --bs-primary-rgb: 47, 107, 255;
+  --bs-success: var(--ui-mint);
+  --bs-success-rgb: 18, 184, 134;
+  --bs-danger: var(--ui-coral);
+  --bs-danger-rgb: 255, 92, 77;
+  --bs-warning: var(--ui-sun);
+  --bs-warning-rgb: 255, 197, 49;
+  --bs-info: var(--ui-violet);
+  --bs-info-rgb: 124, 92, 255;
+  --bs-body-bg: var(--ui-bg);
+  --bs-body-color: var(--ui-text);
+  --bs-body-font-family: var(--ui-font);
+  --bs-border-color: var(--ui-border);
+  --bs-secondary-color: var(--ui-muted);
+  --bs-link-color: var(--ui-blue-ink);
+  --bs-link-color-rgb: 29, 78, 216;
+  --bs-link-hover-color: var(--ui-blue);
+  --bs-border-radius: var(--ui-radius-input);
+  --bs-focus-ring-color: rgba(47, 107, 255, .3);
+}
+
+/* Tone helpers: soft background + dark text of the same color */
+.tone-blue   { background: var(--ui-blue-soft);   color: var(--ui-blue-ink); }
+.tone-coral  { background: var(--ui-coral-soft);  color: var(--ui-coral-ink); }
+.tone-sun    { background: var(--ui-sun-soft);    color: var(--ui-sun-ink); }
+.tone-mint   { background: var(--ui-mint-soft);   color: var(--ui-mint-ink); }
+.tone-violet { background: var(--ui-violet-soft); color: var(--ui-violet-ink); }
+
+.vivid-blue   { background: var(--ui-blue);   color: #fff; }
+.vivid-coral  { background: var(--ui-coral);  color: #fff; }
+.vivid-sun    { background: var(--ui-sun);    color: var(--ui-text); }
+.vivid-mint   { background: var(--ui-mint);   color: #fff; }
+.vivid-violet { background: var(--ui-violet); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

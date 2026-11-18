@@ -1,0 +1,6 @@
+@model string
+@* Tabs of the profile pages. The model is the active tab: "profile" or "password". *@
+<div class="seg mb-3">
+    <a asp-action="Index" class="@(Model == "profile" ? "active" : null)"><i class="bi bi-person"></i>@L["Profile_Info"]</a>
+    <a asp-action="ChangePassword" class="@(Model == "password" ? "active" : null)"><i class="bi bi-shield-lock"></i>@L["Nav_ChangePassword"]</a>
+</div>

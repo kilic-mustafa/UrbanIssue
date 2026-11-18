@@ -1,0 +1,3 @@
+@model IncidentStatus
+@* Status pill: icon + text (never color only). Colors come from the st-* classes in site.css. *@
+<span class="badge-pill st-@Model"><i class="bi @StatusHelper.Icon(Model)" aria-hidden="true"></i>@L[StatusHelper.ResourceKey(Model)]</span>

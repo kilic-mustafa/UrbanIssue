@@ -1,0 +1,23 @@
+@model ComingSoonViewModel
+@* Placeholder for pages that are built in a later task. The menu links already point here (PROJECT_PLAN 12, Phase 0). *@
+@{
+    Layout = Model.InPanel ? "_PanelLayout" : "_Layout";
+    ViewData["Title"] = L[Model.TitleKey].Value;
+}
+@if (Model.InPanel)
+{
+    <div class="panel-head">
+        <div>
+            @if (Model.CrumbKey is not null) { <div class="crumb">@L[Model.CrumbKey]</div> }
+            <h1>@L[Model.TitleKey]</h1>
+        </div>
+    </div>
+    <div class="ui-card"><partial name="_ComingSoonBody" /></div>
+}
+else
+{
+    <div class="container" style="max-width:820px">
+        <div class="page-head"><h1>@L[Model.TitleKey]</h1></div>
+        <div class="ui-card"><partial name="_ComingSoonBody" /></div>
+    </div>
+}

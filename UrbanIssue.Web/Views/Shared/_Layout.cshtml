@@ -1,50 +1,74 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@* Public layout: top navbar, mobile bottom bar, footer (PROJECT_PLAN 8.3). *@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isCitizen = signedIn && User.IsInRole(AppRoles.Citizen);
+    var panelUser = signedIn && User.UsesPanelLayout();
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="@CultureHelper.CurrentLanguage">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - UrbanIssue</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/UrbanIssue.styles.css" asp-append-version="true" />
+    <partial name="_Head" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">UrbanIssue</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+<body class="layout-site" data-unread-url="@(signedIn ? Url.Action("UnreadCount", "Notifications", new { area = "" }) : null)">
+    <a href="#view" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary" style="z-index:3000">@L["Nav_SkipToContent"]</a>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - UrbanIssue - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <header class="site-nav" id="siteNav">
+        <div class="container inner">
+            <partial name="_Brand" model="(string?)null" />
+            <nav class="nav-links ms-3" aria-label="@L["Nav_Main"]">
+                <a asp-area="" asp-controller="Explore" asp-action="Index" class="@Active("Explore")">@L["Nav_Explore"]</a>
+                @if (!panelUser)
+                {
+                    <a asp-area="" asp-controller="Incidents" asp-action="Index" class="@Active("Incidents")">@L["Nav_MyIssues"]</a>
+                }
+                <a asp-area="" asp-controller="Home" asp-action="Faq" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Faq" ? "active" : null)">@L["Nav_Faq"]</a>
+                <a asp-area="" asp-controller="Home" asp-action="Contact" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : null)">@L["Nav_Contact"]</a>
+            </nav>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <partial name="_LanguageSwitch" />
+                @if (!signedIn)
+                {
+                    <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-outline-dark btn-sm d-none d-sm-inline-flex">@L["Nav_Login"]</a>
+                    <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm">@L["Nav_Register"]</a>
+                }
+                else
+                {
+                    if (isCitizen)
+                    {
+                        <a asp-area="" asp-controller="Incidents" asp-action="Create" class="btn btn-primary btn-sm d-none d-lg-inline-flex"><i class="bi bi-plus-lg"></i>@L["Nav_Report"]</a>
+                    }
+                    else
+                    {
+                        <a href="@User.GetHomePath()" class="btn btn-dark btn-sm d-none d-sm-inline-flex"><i class="bi bi-grid-1x2"></i>@L["Nav_Panel"]</a>
+                    }
+                    <partial name="_Bell" />
+                    <partial name="_UserMenu" model="false" />
+                }
+            </div>
         </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    </header>
+
+    <main id="view">
+        @RenderBody()
+    </main>
+
+    <partial name="_Footer" />
+
+    <nav class="bottom-nav" aria-label="@L["Nav_Mobile"]">
+        <div class="row-items">
+            <a asp-area="" asp-controller="Explore" asp-action="Index" class="bn-item @Active("Explore")"><i class="bi bi-compass"></i>@L["Nav_Explore"]</a>
+            <a asp-area="" asp-controller="Incidents" asp-action="Index" class="bn-item @(Active("Incidents") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() != "Create" ? "active" : null)"><i class="bi bi-inboxes"></i>@L["Nav_MyIssues"]</a>
+            <a asp-area="" asp-controller="Incidents" asp-action="Create" class="bn-item bn-report"><span class="plus"><i class="bi bi-plus-lg"></i></span><span>@L["Nav_ReportShort"]</span></a>
+            <a asp-area="" asp-controller="Notifications" asp-action="Index" class="bn-item @Active("Notifications")"><i class="bi bi-bell"></i>@L["Nav_Notifications"]<span class="count" data-bell-count hidden></span></a>
+            <a asp-area="" asp-controller="Profile" asp-action="Index" class="bn-item @Active("Profile")"><i class="bi bi-person-circle"></i>@L["Nav_Profile"]</a>
+        </div>
+    </nav>
+
+    <partial name="_Toasts" />
+    <partial name="_Scripts" />
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

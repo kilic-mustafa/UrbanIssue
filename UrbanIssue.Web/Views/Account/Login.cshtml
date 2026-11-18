@@ -1,0 +1,75 @@
+@model UrbanIssue.Web.ViewModels.Account.LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = L["Nav_Login"].Value;
+}
+
+<div class="auth-wrap">
+    <partial name="_AuthSide" />
+    <div class="auth-main">
+        <div class="auth-card">
+            <h1 class="h2 mb-1">@L["Auth_LoginTitle"]</h1>
+            <p class="text-muted mb-4">@L["Auth_LoginLead"]</p>
+
+            @if (ViewData.ModelState.TryGetValue(string.Empty, out var generalErrors) && generalErrors.Errors.Count > 0)
+            {
+                <div class="alert alert-danger rounded-4 py-2 small" role="alert">@generalErrors.Errors[0].ErrorMessage</div>
+            }
+
+            <form asp-action="Login" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" autocomplete="username" placeholder="ornek@eposta.com" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="mb-2">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="position-relative">
+                        <input asp-for="Password" class="form-control pe-5" autocomplete="current-password" />
+                        <button type="button" class="btn p-0 position-absolute top-50 end-0 translate-middle-y me-3 text-muted" data-toggle-pass="Password" aria-label="@L["Auth_ShowPassword"]"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small">@L["Auth_Remember"]</label>
+                    </div>
+                    <span class="small text-muted" title="@L["Faq_A7"]">@L["Auth_Forgot"]</span>
+                </div>
+                <button class="btn btn-primary btn-lg w-100" type="submit">@L["Nav_Login"]</button>
+            </form>
+
+            <p class="text-center text-muted mt-3 small">@L["Auth_NoAccount"] <a asp-action="Register" class="fw-bold">@L["Nav_Register"]</a></p>
+
+            @if (Model.DevAccounts.Count > 0)
+            {
+                @* Development only (Seed:DemoData): quick sign in with the sample accounts *@
+                <div class="mt-4 pt-4 border-top">
+                    <div class="small-caps mb-2">@L["DevLogin_Title"]</div>
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var account in Model.DevAccounts)
+                        {
+                            <form asp-action="DevLogin" method="post">
+                                <input type="hidden" name="email" value="@account.Email" />
+                                <button type="submit" class="demo-acc">
+                                    <span class="icon-circle sm tone-@account.Tone"><i class="bi @account.Icon"></i></span>
+                                    <span class="flex-grow-1">
+                                        <span class="d-block fw-bold small">@L[account.RoleKey]</span>
+                                        <span class="d-block text-muted" style="font-size:12px">@account.Email@(account.InstitutionName is null ? null : " · " + account.InstitutionName)</span>
+                                    </span>
+                                    <i class="bi bi-arrow-right text-muted"></i>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

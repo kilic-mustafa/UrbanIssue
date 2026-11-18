@@ -1,0 +1,64 @@
+@model UrbanIssue.Web.ViewModels.Account.RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = L["Nav_Register"].Value;
+    var kvkkInvalid = ViewData.ModelState.TryGetValue(nameof(Model.AcceptKvkk), out var kvkkState) && kvkkState.Errors.Count > 0;
+}
+
+<div class="auth-wrap">
+    <partial name="_AuthSide" />
+    <div class="auth-main">
+        <div class="auth-card">
+            <span class="badge-pill tone-blue mb-3"><i class="bi bi-person"></i>@L["Auth_CitizenOnly"]</span>
+            <h1 class="h2 mb-1">@L["Auth_RegisterTitle"]</h1>
+            <p class="text-muted mb-4">@L["Auth_RegisterLead"]</p>
+
+            @if (ViewData.ModelState.TryGetValue(string.Empty, out var generalErrors) && generalErrors.Errors.Count > 0)
+            {
+                <div class="alert alert-danger rounded-4 py-2 small" role="alert">@generalErrors.Errors[0].ErrorMessage</div>
+            }
+
+            <form asp-action="Register" method="post" novalidate>
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" maxlength="100" autocomplete="name" />
+                    <span asp-validation-for="FullName" class="field-error"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="position-relative">
+                        <input asp-for="Password" class="form-control pe-5" autocomplete="new-password" />
+                        <button type="button" class="btn p-0 position-absolute top-50 end-0 translate-middle-y me-3 text-muted" data-toggle-pass="Password" aria-label="@L["Auth_ShowPassword"]"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                    <partial name="_PasswordRules" model="@("Password")" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                </div>
+                <div class="form-check mb-4 p-3 rounded-4 @(kvkkInvalid ? "show-invalid" : null)" style="background:#fff;border:1px solid var(--ui-border);padding-left:2.5rem!important">
+                    <input asp-for="AcceptKvkk" class="form-check-input" />
+                    <label asp-for="AcceptKvkk" class="form-check-label small">@Html.Raw(L["Auth_Kvkk"].Value)</label>
+                    @if (kvkkInvalid)
+                    {
+                        <div class="field-error">@kvkkState!.Errors[0].ErrorMessage</div>
+                    }
+                </div>
+                <button class="btn btn-primary btn-lg w-100" type="submit">@L["Auth_CreateAccount"]</button>
+            </form>
+
+            <p class="text-center text-muted mt-3 small">@L["Auth_HaveAccount"] <a asp-action="Login" class="fw-bold">@L["Nav_Login"]</a></p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

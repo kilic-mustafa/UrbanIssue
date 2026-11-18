@@ -1,0 +1,13 @@
+@model PhotoBoxViewModel
+@* Photo that fills its parent. Without a photo (or when the file is missing) the category icon is shown. *@
+<div class="ph @(string.IsNullOrEmpty(Model.Path) ? null : "has-real")" role="img" aria-label="@Model.Alt">
+    <span class="ph-icon tone-@Model.CategoryTone"><i class="bi @Model.CategoryIcon"></i></span>
+    @if (!string.IsNullOrEmpty(Model.Path))
+    {
+        <img class="ph-real" src="~/@Model.Path" alt="" loading="lazy" onerror="this.parentNode.classList.remove('has-real');this.remove()" />
+    }
+    @if (!string.IsNullOrEmpty(Model.Tag))
+    {
+        <span class="ph-tag">@Model.Tag</span>
+    }
+</div>

@@ -1,0 +1,50 @@
+@model ComponentGalleryViewModel
+@* Development-only gallery of the shared partials, filled with the seeded sample data. *@
+@{
+    ViewData["Title"] = "Components";
+}
+<div class="container">
+    <div class="page-head"><span class="small-caps">Development</span><h1 class="mt-2">Shared components</h1><p class="text-muted mt-2">Partials in Views/Shared, rendered with the seeded sample data.</p></div>
+
+    <h2 class="h5 mt-4">_StatusBadge</h2>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        @foreach (var status in Enum.GetValues<IncidentStatus>())
+        {
+            <partial name="_StatusBadge" model="status" />
+        }
+    </div>
+
+    <h2 class="h5">_InstitutionLogo</h2>
+    <div class="d-flex flex-wrap gap-3 mb-4">
+        @foreach (var logo in Model.Logos)
+        {
+            <partial name="_InstitutionLogo" model="logo" />
+        }
+        <partial name="_InstitutionLogo" model='new InstitutionLogoViewModel("Ahmetli Belediyesi", null, 48)' />
+    </div>
+
+    <h2 class="h5">_SupportButton</h2>
+    <div class="d-flex flex-wrap gap-3 align-items-center mb-4">
+        <partial name="_SupportButton" model="new SupportButtonViewModel(1, 12, false, false)" />
+        <partial name="_SupportButton" model="new SupportButtonViewModel(1, 13, true, false)" />
+        <partial name="_SupportButton" model="new SupportButtonViewModel(1, 4, false, true)" />
+        <partial name="_SupportButton" model="new SupportButtonViewModel(1, 27, true, false, true)" />
+    </div>
+
+    <h2 class="h5">_IssueCard</h2>
+    <div class="row g-4 mb-4">
+        @foreach (var card in Model.Cards)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3"><partial name="_IssueCard" model="card" /></div>
+        }
+    </div>
+
+    <h2 class="h5">_Timeline</h2>
+    @if (Model.Timeline is not null)
+    {
+        <div class="ui-card ui-card-pad mb-4" style="max-width:520px"><partial name="_Timeline" model="Model.Timeline" /></div>
+    }
+
+    <h2 class="h5">_EmptyState</h2>
+    <div class="ui-card mb-4"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-inbox", "Panel_EmptyTitle", "Panel_EmptyText")' /></div>
+</div>

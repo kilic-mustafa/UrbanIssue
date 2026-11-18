@@ -1,0 +1,3 @@
+@* One-time messages set with Controller.SetToast(...). site.js turns the data attributes into a toast. *@
+<div class="toast-stack" id="toasts" aria-live="polite"
+     data-toast="@(TempData["Toast"] as string)" data-toast-kind="@(TempData["ToastKind"] as string ?? "ok")"></div>

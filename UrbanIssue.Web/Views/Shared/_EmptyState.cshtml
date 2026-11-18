@@ -1,0 +1,7 @@
+@model EmptyStateViewModel
+@* Empty list screen. Put action buttons after the partial, inside the same card. *@
+<div class="empty">
+    <span class="icon-circle tone-blue"><i class="bi @Model.Icon"></i></span>
+    <h3 class="h5">@L[Model.TitleKey]</h3>
+    <p class="text-muted mx-auto" style="max-width:380px">@L[Model.TextKey]</p>
+</div>

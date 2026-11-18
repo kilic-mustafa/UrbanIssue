@@ -1,0 +1,5 @@
+@model AvatarViewModel
+@{
+    var style = Model.Size is int size ? $"width:{size}px;height:{size}px;font-size:{Math.Round(size * 0.3)}px" : null;
+}
+<span class="avatar tone-@StatusHelper.AvatarTone(Model.Name) @Model.ExtraClass" style="@style" aria-hidden="true">@StatusHelper.Initials(Model.Name)</span>

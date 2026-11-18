@@ -1,0 +1,4 @@
+@* Notification bell. notifications.js fills the counter (data-bell-count) from /Notifications/UnreadCount. *@
+<a asp-controller="Notifications" asp-action="Index" asp-area="" class="bell" aria-label="@L["Nav_Notifications"]">
+    <i class="bi bi-bell"></i><span class="count" data-bell-count hidden></span>
+</a>

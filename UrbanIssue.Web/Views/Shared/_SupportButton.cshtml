@@ -1,0 +1,8 @@
+@model SupportButtonViewModel
+@* Upvote pill (up arrow + count). explore.js (task M3) handles the click with fetch; the markup is shared by cards and details. *@
+<span class="vote @(Model.Large ? "vote-lg" : null) @(Model.IsSupported ? "on" : null) @(Model.IsOwn ? "own" : null)"
+      role="button" tabindex="0" data-vote="@Model.IncidentId" aria-pressed="@(Model.IsSupported ? "true" : "false")"
+      aria-label="@L["Detail_Support"]: @Model.Count"
+      title="@(Model.IsOwn ? L["Detail_CannotSupportOwn"].Value : L["Detail_Support"].Value)">
+    <i class="bi @(Model.IsSupported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle")"></i><span class="n">@Model.Count</span>
+</span>

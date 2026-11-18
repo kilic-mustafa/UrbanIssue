@@ -1,0 +1,10 @@
+@model UrbanIssue.Web.ViewComponents.PanelContextViewModel
+@if (Model.IsAdmin)
+{
+    <span>@L["Panel_AdminCtx"]</span>
+}
+else if (Model.Institution is not null)
+{
+    <partial name="_InstitutionLogo" model="Model.Institution" />
+    <span>@Model.Institution.Name</span>
+}
