@@ -199,7 +199,7 @@ UrbanIssue/
     ├── Data/
     │   ├── AppDbContext.cs
     │   ├── DbSeeder.cs
-    │   ├── Seed/                  # cities.json, categories.json
+    │   ├── Seed/                  # cities.json, categories.json, demo-data.json (yalnızca Development örnek verisi)
     │   └── Migrations/
     ├── Models/                    # Entity sınıfları
     │   └── Enums/
@@ -313,7 +313,7 @@ Aynı `(CategoryId, CityId, DistrictId, RoadClass)` dörtlüsü için yalnızca 
 | IncidentId | int | |
 | Type | HistoryType | `Created`, `StatusChanged`, `Transferred` |
 | OldStatus, NewStatus | IncidentStatus? | |
-| FromInstitutionId, ToInstitutionId | int? | Aktarmalarda |
+| FromInstitutionId, ToInstitutionId | int? | Aktarmalarda. `Created` kaydında yalnızca `ToInstitutionId` dolu olur (sorunun ilk gönderildiği kurum; `null` = yönetici kuyruğu). Zaman çizelgesindeki "{kurum} kurumuna iletildi" satırı buradan üretilir |
 | Note | string(500)? | Vatandaşa görünür açıklama |
 | UserId | string | İşlemi yapan |
 | CreatedAt | DateTime | |
@@ -788,7 +788,8 @@ dotnet test --project UrbanIssue.Tests
     - koordinatör kuruma düşüp ilçe belediyesine aktarılan
     - devlet yolu kuralıyla Karayolları'na giden
     - **Gürültü** kategorisinde kural ve koordinatör olmadığı için "Atanmamış" kuyruğunda kalan
-  - Örnek senaryolar `docs/ui-demo/js/data.js` içindekilerle aynıdır.
+  - Örnek senaryolar `docs/ui-demo/js/data.js` içindekilerle aynıdır. Farklar: (1) Demoda 6 kurum olduğu için Turgutlu ve Salihli'deki iki sorun "atanmamış" görünüyordu; bu planda 15 ilçe belediyesi de kayıtlı olduğundan bu iki sorun kendi ilçe belediyesine atanmıştır, "Atanmamış" kuyruğunda yalnızca Gürültü sorunu kalır. (2) Demodaki "destek sayısı" sabit bir sayıydı; veritabanında destek yalnızca gerçek kullanıcılardan gelir (8 kayıt). (3) 15 ilçe belediyesinin her birine `yetkili@<ilçe>.urbanissue.io` (ör. `yetkili@akhisar.urbanissue.io`) kullanıcısı eklenir.
+  - Örnek veri `Data/Seed/demo-data.json` dosyasındadır (anahtarlar İngilizce); yalnızca `ASPNETCORE_ENVIRONMENT=Development` ve `Seed:DemoData=true` iken eklenir ve kurum tablosu boş değilse atlanır.
   - **Fotoğraflar:** Örnek sorunlar tohum dosyasında demodaki numaralarıyla (1031–1053) tanımlanır. Seeder `docs/ui-demo/img/photos/incident-<numara>.jpg` dosyasını "önce", varsa `incident-<numara>-after.jpg` dosyasını "sonra" fotoğrafı olarak `PhotoStorageService` ile `wwwroot/uploads/` altına GUID adla kopyalar ve `IncidentPhoto` kayıtlarını oluşturur. Klasör yolu yapılandırmadan gelir (`Seed:DemoPhotosPath`, varsayılan `../docs/ui-demo/img/photos`). Numara yalnızca dosyayı bulmak içindir; veritabanında saklanmaz. Böylece uygulama ilk açılışta demodaki gibi görünür.
   - **Not:** Bu eşlemeler demo amaçlıdır; gerçek kullanımda hangi işe hangi kurumun baktığı kurumlarla doğrulanıp yönetici panelinden girilmelidir.
 
@@ -849,6 +850,19 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 - [ ] `README.md`: kurulum ve çalıştırma adımları, demo hesaplar; `main` dalını koruma altına al ve push et
 
 > Notlar: Açık oturumların `IsActive` kontrolü en geç 1 dakikada yapılır (`SecurityStampValidatorOptions.ValidationInterval`). Kayıtta rol, kurum ve aktiflik bilgisi isteğin içinden asla alınmaz. Örnek sorunlar demodaki fotoğraflarıyla eklenir (11.2); bir fotoğraf dosyası bulunamazsa sorun fotoğrafsız eklenir ve fotoğraf kutusu kategori ikonunu gösterir.
+
+**Faz 0'da yapılanlar ve ortak kullanım notları** (iki geliştirici için; kodu yazmadan önce oku):
+- **Veritabanı ve ilk çalıştırma:** `appsettings.Development.json` içinde `ConnectionStrings:Default` ve `Seed:*` değerleri yazılır (şablon: `appsettings.Development.example.json`). `Database:MigrateOnStartup=true` iken uygulama açılışta veritabanını oluşturur, migration'ı uygular ve `DbSeeder`'ı çalıştırır; ayrıca `dotnet ef database update` gerekmez. Migration: `InitialCreate`. Yeni migration: `dotnet ef migrations add <Ad> --project UrbanIssue.Web --output-dir Data/Migrations`.
+- **Servis kullanımı (atomik işlem):** `NotificationService.Add(...)` ve `IncidentHistoryService.AddCreated / AddStatusChanged / AddTransferred` yalnızca bağlama satır ekler; kaydetmek çağıranın tek `SaveChangesAsync` çağrısıdır (sorun, geçmiş ve bildirimler birlikte kaydolur). Alıcılar için `NotificationService.GetInstitutionUserIdsAsync / GetAdminUserIdsAsync`. Okundu işaretleme, sayaç ve liste metodları kendi kaydını yapar. Bildirim **metni** M2 / E3'te kurulur (resx anahtarları hazır: `Notif_*`).
+- **`PhotoStorageService`:** `SaveIncidentPhotoAsync / SaveLogoAsync(IFormFile)` bir `PhotoSaveResult` döndürür (`Ok / Empty / TooLarge / InvalidType` + yol). Yollar `wwwroot`'a göredir (`uploads/incidents/{yyyy}/{MM}/{guid}.jpg`, `uploads/logos/{guid}.png`); view'da `~/` + yol kullanılır. Uzantı ve content-type birlikte, ayrıca dosya imzası (JPEG/PNG/WebP) doğrulanır. Sorun başına 1–4 fotoğraf sınırı (`MaxIncidentPhotos`) çağıranın sorumluluğudur.
+- **Ortak partial'lar** (`Views/Shared`): `_StatusBadge`, `_InstitutionLogo`, `_CategoryLine`, `_PhotoBox`, `_SupportButton`, `_IssueCard`, `_Timeline`, `_Avatar`, `_EmptyState`, `_PasswordRules`; modelleri `ViewModels/Shared/SharedViewModels.cs` içindedir. Zaman çizelgesi modeli `TimelineBuilder.Build(incident, L, showNotes)` ile üretilir (geçmişi kullanıcı + kurum bilgisiyle yükle). Development'ta `/Dev/Components` bunları örnek veriyle gösterir.
+- **"Yakında" sayfaları:** Henüz yazılmamış sayfalar `this.ComingSoon("<başlık anahtarı>")` döndürür; controller dosyaları, rotalar ve menü bağlantıları hazırdır. Gerçek sayfayı yazan kişi aynı action'ın içeriğini değiştirir, menüye dokunmaz.
+- **Alanlar:** `InstitutionBaseController` (`CurrentInstitutionId` claim'den okunur; claim yoksa `Forbid`) ve `AdminBaseController` rol korumalıdır. Yetkisiz kullanıcı `/Account/AccessDenied` (403) sayfasına, giriş yapmamış ziyaretçi giriş sayfasına yönlenir. 403 / 404 / 500 sayfaları `Views/Shared/StatusPage.cshtml` ile gösterilir.
+- **Giriş sayfasındaki hızlı giriş paneli:** Yalnızca Development ve `Seed:DemoData=true` iken (demodaki rol değiştirme sekmesinin gerçek uygulamadaki karşılığı) bir vatandaş, bir kurum kullanıcısı ve yönetici ile tek tıkla giriş yapılır. Parola sayfaya yazılmaz; sunucu `Seed:DemoPassword` ile gerçek giriş akışından geçirir. Resx anahtarı: `DevLogin_Title`.
+- **Resx kuralları:** Anahtarlar `Alan_Öğe` biçimindedir ve dosyada alfabetik (ordinal) sıradadır; TR ve EN dosyaları aynı anahtarlara sahip olmalıdır. `ResourceTests` bunu, her `L["Anahtar"]` kullanımının var olduğunu ve yer tutucuların (`{ad}`) iki dilde aynı olduğunu doğrular. Zaman metinleri `{0}` kullanır (`Time_*`).
+- **Test altyapısı:** Entegrasyon testleri `[Collection(IntegrationCollection.Name)]` ile `AppFactory`'yi paylaşır (gerçek uygulama + `urbanissue_test` veritabanı, her çalıştırmada sıfırlanır; yüklenen dosyalar geçici klasöre gider). `HttpHelpers.SignedInClientAsync(factory, e-posta, parola)` giriş yapmış bir istemci verir; örnek hesapların parolası `AppFactory.DemoPassword`'dür.
+- **Tarih ve saat:** Tüm tarihler UTC saklanır; `DateTimeHelper.Format / Relative` gösterimde Europe/Istanbul saatine çevirir.
+
 
 **Kabul:** Boş bir veritabanıyla proje tek komutla açılır; açılış sayfası iki dilde görünür; vatandaş kayıt olup giriş yapar; üç örnek hesap kendi alanına yönlenir, kurum kullanıcısı boş kurum panosunu, yönetici boş yönetici panosunu görür; vatandaş `/Admin` veya `/Institution`'a giremez; veritabanında örnek sorunlar demodaki fotoğraflarıyla vardır; `dotnet test` geçer.
 

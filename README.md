@@ -1,0 +1,72 @@
+# UrbanIssue
+
+> Urban issues, all in one place. (TR: *Şehrindeki sorunlar artık tek yerde.*)
+
+UrbanIssue is a web application where citizens report urban problems (potholes, rubbish, broken street lights, ...) with a photo and a location. The system finds the responsible institution from the category, the district and the road type, assigns the report to it, and everybody can follow the process in one place: status changes, private messages with the institution, notifications, a public feed (Explore) and the rating of the result.
+
+The project plan, business rules, roles and task list are in [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) (Turkish). The approved interface is a static demo in [`docs/ui-demo/`](docs/ui-demo/index.html).
+
+## Technology
+
+.NET 10 (LTS) · ASP.NET Core MVC + Razor · Entity Framework Core 10 + PostgreSQL (Npgsql) · ASP.NET Core Identity · Bootstrap 5.3.9 + Bootstrap Icons · TR / EN localization (`.resx`) · xUnit v3 (Microsoft.Testing.Platform)
+
+## Requirements
+
+- .NET SDK 10.0 (see `global.json`)
+- PostgreSQL 16 or newer. The database user needs the `CREATEDB` permission: the app creates the databases `urbanissue` and (for tests) `urbanissue_test` itself.
+
+## Run it
+
+1. Create the local settings file. It is ignored by git because it contains passwords:
+
+   ```powershell
+   copy UrbanIssue.Web\appsettings.Development.example.json UrbanIssue.Web\appsettings.Development.json
+   ```
+
+2. Open `UrbanIssue.Web/appsettings.Development.json` and set:
+   - `ConnectionStrings:Default`: your PostgreSQL user and password (database name `urbanissue`)
+   - `Seed:AdminEmail` / `Seed:AdminPassword`: the administrator account
+   - `Seed:DemoPassword`: the password of all sample accounts (at least 8 characters, a letter and a digit)
+
+3. Start the app. In Development it creates and migrates the database and adds the start data (roles, administrator, Manisa and its districts, categories and the demo data) by itself:
+
+   ```powershell
+   dotnet run --project UrbanIssue.Web
+   ```
+
+   `dotnet ef database update --project UrbanIssue.Web` is only needed if you turn `Database:MigrateOnStartup` off.
+
+## Demo accounts
+
+When `Seed:DemoData` is `true` (Development only) the login page shows a **quick sign in** panel with a citizen, an institution user and the administrator. All sample accounts use `Seed:DemoPassword`; the administrator uses `Seed:AdminPassword`.
+
+| Role | E-mail |
+|---|---|
+| Citizen | `elif@example.com` (also `mert@`, `zeynep@`, `can@example.com`) |
+| Institution user (Manisa Metropolitan Municipality) | `ahmet@mbb.urbanissue.io` |
+| Institution user (other institutions) | `selin@yunusemre.urbanissue.io`, `burak@sehzadeler.urbanissue.io`, `hakan@maski.urbanissue.io`, `deniz@gdz.urbanissue.io`, `murat@kgm.urbanissue.io`, `yetkili@<district>.urbanissue.io` |
+| Administrator | the value of `Seed:AdminEmail` |
+
+`/Dev/Components` (Development only) shows the shared partials with the sample data.
+
+## Tests
+
+```powershell
+dotnet test --project UrbanIssue.Tests
+```
+
+The integration tests run the real app against a real PostgreSQL database called `urbanissue_test`. **The database is dropped and recreated at the start of every run.** Its connection is derived from `appsettings.Development.json` (same server, database `urbanissue_test`); set `URBANISSUE_TEST_CONNECTION` to use another one. The database name must end with `_test`.
+
+## Project structure
+
+```
+UrbanIssue.Web/     the application (controllers, areas Institution and Admin, views, services, data)
+UrbanIssue.Tests/   unit and integration tests
+docs/               project plan and the static UI demo
+```
+
+See section 4.4 of the plan for the folder details and section 12.0 for who owns which files.
+
+## Team workflow
+
+Two developers, one long-lived branch each: `mustafa` and `ertugrul`. `main` is protected; work is merged with pull requests that the other developer reviews. Before starting work, pull the latest `main` into your branch.
