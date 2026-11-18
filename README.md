@@ -69,4 +69,4 @@ See section 4.4 of the plan for the folder details and section 12.0 for who owns
 
 ## Team workflow
 
-Two developers, one long-lived branch each: `mustafa` and `ertugrul`. `main` is protected; work is merged with pull requests that the other developer reviews. Before starting work, pull the latest `main` into your branch.
+Two developers, one long-lived branch each: `mustafa` and `ertugrul`. `main` is protected; work is merged with pull requests (approval is not required, so nobody waits for a review; ask the other developer to look at risky changes). Force pushes and branch deletion are blocked. Before starting work, pull the latest `main` into your branch.
