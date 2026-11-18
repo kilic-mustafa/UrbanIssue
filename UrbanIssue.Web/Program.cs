@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.WebEncoders;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
 using UrbanIssue.Web;
 using UrbanIssue.Web.Data;
 using UrbanIssue.Web.Helpers;
@@ -71,6 +73,10 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.SupportedUICultures = CultureHelper.SupportedCultures;
     options.RequestCultureProviders = [new CookieRequestCultureProvider()];
 });
+
+// Razor must not turn Turkish letters into &#x15F; style entities (bigger pages, unreadable markup)
+builder.Services.Configure<WebEncoderOptions>(options =>
+    options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 
 // ---------------- MVC ----------------
 builder.Services

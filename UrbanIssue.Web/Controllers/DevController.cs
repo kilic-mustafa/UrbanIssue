@@ -55,7 +55,8 @@ public class DevController(AppDbContext db, IWebHostEnvironment env, IStringLoca
             .Include(i => i.History).ThenInclude(h => h.FromInstitution)
             .Include(i => i.History).ThenInclude(h => h.ToInstitution)
             .AsSplitQuery()
-            .Where(i => i.History.Count > 3)
+            // show a long timeline that includes an institution-to-institution transfer
+            .Where(i => i.History.Count > 3 && i.History.Any(h => h.Type == Models.Enums.HistoryType.Transferred && h.FromInstitutionId != null))
             .OrderBy(i => i.Id)
             .FirstOrDefaultAsync(ct);
         if (timelineSource is not null) model.Timeline = TimelineBuilder.Build(timelineSource, localizer, showNotes: true);

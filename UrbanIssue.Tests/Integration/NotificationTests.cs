@@ -32,7 +32,10 @@ public class NotificationTests(AppFactory factory)
     public async Task The_unread_counter_counts_the_unread_sample_notifications_of_the_user()
     {
         using var citizen = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
-        Assert.Equal(3, await ReadCountAsync(citizen)); // 1031 status, 1042 message, 1042 status
+        // the seed gives 3 (1031 status, 1042 message, 1042 status); other tests may add more to the shared database
+        var unread = await factory.WithDbAsync(db => db.Notifications.CountAsync(n => n.User.Email == AppFactory.CitizenEmail && !n.IsRead));
+        Assert.True(unread >= 3);
+        Assert.Equal(unread, await ReadCountAsync(citizen));
     }
 
     [Fact]
@@ -86,7 +89,10 @@ public class NotificationTests(AppFactory factory)
         Assert.Equal(0, await ReadCountAsync(admin));
 
         using var citizen = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
-        Assert.Equal(3, await ReadCountAsync(citizen));
+        // other tests add notifications to the shared database, so compare with what the database holds
+        var unread = await factory.WithDbAsync(db => db.Notifications.CountAsync(n => n.User.Email == AppFactory.CitizenEmail && !n.IsRead));
+        Assert.True(unread > 0);
+        Assert.Equal(unread, await ReadCountAsync(citizen));
     }
 
     // ---------------- NotificationService ----------------

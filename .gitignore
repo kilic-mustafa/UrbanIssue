@@ -19,7 +19,7 @@ coverage*/
 appsettings.Development.json
 
 # Files uploaded at runtime (incident photos, institution logos)
-wwwroot/uploads/
+**/wwwroot/uploads/
 
 # OS files
 .DS_Store

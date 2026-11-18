@@ -67,7 +67,8 @@ public class DataModelTests(AppFactory factory)
             var institution = await db.Institutions.FirstAsync(i => i.Name == "MASKİ");
             db.Institutions.Remove(institution);
             var error = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
-            Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, SqlState(error));
+            // ON DELETE RESTRICT reports restrict_violation (23001); NO ACTION would report foreign_key_violation (23503)
+            Assert.Equal(PostgresErrorCodes.RestrictViolation, SqlState(error));
         });
     }
 
