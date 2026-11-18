@@ -21,3 +21,7 @@ dotnet ef migrations add <Name> --project UrbanIssue.Web --output-dir Data/Migra
 ## Git
 
 Personal long-lived branches: `mustafa` and `ertugrul`. Never commit to `main` directly; merge with a pull request. Commit messages: English, one line, lowercase, at most 70 characters (a phase or task code may be used, e.g. `phase 0: ...`, `m1: ...`).
+
+## Finishing a task
+
+Besides `dotnet build` and `dotnet test`, verify every new flow in the browser as a real user (form submits, validation messages, redirects, interactions, error paths, phone width). Integration tests alone are not enough. Fix what you find, add a test for it and rerun the tests. Details: section 0.5 of the plan.

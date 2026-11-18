@@ -15,7 +15,7 @@ Bu doküman projenin **tek doğruluk kaynağıdır**. Proje iki kişiyle (Mustaf
 4. **Belirsizlikte sor:** Bu dokümanda cevabı olmayan bir iş kuralı çıkarsa varsayım yapıp ilerleme; kısa bir soru sor.
 5. **Görev sonunda:**
    - `dotnet build` hatasız ve uyarısız geçmeli.
-   - Uygulamayı çalıştırıp görevin kabul kriterlerini elle doğrula.
+   - Uygulamayı çalıştırıp görevin kabul kriterlerini **tarayıcıda gerçek kullanıcı akışıyla** doğrula; yalnızca entegrasyon testleriyle yetinme. Yeni her akışta form gönderimini, doğrulama (validasyon) mesajlarını, yönlendirmeleri ve etkileşimleri (menü, zil, dil değiştirme vb.) hata yollarıyla birlikte dene (geçersiz giriş, yanlış şifre, yetkisiz sayfa); telefon genişliğini (375 px) ve 768–991 px aralığını da kontrol et. Bulduğun hataları düzelt, ilgisini test olarak ekle, `dotnet test`'i tekrarla; özette tarayıcıda nelerin denendiğini ve nelerin denenemediğini yaz.
    - Bölüm 12'deki ilgili kutucukları `[x]` yap.
    - Yapılanları, eklenen migration'ları ve varsa sapmaları kısaca özetle.
    - Yeni yazılan her kod için birim/entegrasyon testi yaz; `dotnet test` hatasız geçmeli.
