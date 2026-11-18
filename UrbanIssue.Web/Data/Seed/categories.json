@@ -1,0 +1,79 @@
+[
+  {
+    "nameTr": "Çöp ve Atık",
+    "nameEn": "Rubbish & Waste",
+    "icon": "bi-trash3",
+    "colorKey": "mint",
+    "sortOrder": 1
+  },
+  {
+    "nameTr": "Grafiti ve Vandalizm",
+    "nameEn": "Graffiti & Vandalism",
+    "icon": "bi-brush",
+    "colorKey": "violet",
+    "sortOrder": 2
+  },
+  {
+    "nameTr": "Yol ve Çukur",
+    "nameEn": "Roads & Potholes",
+    "icon": "bi-cone-striped",
+    "colorKey": "coral",
+    "sortOrder": 3
+  },
+  {
+    "nameTr": "Kaldırım ve Yaya Yolu",
+    "nameEn": "Pavement & Footpath",
+    "icon": "bi-person-walking",
+    "colorKey": "sun",
+    "sortOrder": 4
+  },
+  {
+    "nameTr": "Su ve Kanalizasyon",
+    "nameEn": "Water & Sewerage",
+    "icon": "bi-droplet",
+    "colorKey": "blue",
+    "sortOrder": 5
+  },
+  {
+    "nameTr": "Sokak Aydınlatması",
+    "nameEn": "Street Lighting",
+    "icon": "bi-lightbulb",
+    "colorKey": "sun",
+    "sortOrder": 6
+  },
+  {
+    "nameTr": "Park ve Yeşil Alan",
+    "nameEn": "Parks & Green Spaces",
+    "icon": "bi-tree",
+    "colorKey": "mint",
+    "sortOrder": 7
+  },
+  {
+    "nameTr": "Trafik İşareti ve Sinyalizasyon",
+    "nameEn": "Traffic Signs & Signals",
+    "icon": "bi-sign-stop",
+    "colorKey": "coral",
+    "sortOrder": 8
+  },
+  {
+    "nameTr": "Terk Edilmiş Araç",
+    "nameEn": "Abandoned Vehicle",
+    "icon": "bi-car-front",
+    "colorKey": "violet",
+    "sortOrder": 9
+  },
+  {
+    "nameTr": "Gürültü",
+    "nameEn": "Noise",
+    "icon": "bi-volume-up",
+    "colorKey": "blue",
+    "sortOrder": 10
+  },
+  {
+    "nameTr": "Diğer",
+    "nameEn": "Other",
+    "icon": "bi-three-dots",
+    "colorKey": "blue",
+    "sortOrder": 11
+  }
+]

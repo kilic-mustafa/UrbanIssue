@@ -1,0 +1,1692 @@
+{
+  "institutions": [
+    {
+      "key": "mbb",
+      "name": "Manisa Büyükşehir Belediyesi",
+      "description": "Ana arterler, yol bakım-onarım, trafik işaret ve sinyalizasyon.",
+      "email": "iletisim@mbb.urbanissue.io",
+      "phone": "0236 000 00 01",
+      "logoFile": "mbb.png",
+      "createdDaysAgo": 120
+    },
+    {
+      "key": "yunusemre",
+      "name": "Yunusemre Belediyesi",
+      "description": "Temizlik işleri, park-bahçeler, kaldırım ve çevre düzeni.",
+      "email": "iletisim@yunusemre.urbanissue.io",
+      "phone": "0236 000 00 02",
+      "logoFile": "yunusemre.png",
+      "createdDaysAgo": 118
+    },
+    {
+      "key": "sehzadeler",
+      "name": "Şehzadeler Belediyesi",
+      "description": "Temizlik işleri, park-bahçeler, kaldırım ve çevre düzeni.",
+      "email": "iletisim@sehzadeler.urbanissue.io",
+      "phone": "0236 000 00 03",
+      "logoFile": "sehzadeler.png",
+      "createdDaysAgo": 118
+    },
+    {
+      "key": "maski",
+      "name": "MASKİ",
+      "description": "İçme suyu, atık su ve kanalizasyon hatları.",
+      "email": "iletisim@maski.urbanissue.io",
+      "phone": "0236 000 00 04",
+      "logoFile": "maski.png",
+      "createdDaysAgo": 110
+    },
+    {
+      "key": "gdz",
+      "name": "GDZ Elektrik Dağıtım",
+      "description": "Sokak ve cadde aydınlatma arızaları.",
+      "email": "iletisim@gdz.urbanissue.io",
+      "phone": "0236 000 00 05",
+      "logoFile": "gdz.png",
+      "createdDaysAgo": 100
+    },
+    {
+      "key": "kgm",
+      "name": "Karayolları Manisa Şube Şefliği",
+      "description": "Devlet ve il yollarının bakım-onarımı, bu yollardaki trafik işaretleri.",
+      "email": "iletisim@kgm.urbanissue.io",
+      "phone": "0236 000 00 06",
+      "logoFile": "kgm.png",
+      "createdDaysAgo": 60
+    }
+  ],
+  "coordinators": [
+    {
+      "categorySortOrder": 9,
+      "institution": "mbb"
+    },
+    {
+      "categorySortOrder": 11,
+      "institution": "mbb"
+    }
+  ],
+  "rules": [
+    {
+      "categorySortOrder": 3,
+      "district": null,
+      "roadClass": null,
+      "institution": "mbb",
+      "createdDaysAgo": 115
+    },
+    {
+      "categorySortOrder": 8,
+      "district": null,
+      "roadClass": null,
+      "institution": "mbb",
+      "createdDaysAgo": 115
+    },
+    {
+      "categorySortOrder": 3,
+      "district": null,
+      "roadClass": "State",
+      "institution": "kgm",
+      "createdDaysAgo": 58
+    },
+    {
+      "categorySortOrder": 8,
+      "district": null,
+      "roadClass": "State",
+      "institution": "kgm",
+      "createdDaysAgo": 58
+    },
+    {
+      "categorySortOrder": 3,
+      "district": "Yunusemre",
+      "roadClass": "Local",
+      "institution": "yunusemre",
+      "createdDaysAgo": 57
+    },
+    {
+      "categorySortOrder": 3,
+      "district": "Şehzadeler",
+      "roadClass": "Local",
+      "institution": "sehzadeler",
+      "createdDaysAgo": 57
+    },
+    {
+      "categorySortOrder": 4,
+      "district": null,
+      "roadClass": "Main",
+      "institution": "mbb",
+      "createdDaysAgo": 56
+    },
+    {
+      "categorySortOrder": 1,
+      "district": "Yunusemre",
+      "roadClass": null,
+      "institution": "yunusemre",
+      "createdDaysAgo": 112
+    },
+    {
+      "categorySortOrder": 4,
+      "district": "Yunusemre",
+      "roadClass": null,
+      "institution": "yunusemre",
+      "createdDaysAgo": 112
+    },
+    {
+      "categorySortOrder": 7,
+      "district": "Yunusemre",
+      "roadClass": null,
+      "institution": "yunusemre",
+      "createdDaysAgo": 112
+    },
+    {
+      "categorySortOrder": 2,
+      "district": "Yunusemre",
+      "roadClass": null,
+      "institution": "yunusemre",
+      "createdDaysAgo": 112
+    },
+    {
+      "categorySortOrder": 1,
+      "district": "Şehzadeler",
+      "roadClass": null,
+      "institution": "sehzadeler",
+      "createdDaysAgo": 112
+    },
+    {
+      "categorySortOrder": 4,
+      "district": "Şehzadeler",
+      "roadClass": null,
+      "institution": "sehzadeler",
+      "createdDaysAgo": 112
+    },
+    {
+      "categorySortOrder": 7,
+      "district": "Şehzadeler",
+      "roadClass": null,
+      "institution": "sehzadeler",
+      "createdDaysAgo": 112
+    },
+    {
+      "categorySortOrder": 2,
+      "district": "Şehzadeler",
+      "roadClass": null,
+      "institution": "sehzadeler",
+      "createdDaysAgo": 112
+    },
+    {
+      "categorySortOrder": 5,
+      "district": null,
+      "roadClass": null,
+      "institution": "maski",
+      "createdDaysAgo": 108
+    },
+    {
+      "categorySortOrder": 6,
+      "district": null,
+      "roadClass": null,
+      "institution": "gdz",
+      "createdDaysAgo": 98
+    }
+  ],
+  "users": [
+    {
+      "key": "c1",
+      "role": "Citizen",
+      "fullName": "Elif Yılmaz",
+      "email": "elif@example.com",
+      "phone": "0532 000 11 22",
+      "language": "tr",
+      "institution": null,
+      "createdDaysAgo": 60
+    },
+    {
+      "key": "c2",
+      "role": "Citizen",
+      "fullName": "Mert Kaya",
+      "email": "mert@example.com",
+      "phone": "0533 000 33 44",
+      "language": "tr",
+      "institution": null,
+      "createdDaysAgo": 52
+    },
+    {
+      "key": "c3",
+      "role": "Citizen",
+      "fullName": "Zeynep Arslan",
+      "email": "zeynep@example.com",
+      "phone": null,
+      "language": "tr",
+      "institution": null,
+      "createdDaysAgo": 40
+    },
+    {
+      "key": "c4",
+      "role": "Citizen",
+      "fullName": "Can Öztürk",
+      "email": "can@example.com",
+      "phone": "0535 000 55 66",
+      "language": "en",
+      "institution": null,
+      "createdDaysAgo": 33
+    },
+    {
+      "key": "u1",
+      "role": "InstitutionUser",
+      "fullName": "Ahmet Demir",
+      "email": "ahmet@mbb.urbanissue.io",
+      "phone": null,
+      "language": "tr",
+      "institution": "mbb",
+      "createdDaysAgo": 115
+    },
+    {
+      "key": "u2",
+      "role": "InstitutionUser",
+      "fullName": "Selin Aydın",
+      "email": "selin@yunusemre.urbanissue.io",
+      "phone": null,
+      "language": "tr",
+      "institution": "yunusemre",
+      "createdDaysAgo": 112
+    },
+    {
+      "key": "u3",
+      "role": "InstitutionUser",
+      "fullName": "Burak Çelik",
+      "email": "burak@sehzadeler.urbanissue.io",
+      "phone": null,
+      "language": "tr",
+      "institution": "sehzadeler",
+      "createdDaysAgo": 112
+    },
+    {
+      "key": "u4",
+      "role": "InstitutionUser",
+      "fullName": "Hakan Şahin",
+      "email": "hakan@maski.urbanissue.io",
+      "phone": null,
+      "language": "tr",
+      "institution": "maski",
+      "createdDaysAgo": 108
+    },
+    {
+      "key": "u5",
+      "role": "InstitutionUser",
+      "fullName": "Deniz Kurt",
+      "email": "deniz@gdz.urbanissue.io",
+      "phone": null,
+      "language": "tr",
+      "institution": "gdz",
+      "createdDaysAgo": 98
+    },
+    {
+      "key": "u6",
+      "role": "InstitutionUser",
+      "fullName": "Murat Yıldız",
+      "email": "murat@kgm.urbanissue.io",
+      "phone": null,
+      "language": "tr",
+      "institution": "kgm",
+      "createdDaysAgo": 58
+    },
+    {
+      "key": "a1",
+      "role": "SuperAdmin",
+      "fullName": "Sistem Yöneticisi",
+      "email": "admin@urbanissue.io",
+      "phone": null,
+      "language": "tr",
+      "institution": null,
+      "createdDaysAgo": 125
+    }
+  ],
+  "incidents": [
+    {
+      "photoNumber": 1031,
+      "citizen": "c1",
+      "categorySortOrder": 3,
+      "institution": "mbb",
+      "description": "Mustafa Kemal Paşa Caddesi'nde otobüs durağının hemen önünde derin bir çukur var. Yağmurdan sonra su doluyor, araçlar ani fren yapıyor.",
+      "latitude": 38.6152,
+      "longitude": 27.4371,
+      "address": "Mustafa Kemal Paşa Cd. No: 112, Kuşlubahçe Mah., Şehzadeler / Manisa",
+      "district": "Şehzadeler",
+      "roadClass": "Main",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "Solved",
+      "createdDaysAgo": 15,
+      "solvedDaysAgo": 9,
+      "hasAfterPhoto": true,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 14.6,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "mbb",
+          "note": null,
+          "user": "c1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 14.2,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 12,
+          "oldStatus": "UnderReview",
+          "newStatus": "InProgress",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Asfalt ekibimiz yönlendirildi; çalışma bu hafta içinde planlandı.",
+          "user": "u1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 9,
+          "oldStatus": "InProgress",
+          "newStatus": "Solved",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Çukur sıcak asfalt ile kapatıldı. Bildiriminiz için teşekkür ederiz.",
+          "user": "u1"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1032,
+      "citizen": "c2",
+      "categorySortOrder": 1,
+      "institution": "yunusemre",
+      "description": "Konteynerler üç gündür boşaltılmadı, çöpler kaldırıma taşmış durumda. Çevrede kötü koku var.",
+      "latitude": 38.6248,
+      "longitude": 27.3884,
+      "address": "Laleli Mah. 5615 Sk. No: 4, Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "InProgress",
+      "createdDaysAgo": 6,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 5.8,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "yunusemre",
+          "note": null,
+          "user": "c2"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 5.2,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u2"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 4.6,
+          "oldStatus": "UnderReview",
+          "newStatus": "InProgress",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Bölgeye ek araç planlandı.",
+          "user": "u2"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1033,
+      "citizen": "c1",
+      "categorySortOrder": 6,
+      "institution": "gdz",
+      "description": "Atatürk Bulvarı'nda arka arkaya üç sokak lambası yanmıyor. Akşam saatlerinde yol çok karanlık kalıyor.",
+      "latitude": 38.6118,
+      "longitude": 27.4255,
+      "address": "Atatürk Blv. No: 48, Tevfikiye Mah., Şehzadeler / Manisa",
+      "district": "Şehzadeler",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "UnderReview",
+      "createdDaysAgo": 4,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 3.9,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "gdz",
+          "note": null,
+          "user": "c1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 3.1,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u5"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1034,
+      "citizen": "c1",
+      "categorySortOrder": 5,
+      "institution": "maski",
+      "description": "Rögar kapağının etrafından sürekli temiz su sızıyor; kaldırım ve yolun bir kısmı ıslak.",
+      "latitude": 38.6205,
+      "longitude": 27.401,
+      "address": "Muradiye Mah. 2810 Sk. No: 9, Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "New",
+      "createdDaysAgo": 0.3,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 0.3,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "maski",
+          "note": null,
+          "user": "c1"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1035,
+      "citizen": "c2",
+      "categorySortOrder": 7,
+      "institution": "sehzadeler",
+      "description": "Parktaki çocuk salıncağının zinciri kopmuş, oturak yerde duruyor. Çocuklar için tehlikeli.",
+      "latitude": 38.6189,
+      "longitude": 27.4502,
+      "address": "Alay Mah. Şehitler Parkı, Şehzadeler / Manisa",
+      "district": "Şehzadeler",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "Solved",
+      "createdDaysAgo": 22,
+      "solvedDaysAgo": 16,
+      "hasAfterPhoto": true,
+      "rating": 4,
+      "feedbackComment": "Hızlı ilgilendiğiniz için teşekkürler.",
+      "feedbackDaysAgo": 15,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 21.8,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "sehzadeler",
+          "note": null,
+          "user": "c2"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 21,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u3"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 19,
+          "oldStatus": "UnderReview",
+          "newStatus": "InProgress",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Park ve Bahçeler ekibine iş emri açıldı.",
+          "user": "u3"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 16,
+          "oldStatus": "InProgress",
+          "newStatus": "Solved",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Salıncak zinciri ve oturağı yenilendi.",
+          "user": "u3"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1036,
+      "citizen": "c3",
+      "categorySortOrder": 2,
+      "institution": "yunusemre",
+      "description": "Apartman bahçe duvarına sprey boyayla yazılar yazılmış.",
+      "latitude": 38.6272,
+      "longitude": 27.3958,
+      "address": "Güzelyurt Mah. 6410 Sk. No: 2, Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "Rejected",
+      "createdDaysAgo": 11,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 10.8,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "yunusemre",
+          "note": null,
+          "user": "c3"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 10.1,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u2"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 9.5,
+          "oldStatus": "UnderReview",
+          "newStatus": "Rejected",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Duvar özel mülke ait olduğu için temizlik site yönetimince yapılmalıdır.",
+          "user": "u2"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1037,
+      "citizen": "c1",
+      "categorySortOrder": 4,
+      "institution": "yunusemre",
+      "description": "Kaldırım taşları kalkmış, yaşlılar ve bebek arabalarıyla geçmek çok zor.",
+      "latitude": 38.6163,
+      "longitude": 27.4161,
+      "address": "Akmescit Mah. 1580 Sk. No: 7, Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "InProgress",
+      "createdDaysAgo": 9,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 8.8,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "sehzadeler",
+          "note": null,
+          "user": "c1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 8.4,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u3"
+        },
+        {
+          "type": "Transferred",
+          "daysAgo": 8.1,
+          "oldStatus": "UnderReview",
+          "newStatus": "New",
+          "fromInstitution": "sehzadeler",
+          "toInstitution": "yunusemre",
+          "note": "Adres Yunusemre ilçe sınırları içinde kalıyor; ilgili belediyeye aktarıldı.",
+          "user": "u3"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 7.6,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u2"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 6,
+          "oldStatus": "UnderReview",
+          "newStatus": "InProgress",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Kaldırım yenileme programına alındı.",
+          "user": "u2"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1038,
+      "citizen": "c2",
+      "categorySortOrder": 9,
+      "institution": "mbb",
+      "description": "Plakasız beyaz bir araç iki aydır aynı yerde duruyor, lastikleri inmiş.",
+      "latitude": 38.6098,
+      "longitude": 27.444,
+      "address": "Nişancıpaşa Mah. 1203 Sk., Şehzadeler / Manisa",
+      "district": "Şehzadeler",
+      "roadClass": "Local",
+      "routedVia": "CategoryDefault",
+      "isPublic": true,
+      "status": "New",
+      "createdDaysAgo": 2,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 1.9,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "mbb",
+          "note": null,
+          "user": "c2"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1039,
+      "citizen": "c1",
+      "categorySortOrder": 10,
+      "institution": null,
+      "description": "Gece 02:00'den sonra inşaat alanında jeneratör çalıştırılıyor, uyumak mümkün değil.",
+      "latitude": 38.6231,
+      "longitude": 27.4083,
+      "address": "Uncubozköy Mah. 5520 Sk., Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Local",
+      "routedVia": null,
+      "isPublic": false,
+      "status": "New",
+      "createdDaysAgo": 1,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 0.9,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "c1"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1040,
+      "citizen": "c3",
+      "categorySortOrder": 8,
+      "institution": "mbb",
+      "description": "Kavşaktaki yaya trafik lambası sürekli kırmızı yanıyor, yayalar kırmızıda geçmek zorunda kalıyor.",
+      "latitude": 38.6129,
+      "longitude": 27.4337,
+      "address": "Mustafa Kemal Paşa Cd. / Cumhuriyet Kavşağı, Şehzadeler / Manisa",
+      "district": "Şehzadeler",
+      "roadClass": "Main",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "InProgress",
+      "createdDaysAgo": 7,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 6.9,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "mbb",
+          "note": null,
+          "user": "c3"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 6.5,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 5,
+          "oldStatus": "UnderReview",
+          "newStatus": "InProgress",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Sinyalizasyon ekibi arıza kaydını aldı; kontrol ünitesi değişecek.",
+          "user": "u1"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1041,
+      "citizen": "c4",
+      "categorySortOrder": 1,
+      "institution": "sehzadeler",
+      "description": "Sokağın başına moloz ve eski mobilya bırakılmış, geçişi engelliyor.",
+      "latitude": 38.6178,
+      "longitude": 27.4475,
+      "address": "Utku Mah. 3104 Sk. No: 15, Şehzadeler / Manisa",
+      "district": "Şehzadeler",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "New",
+      "createdDaysAgo": 0.6,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 0.6,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "sehzadeler",
+          "note": null,
+          "user": "c4"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1042,
+      "citizen": "c1",
+      "categorySortOrder": 3,
+      "institution": "mbb",
+      "description": "Okul girişinin karşısındaki yolda geniş bir çökme var. Öğrenci servisleri manevra yaparken zorlanıyor.",
+      "latitude": 38.6196,
+      "longitude": 27.4091,
+      "address": "Yarhasanlar Cd. No: 31, Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Main",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "InProgress",
+      "createdDaysAgo": 5,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 4.9,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "mbb",
+          "note": null,
+          "user": "c1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 4.6,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 3.2,
+          "oldStatus": "UnderReview",
+          "newStatus": "InProgress",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Zemin etüdü yapıldı, yama çalışması planlandı.",
+          "user": "u1"
+        }
+      ],
+      "messages": [
+        {
+          "fromInstitution": true,
+          "sender": "u1",
+          "body": "Merhaba, talebiniz ekiplerimize iletildi. Çökmenin yaklaşık genişliğini paylaşabilir misiniz?",
+          "daysAgo": 4.5
+        },
+        {
+          "fromInstitution": false,
+          "sender": "c1",
+          "body": "Yaklaşık 1,5 metre genişliğinde. Dün akşam bir araç tekeri girdi, gittikçe büyüyor.",
+          "daysAgo": 4.3
+        },
+        {
+          "fromInstitution": true,
+          "sender": "u1",
+          "body": "Teşekkürler. Bölgeye uyarı dubası konuldu, asfalt yaması bu hafta yapılacak.",
+          "daysAgo": 3.2
+        }
+      ]
+    },
+    {
+      "photoNumber": 1043,
+      "citizen": "c2",
+      "categorySortOrder": 5,
+      "institution": "maski",
+      "description": "Yağmur suyu ızgarası tıkalı; her yağışta sokak göle dönüyor.",
+      "latitude": 38.6107,
+      "longitude": 27.4392,
+      "address": "Dilşikar Mah. 1508 Sk., Şehzadeler / Manisa",
+      "district": "Şehzadeler",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "Solved",
+      "createdDaysAgo": 18,
+      "solvedDaysAgo": 13,
+      "hasAfterPhoto": true,
+      "rating": 5,
+      "feedbackComment": null,
+      "feedbackDaysAgo": 11,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 17.9,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "maski",
+          "note": null,
+          "user": "c2"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 17,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u4"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 15,
+          "oldStatus": "UnderReview",
+          "newStatus": "InProgress",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u4"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 13,
+          "oldStatus": "InProgress",
+          "newStatus": "Solved",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Izgara ve bağlantı hattı temizlendi.",
+          "user": "u4"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1044,
+      "citizen": "c3",
+      "categorySortOrder": 6,
+      "institution": "gdz",
+      "description": "Parkın içindeki aydınlatma direklerinin hiçbiri yanmıyor.",
+      "latitude": 38.6259,
+      "longitude": 27.4027,
+      "address": "Keçiliköy Mah. 5701 Sk., Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "Solved",
+      "createdDaysAgo": 26,
+      "solvedDaysAgo": 21,
+      "hasAfterPhoto": true,
+      "rating": 5,
+      "feedbackComment": null,
+      "feedbackDaysAgo": 19,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 25.8,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "gdz",
+          "note": null,
+          "user": "c3"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 25,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u5"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 21,
+          "oldStatus": "UnderReview",
+          "newStatus": "Solved",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Armatürler değiştirildi.",
+          "user": "u5"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1045,
+      "citizen": "c4",
+      "categorySortOrder": 1,
+      "institution": "turgutlu",
+      "description": "Pazar yeri sonrası atıklar toplanmamış.",
+      "latitude": 38.498,
+      "longitude": 27.7055,
+      "address": "Selvilitepe Mah., Turgutlu / Manisa",
+      "district": "Turgutlu",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "New",
+      "createdDaysAgo": 3,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 2.9,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "turgutlu",
+          "note": null,
+          "user": "c4"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1046,
+      "citizen": "c1",
+      "categorySortOrder": 7,
+      "institution": "yunusemre",
+      "description": "Parktaki bankların ikisi kırık, çiviler dışarıda.",
+      "latitude": 38.6215,
+      "longitude": 27.3922,
+      "address": "Laleli Mah. Gençlik Parkı, Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": false,
+      "status": "UnderReview",
+      "createdDaysAgo": 2.5,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 2.4,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "yunusemre",
+          "note": null,
+          "user": "c1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 1.8,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u2"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1047,
+      "citizen": "c2",
+      "categorySortOrder": 11,
+      "institution": "sehzadeler",
+      "description": "Sokak adı tabelası düşmüş, adres bulmak zorlaşıyor.",
+      "latitude": 38.6141,
+      "longitude": 27.4518,
+      "address": "Ağaçlı Mah. 4201 Sk., Şehzadeler / Manisa",
+      "district": "Şehzadeler",
+      "roadClass": "Local",
+      "routedVia": "CategoryDefault",
+      "isPublic": true,
+      "status": "InProgress",
+      "createdDaysAgo": 8,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 7.9,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "mbb",
+          "note": null,
+          "user": "c2"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 7.5,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u1"
+        },
+        {
+          "type": "Transferred",
+          "daysAgo": 7.2,
+          "oldStatus": "UnderReview",
+          "newStatus": "New",
+          "fromInstitution": "mbb",
+          "toInstitution": "sehzadeler",
+          "note": "Sokak tabelaları ilçe belediyesinin sorumluluğunda; ilgili belediyeye aktarıldı.",
+          "user": "u1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 6.8,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u3"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 5.5,
+          "oldStatus": "UnderReview",
+          "newStatus": "InProgress",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Tabela yeniden üretime gönderildi.",
+          "user": "u3"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1048,
+      "citizen": "c4",
+      "categorySortOrder": 4,
+      "institution": "salihli",
+      "description": "Kaldırım rampası çok dik, tekerlekli sandalyeyle kullanılamıyor.",
+      "latitude": 38.4851,
+      "longitude": 28.1402,
+      "address": "Cumhuriyet Mah., Salihli / Manisa",
+      "district": "Salihli",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "New",
+      "createdDaysAgo": 4,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 3.8,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "salihli",
+          "note": null,
+          "user": "c4"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1049,
+      "citizen": "c3",
+      "categorySortOrder": 7,
+      "institution": "yunusemre",
+      "description": "Parkın sulama sistemi patlamış, çimler çamur oldu.",
+      "latitude": 38.6187,
+      "longitude": 27.3847,
+      "address": "Muradiye Mah. Çınarlı Park, Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Local",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "New",
+      "createdDaysAgo": 1.2,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 1.1,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "yunusemre",
+          "note": null,
+          "user": "c3"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1050,
+      "citizen": "c2",
+      "categorySortOrder": 3,
+      "institution": "mbb",
+      "description": "Doğalgaz kazısından sonra yol düzgün kapatılmamış, araçlar sekiyor.",
+      "latitude": 38.6093,
+      "longitude": 27.4296,
+      "address": "Karaağaçlı Mah. Fatih Cd. No: 21, Şehzadeler / Manisa",
+      "district": "Şehzadeler",
+      "roadClass": "Main",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "New",
+      "createdDaysAgo": 0.15,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 0.15,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "mbb",
+          "note": null,
+          "user": "c2"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1051,
+      "citizen": "c4",
+      "categorySortOrder": 8,
+      "institution": "mbb",
+      "description": "Dur levhası devrilmiş, kavşakta öncelik karışıyor.",
+      "latitude": 38.6235,
+      "longitude": 27.415,
+      "address": "Yunusemre Kavşağı, Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Main",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "Solved",
+      "createdDaysAgo": 30,
+      "solvedDaysAgo": 27.5,
+      "hasAfterPhoto": true,
+      "rating": 5,
+      "feedbackComment": null,
+      "feedbackDaysAgo": 23,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 29.8,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "mbb",
+          "note": null,
+          "user": "c4"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 29.5,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 28.8,
+          "oldStatus": "UnderReview",
+          "newStatus": "InProgress",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u1"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 27.5,
+          "oldStatus": "InProgress",
+          "newStatus": "Solved",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Levha yeniden dikildi.",
+          "user": "u1"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1052,
+      "citizen": "c3",
+      "categorySortOrder": 3,
+      "institution": "mbb",
+      "description": "Yolda tümsekleşme var, motosiklet sürücüleri için tehlikeli.",
+      "latitude": 38.6171,
+      "longitude": 27.4002,
+      "address": "Gaybi Cd. No: 8, Yunusemre / Manisa",
+      "district": "Yunusemre",
+      "roadClass": "Main",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "UnderReview",
+      "createdDaysAgo": 2.2,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 2.1,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "mbb",
+          "note": null,
+          "user": "c3"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 1.4,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u1"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "photoNumber": 1053,
+      "citizen": "c4",
+      "categorySortOrder": 3,
+      "institution": "kgm",
+      "description": "Turgutlu yönündeki devlet yolunda, kavşak çıkışında derin bir çukur var; araçlar şerit değiştirerek kaçıyor.",
+      "latitude": 38.6009,
+      "longitude": 27.4822,
+      "address": "Devlet Yolu (Turgutlu yönü), Karaköy Mah., Şehzadeler / Manisa",
+      "district": "Şehzadeler",
+      "roadClass": "State",
+      "routedVia": "Rule",
+      "isPublic": true,
+      "status": "InProgress",
+      "createdDaysAgo": 3.5,
+      "solvedDaysAgo": null,
+      "hasAfterPhoto": false,
+      "rating": null,
+      "feedbackComment": null,
+      "feedbackDaysAgo": null,
+      "history": [
+        {
+          "type": "Created",
+          "daysAgo": 3.4,
+          "oldStatus": null,
+          "newStatus": null,
+          "fromInstitution": null,
+          "toInstitution": "kgm",
+          "note": null,
+          "user": "c4"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 3,
+          "oldStatus": "New",
+          "newStatus": "UnderReview",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": null,
+          "user": "u6"
+        },
+        {
+          "type": "StatusChanged",
+          "daysAgo": 1.5,
+          "oldStatus": "UnderReview",
+          "newStatus": "InProgress",
+          "fromInstitution": null,
+          "toInstitution": null,
+          "note": "Yama ekibimiz programa aldı; çalışma gece saatlerinde yapılacak.",
+          "user": "u6"
+        }
+      ],
+      "messages": []
+    }
+  ],
+  "comments": [
+    {
+      "photoNumber": 1031,
+      "user": "c3",
+      "body": "Ben de her gün bu duraktan biniyorum, gerçekten tehlikeliydi.",
+      "daysAgo": 13
+    },
+    {
+      "photoNumber": 1031,
+      "user": "c4",
+      "body": "Bugün geçtim, düzgün kapatılmış. Eline sağlık!",
+      "daysAgo": 8.5
+    },
+    {
+      "photoNumber": 1032,
+      "user": "c1",
+      "body": "Aynı sokakta oturuyorum, koku gerçekten dayanılmaz.",
+      "daysAgo": 5
+    },
+    {
+      "photoNumber": 1033,
+      "user": "c2",
+      "body": "Ben de fark ettim, özellikle köşe çok karanlık.",
+      "daysAgo": 3
+    },
+    {
+      "photoNumber": 1035,
+      "user": "c1",
+      "body": "Teşekkürler, çocuklar yeniden kullanabiliyor.",
+      "daysAgo": 17
+    },
+    {
+      "photoNumber": 1040,
+      "user": "c2",
+      "body": "Dün akşam da aynıydı.",
+      "daysAgo": 6
+    },
+    {
+      "photoNumber": 1042,
+      "user": "c2",
+      "body": "Çocuğumun okulu burada, sabahları servisler çok zorlanıyor.",
+      "daysAgo": 4
+    },
+    {
+      "photoNumber": 1042,
+      "user": "c3",
+      "body": "Destekliyorum, akşam saatlerinde görünmüyor bile.",
+      "daysAgo": 3.5
+    }
+  ],
+  "supports": [
+    {
+      "photoNumber": 1031,
+      "user": "c3"
+    },
+    {
+      "photoNumber": 1031,
+      "user": "c4"
+    },
+    {
+      "photoNumber": 1032,
+      "user": "c1"
+    },
+    {
+      "photoNumber": 1033,
+      "user": "c2"
+    },
+    {
+      "photoNumber": 1035,
+      "user": "c1"
+    },
+    {
+      "photoNumber": 1040,
+      "user": "c1"
+    },
+    {
+      "photoNumber": 1042,
+      "user": "c2"
+    },
+    {
+      "photoNumber": 1042,
+      "user": "c3"
+    }
+  ],
+  "notifications": [
+    {
+      "user": "c1",
+      "type": "StatusChanged",
+      "photoNumber": 1031,
+      "daysAgo": 9,
+      "isRead": false
+    },
+    {
+      "user": "c1",
+      "type": "NewMessage",
+      "photoNumber": 1042,
+      "daysAgo": 3.2,
+      "isRead": false
+    },
+    {
+      "user": "c1",
+      "type": "StatusChanged",
+      "photoNumber": 1042,
+      "daysAgo": 3.2,
+      "isRead": false
+    },
+    {
+      "user": "c1",
+      "type": "NewComment",
+      "photoNumber": 1033,
+      "daysAgo": 3,
+      "isRead": true
+    },
+    {
+      "user": "c1",
+      "type": "StatusChanged",
+      "photoNumber": 1033,
+      "daysAgo": 3.1,
+      "isRead": true
+    },
+    {
+      "user": "c1",
+      "type": "Transferred",
+      "photoNumber": 1037,
+      "daysAgo": 8.1,
+      "isRead": true
+    },
+    {
+      "user": "c1",
+      "type": "StatusChanged",
+      "photoNumber": 1037,
+      "daysAgo": 6,
+      "isRead": true
+    },
+    {
+      "user": "c1",
+      "type": "StatusChanged",
+      "photoNumber": 1046,
+      "daysAgo": 1.8,
+      "isRead": true
+    },
+    {
+      "user": "u1",
+      "type": "IncidentAssigned",
+      "photoNumber": 1050,
+      "daysAgo": 0.15,
+      "isRead": false
+    },
+    {
+      "user": "u1",
+      "type": "NewMessage",
+      "photoNumber": 1042,
+      "daysAgo": 4.3,
+      "isRead": true
+    },
+    {
+      "user": "u1",
+      "type": "IncidentAssigned",
+      "photoNumber": 1052,
+      "daysAgo": 2.1,
+      "isRead": true
+    },
+    {
+      "user": "u2",
+      "type": "IncidentAssigned",
+      "photoNumber": 1049,
+      "daysAgo": 1.1,
+      "isRead": false
+    },
+    {
+      "user": "u2",
+      "type": "Transferred",
+      "photoNumber": 1037,
+      "daysAgo": 8.1,
+      "isRead": true
+    },
+    {
+      "user": "u3",
+      "type": "IncidentAssigned",
+      "photoNumber": 1041,
+      "daysAgo": 0.6,
+      "isRead": false
+    },
+    {
+      "user": "u4",
+      "type": "IncidentAssigned",
+      "photoNumber": 1034,
+      "daysAgo": 0.3,
+      "isRead": false
+    },
+    {
+      "user": "u1",
+      "type": "IncidentAssigned",
+      "photoNumber": 1038,
+      "daysAgo": 1.9,
+      "isRead": false
+    },
+    {
+      "user": "u6",
+      "type": "IncidentAssigned",
+      "photoNumber": 1053,
+      "daysAgo": 3.4,
+      "isRead": true
+    },
+    {
+      "user": "a1",
+      "type": "IncidentAssigned",
+      "photoNumber": 1039,
+      "daysAgo": 0.9,
+      "isRead": false
+    }
+  ],
+  "contactMessages": [
+    {
+      "name": "Ayşe Koç",
+      "email": "ayse@example.com",
+      "subject": "Kurum olarak katılmak istiyoruz",
+      "body": "Merhaba, ilçemizdeki muhtarlık olarak platforma nasıl dahil olabileceğimizi öğrenmek istiyoruz.",
+      "isRead": false,
+      "daysAgo": 1.3
+    },
+    {
+      "name": "Okan Er",
+      "email": "okan@example.com",
+      "subject": "Uygulama önerisi",
+      "body": "Sorunları harita üzerinde ilçe bazında filtreleyebilmek çok iyi olur. Ellerinize sağlık.",
+      "isRead": false,
+      "daysAgo": 2.7
+    },
+    {
+      "name": "Nur Tekin",
+      "email": "nur@example.com",
+      "subject": "Şifremi unuttum",
+      "body": "Hesabıma giriş yapamıyorum, şifremi sıfırlayabilir misiniz?",
+      "isRead": true,
+      "daysAgo": 6
+    }
+  ]
+}

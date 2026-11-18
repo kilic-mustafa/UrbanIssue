@@ -1,0 +1,1669 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Admin_Activated" xml:space="preserve">
+    <value>Activated.</value>
+  </data>
+  <data name="Admin_AddArea" xml:space="preserve">
+    <value>Add area</value>
+  </data>
+  <data name="Admin_AllInstitutions" xml:space="preserve">
+    <value>All institutions</value>
+  </data>
+  <data name="Admin_AllRoadClasses" xml:space="preserve">
+    <value>Road type: all</value>
+  </data>
+  <data name="Admin_Areas" xml:space="preserve">
+    <value>Areas of responsibility</value>
+  </data>
+  <data name="Admin_AreasHint" xml:space="preserve">
+    <value>Category + city/district mappings; each one is a routing rule.</value>
+  </data>
+  <data name="Admin_Assign" xml:space="preserve">
+    <value>Assign to institution</value>
+  </data>
+  <data name="Admin_AssignHint" xml:space="preserve">
+    <value>No routing rule matched this issue. Choose an institution to assign it.</value>
+  </data>
+  <data name="Admin_Assigned" xml:space="preserve">
+    <value>Issue assigned to “{inst}”.</value>
+  </data>
+  <data name="Admin_BulkAddRules" xml:space="preserve">
+    <value>Add rules in bulk</value>
+  </data>
+  <data name="Admin_CitizenIssues" xml:space="preserve">
+    <value>Reported issues ({n})</value>
+  </data>
+  <data name="Admin_Contact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="Admin_ContactEmail" xml:space="preserve">
+    <value>Contact email</value>
+  </data>
+  <data name="Admin_ContactPhone" xml:space="preserve">
+    <value>Contact phone</value>
+  </data>
+  <data name="Admin_CreateRules" xml:space="preserve">
+    <value>Create rules</value>
+  </data>
+  <data name="Admin_CreatedAt" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="Admin_Deactivated" xml:space="preserve">
+    <value>Deactivated.</value>
+  </data>
+  <data name="Admin_DefaultInst" xml:space="preserve">
+    <value>Fallback institution (when no rule matches)</value>
+  </data>
+  <data name="Admin_DefaultInstHint" xml:space="preserve">
+    <value>If no rule matches in this category, the issue goes to this institution, which forwards it if needed. Leave empty to send it to the “Unassigned” queue.</value>
+  </data>
+  <data name="Admin_DefaultInstShort" xml:space="preserve">
+    <value>Fallback institution</value>
+  </data>
+  <data name="Admin_DeleteConfirm" xml:space="preserve">
+    <value>Issue {id} and all related records will be deleted.</value>
+  </data>
+  <data name="Admin_DeleteIssue" xml:space="preserve">
+    <value>Delete permanently</value>
+  </data>
+  <data name="Admin_DeleteRuleQ" xml:space="preserve">
+    <value>This routing rule will be deleted. New issues will no longer be routed by it.</value>
+  </data>
+  <data name="Admin_DeleteText" xml:space="preserve">
+    <value>Photos, history, messages, comments and notifications are deleted too. This can't be undone.</value>
+  </data>
+  <data name="Admin_DeleteTitle" xml:space="preserve">
+    <value>Delete issue</value>
+  </data>
+  <data name="Admin_Deleted" xml:space="preserve">
+    <value>Issue deleted.</value>
+  </data>
+  <data name="Admin_EditCategory" xml:space="preserve">
+    <value>Edit category</value>
+  </data>
+  <data name="Admin_EditInstitution" xml:space="preserve">
+    <value>Edit institution</value>
+  </data>
+  <data name="Admin_EditUser" xml:space="preserve">
+    <value>Edit user</value>
+  </data>
+  <data name="Admin_Icon" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="Admin_InstInfo" xml:space="preserve">
+    <value>Institution details</value>
+  </data>
+  <data name="Admin_InstName" xml:space="preserve">
+    <value>Institution name</value>
+  </data>
+  <data name="Admin_InstNameTaken" xml:space="preserve">
+    <value>An institution with this name already exists.</value>
+  </data>
+  <data name="Admin_InstUsers" xml:space="preserve">
+    <value>{n} institution users</value>
+  </data>
+  <data name="Admin_Institution" xml:space="preserve">
+    <value>Institution</value>
+  </data>
+  <data name="Admin_Logo" xml:space="preserve">
+    <value>Institution logo</value>
+  </data>
+  <data name="Admin_LogoHint" xml:space="preserve">
+    <value>A simple square logo works best. JPG, PNG or WEBP, up to 5 MB. Initials are shown when there is no logo.</value>
+  </data>
+  <data name="Admin_LogoUpload" xml:space="preserve">
+    <value>Upload logo</value>
+  </data>
+  <data name="Admin_MessagesInfo" xml:space="preserve">
+    <value>There are {n} private messages between the citizen and the institution.</value>
+  </data>
+  <data name="Admin_MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Admin_MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Admin_NameEn" xml:space="preserve">
+    <value>Name (EN)</value>
+  </data>
+  <data name="Admin_NameTr" xml:space="preserve">
+    <value>Name (TR)</value>
+  </data>
+  <data name="Admin_NewCategory" xml:space="preserve">
+    <value>New category</value>
+  </data>
+  <data name="Admin_NewInstitution" xml:space="preserve">
+    <value>New institution</value>
+  </data>
+  <data name="Admin_NewUser" xml:space="preserve">
+    <value>New institution user</value>
+  </data>
+  <data name="Admin_NoCitizenMatch" xml:space="preserve">
+    <value>No citizens match your search.</value>
+  </data>
+  <data name="Admin_NoDefault" xml:space="preserve">
+    <value>None (admin queue)</value>
+  </data>
+  <data name="Admin_NoMessages" xml:space="preserve">
+    <value>No messages</value>
+  </data>
+  <data name="Admin_NoMessagesText" xml:space="preserve">
+    <value>Messages from the contact form are listed here.</value>
+  </data>
+  <data name="Admin_NoRuleTip" xml:space="preserve">
+    <value>Add a rule so similar issues are routed automatically.</value>
+  </data>
+  <data name="Admin_NoRules" xml:space="preserve">
+    <value>No rules</value>
+  </data>
+  <data name="Admin_NoRulesText" xml:space="preserve">
+    <value>No areas of responsibility defined for this institution yet.</value>
+  </data>
+  <data name="Admin_NoUsers" xml:space="preserve">
+    <value>This institution has no users.</value>
+  </data>
+  <data name="Admin_OpenIssues" xml:space="preserve">
+    <value>Open requests</value>
+  </data>
+  <data name="Admin_Order" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="Admin_PasswordReset" xml:space="preserve">
+    <value>Password reset.</value>
+  </data>
+  <data name="Admin_PickCategories" xml:space="preserve">
+    <value>Categories (one or more)</value>
+  </data>
+  <data name="Admin_Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Admin_QueueCta" xml:space="preserve">
+    <value>Open queue</value>
+  </data>
+  <data name="Admin_QueueText" xml:space="preserve">
+    <value>Issues without a matching routing rule are in the “Unassigned” queue.</value>
+  </data>
+  <data name="Admin_QueueTitle" xml:space="preserve">
+    <value>{n} issues are waiting for an institution</value>
+  </data>
+  <data name="Admin_Read" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="Admin_ReassignHint" xml:space="preserve">
+    <value>You can assign this issue to another institution. It's logged in the history and both the citizen and institution are notified.</value>
+  </data>
+  <data name="Admin_Region" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="Admin_ResetPassword" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Admin_ResetPasswordText" xml:space="preserve">
+    <value>Set a new password for {name}. Their open sessions will be ended.</value>
+  </data>
+  <data name="Admin_RoadClassHint" xml:space="preserve">
+    <value>If a road type is chosen, the rule applies only to issues on that kind of road and takes precedence over the general rule for the same area. The road type is detected from the report's location.</value>
+  </data>
+  <data name="Admin_RoadGeneralOnly" xml:space="preserve">
+    <value>General rules only</value>
+  </data>
+  <data name="Admin_RuleConflict" xml:space="preserve">
+    <value>A rule already exists in this region for these categories:</value>
+  </data>
+  <data name="Admin_RuleCount" xml:space="preserve">
+    <value>{n} rules</value>
+  </data>
+  <data name="Admin_RuleDeleted" xml:space="preserve">
+    <value>Rule deleted.</value>
+  </data>
+  <data name="Admin_RuleFormInvalid" xml:space="preserve">
+    <value>Choose an institution and at least one category.</value>
+  </data>
+  <data name="Admin_Rules" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="Admin_RulesCreated" xml:space="preserve">
+    <value>{n} rules created.</value>
+  </data>
+  <data name="Admin_RulesInfo" xml:space="preserve">
+    <value>Routing uses the most specific rule: first a rule matching the road type (district, then city), then the district-level rule, then the city-wide rule. If nothing matches, the category's fallback institution takes it; without one, the issue goes to the “Unassigned” queue.</value>
+  </data>
+  <data name="Admin_SameStatus" xml:space="preserve">
+    <value>The issue already has this status.</value>
+  </data>
+  <data name="Admin_SearchCitizens" xml:space="preserve">
+    <value>Search by name or email</value>
+  </data>
+  <data name="Admin_Sender" xml:space="preserve">
+    <value>Sender</value>
+  </data>
+  <data name="Admin_SolvedCount" xml:space="preserve">
+    <value>{n} solved</value>
+  </data>
+  <data name="Admin_TabAssign" xml:space="preserve">
+    <value>Assign</value>
+  </data>
+  <data name="Admin_TabOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Admin_TempPassword" xml:space="preserve">
+    <value>Temporary password</value>
+  </data>
+  <data name="Admin_TempPasswordHint" xml:space="preserve">
+    <value>There's no email infrastructure, so you share the temporary password with the user.</value>
+  </data>
+  <data name="Admin_Tone" xml:space="preserve">
+    <value>Colour tone</value>
+  </data>
+  <data name="Admin_TotalCitizens" xml:space="preserve">
+    <value>Citizens</value>
+  </data>
+  <data name="Admin_TotalInstitutions" xml:space="preserve">
+    <value>Active institutions</value>
+  </data>
+  <data name="Admin_TotalIssues" xml:space="preserve">
+    <value>Total issues</value>
+  </data>
+  <data name="Admin_Unread" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Admin_UsedIn" xml:space="preserve">
+    <value>Issues</value>
+  </data>
+  <data name="Admin_UserDeactivated" xml:space="preserve">
+    <value>User deactivated; their open sessions were ended.</value>
+  </data>
+  <data name="Admin_Users" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="Admin_UsersInfo" xml:space="preserve">
+    <value>Only administrators create institution users. Each user belongs to exactly one institution.</value>
+  </data>
+  <data name="Admin_VisibilityChanged" xml:space="preserve">
+    <value>Visibility updated.</value>
+  </data>
+  <data name="Admin_WaitingAssign" xml:space="preserve">
+    <value>awaiting assignment</value>
+  </data>
+  <data name="Admin_WholeCity" xml:space="preserve">
+    <value>Whole city</value>
+  </data>
+  <data name="Auth_CitizenOnly" xml:space="preserve">
+    <value>Citizen sign-up</value>
+  </data>
+  <data name="Auth_CreateAccount" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="Auth_Forgot" xml:space="preserve">
+    <value>Forgot password?</value>
+  </data>
+  <data name="Auth_HaveAccount" xml:space="preserve">
+    <value>Already have an account?</value>
+  </data>
+  <data name="Auth_Inactive" xml:space="preserve">
+    <value>Your account is inactive. Please contact an administrator.</value>
+  </data>
+  <data name="Auth_Invalid" xml:space="preserve">
+    <value>Incorrect email or password.</value>
+  </data>
+  <data name="Auth_Kvkk" xml:space="preserve">
+    <value>I have read and accept the processing of my personal data under the &lt;a href='/Home/Faq'&gt;privacy notice&lt;/a&gt;. &lt;span class='text-muted'&gt;(placeholder text)&lt;/span&gt;</value>
+  </data>
+  <data name="Auth_LockedOut" xml:space="preserve">
+    <value>Too many failed attempts. Your account is locked for 5 minutes.</value>
+  </data>
+  <data name="Auth_LoggedOut" xml:space="preserve">
+    <value>You have been logged out.</value>
+  </data>
+  <data name="Auth_LoginLead" xml:space="preserve">
+    <value>Log in to keep tracking your reports.</value>
+  </data>
+  <data name="Auth_LoginRequired" xml:space="preserve">
+    <value>Please log in to continue.</value>
+  </data>
+  <data name="Auth_LoginTitle" xml:space="preserve">
+    <value>Welcome back</value>
+  </data>
+  <data name="Auth_NoAccount" xml:space="preserve">
+    <value>No account yet?</value>
+  </data>
+  <data name="Auth_RegisterLead" xml:space="preserve">
+    <value>Sign up in a minute and report your first issue right away.</value>
+  </data>
+  <data name="Auth_RegisterTitle" xml:space="preserve">
+    <value>Create your account</value>
+  </data>
+  <data name="Auth_Registered" xml:space="preserve">
+    <value>Account created! You can report your first issue now.</value>
+  </data>
+  <data name="Auth_Remember" xml:space="preserve">
+    <value>Remember me</value>
+  </data>
+  <data name="Auth_ShowPassword" xml:space="preserve">
+    <value>Show password</value>
+  </data>
+  <data name="Auth_SideText" xml:space="preserve">
+    <value>Snap it, pin it, send it. UrbanIssue takes care of the rest.</value>
+  </data>
+  <data name="Auth_Welcome" xml:space="preserve">
+    <value>Welcome, {name}!</value>
+  </data>
+  <data name="Chat_Empty" xml:space="preserve">
+    <value>No messages yet.</value>
+  </data>
+  <data name="Chat_NoInstitution" xml:space="preserve">
+    <value>You can send messages once the report is assigned to an institution.</value>
+  </data>
+  <data name="Chat_Placeholder" xml:space="preserve">
+    <value>Message the institution…</value>
+  </data>
+  <data name="Chat_PlaceholderInst" xml:space="preserve">
+    <value>Message the citizen…</value>
+  </data>
+  <data name="Chat_PrivateNote" xml:space="preserve">
+    <value>Only you and the institution can see this</value>
+  </data>
+  <data name="Chat_Sent" xml:space="preserve">
+    <value>Message sent.</value>
+  </data>
+  <data name="Chat_You" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="ComingSoon_Text" xml:space="preserve">
+    <value>We are working on this page. It will be here very soon.</value>
+  </data>
+  <data name="ComingSoon_Title" xml:space="preserve">
+    <value>Coming soon</value>
+  </data>
+  <data name="Common_Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Common_Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Common_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Common_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Common_AreYouSure" xml:space="preserve">
+    <value>Are you sure?</value>
+  </data>
+  <data name="Common_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_ClearFilters" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common_Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Common_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Common_Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Common_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Common_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Common_Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Common_PageInfo" xml:space="preserve">
+    <value>Showing {from}–{to} of {total}</value>
+  </data>
+  <data name="Common_Passive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="Common_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common_Saved" xml:space="preserve">
+    <value>Changes saved.</value>
+  </data>
+  <data name="Common_Select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="Common_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Common_Unassigned" xml:space="preserve">
+    <value>Unassigned</value>
+  </data>
+  <data name="Contact_EmailText" xml:space="preserve">
+    <value>For any questions or suggestions, you can reach us at our email address.</value>
+  </data>
+  <data name="Contact_EmailTitle" xml:space="preserve">
+    <value>Email us</value>
+  </data>
+  <data name="Contact_Eyebrow" xml:space="preserve">
+    <value>Get in touch</value>
+  </data>
+  <data name="Contact_FaqText" xml:space="preserve">
+    <value>Your answer might already be there.</value>
+  </data>
+  <data name="Contact_FaqTitle" xml:space="preserve">
+    <value>Check the FAQ first</value>
+  </data>
+  <data name="Contact_InstText" xml:space="preserve">
+    <value>Write “Institution application” as the subject to join the platform.</value>
+  </data>
+  <data name="Contact_InstTitle" xml:space="preserve">
+    <value>Are you an institution?</value>
+  </data>
+  <data name="Contact_Lead" xml:space="preserve">
+    <value>Send us feedback, suggestions or questions. Your message goes to the admin panel.</value>
+  </data>
+  <data name="Contact_PilotText" xml:space="preserve">
+    <value>We currently serve Manisa and its districts only.</value>
+  </data>
+  <data name="Contact_PilotTitle" xml:space="preserve">
+    <value>Pilot region</value>
+  </data>
+  <data name="Contact_SendAnother" xml:space="preserve">
+    <value>Write another message</value>
+  </data>
+  <data name="Contact_SentText" xml:space="preserve">
+    <value>Thank you. Our team will get back to you soon.</value>
+  </data>
+  <data name="Contact_SentTitle" xml:space="preserve">
+    <value>Message received</value>
+  </data>
+  <data name="Contact_Title" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="Created_Another" xml:space="preserve">
+    <value>Report another issue</value>
+  </data>
+  <data name="Created_Lead" xml:space="preserve">
+    <value>Your report has been recorded and is being processed.</value>
+  </data>
+  <data name="Created_NotifyHint" xml:space="preserve">
+    <value>You'll be notified whenever the status changes.</value>
+  </data>
+  <data name="Created_SentTo" xml:space="preserve">
+    <value>Sent to</value>
+  </data>
+  <data name="Created_Title" xml:space="preserve">
+    <value>Sent!</value>
+  </data>
+  <data name="Created_Track" xml:space="preserve">
+    <value>Track this report</value>
+  </data>
+  <data name="Created_TrackNo" xml:space="preserve">
+    <value>Tracking number</value>
+  </data>
+  <data name="Detail_AffectsMe" xml:space="preserve">
+    <value>This affects me too</value>
+  </data>
+  <data name="Detail_After" xml:space="preserve">
+    <value>After</value>
+  </data>
+  <data name="Detail_AfterWaiting" xml:space="preserve">
+    <value>Waiting for the solution photo</value>
+  </data>
+  <data name="Detail_Before" xml:space="preserve">
+    <value>Before</value>
+  </data>
+  <data name="Detail_CannotSupportOwn" xml:space="preserve">
+    <value>You can't support your own report.</value>
+  </data>
+  <data name="Detail_CitizensOnly" xml:space="preserve">
+    <value>Support and comments are available to citizen accounts only.</value>
+  </data>
+  <data name="Detail_CommentAdded" xml:space="preserve">
+    <value>Comment added.</value>
+  </data>
+  <data name="Detail_CommentDeleted" xml:space="preserve">
+    <value>Comment deleted.</value>
+  </data>
+  <data name="Detail_Comments" xml:space="preserve">
+    <value>Comments</value>
+  </data>
+  <data name="Detail_DeleteCommentQ" xml:space="preserve">
+    <value>This comment will be permanently deleted.</value>
+  </data>
+  <data name="Detail_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Detail_LoginToComment" xml:space="preserve">
+    <value>Log in to comment and support.</value>
+  </data>
+  <data name="Detail_Messages" xml:space="preserve">
+    <value>Messages with the institution</value>
+  </data>
+  <data name="Detail_NoComments" xml:space="preserve">
+    <value>No comments yet. Be the first.</value>
+  </data>
+  <data name="Detail_OpenMine" xml:space="preserve">
+    <value>Go to my report</value>
+  </data>
+  <data name="Detail_OpenPhoto" xml:space="preserve">
+    <value>Open photo full screen</value>
+  </data>
+  <data name="Detail_Owner" xml:space="preserve">
+    <value>Reporter</value>
+  </data>
+  <data name="Detail_ReportedBy" xml:space="preserve">
+    <value>Reported by</value>
+  </data>
+  <data name="Detail_Share" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="Detail_ShareSolution" xml:space="preserve">
+    <value>Share the fix</value>
+  </data>
+  <data name="Detail_SolvedPublic" xml:space="preserve">
+    <value>{inst} solved this issue. Take a look at the before/after photos.</value>
+  </data>
+  <data name="Detail_SolvedTitle" xml:space="preserve">
+    <value>Issue solved!</value>
+  </data>
+  <data name="Detail_Support" xml:space="preserve">
+    <value>Upvote</value>
+  </data>
+  <data name="Detail_SupportCount" xml:space="preserve">
+    <value>upvotes</value>
+  </data>
+  <data name="Detail_Supported" xml:space="preserve">
+    <value>Support added.</value>
+  </data>
+  <data name="Detail_Supported_Btn" xml:space="preserve">
+    <value>Upvoted</value>
+  </data>
+  <data name="Detail_Timeline" xml:space="preserve">
+    <value>Timeline</value>
+  </data>
+  <data name="Detail_Unsupported" xml:space="preserve">
+    <value>Support removed.</value>
+  </data>
+  <data name="Detail_ViewPublic" xml:space="preserve">
+    <value>View in Explore</value>
+  </data>
+  <data name="Detail_WriteComment" xml:space="preserve">
+    <value>Write a comment…</value>
+  </data>
+  <data name="Detail_WriteMessage" xml:space="preserve">
+    <value>Write a message</value>
+  </data>
+  <data name="DevLogin_Title" xml:space="preserve">
+    <value>Quick sign in with sample accounts (development only)</value>
+  </data>
+  <data name="Error_403_Text" xml:space="preserve">
+    <value>You don't have permission to view this page. Try logging in with a different account.</value>
+  </data>
+  <data name="Error_403_Title" xml:space="preserve">
+    <value>Access denied</value>
+  </data>
+  <data name="Error_404_Text" xml:space="preserve">
+    <value>The page or record you're looking for doesn't exist or you don't have permission to view it.</value>
+  </data>
+  <data name="Error_404_Title" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="Error_500_Text" xml:space="preserve">
+    <value>An unexpected error occurred. Please try again in a moment.</value>
+  </data>
+  <data name="Error_500_Title" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="Error_BackHome" xml:space="preserve">
+    <value>Back to home</value>
+  </data>
+  <data name="Explore_AllCategories" xml:space="preserve">
+    <value>All categories</value>
+  </data>
+  <data name="Explore_AllDistricts" xml:space="preserve">
+    <value>All districts</value>
+  </data>
+  <data name="Explore_Count" xml:space="preserve">
+    <value>{n} results</value>
+  </data>
+  <data name="Explore_EmptyText" xml:space="preserve">
+    <value>Try changing the filters.</value>
+  </data>
+  <data name="Explore_EmptyTitle" xml:space="preserve">
+    <value>No results</value>
+  </data>
+  <data name="Explore_Eyebrow" xml:space="preserve">
+    <value>Public reports</value>
+  </data>
+  <data name="Explore_Feed" xml:space="preserve">
+    <value>Feed</value>
+  </data>
+  <data name="Explore_Lead" xml:space="preserve">
+    <value>See what's been reported in your city and support the ones that affect you.</value>
+  </data>
+  <data name="Explore_LoadMore" xml:space="preserve">
+    <value>Load more</value>
+  </data>
+  <data name="Explore_LoginToSupport" xml:space="preserve">
+    <value>Log in to support</value>
+  </data>
+  <data name="Explore_Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Explore_Sort" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="Explore_SortNew" xml:space="preserve">
+    <value>Newest</value>
+  </data>
+  <data name="Explore_SortTop" xml:space="preserve">
+    <value>Most supported</value>
+  </data>
+  <data name="Explore_Status_all" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Explore_Status_open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Explore_Status_solved" xml:space="preserve">
+    <value>Solved</value>
+  </data>
+  <data name="Explore_Title" xml:space="preserve">
+    <value>Explore</value>
+  </data>
+  <data name="Faq_A1" xml:space="preserve">
+    <value>No. Just pick a category; the system derives the city/district from the location and finds the responsible institution using routing rules. If no rule matches, the report goes to the admin queue and an administrator assigns it.</value>
+  </data>
+  <data name="Faq_A2" xml:space="preserve">
+    <value>UrbanIssue currently runs as a pilot in Manisa and its 17 districts only. Reports outside the pilot region are not accepted.</value>
+  </data>
+  <data name="Faq_A3" xml:space="preserve">
+    <value>At least 1 and at most 4 photos per report, up to 5 MB each. JPG, PNG and WEBP are supported.</value>
+  </data>
+  <data name="Faq_A4" xml:space="preserve">
+    <value>You choose when reporting. Public reports appear in Explore with your name shown as “First L.”; contact details are never shared. Private reports are visible only to you, the assigned institution and admins. Messages are always private.</value>
+  </data>
+  <data name="Faq_A5" xml:space="preserve">
+    <value>No, sent reports can't be edited or withdrawn. You can send extra information to the institution via messages on the report page.</value>
+  </data>
+  <data name="Faq_A6" xml:space="preserve">
+    <value>New: sent to the institution. Under review: the institution opened it and is reviewing it. In progress: work has started. Solved: fixed (you can rate it). Rejected: declined with a reason. You get a notification on every change.</value>
+  </data>
+  <data name="Faq_A7" xml:space="preserve">
+    <value>The first version has no email infrastructure, so passwords are reset by an administrator. Reach us via the contact form.</value>
+  </data>
+  <data name="Faq_A8" xml:space="preserve">
+    <value>Only administrators create institution accounts and define their areas of responsibility (category + city/district). Self sign-up is for citizens only.</value>
+  </data>
+  <data name="Faq_Eyebrow" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Faq_Lead" xml:space="preserve">
+    <value>What people ask most about UrbanIssue.</value>
+  </data>
+  <data name="Faq_More" xml:space="preserve">
+    <value>Didn't find your answer?</value>
+  </data>
+  <data name="Faq_MoreText" xml:space="preserve">
+    <value>Write to us via the contact form and we'll get back to you.</value>
+  </data>
+  <data name="Faq_Q1" xml:space="preserve">
+    <value>Do I need to know which institution is responsible?</value>
+  </data>
+  <data name="Faq_Q2" xml:space="preserve">
+    <value>Which areas are covered?</value>
+  </data>
+  <data name="Faq_Q3" xml:space="preserve">
+    <value>How many photos can I add?</value>
+  </data>
+  <data name="Faq_Q4" xml:space="preserve">
+    <value>Can everyone see my report?</value>
+  </data>
+  <data name="Faq_Q5" xml:space="preserve">
+    <value>Can I edit a report after sending it?</value>
+  </data>
+  <data name="Faq_Q6" xml:space="preserve">
+    <value>What do the statuses mean?</value>
+  </data>
+  <data name="Faq_Q7" xml:space="preserve">
+    <value>I forgot my password. What should I do?</value>
+  </data>
+  <data name="Faq_Q8" xml:space="preserve">
+    <value>How do institutions join?</value>
+  </data>
+  <data name="Faq_Title" xml:space="preserve">
+    <value>Frequently asked questions</value>
+  </data>
+  <data name="Feedback_Ask" xml:space="preserve">
+    <value>Happy with the fix? Rate the institution.</value>
+  </data>
+  <data name="Feedback_Comment" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="Feedback_CommentPh" xml:space="preserve">
+    <value>Add a short note (optional)</value>
+  </data>
+  <data name="Feedback_Rating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Feedback_RatingRequired" xml:space="preserve">
+    <value>Please choose a rating from 1 to 5.</value>
+  </data>
+  <data name="Feedback_Saved" xml:space="preserve">
+    <value>Thanks for your feedback!</value>
+  </data>
+  <data name="Feedback_Submit" xml:space="preserve">
+    <value>Submit</value>
+  </data>
+  <data name="Feedback_Thanks" xml:space="preserve">
+    <value>Feedback received. Thank you!</value>
+  </data>
+  <data name="Field_Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Field_Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Field_City" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="Field_CurrentPassword" xml:space="preserve">
+    <value>Current password</value>
+  </data>
+  <data name="Field_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Field_District" xml:space="preserve">
+    <value>District</value>
+  </data>
+  <data name="Field_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Field_FullName" xml:space="preserve">
+    <value>Full name</value>
+  </data>
+  <data name="Field_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Field_Location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Field_Message" xml:space="preserve">
+    <value>Your message</value>
+  </data>
+  <data name="Field_NewPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="Field_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Field_PasswordConfirm" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="Field_Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Field_RoadClass" xml:space="preserve">
+    <value>Road type</value>
+  </data>
+  <data name="Field_Subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="Footer_Pilot" xml:space="preserve">
+    <value>Pilot region: Manisa</value>
+  </data>
+  <data name="Footer_Slogan" xml:space="preserve">
+    <value>Urban issues, all in one place.</value>
+  </data>
+  <data name="History_AdminAssigned" xml:space="preserve">
+    <value>Assigned by administrator</value>
+  </data>
+  <data name="History_Created" xml:space="preserve">
+    <value>Issue reported</value>
+  </data>
+  <data name="History_Reopened" xml:space="preserve">
+    <value>Reopened</value>
+  </data>
+  <data name="History_RoutedTo" xml:space="preserve">
+    <value>Sent to {inst}</value>
+  </data>
+  <data name="History_StatusTo" xml:space="preserve">
+    <value>Status: {status}</value>
+  </data>
+  <data name="History_Transferred" xml:space="preserve">
+    <value>Transferred to another institution</value>
+  </data>
+  <data name="History_UnderReviewAuto" xml:space="preserve">
+    <value>Institution started reviewing the request</value>
+  </data>
+  <data name="History_Unrouted" xml:space="preserve">
+    <value>No rule found — in admin queue</value>
+  </data>
+  <data name="History_ViaDefault" xml:space="preserve">
+    <value>as fallback institution</value>
+  </data>
+  <data name="Home_ChipRating" xml:space="preserve">
+    <value>Rate the fix with 5 stars</value>
+  </data>
+  <data name="Home_ChipRouted" xml:space="preserve">
+    <value>Routed automatically</value>
+  </data>
+  <data name="Home_ChipStatus" xml:space="preserve">
+    <value>Status updated</value>
+  </data>
+  <data name="Home_CtaExplore" xml:space="preserve">
+    <value>Explore</value>
+  </data>
+  <data name="Home_CtaReport" xml:space="preserve">
+    <value>Report an issue</value>
+  </data>
+  <data name="Home_Eyebrow" xml:space="preserve">
+    <value>Now serving Manisa</value>
+  </data>
+  <data name="Home_FeatCommunity" xml:space="preserve">
+    <value>Community support</value>
+  </data>
+  <data name="Home_FeatCommunityText" xml:space="preserve">
+    <value>See public reports in Explore and support the ones that affect you too.</value>
+  </data>
+  <data name="Home_FeatMessage" xml:space="preserve">
+    <value>Direct messaging</value>
+  </data>
+  <data name="Home_FeatMessageText" xml:space="preserve">
+    <value>Private, per-report messaging for extra details or photos.</value>
+  </data>
+  <data name="Home_FeatRouting" xml:space="preserve">
+    <value>Automatic routing</value>
+  </data>
+  <data name="Home_FeatRoutingText" xml:space="preserve">
+    <value>Category + city/district rules assign each report to the right municipality or utility.</value>
+  </data>
+  <data name="Home_FeatTrack" xml:space="preserve">
+    <value>Transparent tracking</value>
+  </data>
+  <data name="Home_FeatTrackText" xml:space="preserve">
+    <value>New → Under review → In progress → Solved. Every step on a timeline, with notes from the institution.</value>
+  </data>
+  <data name="Home_Hero" xml:space="preserve">
+    <value>Urban issues, all in {hl} place.</value>
+  </data>
+  <data name="Home_HeroHighlight" xml:space="preserve">
+    <value>one</value>
+  </data>
+  <data name="Home_HowEyebrow" xml:space="preserve">
+    <value>How it works</value>
+  </data>
+  <data name="Home_HowTitle" xml:space="preserve">
+    <value>Three steps to a fix</value>
+  </data>
+  <data name="Home_InstEyebrow" xml:space="preserve">
+    <value>For institutions</value>
+  </data>
+  <data name="Home_InstLogin" xml:space="preserve">
+    <value>Institution login</value>
+  </data>
+  <data name="Home_InstText" xml:space="preserve">
+    <value>List requests, see them on a map, update status, transfer misrouted ones and message citizens. Institution accounts are created by administrators.</value>
+  </data>
+  <data name="Home_InstTitle" xml:space="preserve">
+    <value>Manage incoming requests from one panel</value>
+  </data>
+  <data name="Home_Lead" xml:space="preserve">
+    <value>Snap the pothole, the broken street light or the overflowing bin, pin it on the map and send. You don't need to know who's responsible — UrbanIssue routes it to the right institution and you follow every step.</value>
+  </data>
+  <data name="Home_PilotTag" xml:space="preserve">
+    <value>Pilot</value>
+  </data>
+  <data name="Home_RecentEyebrow" xml:space="preserve">
+    <value>From Explore</value>
+  </data>
+  <data name="Home_RecentTitle" xml:space="preserve">
+    <value>Recently solved</value>
+  </data>
+  <data name="Home_SeeAll" xml:space="preserve">
+    <value>See all</value>
+  </data>
+  <data name="Home_StatInstitutions" xml:space="preserve">
+    <value>institutions</value>
+  </data>
+  <data name="Home_StatReports" xml:space="preserve">
+    <value>reports</value>
+  </data>
+  <data name="Home_StatSolved" xml:space="preserve">
+    <value>solved</value>
+  </data>
+  <data name="Home_StepSend" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Home_StepSendText" xml:space="preserve">
+    <value>Pick a category; the system finds the responsible institution by location and category.</value>
+  </data>
+  <data name="Home_StepSnap" xml:space="preserve">
+    <value>Snap</value>
+  </data>
+  <data name="Home_StepSnapText" xml:space="preserve">
+    <value>Take a photo, pin the location on the map and add a short description.</value>
+  </data>
+  <data name="Home_StepSolve" xml:space="preserve">
+    <value>Solve</value>
+  </data>
+  <data name="Home_StepSolveText" xml:space="preserve">
+    <value>Track the status, message the institution, then see before/after photos and rate the fix.</value>
+  </data>
+  <data name="Home_Title" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Home_WhyEyebrow" xml:space="preserve">
+    <value>Why UrbanIssue?</value>
+  </data>
+  <data name="Home_WhyText" xml:space="preserve">
+    <value>Instead of phone numbers, scattered websites and lost petitions — reporting, routing, communication and tracking on a single platform.</value>
+  </data>
+  <data name="Home_WhyTitle" xml:space="preserve">
+    <value>One channel between citizens and institutions</value>
+  </data>
+  <data name="Identity_Default" xml:space="preserve">
+    <value>An error occurred. Please try again.</value>
+  </data>
+  <data name="Identity_PasswordMismatch" xml:space="preserve">
+    <value>The current password is incorrect.</value>
+  </data>
+  <data name="Identity_PasswordRequiresDigit" xml:space="preserve">
+    <value>The password must contain at least one digit.</value>
+  </data>
+  <data name="Identity_PasswordRequiresLetter" xml:space="preserve">
+    <value>The password must contain at least one letter.</value>
+  </data>
+  <data name="Identity_PasswordTooShort" xml:space="preserve">
+    <value>The password must be at least {0} characters long.</value>
+  </data>
+  <data name="Identity_PasswordTooWeak" xml:space="preserve">
+    <value>The password is not strong enough.</value>
+  </data>
+  <data name="Manage_AddAfter" xml:space="preserve">
+    <value>Add photo</value>
+  </data>
+  <data name="Manage_AfterPhoto" xml:space="preserve">
+    <value>Solution (after) photo</value>
+  </data>
+  <data name="Manage_AutoUnderReview" xml:space="preserve">
+    <value>Request opened for the first time and marked as “Under review”.</value>
+  </data>
+  <data name="Manage_Note" xml:space="preserve">
+    <value>Note to citizen</value>
+  </data>
+  <data name="Manage_NoteOptional" xml:space="preserve">
+    <value>optional</value>
+  </data>
+  <data name="Manage_NotePh" xml:space="preserve">
+    <value>e.g. Our team will be on site tomorrow morning.</value>
+  </data>
+  <data name="Manage_NoteRequired" xml:space="preserve">
+    <value>required</value>
+  </data>
+  <data name="Manage_NoteRequiredMsg" xml:space="preserve">
+    <value>A note is required for this action.</value>
+  </data>
+  <data name="Manage_NotifyHint" xml:space="preserve">
+    <value>The update is added to the citizen's timeline and a notification is sent.</value>
+  </data>
+  <data name="Manage_PickStatus" xml:space="preserve">
+    <value>Choose the new status:</value>
+  </data>
+  <data name="Manage_Reopen" xml:space="preserve">
+    <value>Reopen</value>
+  </data>
+  <data name="Manage_ReopenHint" xml:space="preserve">
+    <value>This request is closed. You can reopen it if needed.</value>
+  </data>
+  <data name="Manage_TabMessage" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Manage_TabStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Manage_TabTransfer" xml:space="preserve">
+    <value>Transfer</value>
+  </data>
+  <data name="Manage_TargetInst" xml:space="preserve">
+    <value>Target institution</value>
+  </data>
+  <data name="Manage_Title" xml:space="preserve">
+    <value>Manage</value>
+  </data>
+  <data name="Manage_Transfer" xml:space="preserve">
+    <value>Transfer</value>
+  </data>
+  <data name="Manage_TransferConfirm" xml:space="preserve">
+    <value>The request will be transferred to “{inst}” and removed from your list.</value>
+  </data>
+  <data name="Manage_TransferHint" xml:space="preserve">
+    <value>If the request reached the wrong institution, transfer it. You'll no longer have access afterwards.</value>
+  </data>
+  <data name="Manage_TransferNotePh" xml:space="preserve">
+    <value>Reason for transfer (visible to the citizen)</value>
+  </data>
+  <data name="Manage_Transferred" xml:space="preserve">
+    <value>Request transferred; it no longer appears in your list.</value>
+  </data>
+  <data name="Manage_Update" xml:space="preserve">
+    <value>Update status</value>
+  </data>
+  <data name="Manage_Updated" xml:space="preserve">
+    <value>Status updated: {status}</value>
+  </data>
+  <data name="Map_StylizedNote" xml:space="preserve">
+    <value>Stylised demo map · OpenStreetMap in the real app</value>
+  </data>
+  <data name="Meta_Description" xml:space="preserve">
+    <value>UrbanIssue: report urban problems with a photo and a location, get them sent to the responsible institution and follow everything in one place.</value>
+  </data>
+  <data name="My_EmptyFilterText" xml:space="preserve">
+    <value>Choose a different status filter.</value>
+  </data>
+  <data name="My_EmptyFilterTitle" xml:space="preserve">
+    <value>No reports with this status</value>
+  </data>
+  <data name="My_EmptyText" xml:space="preserve">
+    <value>Report the first issue you see in your city and track it here.</value>
+  </data>
+  <data name="My_EmptyTitle" xml:space="preserve">
+    <value>You haven't reported anything yet</value>
+  </data>
+  <data name="My_Eyebrow" xml:space="preserve">
+    <value>Hi {name}</value>
+  </data>
+  <data name="My_Lead" xml:space="preserve">
+    <value>You have {total} reports, {open} still open.</value>
+  </data>
+  <data name="My_New" xml:space="preserve">
+    <value>New report</value>
+  </data>
+  <data name="Nav_Account" xml:space="preserve">
+    <value>Account menu</value>
+  </data>
+  <data name="Nav_ChangePassword" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="Nav_Contact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="Nav_Explore" xml:space="preserve">
+    <value>Explore</value>
+  </data>
+  <data name="Nav_Faq" xml:space="preserve">
+    <value>FAQ</value>
+  </data>
+  <data name="Nav_Login" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="Nav_Logout" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="Nav_Main" xml:space="preserve">
+    <value>Main navigation</value>
+  </data>
+  <data name="Nav_Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Nav_Mobile" xml:space="preserve">
+    <value>Mobile navigation</value>
+  </data>
+  <data name="Nav_MyIssues" xml:space="preserve">
+    <value>My reports</value>
+  </data>
+  <data name="Nav_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Nav_Panel" xml:space="preserve">
+    <value>Go to panel</value>
+  </data>
+  <data name="Nav_Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Nav_Register" xml:space="preserve">
+    <value>Sign up</value>
+  </data>
+  <data name="Nav_Report" xml:space="preserve">
+    <value>Report an issue</value>
+  </data>
+  <data name="Nav_ReportShort" xml:space="preserve">
+    <value>Report</value>
+  </data>
+  <data name="Nav_SkipToContent" xml:space="preserve">
+    <value>Skip to content</value>
+  </data>
+  <data name="Notif_AllRead" xml:space="preserve">
+    <value>All notifications marked as read.</value>
+  </data>
+  <data name="Notif_Assigned" xml:space="preserve">
+    <value>A new request was assigned to your institution: {cat} {id}</value>
+  </data>
+  <data name="Notif_AssignedAdmin" xml:space="preserve">
+    <value>An issue was assigned to an institution: {cat} {id}</value>
+  </data>
+  <data name="Notif_EmptyText" xml:space="preserve">
+    <value>Updates about your reports will appear here.</value>
+  </data>
+  <data name="Notif_EmptyTitle" xml:space="preserve">
+    <value>No notifications</value>
+  </data>
+  <data name="Notif_Lead" xml:space="preserve">
+    <value>You have {n} unread notifications.</value>
+  </data>
+  <data name="Notif_MarkAll" xml:space="preserve">
+    <value>Mark all as read</value>
+  </data>
+  <data name="Notif_NewComment" xml:space="preserve">
+    <value>Someone commented on your report {id}.</value>
+  </data>
+  <data name="Notif_NewMessage" xml:space="preserve">
+    <value>New message on report {id}.</value>
+  </data>
+  <data name="Notif_NoAccess" xml:space="preserve">
+    <value>You no longer have access to this record.</value>
+  </data>
+  <data name="Notif_StatusChanged" xml:space="preserve">
+    <value>Your {cat} report {id} was updated: {status}</value>
+  </data>
+  <data name="Notif_TransferredCitizen" xml:space="preserve">
+    <value>Your report {id} was transferred to another institution.</value>
+  </data>
+  <data name="Notif_TransferredInst" xml:space="preserve">
+    <value>A request was transferred to your institution: {cat} {id}</value>
+  </data>
+  <data name="Notif_Unassigned" xml:space="preserve">
+    <value>New issue could not be routed: {cat} {id}</value>
+  </data>
+  <data name="Notif_Unread" xml:space="preserve">
+    <value>Unread</value>
+  </data>
+  <data name="Panel_Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Panel_AdminCtx" xml:space="preserve">
+    <value>Admin panel</value>
+  </data>
+  <data name="Panel_AllIssues" xml:space="preserve">
+    <value>Issues</value>
+  </data>
+  <data name="Panel_AllStatuses" xml:space="preserve">
+    <value>All statuses</value>
+  </data>
+  <data name="Panel_Categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="Panel_Citizen" xml:space="preserve">
+    <value>Citizen</value>
+  </data>
+  <data name="Panel_Citizens" xml:space="preserve">
+    <value>Citizens</value>
+  </data>
+  <data name="Panel_Col_Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Panel_Col_Institution" xml:space="preserve">
+    <value>Institution</value>
+  </data>
+  <data name="Panel_Col_Request" xml:space="preserve">
+    <value>Request</value>
+  </data>
+  <data name="Panel_Col_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Panel_Communication" xml:space="preserve">
+    <value>Communication</value>
+  </data>
+  <data name="Panel_ContactMessages" xml:space="preserve">
+    <value>Contact messages</value>
+  </data>
+  <data name="Panel_Coordinates" xml:space="preserve">
+    <value>Coordinates</value>
+  </data>
+  <data name="Panel_Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Panel_DateFrom" xml:space="preserve">
+    <value>From date</value>
+  </data>
+  <data name="Panel_DateTo" xml:space="preserve">
+    <value>To date</value>
+  </data>
+  <data name="Panel_EmptyText" xml:space="preserve">
+    <value>No requests match the selected filters.</value>
+  </data>
+  <data name="Panel_EmptyTitle" xml:space="preserve">
+    <value>No records</value>
+  </data>
+  <data name="Panel_General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Panel_GoRequests" xml:space="preserve">
+    <value>Go to requests</value>
+  </data>
+  <data name="Panel_Hello" xml:space="preserve">
+    <value>Hello {name}</value>
+  </data>
+  <data name="Panel_InstitutionUsers" xml:space="preserve">
+    <value>Institution users</value>
+  </data>
+  <data name="Panel_Institutions" xml:space="preserve">
+    <value>Institutions</value>
+  </data>
+  <data name="Panel_LastUpdate" xml:space="preserve">
+    <value>Last update</value>
+  </data>
+  <data name="Panel_List" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="Panel_Management" xml:space="preserve">
+    <value>Management</value>
+  </data>
+  <data name="Panel_Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Panel_MapTitle" xml:space="preserve">
+    <value>Request map</value>
+  </data>
+  <data name="Panel_Photos" xml:space="preserve">
+    <value>Photos</value>
+  </data>
+  <data name="Panel_PublicSite" xml:space="preserve">
+    <value>Public site</value>
+  </data>
+  <data name="Panel_PublicSiteText" xml:space="preserve">
+    <value>Take a look at the Explore feed citizens see.</value>
+  </data>
+  <data name="Panel_RecentRequests" xml:space="preserve">
+    <value>Latest requests</value>
+  </data>
+  <data name="Panel_Requests" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="Panel_Rules" xml:space="preserve">
+    <value>Routing rules</value>
+  </data>
+  <data name="Panel_StatusIs" xml:space="preserve">
+    <value>Status: {status}</value>
+  </data>
+  <data name="Pass_RuleDigit" xml:space="preserve">
+    <value>Contains a digit</value>
+  </data>
+  <data name="Pass_RuleLength" xml:space="preserve">
+    <value>At least 8 characters</value>
+  </data>
+  <data name="Pass_RuleLetter" xml:space="preserve">
+    <value>Contains a letter</value>
+  </data>
+  <data name="Password_Changed" xml:space="preserve">
+    <value>Your password has been changed.</value>
+  </data>
+  <data name="Photo_InvalidType" xml:space="preserve">
+    <value>only JPG, PNG or WEBP files are allowed.</value>
+  </data>
+  <data name="Photo_TooLarge" xml:space="preserve">
+    <value>file is larger than 5 MB.</value>
+  </data>
+  <data name="Profile_EmailFixed" xml:space="preserve">
+    <value>Email address can't be changed.</value>
+  </data>
+  <data name="Profile_Info" xml:space="preserve">
+    <value>My details</value>
+  </data>
+  <data name="Profile_MemberSince" xml:space="preserve">
+    <value>Member since {date}</value>
+  </data>
+  <data name="Profile_Reports" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="Profile_Saved" xml:space="preserve">
+    <value>Profile updated.</value>
+  </data>
+  <data name="Profile_Solved" xml:space="preserve">
+    <value>Solved</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="RoadClass_any" xml:space="preserve">
+    <value>Any road type</value>
+  </data>
+  <data name="RoadClass_local" xml:space="preserve">
+    <value>Local street</value>
+  </data>
+  <data name="RoadClass_main" xml:space="preserve">
+    <value>Main road / boulevard</value>
+  </data>
+  <data name="RoadClass_state" xml:space="preserve">
+    <value>State highway</value>
+  </data>
+  <data name="Role_Citizen" xml:space="preserve">
+    <value>Citizen</value>
+  </data>
+  <data name="Role_Guest" xml:space="preserve">
+    <value>Visitor</value>
+  </data>
+  <data name="Role_InstitutionUser" xml:space="preserve">
+    <value>Institution user</value>
+  </data>
+  <data name="Role_SuperAdmin" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="Share_Copied" xml:space="preserve">
+    <value>Link copied to clipboard.</value>
+  </data>
+  <data name="Share_Text" xml:space="preserve">
+    <value>Copy this report's Explore link and share it.</value>
+  </data>
+  <data name="Share_Title" xml:space="preserve">
+    <value>Share link</value>
+  </data>
+  <data name="Stats_AvgRating" xml:space="preserve">
+    <value>Average rating</value>
+  </data>
+  <data name="Stats_AvgSolve" xml:space="preserve">
+    <value>Average resolution time</value>
+  </data>
+  <data name="Stats_ByCategory" xml:space="preserve">
+    <value>By category</value>
+  </data>
+  <data name="Stats_ByCategoryHint" xml:space="preserve">
+    <value>Number of requests, high to low</value>
+  </data>
+  <data name="Stats_ByDistrict" xml:space="preserve">
+    <value>By city / district</value>
+  </data>
+  <data name="Stats_ByDistrictHint" xml:space="preserve">
+    <value>Number of issues, high to low</value>
+  </data>
+  <data name="Stats_ByInstitution" xml:space="preserve">
+    <value>By institution</value>
+  </data>
+  <data name="Stats_ByInstitutionHint" xml:space="preserve">
+    <value>Assigned issues (incl. unassigned)</value>
+  </data>
+  <data name="Stats_ByStatus" xml:space="preserve">
+    <value>By status</value>
+  </data>
+  <data name="Stats_ByStatusHint" xml:space="preserve">
+    <value>Current status of all requests</value>
+  </data>
+  <data name="Stats_Days" xml:space="preserve">
+    <value>days</value>
+  </data>
+  <data name="Stats_Last30" xml:space="preserve">
+    <value>Last 30 days</value>
+  </data>
+  <data name="Stats_NewRequests" xml:space="preserve">
+    <value>new requests</value>
+  </data>
+  <data name="Stats_RatingCount" xml:space="preserve">
+    <value>{n} ratings</value>
+  </data>
+  <data name="Stats_Trend" xml:space="preserve">
+    <value>Last 30 days trend</value>
+  </data>
+  <data name="Stats_TrendHint" xml:space="preserve">
+    <value>Daily requests received by your institution</value>
+  </data>
+  <data name="Stats_TrendHintAll" xml:space="preserve">
+    <value>Daily issues reported on the platform</value>
+  </data>
+  <data name="Status_InProgress" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="Status_New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Status_Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="Status_Solved" xml:space="preserve">
+    <value>Solved</value>
+  </data>
+  <data name="Status_UnderReview" xml:space="preserve">
+    <value>Under review</value>
+  </data>
+  <data name="Time_DaysAgo" xml:space="preserve">
+    <value>{0} days ago</value>
+  </data>
+  <data name="Time_HoursAgo" xml:space="preserve">
+    <value>{0} h ago</value>
+  </data>
+  <data name="Time_JustNow" xml:space="preserve">
+    <value>just now</value>
+  </data>
+  <data name="Time_MinutesAgo" xml:space="preserve">
+    <value>{0} min ago</value>
+  </data>
+  <data name="Validation_Email" xml:space="preserve">
+    <value>Enter a valid email address.</value>
+  </data>
+  <data name="Validation_EmailTaken" xml:space="preserve">
+    <value>This email is already registered.</value>
+  </data>
+  <data name="Validation_Invalid" xml:space="preserve">
+    <value>Invalid value.</value>
+  </data>
+  <data name="Validation_Kvkk" xml:space="preserve">
+    <value>Please accept the privacy notice to continue.</value>
+  </data>
+  <data name="Validation_MaxLength" xml:space="preserve">
+    <value>You can enter at most {1} characters.</value>
+  </data>
+  <data name="Validation_PasswordMatch" xml:space="preserve">
+    <value>Passwords don't match.</value>
+  </data>
+  <data name="Validation_Phone" xml:space="preserve">
+    <value>Enter a valid phone number.</value>
+  </data>
+  <data name="Validation_Required" xml:space="preserve">
+    <value>This field is required.</value>
+  </data>
+  <data name="Visibility_Private" xml:space="preserve">
+    <value>Private</value>
+  </data>
+  <data name="Visibility_PrivateText" xml:space="preserve">
+    <value>Only you, the assigned institution and admins can see it.</value>
+  </data>
+  <data name="Visibility_Public" xml:space="preserve">
+    <value>Public</value>
+  </data>
+  <data name="Visibility_PublicText" xml:space="preserve">
+    <value>Visible in Explore; others can support and comment.</value>
+  </data>
+  <data name="Wizard_AddPhoto" xml:space="preserve">
+    <value>Add photos</value>
+  </data>
+  <data name="Wizard_AddrHint" xml:space="preserve">
+    <value>found automatically, editable</value>
+  </data>
+  <data name="Wizard_CatLead" xml:space="preserve">
+    <value>What kind of issue is it? Routing is based on this choice.</value>
+  </data>
+  <data name="Wizard_CatRequired" xml:space="preserve">
+    <value>Please choose a category.</value>
+  </data>
+  <data name="Wizard_CatTitle" xml:space="preserve">
+    <value>Choose a category</value>
+  </data>
+  <data name="Wizard_ConfirmLead" xml:space="preserve">
+    <value>Reports can't be edited after sending; you can add details via messages.</value>
+  </data>
+  <data name="Wizard_ConfirmTitle" xml:space="preserve">
+    <value>Review and send</value>
+  </data>
+  <data name="Wizard_DefaultText" xml:space="preserve">
+    <value>There's no specific rule for this location; the report goes to the category's fallback institution, which forwards it if needed.</value>
+  </data>
+  <data name="Wizard_DescPlaceholder" xml:space="preserve">
+    <value>e.g. There's a pothole about 1 metre wide opposite the school entrance…</value>
+  </data>
+  <data name="Wizard_DetailLead" xml:space="preserve">
+    <value>Write a short, clear description so the institution understands quickly.</value>
+  </data>
+  <data name="Wizard_DetailTitle" xml:space="preserve">
+    <value>Describe it briefly</value>
+  </data>
+  <data name="Wizard_DragPin" xml:space="preserve">
+    <value>Drag to change the location</value>
+  </data>
+  <data name="Wizard_GeoDenied" xml:space="preserve">
+    <value>Location permission was not granted; a sample location was picked.</value>
+  </data>
+  <data name="Wizard_GeoOk" xml:space="preserve">
+    <value>Location found.</value>
+  </data>
+  <data name="Wizard_LocLead" xml:space="preserve">
+    <value>Drag the pin or tap the map. The address fills in automatically and you can correct it.</value>
+  </data>
+  <data name="Wizard_LocTitle" xml:space="preserve">
+    <value>Pin the location</value>
+  </data>
+  <data name="Wizard_MaxPhotos" xml:space="preserve">
+    <value>You can add up to 4 photos.</value>
+  </data>
+  <data name="Wizard_NoRule" xml:space="preserve">
+    <value>Not assigned yet</value>
+  </data>
+  <data name="Wizard_NoRuleText" xml:space="preserve">
+    <value>There's no rule for this area and category; an administrator will assign it.</value>
+  </data>
+  <data name="Wizard_OutOfPilot" xml:space="preserve">
+    <value>UrbanIssue currently serves {cities} only. Please choose a location inside the pilot region.</value>
+  </data>
+  <data name="Wizard_PhotoLead" xml:space="preserve">
+    <value>Add 1–4 photos that clearly show the issue.</value>
+  </data>
+  <data name="Wizard_PhotoRequired" xml:space="preserve">
+    <value>Add at least 1 photo to continue.</value>
+  </data>
+  <data name="Wizard_PhotoRules" xml:space="preserve">
+    <value>JPG, PNG or WEBP · up to 5 MB · drag &amp; drop supported</value>
+  </data>
+  <data name="Wizard_PhotoTitle" xml:space="preserve">
+    <value>Take a photo</value>
+  </data>
+  <data name="Wizard_PhotosRemaining" xml:space="preserve">
+    <value>Photos left: {n}</value>
+  </data>
+  <data name="Wizard_PilotNote" xml:space="preserve">
+    <value>Pilot region: Manisa.</value>
+  </data>
+  <data name="Wizard_ResponsibleInst" xml:space="preserve">
+    <value>Responsible institution</value>
+  </data>
+  <data name="Wizard_RoadHint" xml:space="preserve">
+    <value>detected from the location</value>
+  </data>
+  <data name="Wizard_RoadWhy" xml:space="preserve">
+    <value>For this category the responsible institution depends on the road type; correct it if it's wrong.</value>
+  </data>
+  <data name="Wizard_RuleText" xml:space="preserve">
+    <value>Determined automatically from category and location.</value>
+  </data>
+  <data name="Wizard_StepOf" xml:space="preserve">
+    <value>Step {n} of {total}</value>
+  </data>
+  <data name="Wizard_Step_Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Wizard_Step_Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Wizard_Step_Details" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Wizard_Step_Location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Wizard_Step_Photo" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="Wizard_Submit" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Wizard_Title" xml:space="preserve">
+    <value>Report an issue</value>
+  </data>
+  <data name="Wizard_TryOutside" xml:space="preserve">
+    <value>Try a point outside the pilot region (Izmir)</value>
+  </data>
+  <data name="Wizard_UseMyLocation" xml:space="preserve">
+    <value>Use my location</value>
+  </data>
+  <data name="Wizard_UseSample" xml:space="preserve">
+    <value>Use a sample photo</value>
+  </data>
+  <data name="Wizard_Visibility" xml:space="preserve">
+    <value>Visibility</value>
+  </data>
+</root>
