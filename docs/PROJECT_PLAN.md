@@ -19,7 +19,7 @@ Bu doküman projenin **tek doğruluk kaynağıdır**. Proje iki kişiyle (Mustaf
    - Bölüm 12'deki ilgili kutucukları `[x]` yap.
    - Yapılanları, eklenen migration'ları ve varsa sapmaları kısaca özetle.
    - Yeni yazılan her kod için birim/entegrasyon testi yaz; `dotnet test` hatasız geçmeli.
-   - Görevin dalında (`feature/...`) anlamlı commit'ler at: İngilizce, tamamı küçük harf, en fazla 70 karakter, görev koduyla (`m1: incident creation wizard` gibi). `main` dalına doğrudan yazma; PR açılır (12.0).
+   - Kendi kişisel dalında (`mustafa` / `ertugrul`) anlamlı commit'ler at: İngilizce, tek satır, tamamı küçük harf, en fazla 70 karakter; faz veya görev kodu belirtilebilir (`phase 0: identity and account pages`, `m1: incident creation wizard` gibi). `main` dalına doğrudan yazma; PR açılır (12.0).
    - Görev sonunda yapılanları, oluşturulan dosyaları, çalıştırılan testleri ve sonuçlarını açıkla; **bir sonraki göreve geçmeden kullanıcının onayını bekle.**
 6. **Dil:** Projede oluşturulan her şey **İngilizce** yazılır: dosya ve klasör adları, kod, sınıf, tablo ve değişken adları, kod içi yorumlar ve açıklamalar, `README.md`, `CLAUDE.md`, JSON tohum dosyalarındaki anahtarlar, commit ve PR mesajları. Kullanıcıya görünen tüm metinler resource dosyalarından (TR + EN) gelir; View içine sabit Türkçe/İngilizce metin yazma. Tek istisna bu plan dosyasıdır (Türkçe kalır).
 7. **Bu dosyayı güncel tut:** Bir karar değişirse önce bu dokümanı güncelle, sonra kodu.
@@ -101,18 +101,19 @@ Bu doküman projenin **tek doğruluk kaynağıdır**. Proje iki kişiyle (Mustaf
 |---|---|---|
 | Çalışma zamanı | **.NET 10 (LTS)** | Kasım 2028'e kadar destekli. .NET 11 çıktı ama Npgsql EF 11 henüz RC; paketler en son 10.0.x'e sabit |
 | Web | ASP.NET Core MVC + Razor Views (`.cshtml`) | Tek proje, Areas ile paneller |
-| Veritabanı | PostgreSQL 16+ | Geliştirmede yerel PostgreSQL 18; veritabanları `urbanissue_db` ve (testler için) `urbanissue_db_test` |
+| Veritabanı | PostgreSQL 16+ | Geliştirmede yerel PostgreSQL 18; veritabanları `urbanissue` ve (testler için) `urbanissue_test` |
 | ORM | Entity Framework Core 10 + `Npgsql.EntityFrameworkCore.PostgreSQL` | Code-first, migration'lar |
 | Kimlik | ASP.NET Core Identity | Cookie tabanlı oturum, roller |
-| Arayüz | Bootstrap 5.3 + özel CSS (CSS değişkenleri) + sade JavaScript | Ayrı frontend framework'ü yok |
-| İkonlar | Bootstrap Icons | CDN |
+| Arayüz | Bootstrap 5.3.9 + özel CSS (CSS değişkenleri) + sade JavaScript | Ayrı frontend framework'ü yok. Yerel kopya (`wwwroot/lib/bootstrap`), demodaki dosyalarla aynı |
+| İkonlar | Bootstrap Icons 1.13.2 | Yerel kopya (`wwwroot/lib/bootstrap-icons`) |
+| Yazı tipi | Plus Jakarta Sans | Google Fonts (CSS ile yüklenir) |
 | Harita | Leaflet 1.9.4 + OpenStreetMap karoları | Yerel kopya (`wwwroot/lib/leaflet`, `libman.json`); 2.0 hâlâ alfa/beta, kullanma. Karolar internetten gelir |
 | Adres çözümleme | Nominatim (OSM) reverse geocoding | Tarayıcıdan `fetch`; düşük hacim için yeterli |
 | Grafikler | Chart.js | Yalnızca istatistik sayfalarında, CDN |
 | Çoklu dil | ASP.NET Core Localization (`.resx`) | TR (varsayılan) + EN |
 | Dosya depolama | Yerel disk (`wwwroot/uploads`) | Tek servis sınıfı arkasında |
 | Bildirim | Uygulama içi (veritabanı tablosu) | |
-| Test | xUnit v3 + `Microsoft.AspNetCore.Mvc.Testing` + `Microsoft.Playwright` (uçtan uca) | Koşucu: Microsoft.Testing.Platform (`global.json`); entegrasyon testleri gerçek PostgreSQL `urbanissue_db_test` veritabanına karşı çalışır |
+| Test | xUnit v3 + `Microsoft.AspNetCore.Mvc.Testing` + `Microsoft.Playwright` (uçtan uca) | Koşucu: Microsoft.Testing.Platform (`global.json`); entegrasyon testleri gerçek PostgreSQL `urbanissue_test` veritabanına karşı çalışır |
 
 **NuGet paketleri (tam liste):**
 - `Npgsql.EntityFrameworkCore.PostgreSQL` (10.0.3)
@@ -598,6 +599,7 @@ Demo tarayıcıda dosyadan (`file://`) açılır; arka uç yoktur, veriler yenil
   - internet yokken çizilen stilize SVG Manisa haritası (uygulamada her zaman OSM karoları)
   - yol türünün bu SVG haritadan okunması (uygulamada 6.9'daki Nominatim yöntemi)
   - demodaki fotoğraf yuvası mantığı (fotoğraflar ise uygulamanın örnek verisinde kullanılır; bkz. 11.2)
+  - demodaki rol rehberi metinleri, gösterim senaryosu ve "demo verisini sıfırla" (`Demo_*` anahtarları). Rol değiştirme ihtiyacı gerçek uygulamada, yalnızca Development ortamında görünen "Demo hesaplar" paneliyle (giriş sayfasında) karşılanır; anahtarlar `DevLogin_*` adını taşır (bkz. 12, Faz 0 notları)
 - **Çelişki:** İş kuralı, yetki ve veri konusunda bu doküman, görünüm ve metin konusunda demo esastır. Bir ekran demoda yoksa mevcut bileşenlerle aynı dilde tasarlanır.
 
 **Demo ekranı → uygulama rotası:**
@@ -740,10 +742,10 @@ copy UrbanIssue.Web\appsettings.Development.example.json UrbanIssue.Web\appsetti
 dotnet ef database update --project UrbanIssue.Web
 dotnet run --project UrbanIssue.Web
 
-# Testler (urbanissue_db_test veritabanını her çalıştırmada sıfırlar)
+# Testler (urbanissue_test veritabanını her çalıştırmada sıfırlar)
 dotnet test --project UrbanIssue.Tests
 ```
-`appsettings.Development.json` → `ConnectionStrings:Default` ve `Seed:AdminEmail` / `Seed:AdminPassword`. Test veritabanı bağlantısı bu dosyadan türetilir (`urbanissue_db_test`); istenirse `URBANISSUE_TEST_CONNECTION` ortam değişkeniyle değiştirilir (veritabanı adı `_test` ile bitmelidir).
+`appsettings.Development.json` → `ConnectionStrings:Default` ve `Seed:AdminEmail` / `Seed:AdminPassword`. Test veritabanı bağlantısı bu dosyadan türetilir (`urbanissue_test`); istenirse `URBANISSUE_TEST_CONNECTION` ortam değişkeniyle değiştirilir (veritabanı adı `_test` ile bitmelidir).
 
 ### 11.2 Başlangıç verisi (`DbSeeder`, uygulama açılışında, yoksa ekler)
 - **Roller:** `Citizen`, `InstitutionUser`, `SuperAdmin`
@@ -799,7 +801,7 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 ### 12.0 Ekip, sahiplik ve birleştirme kuralları
 
 **Sıra:**
-1. **Faz 0 (yalnızca Mustafa):** Ortak iskelet. `main` dalına gönderilene kadar Ertuğrul kod yazmaz; bu sürede demoyu ve planı inceler.
+1. **Faz 0 (yalnızca Mustafa, `mustafa` dalı):** Ortak iskelet. `main` dalına birleştirilene kadar Ertuğrul kod yazmaz; bu sürede demoyu ve planı inceler.
 2. **Paralel görevler:** Mustafa `M1 → M2 → M3 → M4`, Ertuğrul `E1 → E2 → E3 → E4` sırasıyla ilerler. İki sıra birbirine bağlı değildir.
 3. **Son: Birleştirme ve cila** (ikisi birlikte).
 
@@ -817,7 +819,7 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 - **`Program.cs`:** Faz 0'dan sonra değişmez. Yeni servis, sahibinin modül kayıt dosyasına eklenir (`AddCitizenModule()` / `AddPanelModule()`).
 - **Veri modeli:** Bütün entity'ler Faz 0'da yazılır. Sonradan değişiklik gerekirse önce diğer kişiye haber verilir. Aynı anda iki migration açılmaz; migration'ı açan kişi önce güncel `main` dalını çeker.
 - **Ortak dosyalar:** Ortak partial, servis, CSS veya resx değişikliği küçük ve ayrı bir PR ile yapılır. Yeni resx anahtarı dosyanın sonuna değil, alfabetik yerine eklenir.
-- **Git akışı:** `main` korumalıdır; doğrudan yazılmaz. Her iş `feature/<görev>-<konu>` dalında yapılır (`feature/m1-wizard`, `feature/e1-routing-rules`). PR'ı diğer kişi gözden geçirip birleştirir. Commit mesajı: İngilizce, küçük harf, en fazla 70 karakter, görev kodu ile (`m1: incident creation wizard`).
+- **Git akışı:** `main` korumalıdır; doğrudan yazılmaz. Her kişinin **kalıcı bir kişisel dalı** vardır: Mustafa `mustafa`, Ertuğrul `ertugrul`. Faz 0 ve sonraki bütün görevler bu dallarda yapılır. Dal `main`'e PR ile alınır; PR'ı diğer kişi gözden geçirip birleştirir. Her PR'dan sonra kişisel dal güncel `main` ile eşitlenir. Commit mesajı: İngilizce, tek satır, küçük harf, en fazla 70 karakter; faz veya görev kodu yazılabilir (`phase 0: identity and account pages`, `m1: incident creation wizard`).
 - **Sık birleştirme:** Her ekran ya da özellik bitince PR açılır; haftada en az birkaç kez. Herkes çalışmaya başlamadan önce güncel `main` dalını kendi dalına alır.
 - **Uçtan uca kontrol** (her birleştirmeden sonra): vatandaş bildirir → doğru kuruma düşer → kurum açınca "İncelemede" olur → kurum çözer → vatandaş bildirimi ve sonucu görür, geri bildirim verir.
 
@@ -966,7 +968,7 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 - Rate limiting, kilitleme ve kötüye kullanım koruması gözden geçirilir
 - KVKK metinleri (hukuki), çerez/aydınlatma bilgilendirmesi
 - Fotoğrafların yetki kontrollü sunumu (Bölüm 6.8) ve son aşamadaki (12, "Birleştirme ve cila") tam güvenlik taraması
-- Bootstrap, Leaflet ve diğer istemci kütüphanelerinin son kararlı sürüme güncellenmesi (şablonla gelen Bootstrap 5.3.3; güncel 5.3.9)
+- Leaflet ve diğer istemci kütüphanelerinin son kararlı sürüme güncellenmesi (Bootstrap 5.3.9 ve Bootstrap Icons 1.13.2 Faz 0'da güncellendi)
 - Giriş formunda kullanıcı numaralandırma: 5 hatalı denemede hesap "kilitlendi" mesajı verdiği için o e-postanın kayıtlı olduğu anlaşılabilir (olmayan e-postalar hiç kilitlenmez). Yayın öncesinde IP/istek bazlı sınırlama (rate limiting) ve gerekirse sahte gecikme/aynı mesaj yaklaşımı değerlendirilir
 - Pasif hesap mesajı yalnızca doğru şifreyle gösterilir (Faz 0); yönetici panelinde kullanıcıyı pasif yaparken güvenlik damgasının (security stamp) yenilendiği E1 ve E4'te doğrulanır
 
