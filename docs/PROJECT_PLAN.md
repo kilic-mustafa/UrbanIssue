@@ -826,28 +826,29 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 ### Faz 0 — Ortak iskelet (Mustafa · ilk push)
 **Amaç:** İki kişinin ortak kullandığı her şey çalışır halde `main` dalında.
-- [ ] Solution + `UrbanIssue.Web` MVC projesi (.NET 10), `.gitignore`, `global.json`, `appsettings.Development.example.json`
-- [ ] `docs/PROJECT_PLAN.md`, `docs/ui-demo/` (demonun tamamı, fotoğraflar dahil), kök dizinde kısa `CLAUDE.md` (proje tek cümle, çalıştırma komutları, "kurallar ve plan için `docs/PROJECT_PLAN.md` dosyasını oku")
-- [ ] Test projesi `UrbanIssue.Tests` (xUnit v3, gerçek PostgreSQL test veritabanı)
-- [ ] NuGet paketleri, `AppDbContext` (Identity ile), `ApplicationUser`, üç rol
-- [ ] Localization altyapısı (TR/EN, çerez, `SharedResource`), dil değiştirici; `docs/ui-demo/js/i18n.js` içindeki **bütün metinler** aynı anahtarlarla resx dosyalarına
-- [ ] **Bölüm 5'teki bütün entity'ler**, enum'lar (`IncidentStatus`, `RoadClass`, `RoutingSource`), EF yapılandırmaları, tek migration (`InitialCreate`; dörtlü kural indeksi dahil)
-- [ ] `DbSeeder`: roller + yönetici; il/ilçe (`cities.json`); kategoriler (`categories.json`; yalnızca tablo boşsa eklenir); Development demo verisi (11.2: kurumlar, kurallar, koordinatör kurumlar, kullanıcılar, 4 vatandaş, geçmişiyle ve demodaki fotoğraflarıyla ~20 örnek sorun; `Seed:DemoData` + `Seed:DemoPassword` + `Seed:DemoPhotosPath`)
-- [ ] Kimlik:
+- [x] Solution + `UrbanIssue.Web` MVC projesi (.NET 10), `.gitignore`, `global.json`, `appsettings.Development.example.json`
+- [x] `docs/PROJECT_PLAN.md`, `docs/ui-demo/` (demonun tamamı, fotoğraflar dahil), kök dizinde kısa `CLAUDE.md` (proje tek cümle, çalıştırma komutları, "kurallar ve plan için `docs/PROJECT_PLAN.md` dosyasını oku")
+- [x] Test projesi `UrbanIssue.Tests` (xUnit v3, gerçek PostgreSQL test veritabanı)
+- [x] NuGet paketleri, `AppDbContext` (Identity ile), `ApplicationUser`, üç rol
+- [x] Localization altyapısı (TR/EN, çerez, `SharedResource`), dil değiştirici; `docs/ui-demo/js/i18n.js` içindeki **bütün metinler** aynı anahtarlarla resx dosyalarına
+- [x] **Bölüm 5'teki bütün entity'ler**, enum'lar (`IncidentStatus`, `RoadClass`, `RoutingSource`), EF yapılandırmaları, tek migration (`InitialCreate`; dörtlü kural indeksi dahil)
+- [x] `DbSeeder`: roller + yönetici; il/ilçe (`cities.json`); kategoriler (`categories.json`; yalnızca tablo boşsa eklenir); Development demo verisi (11.2: kurumlar, kurallar, koordinatör kurumlar, kullanıcılar, 4 vatandaş, geçmişiyle ve demodaki fotoğraflarıyla ~20 örnek sorun; `Seed:DemoData` + `Seed:DemoPassword` + `Seed:DemoPhotosPath`)
+- [x] Kimlik:
   - `AccountController`: vatandaş kaydı, giriş, çıkış, erişim engellendi; role göre yönlendirme
   - `InstitutionId` claim'i (`AppUserClaimsPrincipalFactory`), `InstitutionBaseController`, `AdminBaseController`
   - Yerelleştirilmiş Identity hataları, şifre politikası (8+ karakter, harf + rakam), 5 hatalı denemede 5 dk kilit, pasif kullanıcı engeli (giriş + açık oturum kontrolü)
-- [ ] `ProfileController`: ad, telefon, dil tercihi, şifre değiştirme
-- [ ] Arayüz iskeleti (Bölüm 8.0):
+- [x] `ProfileController`: ad, telefon, dil tercihi, şifre değiştirme
+- [x] Arayüz iskeleti (Bölüm 8.0):
   - demonun `theme.css`, `site.css`, `panel.css` dosyaları
   - `_Layout` (üst navbar + mobil alt çubuk + altbilgi), `_AuthLayout` (8.3), `_PanelLayout` (kenar çubuğu, üst barda kurum logosu)
   - ortak partial'lar: sorun kartı, durum rozeti, kurum logosu, fotoğraf kutusu, zaman çizelgesi, destek (upvote) düğmesi
   - **menülerdeki bütün bağlantılar** (vatandaş, kurum, yönetici); sayfası henüz olmayanlar "Yakında" görünür. Böylece sonradan kimse sayfa düzenlerine dokunmaz.
-- [ ] Ortak servisler (çalışır halde, testleriyle): `PhotoStorageService` (fotoğraf + logo, 6.8), `NotificationService`, `IncidentHistoryService`
-- [ ] Modül iskeleti: `CitizenModule.cs` + `PanelModule.cs` (`Program.cs` ikisini çağırır); boş `RoutingService`, `IncidentReportService`, `IncidentManagementService`, `StatsService` sınıfları
-- [ ] `Institution` ve `Admin` alanları: rol korumalı boş pano sayfaları; `/Lookup/Districts`
-- [ ] Testler: seeder, yerelleştirme ve resx tamlığı, alan erişimi, ortak servisler
-- [ ] `README.md`: kurulum ve çalıştırma adımları, demo hesaplar; `main` dalını koruma altına al ve push et
+- [x] Ortak servisler (çalışır halde, testleriyle): `PhotoStorageService` (fotoğraf + logo, 6.8), `NotificationService`, `IncidentHistoryService`
+- [x] Modül iskeleti: `CitizenModule.cs` + `PanelModule.cs` (`Program.cs` ikisini çağırır); boş `RoutingService`, `IncidentReportService`, `IncidentManagementService`, `StatsService` sınıfları
+- [x] `Institution` ve `Admin` alanları: rol korumalı boş pano sayfaları; `/Lookup/Districts`
+- [x] Testler: seeder, yerelleştirme ve resx tamlığı, alan erişimi, ortak servisler
+- [x] `README.md`: kurulum ve çalıştırma adımları, demo hesaplar
+- [ ] `main` dalını koruma altına al ve push et (GitHub tarafında Mustafa yapar; kod tarafında yapılacak bir şey yok)
 
 > Notlar: Açık oturumların `IsActive` kontrolü en geç 1 dakikada yapılır (`SecurityStampValidatorOptions.ValidationInterval`). Kayıtta rol, kurum ve aktiflik bilgisi isteğin içinden asla alınmaz. Örnek sorunlar demodaki fotoğraflarıyla eklenir (11.2); bir fotoğraf dosyası bulunamazsa sorun fotoğrafsız eklenir ve fotoğraf kutusu kategori ikonunu gösterir.
 
@@ -861,6 +862,7 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 - **Giriş sayfasındaki hızlı giriş paneli:** Yalnızca Development ve `Seed:DemoData=true` iken (demodaki rol değiştirme sekmesinin gerçek uygulamadaki karşılığı) bir vatandaş, bir kurum kullanıcısı ve yönetici ile tek tıkla giriş yapılır. Parola sayfaya yazılmaz; sunucu `Seed:DemoPassword` ile gerçek giriş akışından geçirir. Resx anahtarı: `DevLogin_Title`.
 - **Resx kuralları:** Anahtarlar `Alan_Öğe` biçimindedir ve dosyada alfabetik (ordinal) sıradadır; TR ve EN dosyaları aynı anahtarlara sahip olmalıdır. `ResourceTests` bunu, her `L["Anahtar"]` kullanımının var olduğunu ve yer tutucuların (`{ad}`) iki dilde aynı olduğunu doğrular. Zaman metinleri `{0}` kullanır (`Time_*`).
 - **Test altyapısı:** Entegrasyon testleri `[Collection(IntegrationCollection.Name)]` ile `AppFactory`'yi paylaşır (gerçek uygulama + `urbanissue_test` veritabanı, her çalıştırmada sıfırlanır; yüklenen dosyalar geçici klasöre gider). `HttpHelpers.SignedInClientAsync(factory, e-posta, parola)` giriş yapmış bir istemci verir; örnek hesapların parolası `AppFactory.DemoPassword`'dür.
+- **HTML kodlaması:** `Program.cs` Razor kodlayıcısını `UnicodeRanges.All` ile açar; sayfalarda Türkçe harfler olduğu gibi çıkar (`&#x15F;` gibi kodlar yok), testlerde metin doğrudan aranabilir.
 - **Tarih ve saat:** Tüm tarihler UTC saklanır; `DateTimeHelper.Format / Relative` gösterimde Europe/Istanbul saatine çevirir.
 
 
