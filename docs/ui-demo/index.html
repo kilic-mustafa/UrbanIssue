@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UrbanIssue — Şehrindeki sorunlar artık tek yerde</title>
+  <meta name="description" content="UrbanIssue tanıtım demosu: vatandaşların kentsel sorunları fotoğraf ve konumla bildirdiği, sorunların sorumlu kuruma yönlendirildiği platform.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="lib/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="lib/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+  <a href="#view" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary" style="z-index:3000">İçeriğe geç</a>
+  <div id="app"></div>
+
+  <!-- Shared modal -->
+  <div class="modal fade" id="uiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title h5 fw-bold"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button></div>
+        <div class="modal-body"></div>
+        <div class="modal-footer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-screen photo viewer -->
+  <div class="modal fade viewer" id="viewerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content">
+        <div class="d-flex justify-content-between align-items-center p-3 text-white">
+          <span class="fw-bold"><span class="v-label"></span> · <span class="v-count"></span></span>
+          <button type="button" class="btn btn-icon" style="background:rgba(255,255,255,.14);color:#fff" data-bs-dismiss="modal" aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="stage">
+          <button class="nav-btn prev" style="left:16px" aria-label="Önceki"><i class="bi bi-chevron-left"></i></button>
+          <div class="frame"></div>
+          <button class="nav-btn next" style="right:16px" aria-label="Sonraki"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+  <script src="lib/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="lib/leaflet/leaflet.js"></script>
+  <script src="lib/chartjs/chart.umd.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/views-public.js"></script>
+  <script src="js/views-citizen.js"></script>
+  <script src="js/views-panel.js"></script>
+  <script>
+    document.documentElement.lang = UI.S.lang;
+    UI.render(true);
+  </script>
+</body>
+</html>
