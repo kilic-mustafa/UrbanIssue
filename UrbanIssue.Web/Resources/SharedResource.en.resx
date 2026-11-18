@@ -847,6 +847,9 @@
   <data name="Field_Email" xml:space="preserve">
     <value>Email</value>
   </data>
+  <data name="Field_EmailPlaceholder" xml:space="preserve">
+    <value>name@example.com</value>
+  </data>
   <data name="Field_FullName" xml:space="preserve">
     <value>Full name</value>
   </data>

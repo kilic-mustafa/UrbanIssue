@@ -1,3 +1,14 @@
-@* One-time messages set with Controller.SetToast(...). site.js turns the data attributes into a toast. *@
+@* One-time messages set with Controller.SetToast(resourceKey, ...). The key is translated here, in the language of this page. site.js turns the data attributes into a toast. *@
+@{
+    var toastKey = TempData["Toast"] as string;
+    var toastArgs = TempData["ToastArgs"] as string;
+    string? toastText = null;
+    if (!string.IsNullOrEmpty(toastKey))
+    {
+        toastText = string.IsNullOrEmpty(toastArgs)
+            ? L[toastKey].Value
+            : L.Named(toastKey, System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(toastArgs) ?? []);
+    }
+}
 <div class="toast-stack" id="toasts" aria-live="polite"
-     data-toast="@(TempData["Toast"] as string)" data-toast-kind="@(TempData["ToastKind"] as string ?? "ok")"></div>
+     data-toast="@toastText" data-toast-kind="@(TempData["ToastKind"] as string ?? "ok")"></div>

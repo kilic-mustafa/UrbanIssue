@@ -11,16 +11,16 @@
 }
 else
 {
-    <div class="container" style="max-width:880px"><div class="page-head"><h1>@L["Profile_Title"]</h1></div></div>
+    <div class="container container-narrow"><div class="page-head"><h1>@L["Profile_Title"]</h1></div></div>
 }
 
-<div class="@(panel ? null : "container")" style="max-width:880px">
+<div class="@(panel ? "panel-narrow" : "container container-narrow")">
     <partial name="_ProfileTabs" model="@("profile")" />
     <div class="row g-4">
         <div class="col-lg-4">
             <div class="ui-card ui-card-pad text-center">
-                <partial name="_Avatar" model='new AvatarViewModel(Model.FullName, "d-flex mx-auto", 84)' />
-                <div class="fw-bold fs-5 mt-3">@Model.FullName</div>
+                <partial name="_Avatar" model='new AvatarViewModel(Model.DisplayName, "d-flex mx-auto", 84)' />
+                <div class="fw-bold fs-5 mt-3">@Model.DisplayName</div>
                 <div class="text-muted small">@Model.Email</div>
                 <span class="badge-pill tone-blue mt-2">@L["Role_" + Model.Role]</span>
                 @if (Model.InstitutionName is not null)

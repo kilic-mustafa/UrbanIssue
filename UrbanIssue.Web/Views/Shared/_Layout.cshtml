@@ -22,7 +22,7 @@
                 <a asp-area="" asp-controller="Explore" asp-action="Index" class="@Active("Explore")">@L["Nav_Explore"]</a>
                 @if (!panelUser)
                 {
-                    <a asp-area="" asp-controller="Incidents" asp-action="Index" class="@Active("Incidents")">@L["Nav_MyIssues"]</a>
+                    <a asp-area="" asp-controller="Incidents" asp-action="Index" class="@(Active("Incidents") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() != "Create" ? "active" : null)">@L["Nav_MyIssues"]</a>
                 }
                 <a asp-area="" asp-controller="Home" asp-action="Faq" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Faq" ? "active" : null)">@L["Nav_Faq"]</a>
                 <a asp-area="" asp-controller="Home" asp-action="Contact" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : null)">@L["Nav_Contact"]</a>

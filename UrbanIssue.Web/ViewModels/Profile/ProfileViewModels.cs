@@ -20,6 +20,8 @@ public class ProfileViewModel
     public string Language { get; set; } = "tr";
 
     // Read-only display data (not bound from the form)
+    /// <summary>The saved name for the side card; FullName holds what is typed in the form and may be invalid.</summary>
+    public string DisplayName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
     public string? InstitutionName { get; set; }

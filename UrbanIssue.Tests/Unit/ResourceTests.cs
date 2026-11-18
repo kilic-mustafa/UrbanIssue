@@ -118,6 +118,7 @@ public partial class ResourceTests
         new(@"ErrorMessage\s*=\s*""([A-Z]\w*_\w+)"""),
         new(@"\bName\s*=\s*""(Field_\w+)"""),
         new(@"ComingSoon\(\s*""([A-Z]\w*_\w+)""(?:\s*,\s*""([A-Z]\w*_\w+)"")?"),
+        new(@"SetToast\(\s*""([A-Z]\w*_\w+)"""),
         new(@"SideLinkViewModel\([^)]*,\s*""([A-Z]\w*_\w+)""\)"),
         new(@"EmptyStateViewModel\(\s*""[^""]+""\s*,\s*""([A-Z]\w*_\w+)""\s*,\s*""([A-Z]\w*_\w+)"""),
     ];

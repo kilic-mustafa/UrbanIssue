@@ -128,7 +128,7 @@ public class AccountController(
         }
 
         await signInManager.SignInAsync(user, isPersistent: true);
-        this.SetToast(localizer["Auth_Registered"]);
+        this.SetToast("Auth_Registered");
         return RedirectToAction("Create", "Incidents");
     }
 
@@ -138,7 +138,7 @@ public class AccountController(
     public async Task<IActionResult> Logout()
     {
         await signInManager.SignOutAsync();
-        this.SetToast(localizer["Auth_LoggedOut"], "info");
+        this.SetToast("Auth_LoggedOut", "info");
         return RedirectToAction("Index", "Home");
     }
 
@@ -172,7 +172,7 @@ public class AccountController(
     {
         CultureHelper.SetCultureCookie(Response, user.PreferredLanguage);
         var roles = await userManager.GetRolesAsync(user);
-        this.SetToast(localizer.Named("Auth_Welcome", new { name = user.FullName.Split(' ')[0] }));
+        this.SetToast("Auth_Welcome", args: new { name = user.FullName.Split(' ')[0] });
 
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) && !returnUrl.StartsWith("/Account/", StringComparison.OrdinalIgnoreCase))
         {

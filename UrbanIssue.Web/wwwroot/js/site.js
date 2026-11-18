@@ -95,4 +95,19 @@
     input.addEventListener("input", update);
     update();
   });
+
+  // ---------- A server-side field error disappears as soon as the field is edited ----------
+  const clearFieldError = (el) => {
+    if (!el || !el.name) return;
+    el.classList.remove("input-validation-error");
+    const message = document.querySelector('[data-valmsg-for="' + CSS.escape(el.name) + '"]');
+    if (message) {
+      message.textContent = "";
+      message.className = "field-validation-valid";
+    }
+    const box = el.closest(".show-invalid");
+    if (box) box.classList.remove("show-invalid");
+  };
+  document.addEventListener("input", (e) => clearFieldError(e.target));
+  document.addEventListener("change", (e) => clearFieldError(e.target));
 })();

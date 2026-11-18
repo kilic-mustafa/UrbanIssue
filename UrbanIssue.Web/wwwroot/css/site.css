@@ -77,7 +77,7 @@ a { text-decoration: none; }
 .avatar { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: .85rem; flex-shrink: 0; }
 .dropdown-menu { border-radius: 16px; border-color: var(--ui-border); box-shadow: var(--ui-shadow); padding: .4rem; }
 .dropdown-item { border-radius: 10px; padding: .55rem .8rem; font-weight: 500; }
-.dropdown-item i { width: 1.4rem; color: var(--ui-muted); }
+.dropdown-item i { display: inline-block; width: 1.4rem; margin-right: .4rem; color: var(--ui-muted); vertical-align: -.1em; }
 
 /* ---------- Mobile bottom navigation ---------- */
 .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; background: #fff; border-top: 1px solid var(--ui-border); display: none; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
@@ -342,3 +342,9 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .validation-summary-valid { display: none; }
 .form-check.show-invalid { border-color: var(--ui-coral) !important; }
 [hidden] { display: none !important; }
+
+/* Narrow page column (profile, "coming soon"). Between 768 and 991px the header uses the 720px Bootstrap container,
+   so the content must not be wider than that or the two stop lining up. */
+.container-narrow { max-width: var(--narrow-width, 880px); }
+.panel-narrow { max-width: 880px; }
+@media (min-width: 768px) and (max-width: 991.98px) { .container-narrow { max-width: 720px; } }

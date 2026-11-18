@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Localization;
 using UrbanIssue.Web.Data;
 using UrbanIssue.Web.Helpers;
 using UrbanIssue.Web.Models;
@@ -16,8 +15,7 @@ namespace UrbanIssue.Web.Controllers;
 public class ProfileController(
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
-    AppDbContext db,
-    IStringLocalizer<SharedResource> localizer) : Controller
+    AppDbContext db) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -47,7 +45,7 @@ public class ProfileController(
 
         await signInManager.RefreshSignInAsync(user); // the full name is a claim
         CultureHelper.SetCultureCookie(Response, user.PreferredLanguage);
-        this.SetToast(localizer["Profile_Saved"]);
+        this.SetToast("Profile_Saved");
         return RedirectToAction(nameof(Index));
     }
 
@@ -75,12 +73,13 @@ public class ProfileController(
         }
 
         await signInManager.RefreshSignInAsync(user);
-        this.SetToast(localizer["Password_Changed"]);
+        this.SetToast("Password_Changed");
         return RedirectToAction(nameof(ChangePassword));
     }
 
     private async Task<ProfileViewModel> BuildModelAsync(ApplicationUser user, ProfileViewModel model)
     {
+        model.DisplayName = user.FullName;
         model.Email = user.Email ?? string.Empty;
         model.CreatedAt = user.CreatedAt;
         model.Role = User.IsInRole(AppRoles.SuperAdmin) ? AppRoles.SuperAdmin

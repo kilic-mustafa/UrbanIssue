@@ -237,6 +237,77 @@ public class AccountTests(AppFactory factory)
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("Test Kullanıcı", (await FindUserAsync(email))!.FullName);
+
+        // the side card keeps showing the saved name, not the empty value that was just posted
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("fw-bold fs-5 mt-3\">Test Kullanıcı<", html);
+    }
+
+    [Fact]
+    public async Task The_profile_confirmation_is_shown_in_the_language_that_was_just_chosen()
+    {
+        var email = NewEmail();
+        using var client = factory.CreateBrowser();
+        await HttpHelpers.PostFormAsync(client, "/Account/Register", "/Account/Register", RegisterForm(email));
+
+        // the culture cookie changes in the same response that sets the toast: the toast must follow it
+        await HttpHelpers.PostFormAsync(client, "/Profile", "/Profile", new Dictionary<string, string>
+        {
+            ["FullName"] = "Test Kullanıcı", ["Language"] = "en"
+        });
+        var html = await (await client.GetAsync("/Profile")).Content.ReadAsStringAsync();
+
+        Assert.Contains("lang=\"en\"", html);
+        Assert.Contains("data-toast=\"Profile updated.\"", html);
+    }
+
+    [Fact]
+    public async Task The_welcome_message_after_sign_in_uses_the_language_of_the_user()
+    {
+        var email = NewEmail();
+        using (var register = factory.CreateBrowser())
+        {
+            await HttpHelpers.PostFormAsync(register, "/Account/Register", "/Account/Register", RegisterForm(email));
+            await HttpHelpers.PostFormAsync(register, "/Profile", "/Profile", new Dictionary<string, string>
+            {
+                ["FullName"] = "Test Kullanıcı", ["Language"] = "en"
+            });
+        }
+
+        using var browser = factory.CreateBrowser(); // no cookie: Turkish until the sign in applies the preference
+        await HttpHelpers.LoginAsync(browser, email, GoodPassword);
+        var html = await (await browser.GetAsync("/Incidents")).Content.ReadAsStringAsync();
+
+        Assert.Contains("data-toast=\"Welcome, Test!\"", html);
+    }
+
+    [Fact]
+    public async Task The_report_page_does_not_highlight_my_reports_in_the_top_menu()
+    {
+        var email = NewEmail();
+        using var client = factory.CreateBrowser();
+        await HttpHelpers.PostFormAsync(client, "/Account/Register", "/Account/Register", RegisterForm(email));
+
+        static string TopMenu(string html)
+        {
+            var start = html.IndexOf("class=\"nav-links", StringComparison.Ordinal);
+            return html[start..html.IndexOf("</nav>", start, StringComparison.Ordinal)];
+        }
+        static bool MyReportsActive(string menu)
+            => System.Text.RegularExpressions.Regex.IsMatch(menu, "<a[^>]*href=\"/Incidents\"[^>]*class=\"active\"|<a[^>]*class=\"active\"[^>]*href=\"/Incidents\"");
+
+        Assert.False(MyReportsActive(TopMenu(await (await client.GetAsync("/Incidents/Create")).Content.ReadAsStringAsync())));
+        Assert.True(MyReportsActive(TopMenu(await (await client.GetAsync("/Incidents")).Content.ReadAsStringAsync())));
+    }
+
+    [Fact]
+    public async Task The_email_placeholder_on_the_login_page_follows_the_language()
+    {
+        using var client = factory.CreateBrowser();
+        Assert.Contains("placeholder=\"ornek@eposta.com\"", await (await client.GetAsync("/Account/Login")).Content.ReadAsStringAsync());
+
+        await HttpHelpers.PostFormAsync(client, "/", "/Home/SetLanguage", new Dictionary<string, string> { ["culture"] = "en", ["returnUrl"] = "/" });
+        Assert.Contains("placeholder=\"name@example.com\"", await (await client.GetAsync("/Account/Login")).Content.ReadAsStringAsync());
     }
 
     [Fact]

@@ -20,7 +20,7 @@
                 <input type="hidden" asp-for="ReturnUrl" />
                 <div class="mb-3">
                     <label asp-for="Email" class="form-label"></label>
-                    <input asp-for="Email" class="form-control" type="email" autocomplete="username" placeholder="ornek@eposta.com" />
+                    <input asp-for="Email" class="form-control" type="email" autocomplete="username" placeholder="@L["Field_EmailPlaceholder"]" />
                     <span asp-validation-for="Email" class="field-error"></span>
                 </div>
                 <div class="mb-2">
@@ -36,7 +36,7 @@
                         <input asp-for="RememberMe" class="form-check-input" />
                         <label asp-for="RememberMe" class="form-check-label small">@L["Auth_Remember"]</label>
                     </div>
-                    <span class="small text-muted" title="@L["Faq_A7"]">@L["Auth_Forgot"]</span>
+                    <a asp-area="" asp-controller="Home" asp-action="Contact" class="small text-muted text-decoration-none" title="@L["Faq_A7"]">@L["Auth_Forgot"]</a>
                 </div>
                 <button class="btn btn-primary btn-lg w-100" type="submit">@L["Nav_Login"]</button>
             </form>
