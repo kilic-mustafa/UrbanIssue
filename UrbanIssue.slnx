@@ -1,3 +1,4 @@
 <Solution>
-  <Project Path="UrbanIssue.csproj" />
+  <Project Path="UrbanIssue.Tests/UrbanIssue.Tests.csproj" />
+  <Project Path="UrbanIssue.Web/UrbanIssue.Web.csproj" />
 </Solution>
