@@ -350,7 +350,8 @@ public enum NotificationType
     StatusChanged = 1,      // vatandaşa: durum güncellendi
     Transferred = 2,        // vatandaşa ve yeni kuruma
     NewMessage = 3,
-    NewComment = 4          // sorun sahibine
+    NewComment = 4,         // sorun sahibine
+    SupportedIncidentSolved = 5   // desteklediği sorun çözülünce destekleyenlere (sorun sahibi hariç; 6.5.1)
 }
 ```
 
@@ -447,10 +448,22 @@ var rule = await _db.RoutingRules
   - Arayüzde Reddit tarzı **yukarı ok + sayı** hapı olarak gösterilir (kalp/beğeni değil). Desteklenmişse hap dolu renkte görünür.
   - Kartlarda ve detayda aynı bileşen kullanılır; tıklanınca sayfa yenilenmez.
 - Yorum: giriş yapmış vatandaşlar herkese açık sorunlara yorum yazabilir. Vatandaş kendi yorumunu, yönetici her yorumu silebilir.
-- Filtreler: il/ilçe, kategori, durum (Tümü / Açık / Çözüldü).
-- Sıralama: **En çok desteklenen (varsayılan)** / En yeni. Destek sayısı eşitse en yeni üstte.
+- **Sekmeler:** Keşfet iki sekmeli açılır. **Öncelikli sorunlar** (varsayılan): yalnızca açık sorunlar (`New`, `UnderReview`, `InProgress`), en çok desteklenen üstte. **Çözülenler**: yalnızca `Solved`, çözülme tarihine (`SolvedAt`) göre en yeni üstte; başarı hikâyelerini gösterir. `Rejected` sorunlar iki sekmede de listelenmez (doğrudan bağlantıyla açılır).
+- Filtreler: il/ilçe, kategori (durum filtresinin yerini sekmeler alır).
+- Sıralama (yalnızca Öncelikli sorunlar sekmesinde): **En çok desteklenen (varsayılan)** / En yeni. Destek sayısı eşitse en yeni üstte. Çözülenler sekmesi sabit olarak çözülme tarihine göredir.
 - Görünümler: akış (kartlar, "Daha fazla yükle") ve harita.
 - Akış sayfa başına **12 kart** yükler. 12, ızgaranın 1/2/3/4 sütunlu hallerine tam bölündüğü için "Daha fazla yükle" düğmesinin üstündeki satır her ekran genişliğinde dolu kalır (Bölüm 10'daki 20 kayıt kuralının istisnası).
+
+#### 6.5.1 Desteğin amacı: mükerrer önleme, önceliklendirme, bildirim
+Destek tek bir veridir (`Support`). Sayı Keşfet'te, sihirbazdaki uyarıda, sorun detayında, kurum panelinde ve yönetici panelinde **aynı kayıttan** okunur; bir yerde verilen destek her yerde görünür. Desteğin üç işi vardır:
+1. **Mükerrer bildirimi önler (sihirbaz).** 4. adımda kategori seçilince (konum 3. adımda belli) yakındaki benzer sorunlar sorgulanır:
+   - **Ölçüt:** konuma **150 m** içinde, **aynı kategoride**, **açık** (`Solved` / `Rejected` değil) ve **herkese açık** (`IsPublic`) sorunlar. Vatandaşın kendi sorunları hariçtir (kendi sorununu destekleyemez); özel sorunlar gösterilmez (varlığı sızdırılmaz). Mesafe, enlem/boylam sınırlayıcı kutusu + Haversine ile hesaplanır; yapay zekâ ve PostGIS gerekmez. Uzaklığa göre en yakın **3** sorun gösterilir.
+   - **Uyarı kartı:** "Bu sorun zaten bildirilmiş olabilir". Her sorun için kapak fotoğrafı, açıklamanın ilk satırı, adres, uzaklık, durum rozeti ve destek sayısı. İki eylem: **Destekle** (tek tık, `_SupportButton`) ve **"Hayır, farklı bir sorun"** (uyarıyı kapatır, forma devam eder). Uyarı engelleyici değildir; kategori değişirse yeniden sorgulanır; sonuç yoksa hiç gösterilmez.
+   - **Destekle'ye basılınca:** destek kaydedilir (6.5 kuralları), sihirbaz yeni sorun açmadan "Desteğin kaydedildi" ekranıyla biter ve sorunun Keşfet sayfasına bağlantı verir.
+   - **Uç nokta:** `GET /Lookup/NearbyIncidents?lat=&lng=&categoryId=` (JSON, Citizen). Mantık `IncidentReportService.FindNearbyAsync` içindedir.
+   - **Kurum için sonuç:** aynı çukur için 10 ayrı kayıt yerine tek kayıt ve "10 kişi etkileniyor" bilgisi (destek sayısı) düşer.
+2. **Kurumun iş sırasını belirler.** Kurum ve yönetici panelindeki talep listelerinde **Destek** sütunu bulunur ve "Liste / Harita" geçişinin bulunduğu satırın en sağında bir sıralama seçicisi yer alır: **Öncelikli sorunlar** (varsayılan) / **En yeni**. "Öncelikli": yalnızca **açık** sorunlar (`New`, `UnderReview`, `InProgress`) listelenir; destek sayısı çoktan aza, eşitse en yeni üstte. `Solved` ve `Rejected` sorunlar bu sıralamada **hiç gösterilmez**; kapalıları görmek için "En yeni" seçilir (tüm durumlar). "Öncelikli"de durum filtresi yalnızca açık durumları sunar. Talep detayında "N kişi etkileniyor" satırı görünür.
+3. **Çözümde destekleyenleri bilgilendirir.** Bir sorun `Solved` yapılınca (kurum de olsa yönetici de olsa), destek verenlere `SupportedIncidentSolved` bildirimi gider ("Desteklediğin sorun çözüldü"; sorun sahibi hariç, kişi başına bir kez). Tıklayınca sorunun herkese açık Keşfet sayfasına gider. Bildirim, durum değişikliğiyle aynı `SaveChangesAsync` çağrısında eklenir (Faz 0 notlarındaki atomik kural).
 
 ### 6.6 Mesajlaşma, bildirim, geri bildirim
 - Mesajlaşma sorun bazlıdır: sorun sahibi vatandaş ↔ atanmış kurumun kullanıcıları. Sayfa yenileme veya basit `fetch` ile çalışır (gerçek zamanlı değil).
@@ -461,6 +474,7 @@ var rule = await _db.RoutingRules
 | Sorun oluşturuldu ve kuruma atandı | Kurumun tüm aktif kullanıcıları |
 | Sorun atanamadı | Tüm SuperAdmin'ler |
 | Durum değişti | Sorun sahibi |
+| Sorun `Solved` oldu | Ayrıca **destek verenler** (sorun sahibi hariç, tür `SupportedIncidentSolved`; 6.5.1) |
 | Aktarıldı | Sorun sahibi + hedef kurumun kullanıcıları |
 | Yönetici kurum atadı / değiştirdi | Sorun sahibi + atanan kurumun kullanıcıları (geçmişe `Transferred` olarak yazılır) |
 | Kurumdan mesaj | Sorun sahibi |
@@ -526,7 +540,7 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | GET | `/Incidents/Details/{id}` | Detay + zaman çizelgesi + mesajlar | Citizen (sahibi) |
 | POST | `/Incidents/Message/{id}` | Kuruma mesaj | Citizen (sahibi) |
 | POST | `/Incidents/Feedback/{id}` | Puan + yorum | Citizen (sahibi) |
-| GET | `/Explore` | Akış (filtreli) | Herkes |
+| GET | `/Explore` | Akış (filtreli; `?tab=open\|solved`, `?sort=support\|new`; varsayılan `open` + `support`) | Herkes |
 | GET | `/Explore/Feed?page=` | Sonraki sayfa (partial HTML) | Herkes |
 | GET | `/Explore/Map` | Harita görünümü | Herkes |
 | GET | `/Explore/MapData` | **JSON** işaretçiler (en çok 500) | Herkes |
@@ -540,13 +554,14 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | POST | `/Notifications/MarkAllRead` | | Giriş yapmış |
 | GET | `/Lookup/Districts?cityId=` | **JSON** ilçeler | Herkes |
 | GET | `/Lookup/ResolveInstitution?categoryId=&cityId=&districtId=&roadClass=` | **JSON** sorumlu kurum adı, logosu ve kaynağı (`Rule` / `CategoryDefault` / atanamadı) | Citizen |
+| GET | `/Lookup/NearbyIncidents?lat=&lng=&categoryId=` | **JSON** konuma 150 m içindeki, aynı kategorideki, açık ve herkese açık sorunlar (en yakın 3; kendi sorunları hariç; 6.5.1) | Citizen |
 
 ### 7.2 Kurum paneli (`/Institution/...`, rol: `InstitutionUser`)
 
 | Yöntem | Rota | Açıklama |
 |---|---|---|
 | GET | `/Institution` | Pano: durum sayıları + istatistikler |
-| GET | `/Institution/Incidents` | Liste: kategori, durum, tarih aralığı filtresi, sayfalama |
+| GET | `/Institution/Incidents` | Liste: kategori, durum, tarih aralığı filtresi, destek sütunu, `?sort=priority\|newest` (varsayılan `priority`), sayfalama |
 | GET | `/Institution/Incidents/Map` | Harita görünümü |
 | GET | `/Institution/Incidents/MapData` | **JSON** |
 | GET | `/Institution/Incidents/Details/{id}` | Detay (ilk açılışta `UnderReview` = "İncelemede") |
@@ -665,7 +680,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
   1. **Fotoğraf**: büyük "Fotoğraf ekle" kutusu, küçük önizlemeler, "kalan fotoğraf" sayacı
   2. **Açıklama**: açıklama (karakter sayacı, en çok 500), "Herkese açık / Özel" seçimi
   3. **Konum**: harita, "Konumumu kullan", adres ("otomatik bulundu, düzenleyebilirsiniz") + il/ilçe. Yol türü burada belirlenir ama **gösterilmez** (6.9).
-  4. **Kategori**: ikonlu kart ızgarası (her kategori kendi tonunda)
+  4. **Kategori**: ikonlu kart ızgarası (her kategori kendi tonunda). Kategori seçilince yakında benzer bir sorun varsa "Bu sorun zaten bildirilmiş olabilir" uyarı kartı çıkar (6.5.1; demoda yoktur, `ui-card` ve sorun kartı stiliyle yapılır).
   5. **Onay**: özet + "Sorumlu kurum: …" (logosuyla; koordinatör kurumsa açıklamasıyla) + Gönder. Özette yol türü satırı yoktur.
   - **Sıranın gerekçesi:** Açıklama ve fotoğraf kategoriden önce alınır. İleride yapay zekâ bu ikisinden kategori önerebilir (Bölüm 13). O özellik gelene kadar kategori adımı elle seçimdir.
   - Üstte ince ilerleme çubuğu ve geri oku; altta sabit, tam genişlikte "İleri" düğmesi.
@@ -684,7 +699,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 
 ### 8.4 Kurum ve yönetici paneli (masaüstü öncelikli, mobilde kullanılabilir)
 - Ortak `_PanelLayout`: koyu lacivert üst bar, solda açık renkli kenar çubuğu (mobilde offcanvas), açık zeminli içerik alanı. Üst barın bağlam alanında kurumun **logosu** (yoksa baş harfleri) ve adı görünür.
-- **Liste:** filtre çubuğu + tablo (mobilde kartlara dönüşür) + "Liste / Harita" geçişi.
+- **Liste:** filtre çubuğu + tablo (mobilde kartlara dönüşür) + "Liste / Harita" geçişi. Tabloda **Destek** sütunu (yukarı ok + sayı) bulunur; "Liste / Harita" geçişinin satırında en sağda sıralama seçicisi yer alır: "Öncelikli sorunlar" (varsayılan) / "En yeni" (6.5.1). Bu iki öğe demoda yoktur; mevcut bileşenlerle (`seg` geçişi, destek sayısı hapı) yapılır.
 - **Talep detayı (iki sütun):**
   - Sol: üstte durum şeridi, bilgi satırları (kategori, durum, tarih, adres, koordinat; kategorinin yol türüne bağlı kuralı varsa **yol türü**), harita, fotoğraf ızgarası, açıklama, vatandaş bilgisi.
   - Sağ: **Yönet** kartı (durum seçimi + not + güncelle, aktar, mesaj gönder) ve **Zaman çizelgesi** kartı.
@@ -880,28 +895,30 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 - [ ] `RoadClassHelper` (6.9)
 - [ ] `IncidentReportService.CreateAsync`: yönlendirme, fotoğraflar, ilk geçmiş kaydı, kuruma / yöneticiye bildirim
 - [ ] Çok adımlı form (Fotoğraf → Açıklama → Konum → Kategori → Onay; demodaki `#report`): fotoğraf önizleme, karakter sayacı, Leaflet konum seçici, konumumu kullan, reverse geocoding + otomatik yol türü (gizli), kategori ızgarası, özet, sorumlu kurum önizlemesi (logo + koordinatör açıklaması)
+- [ ] Destek servisi ve uç noktası (sihirbaz da kullandığı için M3'ten öne alındı): `IncidentReportService.ToggleSupportAsync` (6.5 kuralları: kendi sorunu ve kapanmış sorun reddedilir, tekrar tıklayınca geri alınır) + `POST /Explore/Support/{id}` (JSON). Keşfet arayüzü M3'tedir
+- [ ] Mükerrer sorun uyarısı (6.5.1): `IncidentReportService.FindNearbyAsync` (150 m + aynı kategori + açık + herkese açık, kendi sorunları hariç, en yakın 3) + `/Lookup/NearbyIncidents`; sihirbazın 4. adımında uyarı kartı: "Destekle" (destek verip yeni kayıt açmadan bitirir) ve "Hayır, farklı bir sorun" (devam). Resx anahtarları `Dup_` önekiyle eklenir
 - [ ] "Gönderildi" ekranı, Sorunlarım listesi (durum filtresi, sayfalama, boş durum)
 - [ ] Sorun detayı (8.3): Önce/Sonra başlığı, tam ekran fotoğraf görüntüleyici, özet satırı, harita kartı, zaman çizelgesi (kurumun yazdığı geçmiş kayıtları dahil)
-- [ ] Testler: yönlendirme önceliği (yol türü + ilçe > yol türü + il > ilçe > il > koordinatör > atanamadı), pasif kurumların atlanması, sahiplik kontrolü, dosya doğrulama
+- [ ] Testler: yönlendirme önceliği (yol türü + ilçe > yol türü + il > ilçe > il > koordinatör > atanamadı), pasif kurumların atlanması, sahiplik kontrolü, dosya doğrulama, mükerrer uyarısı (150 m sınırı: 149 m görünür / 151 m görünmez; farklı kategori, kapalı, özel ve kendi sorunu hariç; en yakın 3), destek kuralları (kendi sorunu ve kapalı sorun reddedilir, ikinci tık geri alır, sayı her yerde aynı)
 
-**Kabul:** Telefon genişliğinde bir sorun 5 adımda oluşturulur. Aynı ilçede ara sokaktaki çukur ilçe belediyesine, ana caddedeki Büyükşehir'e, devlet yolundaki Karayolları'na gider; kuralı olmayan "Terk Edilmiş Araç" Büyükşehir'e, "Gürültü" atanmamış kuyruğuna düşer. Vatandaş hiçbir ekranda yol türünü görmez. Manisa dışında bir konumda form ilerlemez ve uyarı gösterilir. Geçersiz dosya ve eksik alan reddedilir. Başka vatandaşın sorununa URL ile erişilemez.
+**Kabul:** Telefon genişliğinde bir sorun 5 adımda oluşturulur. Aynı ilçede ara sokaktaki çukur ilçe belediyesine, ana caddedeki Büyükşehir'e, devlet yolundaki Karayolları'na gider; kuralı olmayan "Terk Edilmiş Araç" Büyükşehir'e, "Gürültü" atanmamış kuyruğuna düşer. Vatandaş hiçbir ekranda yol türünü görmez. Manisa dışında bir konumda form ilerlemez ve uyarı gösterilir. Geçersiz dosya ve eksik alan reddedilir. Başka vatandaşın sorununa URL ile erişilemez. Konumun 150 m içinde aynı kategoride açık bir sorun varsa 4. adımda uyarı çıkar; "Destekle" yeni kayıt açmadan desteği kaydeder, "Hayır, farklı bir sorun" forma devam ettirir.
 
 #### M2 — Mesajlaşma, bildirimler, geri bildirim (vatandaş tarafı)
 - [ ] Sorun detayında mesajlaşma (vatandaş tarafı), alt sabit eylem çubuğu ("Mesaj yaz")
 - [ ] Zil ikonu ve okunmamış sayacı (ortak `notifications.js` ile), `/Notifications` listesi, tıklayınca yönlendirme
 - [ ] Çözülen sorun için kutlama bloğu + puan + yorum (`IncidentReportService`)
-- [ ] Bölüm 6.6'daki vatandaş tarafında oluşan olayların bildirimleri
+- [ ] Bölüm 6.6'daki vatandaş tarafında oluşan olayların bildirimleri (destekleyene giden "Desteklediğin sorun çözüldü" metni ve tıklayınca Keşfet detayına yönlendirme dahil; `SupportedIncidentSolved` türü, `Notif_SupportedSolved` anahtarı ve `NotificationsController.Open` yönlendirmesi Faz 0 sonrası ortak değişiklik olarak hazırdır; burada yalnızca liste görünümü ve metin yer tutucuları ({id}, {cat}) doldurulur)
 
 **Kabul:** Vatandaş yalnızca kendi sorununun mesajlarını görür ve yazar; örnek verideki bir durum değişikliği bildirimi zilde sayılır ve tıklanınca soruna götürür; geri bildirim yalnızca çözülmüş ve kendi sorununa bir kez verilir; bildirim metinleri seçili dilde görünür.
 
 #### M3 — Keşfet
-- [ ] Akış: kartlar, filtreler, sıralama (varsayılan: en çok desteklenen), sayfa başına 12 kart ile "Daha fazla yükle"
+- [ ] Akış: "Öncelikli sorunlar" (yalnızca açık sorunlar, en çok desteklenen üstte; varsayılan) ve "Çözülenler" (çözülme tarihine göre; başarı hikâyeleri) sekmeleri, il/ilçe ve kategori filtreleri, "En çok desteklenen / En yeni" sıralaması, sayfa başına 12 kart ile "Daha fazla yükle" (6.5)
 - [ ] Harita görünümü, herkese açık detay sayfası (özel bilgiler hariç)
-- [ ] Destekle / geri al: yukarı ok + sayı düğmesi, sayfa yenilenmeden; yorum ekleme ve silme
+- [ ] Destekle / geri al (servis ve `POST /Explore/Support/{id}` M1'de yazıldı; burada Keşfet kartları ve detayı): yukarı ok + sayı düğmesi, sayfa yenilenmeden; kapanmış sorunlarda kapalı (6.5; `Detail_SupportClosed` ve `Detail_SupportClosedBtn` anahtarlarını resx dosyalarına ekle); yorum ekleme ve silme
 - [ ] "Paylaş" / "Çözümü paylaş" düğmesi (`navigator.share`, yedek: bağlantıyı kopyala)
 - [ ] Açılış sayfasında son çözülenlerden örnekler
 
-**Kabul:** Özel sorunlar akışta, haritada ve doğrudan URL ile görünmez; ziyaretçi görüntüleyebilir ama destek/yorum için girişe yönlendirilir; kullanıcı kendi sorununu destekleyemez.
+**Kabul:** Özel sorunlar akışta, haritada ve doğrudan URL ile görünmez; ziyaretçi görüntüleyebilir ama destek/yorum için girişe yönlendirilir; kullanıcı kendi sorununu ve çözülmüş/reddedilmiş bir sorunu destekleyemez (sunucu da reddeder). Keşfet varsayılan olarak yalnızca açık sorunları, en çok desteklenen üstte "Öncelikli sorunlar" başlığıyla gösterir; "Çözülenler" sekmesi yalnızca çözülmüşleri çözülme tarihine göre listeler. Bir yerde verilen destek (sihirbaz, Keşfet, detay) her yerde aynı sayıyı gösterir.
 
 #### M4 — İçerik sayfaları
 - [ ] SSS sayfası (resource'tan, akordeon)
@@ -927,13 +944,13 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 #### E2 — Kurum paneli
 **Amaç:** "Çöz." kurum tarafında çalışır (örnek verideki sorunlarla).
-- [ ] Talep listesi: kategori, durum, tarih filtresi, sayfalama
+- [ ] Talep listesi: kategori, durum, tarih filtresi, sayfalama, **Destek** sütunu ve sıralama seçicisi (satırın en sağında: "Öncelikli sorunlar" varsayılan / "En yeni"; 6.5.1); talep detayında "N kişi etkileniyor" satırı
 - [ ] Harita görünümü (duruma göre renkli işaretçiler)
 - [ ] Talep detayı (8.4); ilk açılışta otomatik `UnderReview` ("İncelemede") — `IncidentManagementService`
-- [ ] Durum güncelleme (+ not, çözümde "sonra" fotoğrafı), başka kuruma aktarma; her işlem `IncidentHistoryService` ile geçmişe yazılır ve vatandaşa `NotificationService` ile bildirim gider
-- [ ] Testler: veri izolasyonu (başka kurumun talebi `404`), geçerli durum geçişleri, aktarma
+- [ ] Durum güncelleme (+ not, çözümde "sonra" fotoğrafı), başka kuruma aktarma; her işlem `IncidentHistoryService` ile geçmişe yazılır ve vatandaşa `NotificationService` ile bildirim gider; `Solved` olunca destek verenlere de `SupportedIncidentSolved` bildirimi gider (6.5.1)
+- [ ] Testler: veri izolasyonu (başka kurumun talebi `404`), geçerli durum geçişleri, aktarma, "Öncelikli" sıralama (yalnızca açık talepler, destek sayısı çoktan aza, eşitse en yeni; kapalı talepler listelenmez, "En yeni"de görünür), `Solved` olunca destekleyenlere bildirim (sorun sahibi hariç, kişi başına bir kez)
 
-**Kabul:** Kurum A kullanıcısı Kurum B'nin taleplerini listede göremez ve URL ile açamaz (`404`); her durum değişikliği geçmiş kaydı ve vatandaş bildirimi oluşturur; aktarılan talep eski kurumun listesinden çıkar.
+**Kabul:** Kurum A kullanıcısı Kurum B'nin taleplerini listede göremez ve URL ile açamaz (`404`); her durum değişikliği geçmiş kaydı ve vatandaş bildirimi oluşturur; aktarılan talep eski kurumun listesinden çıkar; liste varsayılan olarak "Öncelikli sorunlar" sırasında açılır (yalnızca açık talepler, en çok desteklenen üstte; çözülmüş ve reddedilmiş talepler burada görünmez) ve sıralama seçicisiyle "En yeni"ye geçer.
 
 #### E3 — Mesajlaşma ve bildirimler (kurum tarafı)
 - [ ] Talep detayında mesajlaşma (kurum tarafı)
@@ -943,7 +960,7 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 **Kabul:** Mesajlar yalnızca sorun sahibi ve atanmış kurum tarafından görülür; kurum kullanıcısı yalnızca kendi bildirimlerini görür.
 
 #### E4 — Yönetici tamamlayıcıları ve istatistikler
-- [ ] Tüm sorunlar, "Atanmamış" kuyruğu, kurum atama, durum ve görünürlük değiştirme, silme, yorum silme
+- [ ] Tüm sorunlar (Destek sütunu ve kurum paneliyle aynı sıralama seçicisi: "Öncelikli sorunlar" varsayılan / "En yeni"; 6.5.1), "Atanmamış" kuyruğu, kurum atama, durum ve görünürlük değiştirme, silme, yorum silme
 - [ ] Vatandaş yönetimi (arama, detay, şifre sıfırlama, aktif/pasif)
 - [ ] İletişim mesajları listesi
 - [ ] `StatsService` + Chart.js
@@ -968,7 +985,7 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 ## 13. Sonraki sürümler için fikirler (şimdi yapılmayacak)
 
-- **Yapay zekâ:** fotoğraf + açıklamadan kategori önerisi (form 4. adımda "Önerilen kategori"; fotoğraf ve açıklama bu adımdan önce alındığı için girdi hazır), mükerrer sorun tespiti (yakın konum + aynı kategori), açıklama özetleme, yanlış yönlendirme tahmini. Entegrasyon noktası hazır: `RoutingService` ve formun kategori adımı.
+- **Yapay zekâ:** fotoğraf + açıklamadan kategori önerisi (form 4. adımda "Önerilen kategori"; fotoğraf ve açıklama bu adımdan önce alındığı için girdi hazır), mükerrer sorun tespitinin yapay zekâlı sürümü (fotoğraf ve açıklama benzerliği; yakın konum + aynı kategori kuralı 6.5.1 ile M1'de zaten vardır), açıklama özetleme, yanlış yönlendirme tahmini. Entegrasyon noktası hazır: `RoutingService` ve formun kategori adımı.
 - Yol türünü Nominatim yerine OSM yol geometrisinden (Overpass veya yerel veri) daha kesin belirleme.
 - E-posta bildirimleri, e-posta doğrulama, şifre sıfırlama
 - SignalR ile canlı mesajlaşma ve bildirim

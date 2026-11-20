@@ -1237,6 +1237,9 @@
   <data name="Notif_StatusChanged" xml:space="preserve">
     <value>Your {cat} report {id} was updated: {status}</value>
   </data>
+  <data name="Notif_SupportedSolved" xml:space="preserve">
+    <value>The {cat} report {id} you supported was solved.</value>
+  </data>
   <data name="Notif_TransferredCitizen" xml:space="preserve">
     <value>Your report {id} was transferred to another institution.</value>
   </data>

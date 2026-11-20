@@ -1237,6 +1237,9 @@
   <data name="Notif_StatusChanged" xml:space="preserve">
     <value>{id} numaralı {cat} sorununuzun durumu güncellendi: {status}</value>
   </data>
+  <data name="Notif_SupportedSolved" xml:space="preserve">
+    <value>Desteklediğiniz {id} numaralı {cat} sorunu çözüldü.</value>
+  </data>
   <data name="Notif_TransferredCitizen" xml:space="preserve">
     <value>{id} numaralı sorununuz başka bir kuruma aktarıldı.</value>
   </data>

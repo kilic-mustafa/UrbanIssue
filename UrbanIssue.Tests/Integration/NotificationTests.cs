@@ -71,6 +71,27 @@ public class NotificationTests(AppFactory factory)
     }
 
     [Fact]
+    public async Task A_supporter_notification_opens_the_public_page_of_the_incident()
+    {
+        // the supporter is not the owner of the incident, so the owner's page (/Incidents/Details) would be a 404
+        var (notificationId, incidentId) = await factory.WithDbAsync(async db =>
+        {
+            var supporter = await db.Users.SingleAsync(u => u.Email == AppFactory.CitizenEmail);
+            var incident = await db.Incidents.Where(i => i.CitizenId != supporter.Id).OrderBy(i => i.Id).FirstAsync();
+            var notification = new Notification { UserId = supporter.Id, IncidentId = incident.Id, Type = NotificationType.SupportedIncidentSolved };
+            db.Notifications.Add(notification);
+            await db.SaveChangesAsync();
+            return (notification.Id, incident.Id);
+        });
+
+        using var client = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
+        var response = await client.GetAsync($"/Notifications/Open/{notificationId}");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal($"/Explore/Details/{incidentId}", HttpHelpers.RedirectPath(response));
+    }
+
+    [Fact]
     public async Task Someone_elses_notification_cannot_be_opened()
     {
         var id = await factory.WithDbAsync(db => db.Notifications.Where(n => n.User.Email == AppFactory.InstitutionEmail).Select(n => n.Id).FirstAsync());

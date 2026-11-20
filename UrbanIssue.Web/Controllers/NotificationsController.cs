@@ -28,7 +28,9 @@ public class NotificationsController(NotificationService notifications) : Contro
         if (notification is null) return NotFound();
         if (notification.IncidentId is not int incidentId) return RedirectToAction(nameof(Index));
 
-        var target = User.IsInRole(AppRoles.SuperAdmin) ? $"/Admin/Incidents/Details/{incidentId}"
+        // A supporter is not the owner of the incident, so the owner's page would be a 404: use the public page.
+        var target = notification.Type == NotificationType.SupportedIncidentSolved ? $"/Explore/Details/{incidentId}"
+            : User.IsInRole(AppRoles.SuperAdmin) ? $"/Admin/Incidents/Details/{incidentId}"
             : User.IsInRole(AppRoles.InstitutionUser) ? $"/Institution/Incidents/Details/{incidentId}"
             : $"/Incidents/Details/{incidentId}";
         return LocalRedirect(target);

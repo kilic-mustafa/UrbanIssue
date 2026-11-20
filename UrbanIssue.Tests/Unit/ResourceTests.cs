@@ -101,6 +101,7 @@ public partial class ResourceTests
     [Theory]
     [InlineData("Status_", new[] { "New", "UnderReview", "InProgress", "Solved", "Rejected" })]
     [InlineData("Role_", new[] { "Citizen", "InstitutionUser", "SuperAdmin", "Guest" })]
+    [InlineData("Notif_", new[] { "SupportedSolved" })]
     [InlineData("Error_", new[] { "403_Title", "403_Text", "404_Title", "404_Text", "500_Title", "500_Text", "BackHome" })]
     [InlineData("Home_Step", new[] { "Snap", "SnapText", "Send", "SendText", "Solve", "SolveText" })]
     [InlineData("Home_Feat", new[] { "Routing", "RoutingText", "Track", "TrackText", "Message", "MessageText", "Community", "CommunityText" })]
