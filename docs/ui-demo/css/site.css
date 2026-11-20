@@ -101,11 +101,12 @@ a { text-decoration: none; }
 .hero-visual { position: relative; min-height: 440px; }
 /* Stacked layout (phone and tablet): the phone mock-up sits under the text, centered, with room for its full height */
 @media (max-width: 991.98px) { .hero-visual { min-height: 580px; max-width: 460px; margin: 1.5rem auto 0; } }
-/* Phone screens: the three cards would hide the phone, so the status card is dropped (the phone already says "Çözüldü") and the other two
-   sit in the empty bottom part of the phone, under its buttons */
+/* Phone screens: the three cards would hide the phone, so the rating and routing cards sit in the empty bottom part of the phone,
+   under its buttons, and the status card just below the phone */
 @media (max-width: 575.98px) {
+  .hero-visual { min-height: 640px; }
   .hero-visual .float-chip { font-size: .78rem; padding: .5rem .7rem; }
-  .hero-visual .chip-status { display: none; }
+  .hero-visual .chip-status { top: 566px !important; right: 2% !important; }
   .hero-visual .chip-rating { top: 452px !important; right: 2% !important; }
   .hero-visual .chip-routed { top: 510px !important; bottom: auto !important; left: 0 !important; }
 }
