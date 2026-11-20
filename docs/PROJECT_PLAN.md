@@ -536,7 +536,7 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | POST | `/Account/Logout` | Çıkış | Giriş yapmış |
 | GET/POST | `/Profile` | Ad, telefon, dil | Giriş yapmış |
 | GET/POST | `/Profile/ChangePassword` | Şifre değiştir | Giriş yapmış |
-| GET | `/Incidents` | Sorunlarım (durum filtresi) | Citizen |
+| GET | `/Incidents?status=&page=` | Sorunlarım (durum filtresi, sayfa başına 10) | Citizen |
 | GET/POST | `/Incidents/Create` | Çok adımlı form | Citizen |
 | GET | `/Incidents/Created/{id}` | "Gönderildi" ekranı | Citizen (sahibi) |
 | GET | `/Incidents/Details/{id}` | Detay + zaman çizelgesi + mesajlar | Citizen (sahibi) |
@@ -897,18 +897,25 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 #### M1 — Sorun bildirme ve takip
 **Amaç:** "Çek → Gönder" uçtan uca çalışır.
-- [ ] Açılış sayfası (demodaki `#home`; son çözülenler M3'te gelir)
-- [ ] `RoutingService`: yol türü önceliği + koordinatör kurum yedeği (6.2); sonuç kurumla birlikte kaynağı da döndürür. `/Lookup/ResolveInstitution`
-- [ ] `RoadClassHelper` (6.9)
-- [ ] `IncidentReportService.CreateAsync`: yönlendirme, fotoğraflar, ilk geçmiş kaydı, kuruma / yöneticiye bildirim
-- [ ] Çok adımlı form (Fotoğraf → Açıklama → Konum → Kategori → Onay; demodaki `#report`): fotoğraf önizleme, karakter sayacı, Leaflet konum seçici, konumumu kullan, reverse geocoding + otomatik yol türü (gizli), kategori ızgarası, özet, sorumlu kurum önizlemesi (logo + koordinatör açıklaması)
-- [ ] Destek servisi ve uç noktası (sihirbaz da kullandığı için M3'ten öne alındı): `IncidentReportService.ToggleSupportAsync` (6.5 kuralları: kendi sorunu ve kapanmış sorun reddedilir, tekrar tıklayınca geri alınır) + `POST /Explore/Support/{id}` (JSON). Keşfet arayüzü M3'tedir
-- [ ] Mükerrer sorun uyarısı (6.5.1): `IncidentReportService.FindNearbyAsync` (150 m + aynı kategori + açık + herkese açık, kendi sorunları hariç, en yakın 3) + `/Lookup/NearbyIncidents`; sihirbazın 4. adımında uyarı kartı: "Destekle" (destek verip yeni kayıt açmadan bitirir) ve "Hayır, farklı bir sorun" (devam). Resx anahtarları (`Duplicate_*`) hazırdır
-- [ ] "Gönderildi" ekranı, Sorunlarım listesi (durum filtresi, sayfalama, boş durum)
-- [ ] Sorun detayı (8.3): Önce/Sonra başlığı, tam ekran fotoğraf görüntüleyici, özet satırı, harita kartı, zaman çizelgesi (kurumun yazdığı geçmiş kayıtları dahil)
-- [ ] Testler: yönlendirme önceliği (yol türü + ilçe > yol türü + il > ilçe > il > koordinatör > atanamadı), pasif kurumların atlanması, sahiplik kontrolü, dosya doğrulama, mükerrer uyarısı (150 m sınırı: 149 m görünür / 151 m görünmez; farklı kategori, kapalı, özel ve kendi sorunu hariç; en yakın 3), destek kuralları (kendi sorunu ve kapalı sorun reddedilir, ikinci tık geri alır, sayı her yerde aynı)
+- [x] Açılış sayfası (demodaki `#home`; son çözülenler M3'te gelir)
+- [x] `RoutingService`: yol türü önceliği + koordinatör kurum yedeği (6.2); sonuç kurumla birlikte kaynağı da döndürür. `/Lookup/ResolveInstitution`
+- [x] `RoadClassHelper` (6.9)
+- [x] `IncidentReportService.CreateAsync`: yönlendirme, fotoğraflar, ilk geçmiş kaydı, kuruma / yöneticiye bildirim
+- [x] Çok adımlı form (Fotoğraf → Açıklama → Konum → Kategori → Onay; demodaki `#report`): fotoğraf önizleme, karakter sayacı, Leaflet konum seçici, konumumu kullan, reverse geocoding + otomatik yol türü (gizli), kategori ızgarası, özet, sorumlu kurum önizlemesi (logo + koordinatör açıklaması)
+- [x] Destek servisi ve uç noktası (sihirbaz da kullandığı için M3'ten öne alındı): `IncidentReportService.ToggleSupportAsync` (6.5 kuralları: kendi sorunu ve kapanmış sorun reddedilir, tekrar tıklayınca geri alınır) + `POST /Explore/Support/{id}` (JSON). Keşfet arayüzü M3'tedir
+- [x] Mükerrer sorun uyarısı (6.5.1): `IncidentReportService.FindNearbyAsync` (150 m + aynı kategori + açık + herkese açık, kendi sorunları hariç, en yakın 3) + `/Lookup/NearbyIncidents`; sihirbazın 4. adımında uyarı kartı: "Destekle" (destek verip yeni kayıt açmadan bitirir) ve "Hayır, farklı bir sorun" (devam). Resx anahtarları (`Duplicate_*`) hazırdır
+- [x] "Gönderildi" ekranı, Sorunlarım listesi (durum filtresi, sayfalama, boş durum)
+- [x] Sorun detayı (8.3): Önce/Sonra başlığı, tam ekran fotoğraf görüntüleyici, özet satırı, harita kartı, zaman çizelgesi (kurumun yazdığı geçmiş kayıtları dahil)
+- [x] Testler: yönlendirme önceliği (yol türü + ilçe > yol türü + il > ilçe > il > koordinatör > atanamadı), pasif kurumların atlanması, sahiplik kontrolü, dosya doğrulama, mükerrer uyarısı (150 m sınırı: 149 m görünür / 151 m görünmez; farklı kategori, kapalı, özel ve kendi sorunu hariç; en yakın 3), destek kuralları (kendi sorunu ve kapalı sorun reddedilir, ikinci tık geri alır, sayı her yerde aynı)
 
 **Kabul:** Telefon genişliğinde bir sorun 5 adımda oluşturulur. Aynı ilçede ara sokaktaki çukur ilçe belediyesine, ana caddedeki Büyükşehir'e, devlet yolundaki Karayolları'na gider; kuralı olmayan "Terk Edilmiş Araç" Büyükşehir'e, "Gürültü" atanmamış kuyruğuna düşer. Vatandaş hiçbir ekranda yol türünü görmez. Manisa dışında bir konumda form ilerlemez ve uyarı gösterilir. Geçersiz dosya ve eksik alan reddedilir. Başka vatandaşın sorununa URL ile erişilemez. Konumun 150 m içinde aynı kategoride açık bir sorun varsa 4. adımda uyarı çıkar; "Destekle" yeni kayıt açmadan desteği kaydeder, "Hayır, farklı bir sorun" forma devam ettirir.
+
+**M1 notları (uygulama kararları):**
+- Sunucu doğrulaması hata verirse sihirbaz yazılan metin, adres ve konumla yeniden açılır; dosyalar tarayıcıya geri gönderilemediği için fotoğrafların yeniden eklenmesi gerektiği yazılır.
+- Mükerrer uyarısında kullanıcı zaten destekliyorsa düğme "Desteklendi" olur ve desteği geri almadan "Desteğin kaydedildi" ekranına götürür.
+- Sorun detayında mesajlaşma, alt eylem çubuğu, kutlama/puan bloğu ve herkese açık sayfa bağlantısı sırasıyla M2 ve M3'te eklenir; açılış sayfasındaki "son çözülenler" de M3'tedir.
+- Açılış sayfasındaki telefon örneği, en son çözülen herkese açık (önce ve sonra fotoğraflı) sorunu gösterir; özel sorunlar hiçbir zaman gösterilmez. Sayaçlar yalnızca sayıdır.
+
 
 #### M2 — Mesajlaşma, bildirimler, geri bildirim (vatandaş tarafı)
 - [ ] Sorun detayında mesajlaşma (vatandaş tarafı), alt sabit eylem çubuğu ("Mesaj yaz")
