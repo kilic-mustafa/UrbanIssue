@@ -25,14 +25,29 @@
       el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
     });
   };
-  UI.summaryLine = inc => {
+  UI.summaryLine = (inc, bare) => {
     const c = UI.cat(inc.categoryId);
     const tone = UI.STATUS_TONE[inc.status];
-    return `<div class="ui-card ui-card-pad"><div class="summary-line">
+    const line = `<div class="summary-line">
       <span class="icon-circle lg vivid-${tone}"><i class="bi ${c.icon}"></i></span>
       <div class="flex-grow-1 min-w-0"><div class="d-flex gap-2 align-items-center flex-wrap">${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</div>
       <div class="h5 fw-bold mb-0 mt-1">${esc(UI.catName(c))}</div><div class="small text-muted"><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt, true)}</div></div>
-    </div></div>`;
+    </div>`;
+    return bare ? line : `<div class="ui-card ui-card-pad">${line}</div>`;
+  };
+  // Detail tabs (citizen details and public details): one topic at a time. tabs = [[key, icon, label, count?]]
+  UI.detailTabs = (tabs, active) => `<div class="seg detail-tabs" role="tablist">${tabs.map(([k, ic, label, n]) => `<button type="button" role="tab" data-dtab="${k}" aria-selected="${k === active}" class="${k === active ? "active" : ""}"><i class="bi ${ic}"></i>${label}${n ? `<span class="n">${n}</span>` : ""}</button>`).join("")}</div>`;
+  UI.mountDetailTabs = (incId, defaultTab, onShow) => {
+    const V = S.view.dtab = S.view.dtab && S.view.dtab.id === incId ? S.view.dtab : { id: incId, tab: defaultTab };
+    const show = k => {
+      V.tab = k;
+      document.querySelectorAll("[data-dpanel]").forEach(p => { p.hidden = p.dataset.dpanel !== k; });
+      document.querySelectorAll("[data-dtab]").forEach(b => { const on = b.dataset.dtab === k; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
+      if (onShow) onShow(k);
+    };
+    document.querySelectorAll("[data-dtab]").forEach(b => { b.onclick = () => show(b.dataset.dtab); });
+    show(V.tab);
+    return show;
   };
   const actor = h => {
     const u = UI.user(h.userId);
@@ -404,25 +419,31 @@
             <form id="fbForm">${UI.starsHTML(0, false)}<div class="mt-2 d-flex gap-2 flex-wrap"><label class="visually-hidden" for="fbText">${t("Feedback_Comment")}</label><input class="form-control" id="fbText" maxlength="500" placeholder="${t("Feedback_CommentPh")}" style="max-width:360px;background:rgba(255,255,255,.8)"><button class="btn btn-success">${t("Feedback_Submit")}</button></div><div class="small mt-1 d-none" id="fbErr" style="color:var(--ui-coral-ink)">${t("Feedback_RatingRequired")}</div></form>`}
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
-      return `<div class="container container-narrow" style="--narrow-width:1100px">
+      const tab = S.view.dtab && S.view.dtab.id === inc.id ? S.view.dtab.tab : "overview";
+      const tabs = UI.detailTabs([["overview", "bi-info-circle", t("Detail_TabOverview")], ["messages", "bi-chat-dots", t("Detail_TabMessages"), inc.messages.length], ["history", "bi-clock-history", t("Detail_TabHistory")]], tab);
+      return `<div class="container container-narrow" style="--narrow-width:760px">
         <div class="pt-3">${UI.baHeader(inc, "issues")}</div>
         ${celebrate}
-        <div class="row g-4 mt-1">
-          <div class="col-lg-6">
-            ${UI.summaryLine(inc)}
-            <div class="ui-card overflow-hidden mt-3"><div class="map mini border-0 rounded-0" id="dMap"></div><div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div>
-            <div class="ui-card ui-card-pad mt-3"><div class="small-caps mb-2">${t("Detail_Description")}</div><p class="mb-0" style="line-height:1.6">${esc(inc.description)}</p></div>
-            <div class="ui-card ui-card-pad mt-3 d-flex gap-3 align-items-center">${inc.institutionId ? UI.instLogo(UI.inst(inc.institutionId), 44) : `<span class="icon-circle tone-sun"><i class="bi bi-hourglass-split"></i></span>`}<div><div class="small text-muted fw-semibold">${t("Wizard_ResponsibleInst")}</div><div class="fw-bold">${inc.institutionId ? esc(UI.instName(inc.institutionId)) : t("Wizard_NoRule")}</div></div>
-              ${inc.isPublic ? `<a href="#explore-${inc.id}" class="btn btn-sm btn-soft ms-auto"><i class="bi bi-globe2"></i>${t("Detail_ViewPublic")}</a>` : `<span class="badge-pill tone-violet ms-auto"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>`}</div>
+        <div class="ui-card ui-card-pad mt-3">
+          ${UI.summaryLine(inc, true)}
+          <hr class="my-3" style="border-color:var(--ui-border)">
+          <div class="d-flex gap-3 align-items-center">${inc.institutionId ? UI.instLogo(UI.inst(inc.institutionId), 40) : `<span class="icon-circle tone-sun"><i class="bi bi-hourglass-split"></i></span>`}<div class="min-w-0"><div class="small text-muted fw-semibold">${t("Wizard_ResponsibleInst")}</div><div class="fw-bold">${inc.institutionId ? esc(UI.instName(inc.institutionId)) : t("Wizard_NoRule")}</div></div>
+            ${inc.isPublic ? `<a href="#explore-${inc.id}" class="btn btn-sm btn-soft ms-auto flex-shrink-0" aria-label="${t("Detail_ViewPublic")}"><i class="bi bi-globe2"></i><span class="d-none d-sm-inline">${t("Detail_ViewPublic")}</span></a>` : `<span class="badge-pill tone-violet ms-auto flex-shrink-0"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>`}</div>
+        </div>
+        <div class="mt-3">${tabs}</div>
+        <div class="mt-3" data-dpanel="overview">
+          <div class="ui-card ui-card-pad"><div class="small-caps mb-2">${t("Detail_Description")}</div><p class="mb-0" style="line-height:1.6">${esc(inc.description)}</p></div>
+          <div class="ui-card overflow-hidden mt-3"><div class="map mini border-0 rounded-0" id="dMap"></div><div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div>
+        </div>
+        <div class="mt-3" data-dpanel="messages" hidden>
+          <div class="ui-card ui-card-pad" id="msgCard"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h6 fw-bold mb-0">${t("Detail_Messages")}</h2><span class="small text-muted"><i class="bi bi-lock me-1"></i>${t("Chat_PrivateNote")}</span></div>
+            <div class="chat" id="chat">${UI.chat(inc, "citizen")}</div>
+            ${canMsg ? `<form id="msgForm" class="d-flex gap-2 mt-3"><label class="visually-hidden" for="msgBody">${t("Detail_WriteMessage")}</label><input class="form-control" id="msgBody" maxlength="1000" placeholder="${t("Chat_Placeholder")}"><button class="btn btn-primary btn-icon" aria-label="${t("Common_Send")}"><i class="bi bi-send-fill"></i></button></form>`
+              : `<div class="small p-3 rounded-4 tone-sun mt-2"><i class="bi bi-info-circle me-1"></i>${t("Chat_NoInstitution")}</div>`}
           </div>
-          <div class="col-lg-6">
-            <div class="ui-card ui-card-pad"><h2 class="h6 fw-bold mb-3">${t("Detail_Timeline")}</h2>${UI.timeline(inc, true)}</div>
-            <div class="ui-card ui-card-pad mt-3" id="msgCard"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h6 fw-bold mb-0">${t("Detail_Messages")}</h2><span class="small text-muted"><i class="bi bi-lock me-1"></i>${t("Chat_PrivateNote")}</span></div>
-              <div class="chat" id="chat">${UI.chat(inc, "citizen")}</div>
-              ${canMsg ? `<form id="msgForm" class="d-flex gap-2 mt-3"><label class="visually-hidden" for="msgBody">${t("Detail_WriteMessage")}</label><input class="form-control" id="msgBody" maxlength="1000" placeholder="${t("Chat_Placeholder")}"><button class="btn btn-primary btn-icon" aria-label="${t("Common_Send")}"><i class="bi bi-send-fill"></i></button></form>`
-                : `<div class="small p-3 rounded-4 tone-sun mt-2"><i class="bi bi-info-circle me-1"></i>${t("Chat_NoInstitution")}</div>`}
-            </div>
-          </div>
+        </div>
+        <div class="mt-3" data-dpanel="history" hidden>
+          <div class="ui-card ui-card-pad"><h2 class="h6 fw-bold mb-3">${t("Detail_Timeline")}</h2>${UI.timeline(inc, true)}</div>
         </div>
         <div class="action-bar"><div class="d-flex gap-2" style="max-width:520px;margin-left:auto">
           <button class="btn btn-outline-dark" id="goMsg"><i class="bi bi-chat-dots"></i>${t("Detail_WriteMessage")}</button>
@@ -435,8 +456,9 @@
       const map = UI.makeMap(document.getElementById("dMap"), { static: true, lat: inc.lat, lng: inc.lng, zoom: 15 });
       L.marker([inc.lat, inc.lng], { icon: UI.pinIcon(UI.STATUS_TONE[inc.status], UI.cat(inc.categoryId).icon, true), interactive: false }).addTo(map);
       document.querySelectorAll("[data-share]").forEach(b => b.onclick = () => UI.share(inc));
-      const chat = document.getElementById("chat"); chat.scrollTop = chat.scrollHeight;
-      document.getElementById("goMsg").onclick = () => { document.getElementById("msgCard").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => document.getElementById("msgBody")?.focus(), 350); };
+      const chat = document.getElementById("chat");
+      const show = UI.mountDetailTabs(inc.id, "overview", k => { if (k === "overview") map.invalidateSize(); if (k === "messages") chat.scrollTop = chat.scrollHeight; });
+      document.getElementById("goMsg").onclick = () => { show("messages"); document.getElementById("msgCard").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => document.getElementById("msgBody")?.focus(), 350); };
       const mf = document.getElementById("msgForm");
       if (mf) mf.onsubmit = e => { e.preventDefault(); const v = document.getElementById("msgBody").value.trim(); if (!v) return; UI.sendMessage(inc, v); UI.toast(t("Chat_Sent")); UI.rerender(); setTimeout(() => document.getElementById("msgCard")?.scrollIntoView({ block: "center" }), 50); };
       const fb = document.getElementById("fbForm");

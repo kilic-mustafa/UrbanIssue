@@ -194,6 +194,26 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_details_group_the_content_into_overview_messages_and_history_tabs_under_one_summary_card()
+    {
+        var incident = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Messages).Include(i => i.Institution)
+            .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.Messages.Count > 0).OrderBy(i => i.Id).FirstAsync());
+
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
+
+        foreach (var key in new[] { "overview", "messages", "history" })
+        {
+            Assert.Contains($"data-dtab=\"{key}\"", html);     // the tab button
+            Assert.Contains($"data-dpanel=\"{key}\"", html);   // its panel
+        }
+        Assert.Contains($"<span class=\"n\">{incident.Messages.Count}</span>", html);   // the message count on the tab
+        Assert.Equal(1, Regex.Matches(html, "class=\"summary-line\"").Count);            // one summary card, not several
+        Assert.True(html.IndexOf("summary-line", StringComparison.Ordinal) < html.IndexOf(incident.Institution!.Name, html.IndexOf("summary-line", StringComparison.Ordinal), StringComparison.Ordinal)); // the institution sits inside it
+        Assert.Contains("/js/detail-tabs.js", html);
+        Assert.Contains("--narrow-width:760px", html);
+    }
+
+    [Fact]
     public async Task The_details_never_show_the_road_class()
     {
         var incident = await factory.WithDbAsync(db => db.Incidents.Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.RoadClass != null).FirstAsync());
@@ -257,7 +277,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         // the header up to the end of the photo panels; the "after" panel starts at its label
         var start = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
-        var header = html[start..html.IndexOf("class=\"row g-4", start, StringComparison.Ordinal)];
+        var header = html[start..html.IndexOf("summary-line", start, StringComparison.Ordinal)];
         var split = header.IndexOf(">Sonra<", StringComparison.Ordinal);
         Assert.True(split > 0, "the 'after' panel was not found");
         var beforePanel = header[..split];

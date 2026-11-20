@@ -164,7 +164,7 @@ public class IncidentsController(
                 this.SetToast("Validation_Required", "warn");
                 break;
         }
-        return Redirect(Url.Action(nameof(Details), new { id }) + "#msgCard");
+        return Redirect(Url.Action(nameof(Details), new { id }) + "#messages");
     }
 
     // ---------------- report wizard ----------------

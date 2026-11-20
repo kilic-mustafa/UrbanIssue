@@ -4,10 +4,11 @@
 
   // ---------- mini map (no interaction) ----------
   const mapElement = document.getElementById("dMap");
+  let map = null;
   if (mapElement && window.L) {
     const lat = parseFloat(mapElement.dataset.lat);
     const lng = parseFloat(mapElement.dataset.lng);
-    const map = L.map(mapElement, {
+    map = L.map(mapElement, {
       zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false
     }).setView([lat, lng], 15);
     map.attributionControl.setPrefix(false);
@@ -21,7 +22,14 @@
 
   // ---------- conversation ----------
   const chat = document.getElementById("chat");
-  if (chat) chat.scrollTop = chat.scrollHeight; // newest message in view
+  const scrollChat = () => { if (chat) chat.scrollTop = chat.scrollHeight; }; // newest message in view
+  scrollChat();
+
+  // a panel that was hidden when it was built needs to be measured again when its tab opens
+  document.addEventListener("detail-tab-shown", (e) => {
+    if (e.detail.key === "overview" && map) map.invalidateSize();
+    if (e.detail.key === "messages") scrollChat();
+  });
 
   const messageBody = document.getElementById("msgBody");
   const messageCard = document.getElementById("msgCard");
@@ -29,6 +37,7 @@
   const writeButton = document.getElementById("goMsg");
   if (writeButton && messageCard) {
     writeButton.addEventListener("click", () => {
+      if (window.UrbanIssueTabs) window.UrbanIssueTabs.show("messages");
       messageCard.scrollIntoView({ behavior: "smooth", block: "center" });
       setTimeout(() => { if (messageBody) messageBody.focus(); }, 350);
     });

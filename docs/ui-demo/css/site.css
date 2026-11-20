@@ -387,3 +387,9 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 @media (min-width: 992px) { .container-narrow { max-width: min(var(--narrow-width, 880px), 960px); } }
 @media (min-width: 1200px) { .container-narrow { max-width: min(var(--narrow-width, 880px), 1140px); } }
 @media (min-width: 1400px) { .container-narrow { max-width: min(var(--narrow-width, 880px), 1320px); } }
+
+/* Detail tabs (citizen details, public details): full width, one topic at a time */
+.detail-tabs { display: flex; width: 100%; }
+.detail-tabs button { flex: 1; justify-content: center; }
+.detail-tabs button i { font-size: 1rem; }
+@media (max-width: 419.98px) { .detail-tabs button { padding: .45rem .55rem; font-size: .8rem; } .detail-tabs button i { display: none; } }

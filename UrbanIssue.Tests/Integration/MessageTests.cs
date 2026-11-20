@@ -130,7 +130,7 @@ public class MessageTests(AppFactory factory) : IAsyncLifetime
         var response = await PostMessageAsync(client, incident.Id, Marker + "Teşekkürler <b>ederim</b>");
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal($"/Incidents/Details/{incident.Id}#msgCard", HttpHelpers.RedirectPath(response));
+        Assert.Equal($"/Incidents/Details/{incident.Id}#messages", HttpHelpers.RedirectPath(response));
         var html = await (await client.GetAsync($"/Incidents/Details/{incident.Id}")).Content.ReadAsStringAsync();
         Assert.Contains("Teşekkürler &lt;b&gt;ederim&lt;/b&gt;", html);   // shown as text, never as markup
         Assert.DoesNotContain("<b>ederim</b>", html);

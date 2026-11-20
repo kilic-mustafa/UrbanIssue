@@ -389,3 +389,9 @@ body.layout-auth footer.site-footer { margin-top: 0; }
   .ex-filters .form-select { flex: 1 1 calc(50% - .2rem); min-width: 0 !important; width: auto; padding: .35rem 1.6rem .35rem .65rem; font-size: .82rem; }
   #exSort { flex-basis: 100%; }
 }
+
+/* Detail tabs (citizen details, public details): full width, one topic at a time */
+.detail-tabs { display: flex; width: 100%; }
+.detail-tabs button { flex: 1; justify-content: center; }
+.detail-tabs button i { font-size: 1rem; }
+@media (max-width: 419.98px) { .detail-tabs button { padding: .45rem .55rem; font-size: .8rem; } .detail-tabs button i { display: none; } }

@@ -690,13 +690,14 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
   - Adımlar JS ile göster/gizle yapılır; her adım geçişinde istemci doğrulaması, gönderimde sunucu doğrulaması.
   - Gönderim sonrası "Gönderildi!" ekranı (kurum adı + takip numarası).
 - **Sorun kartı:** kapak fotoğrafı (üstünde durum rozeti ve fotoğraf sayısı), kategori ikonu + adı, açıklamanın ilk iki satırı, ilçe, göreli tarih ("5 gün önce"), destek hapı (yukarı ok + sayı).
-- **Detay ekranı** (yukarıdan aşağıya, mobilde tek sütun):
+- **Detay ekranı** (tek sütun, dar sayfa: `container-narrow`, 760 px; vatandaşın kendi sayfası ve herkese açık sayfa aynı düzendedir; her seferinde tek konu görünür):
   1. **Önce / Sonra başlığı:** ekranın üstünde yan yana iki eşit panel. Solda vatandaşın fotoğrafı ("Önce" etiketi), sağda kurumun çözüm fotoğrafı ("Sonra" etiketi). Sonra fotoğrafı yoksa sağ panel koyu zeminli bir yer tutucudur (kamera ikonu + "Çözüm fotoğrafı bekleniyor"). Her panel kendi fotoğraflarını sayar: birden fazla fotoğrafı olan panelin sağ alt köşesinde sayaç (`1 / 3`) durur; tek fotoğraflı veya fotoğrafı olmayan panelde sayaç yoktur. Solda yuvarlak geri düğmesi.
   2. **Tam ekran görüntüleyici:** fotoğrafa dokununca açılır; kaydırarak geçiş, sayaç, kapat düğmesi. Ek kütüphane kullanılmaz (Bootstrap modal + birkaç satır JS).
-  3. **Özet satırı:** durum tonunda dairesel kategori ikonu, durum rozeti, kategori adı, tarih/saat, takip numarası. Dairenin ve rozetin rengi duruma göre değişir (ör. `New` mavi, `Solved` nane).
-  4. **Harita kartı:** yuvarlak köşeli, etkileşimsiz mini harita + altında adres.
-  5. **Açıklama**, ardından dikey **zaman çizelgesi** ve **mesajlar**.
-  6. **Alt sabit eylem çubuğu:** iki düğme yan yana — ikincil (çerçeveli) "Mesaj yaz", birincil (dolu) "Paylaş". Özel sorunlarda "Paylaş" gösterilmez.
+  3. **Özet kartı (tek kart):** durum tonunda dairesel kategori ikonu, durum rozeti, takip numarası, kategori adı, tarih/saat; altında ince bir çizgiyle ikinci satır. Vatandaşın sayfasında **sorumlu kurum** (logosuyla; kurum yoksa "Henüz atanmadı") ve sağda "Keşfet'te gör" (herkese açıksa; dar ekranda yalnızca simge) ya da "Özel" rozeti. Herkese açık sayfada **bildiren** ("Bildiren: Elif Y. · 7 saat önce") ve destek sayısı (yukarı ok + sayı + "kişi destekledi").
+  4. **Sekmeler** (tam genişlikte, telefonda da): vatandaş sayfasında **Genel bakış · Mesajlar (sayı) · Geçmiş**, herkese açık sayfada **Genel bakış · Yorumlar (sayı) · Geçmiş**. Varsayılan sekme Genel bakış'tır; seçilen sekme sayfa içinde hatırlanır (mesaj veya yorum gönderince aynı sekmede kalınır).
+     - **Genel bakış:** açıklama kartı ve harita kartı (yuvarlak köşeli, etkileşimsiz mini harita + altında adres).
+     - **Mesajlar** / **Yorumlar:** sohbet veya yorum listesi ve yazma alanı. **Geçmiş:** dikey zaman çizelgesi (vatandaşta kurumun notlarıyla, herkese açıkta notsuz).
+  5. **Alt sabit eylem çubuğu:** vatandaşın sayfasında ikincil "Mesaj yaz" (Mesajlar sekmesini açar ve yazma alanına odaklanır) ve birincil "Paylaş"; herkese açık sayfada "Destekle / Desteklendi" (sorunun sahibine "Sorunuma git") ve "Paylaş". Özel sorunlarda "Paylaş" gösterilmez. Destek düğmesi başka yerde tekrarlanmaz.
 - **Çözüldü durumu:** durum `Solved` olunca detayın üstünde kutlama bloğu görünür: büyük, özgün bir illüstrasyon (ör. onay işareti + konfeti şekilleri, nane/güneş tonlarında), "Sorun çözüldü!" başlığı, puanlama yıldızları ve herkese açıksa "Çözümü paylaş" düğmesi. Referans görseldeki el/başparmak figürü kopyalanmaz.
 - **Paylaş:** herkese açık sorunun Keşfet bağlantısını `navigator.share` ile paylaşır; desteklenmeyen tarayıcıda bağlantıyı panoya kopyalar.
 

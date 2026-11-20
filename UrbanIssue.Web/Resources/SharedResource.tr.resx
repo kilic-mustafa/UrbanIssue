@@ -655,6 +655,15 @@
   <data name="Detail_Supported_Btn" xml:space="preserve">
     <value>Desteklendi</value>
   </data>
+  <data name="Detail_TabHistory" xml:space="preserve">
+    <value>Geçmiş</value>
+  </data>
+  <data name="Detail_TabMessages" xml:space="preserve">
+    <value>Mesajlar</value>
+  </data>
+  <data name="Detail_TabOverview" xml:space="preserve">
+    <value>Genel bakış</value>
+  </data>
   <data name="Detail_Timeline" xml:space="preserve">
     <value>Zaman çizelgesi</value>
   </data>
