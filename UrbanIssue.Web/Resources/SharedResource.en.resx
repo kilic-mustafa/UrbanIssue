@@ -568,9 +568,6 @@
   <data name="Created_TrackNo" xml:space="preserve">
     <value>Tracking number</value>
   </data>
-  <data name="Detail_AffectsMe" xml:space="preserve">
-    <value>This affects me too</value>
-  </data>
   <data name="Detail_After" xml:space="preserve">
     <value>After</value>
   </data>
@@ -637,6 +634,12 @@
   <data name="Detail_Support" xml:space="preserve">
     <value>Upvote</value>
   </data>
+  <data name="Detail_SupportClosed" xml:space="preserve">
+    <value>This report is closed; it can no longer be supported.</value>
+  </data>
+  <data name="Detail_SupportClosedBtn" xml:space="preserve">
+    <value>Support closed</value>
+  </data>
   <data name="Detail_SupportCount" xml:space="preserve">
     <value>upvotes</value>
   </data>
@@ -663,6 +666,33 @@
   </data>
   <data name="DevLogin_Title" xml:space="preserve">
     <value>Quick sign in with sample accounts (development only)</value>
+  </data>
+  <data name="Duplicate_Affected" xml:space="preserve">
+    <value>{n} people affected</value>
+  </data>
+  <data name="Duplicate_Away" xml:space="preserve">
+    <value>{n} m away</value>
+  </data>
+  <data name="Duplicate_Lead" xml:space="preserve">
+    <value>There is an open issue of the same category nearby. You can support it instead of opening a new report.</value>
+  </data>
+  <data name="Duplicate_NotSame" xml:space="preserve">
+    <value>No, it's a different issue</value>
+  </data>
+  <data name="Duplicate_SavedDifferent" xml:space="preserve">
+    <value>Report another issue</value>
+  </data>
+  <data name="Duplicate_SavedLead" xml:space="preserve">
+    <value>We did not open a new report; this issue is now supported by {n} people.</value>
+  </data>
+  <data name="Duplicate_SavedTitle" xml:space="preserve">
+    <value>Your support was saved</value>
+  </data>
+  <data name="Duplicate_SavedView" xml:space="preserve">
+    <value>See it in Explore</value>
+  </data>
+  <data name="Duplicate_Title" xml:space="preserve">
+    <value>This may already be reported</value>
   </data>
   <data name="Error_403_Text" xml:space="preserve">
     <value>You don't have permission to view this page. Try logging in with a different account.</value>
@@ -718,6 +748,12 @@
   <data name="Explore_Map" xml:space="preserve">
     <value>Map</value>
   </data>
+  <data name="Explore_OpenHint" xml:space="preserve">
+    <value>Open issues only</value>
+  </data>
+  <data name="Explore_SolvedHint" xml:space="preserve">
+    <value>Solved issues only</value>
+  </data>
   <data name="Explore_Sort" xml:space="preserve">
     <value>Sort</value>
   </data>
@@ -727,13 +763,10 @@
   <data name="Explore_SortTop" xml:space="preserve">
     <value>Most supported</value>
   </data>
-  <data name="Explore_Status_all" xml:space="preserve">
-    <value>All</value>
+  <data name="Explore_Tab_open" xml:space="preserve">
+    <value>Active</value>
   </data>
-  <data name="Explore_Status_open" xml:space="preserve">
-    <value>Open</value>
-  </data>
-  <data name="Explore_Status_solved" xml:space="preserve">
+  <data name="Explore_Tab_solved" xml:space="preserve">
     <value>Solved</value>
   </data>
   <data name="Explore_Title" xml:space="preserve">
@@ -967,17 +1000,14 @@
   <data name="Home_HowTitle" xml:space="preserve">
     <value>Three steps to a fix</value>
   </data>
-  <data name="Home_InstEyebrow" xml:space="preserve">
-    <value>For institutions</value>
+  <data name="Home_JoinEyebrow" xml:space="preserve">
+    <value>Your turn</value>
   </data>
-  <data name="Home_InstLogin" xml:space="preserve">
-    <value>Institution login</value>
+  <data name="Home_JoinText" xml:space="preserve">
+    <value>Take a photo, pin the spot and send it. We route it to the right institution and you follow every step here.</value>
   </data>
-  <data name="Home_InstText" xml:space="preserve">
-    <value>List requests, see them on a map, update status, transfer misrouted ones and message citizens. Institution accounts are created by administrators.</value>
-  </data>
-  <data name="Home_InstTitle" xml:space="preserve">
-    <value>Manage incoming requests from one panel</value>
+  <data name="Home_JoinTitle" xml:space="preserve">
+    <value>Report what you see, right now</value>
   </data>
   <data name="Home_Lead" xml:space="preserve">
     <value>Snap the pothole, the broken street light or the overflowing bin, pin it on the map and send. You don't need to know who's responsible — UrbanIssue routes it to the right institution and you follow every step.</value>
@@ -1204,52 +1234,52 @@
   <data name="Nav_SkipToContent" xml:space="preserve">
     <value>Skip to content</value>
   </data>
-  <data name="Notif_AllRead" xml:space="preserve">
+  <data name="Notification_AllRead" xml:space="preserve">
     <value>All notifications marked as read.</value>
   </data>
-  <data name="Notif_Assigned" xml:space="preserve">
+  <data name="Notification_Assigned" xml:space="preserve">
     <value>A new request was assigned to your institution: {cat} {id}</value>
   </data>
-  <data name="Notif_AssignedAdmin" xml:space="preserve">
+  <data name="Notification_AssignedAdmin" xml:space="preserve">
     <value>An issue was assigned to an institution: {cat} {id}</value>
   </data>
-  <data name="Notif_EmptyText" xml:space="preserve">
+  <data name="Notification_EmptyText" xml:space="preserve">
     <value>Updates about your reports will appear here.</value>
   </data>
-  <data name="Notif_EmptyTitle" xml:space="preserve">
+  <data name="Notification_EmptyTitle" xml:space="preserve">
     <value>No notifications</value>
   </data>
-  <data name="Notif_Lead" xml:space="preserve">
+  <data name="Notification_Lead" xml:space="preserve">
     <value>You have {n} unread notifications.</value>
   </data>
-  <data name="Notif_MarkAll" xml:space="preserve">
+  <data name="Notification_MarkAll" xml:space="preserve">
     <value>Mark all as read</value>
   </data>
-  <data name="Notif_NewComment" xml:space="preserve">
+  <data name="Notification_NewComment" xml:space="preserve">
     <value>Someone commented on your report {id}.</value>
   </data>
-  <data name="Notif_NewMessage" xml:space="preserve">
+  <data name="Notification_NewMessage" xml:space="preserve">
     <value>New message on report {id}.</value>
   </data>
-  <data name="Notif_NoAccess" xml:space="preserve">
+  <data name="Notification_NoAccess" xml:space="preserve">
     <value>You no longer have access to this record.</value>
   </data>
-  <data name="Notif_StatusChanged" xml:space="preserve">
+  <data name="Notification_StatusChanged" xml:space="preserve">
     <value>Your {cat} report {id} was updated: {status}</value>
   </data>
-  <data name="Notif_SupportedSolved" xml:space="preserve">
+  <data name="Notification_SupportedSolved" xml:space="preserve">
     <value>The {cat} report {id} you supported was solved.</value>
   </data>
-  <data name="Notif_TransferredCitizen" xml:space="preserve">
+  <data name="Notification_TransferredCitizen" xml:space="preserve">
     <value>Your report {id} was transferred to another institution.</value>
   </data>
-  <data name="Notif_TransferredInst" xml:space="preserve">
+  <data name="Notification_TransferredInst" xml:space="preserve">
     <value>A request was transferred to your institution: {cat} {id}</value>
   </data>
-  <data name="Notif_Unassigned" xml:space="preserve">
+  <data name="Notification_Unassigned" xml:space="preserve">
     <value>New issue could not be routed: {cat} {id}</value>
   </data>
-  <data name="Notif_Unread" xml:space="preserve">
+  <data name="Notification_Unread" xml:space="preserve">
     <value>Unread</value>
   </data>
   <data name="Panel_Account" xml:space="preserve">
@@ -1285,6 +1315,9 @@
   <data name="Panel_Col_Status" xml:space="preserve">
     <value>Status</value>
   </data>
+  <data name="Panel_Col_Support" xml:space="preserve">
+    <value>Support</value>
+  </data>
   <data name="Panel_Communication" xml:space="preserve">
     <value>Communication</value>
   </data>
@@ -1311,9 +1344,6 @@
   </data>
   <data name="Panel_General" xml:space="preserve">
     <value>General</value>
-  </data>
-  <data name="Panel_GoRequests" xml:space="preserve">
-    <value>Go to requests</value>
   </data>
   <data name="Panel_Hello" xml:space="preserve">
     <value>Hello {name}</value>
@@ -1352,10 +1382,19 @@
     <value>Latest requests</value>
   </data>
   <data name="Panel_Requests" xml:space="preserve">
-    <value>Requests</value>
+    <value>Issues</value>
   </data>
   <data name="Panel_Rules" xml:space="preserve">
     <value>Routing rules</value>
+  </data>
+  <data name="Panel_Sort" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="Panel_SortNewest" xml:space="preserve">
+    <value>Newest</value>
+  </data>
+  <data name="Panel_SortPriority" xml:space="preserve">
+    <value>Highest priority</value>
   </data>
   <data name="Panel_StatusIs" xml:space="preserve">
     <value>Status: {status}</value>

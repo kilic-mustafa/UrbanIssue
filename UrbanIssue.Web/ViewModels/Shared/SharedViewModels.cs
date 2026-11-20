@@ -25,7 +25,8 @@ public record CategoryLineViewModel(string Icon, string Tone, string Name);
 public record PhotoBoxViewModel(string? Path, string CategoryIcon, string CategoryTone, string Alt, string? Tag = null);
 
 /// <summary>Upvote pill: up arrow + count (partial _SupportButton).</summary>
-public record SupportButtonViewModel(int IncidentId, int Count, bool IsSupported, bool IsOwn, bool Large = false);
+/// <param name="IsClosed">The incident is solved or rejected: the pill stays visible but cannot be clicked (PROJECT_PLAN 6.5).</param>
+public record SupportButtonViewModel(int IncidentId, int Count, bool IsSupported, bool IsOwn, bool Large = false, bool IsClosed = false);
 
 /// <summary>Round avatar with initials (partial _Avatar).</summary>
 public record AvatarViewModel(string Name, string? ExtraClass = null, int? Size = null);

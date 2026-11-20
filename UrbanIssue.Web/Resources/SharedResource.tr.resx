@@ -568,9 +568,6 @@
   <data name="Created_TrackNo" xml:space="preserve">
     <value>Takip numarası</value>
   </data>
-  <data name="Detail_AffectsMe" xml:space="preserve">
-    <value>Ben de etkileniyorum</value>
-  </data>
   <data name="Detail_After" xml:space="preserve">
     <value>Sonra</value>
   </data>
@@ -637,6 +634,12 @@
   <data name="Detail_Support" xml:space="preserve">
     <value>Destekle</value>
   </data>
+  <data name="Detail_SupportClosed" xml:space="preserve">
+    <value>Bu sorun kapandı; artık destek verilemez.</value>
+  </data>
+  <data name="Detail_SupportClosedBtn" xml:space="preserve">
+    <value>Destek kapandı</value>
+  </data>
   <data name="Detail_SupportCount" xml:space="preserve">
     <value>kişi destekledi</value>
   </data>
@@ -663,6 +666,33 @@
   </data>
   <data name="DevLogin_Title" xml:space="preserve">
     <value>Örnek hesaplarla hızlı giriş (yalnızca geliştirme)</value>
+  </data>
+  <data name="Duplicate_Affected" xml:space="preserve">
+    <value>{n} kişi etkileniyor</value>
+  </data>
+  <data name="Duplicate_Away" xml:space="preserve">
+    <value>{n} m uzakta</value>
+  </data>
+  <data name="Duplicate_Lead" xml:space="preserve">
+    <value>Yakınında, aynı kategoride açık bir sorun var. Yeni kayıt açmak yerine destekleyebilirsin.</value>
+  </data>
+  <data name="Duplicate_NotSame" xml:space="preserve">
+    <value>Hayır, farklı bir sorun</value>
+  </data>
+  <data name="Duplicate_SavedDifferent" xml:space="preserve">
+    <value>Başka bir sorun bildir</value>
+  </data>
+  <data name="Duplicate_SavedLead" xml:space="preserve">
+    <value>Yeni bir kayıt açmadık; bu sorun artık {n} kişi tarafından destekleniyor.</value>
+  </data>
+  <data name="Duplicate_SavedTitle" xml:space="preserve">
+    <value>Desteğin kaydedildi</value>
+  </data>
+  <data name="Duplicate_SavedView" xml:space="preserve">
+    <value>Keşfet'te gör</value>
+  </data>
+  <data name="Duplicate_Title" xml:space="preserve">
+    <value>Bu sorun zaten bildirilmiş olabilir</value>
   </data>
   <data name="Error_403_Text" xml:space="preserve">
     <value>Bu sayfayı görüntülemek için yetkiniz yok. Farklı bir hesapla giriş yapmayı deneyin.</value>
@@ -718,6 +748,12 @@
   <data name="Explore_Map" xml:space="preserve">
     <value>Harita</value>
   </data>
+  <data name="Explore_OpenHint" xml:space="preserve">
+    <value>Yalnızca açık sorunlar</value>
+  </data>
+  <data name="Explore_SolvedHint" xml:space="preserve">
+    <value>Yalnızca çözülen sorunlar</value>
+  </data>
   <data name="Explore_Sort" xml:space="preserve">
     <value>Sıralama</value>
   </data>
@@ -727,14 +763,11 @@
   <data name="Explore_SortTop" xml:space="preserve">
     <value>En çok desteklenen</value>
   </data>
-  <data name="Explore_Status_all" xml:space="preserve">
-    <value>Tümü</value>
+  <data name="Explore_Tab_open" xml:space="preserve">
+    <value>Aktif</value>
   </data>
-  <data name="Explore_Status_open" xml:space="preserve">
-    <value>Açık</value>
-  </data>
-  <data name="Explore_Status_solved" xml:space="preserve">
-    <value>Çözüldü</value>
+  <data name="Explore_Tab_solved" xml:space="preserve">
+    <value>Çözülenler</value>
   </data>
   <data name="Explore_Title" xml:space="preserve">
     <value>Keşfet</value>
@@ -935,7 +968,7 @@
     <value>Topluluk desteği</value>
   </data>
   <data name="Home_FeatCommunityText" xml:space="preserve">
-    <value>Herkese açık sorunları Keşfet'te gör, “Ben de etkileniyorum” diyerek destekle.</value>
+    <value>Herkese açık sorunları Keşfet'te gör, etkilendiklerini destekle.</value>
   </data>
   <data name="Home_FeatMessage" xml:space="preserve">
     <value>Kurumla doğrudan yazışma</value>
@@ -967,17 +1000,14 @@
   <data name="Home_HowTitle" xml:space="preserve">
     <value>Üç adımda çözüme</value>
   </data>
-  <data name="Home_InstEyebrow" xml:space="preserve">
-    <value>Kurumlar için</value>
+  <data name="Home_JoinEyebrow" xml:space="preserve">
+    <value>Sıra sende</value>
   </data>
-  <data name="Home_InstLogin" xml:space="preserve">
-    <value>Kurum girişi</value>
+  <data name="Home_JoinText" xml:space="preserve">
+    <value>Fotoğrafını çek, konumunu işaretle ve gönder. Doğru kuruma biz iletelim; süreci buradan adım adım takip et.</value>
   </data>
-  <data name="Home_InstText" xml:space="preserve">
-    <value>Kurum paneliyle talepleri listeleyin, haritada görün, durum güncelleyin, yanlış gelenleri aktarın ve vatandaşla yazışın. Kurum hesapları yönetici tarafından açılır.</value>
-  </data>
-  <data name="Home_InstTitle" xml:space="preserve">
-    <value>Gelen talepleri tek panelden yönetin</value>
+  <data name="Home_JoinTitle" xml:space="preserve">
+    <value>Gördüğün sorunu şimdi bildir</value>
   </data>
   <data name="Home_Lead" xml:space="preserve">
     <value>Çukuru, yanmayan lambayı, taşan çöpü fotoğrafla, konumunu işaretle, gönder. Hangi kurumun sorumlu olduğunu bilmene gerek yok — UrbanIssue doğru kuruma iletir, sen de süreci adım adım takip edersin.</value>
@@ -1204,52 +1234,52 @@
   <data name="Nav_SkipToContent" xml:space="preserve">
     <value>İçeriğe geç</value>
   </data>
-  <data name="Notif_AllRead" xml:space="preserve">
+  <data name="Notification_AllRead" xml:space="preserve">
     <value>Tüm bildirimler okundu olarak işaretlendi.</value>
   </data>
-  <data name="Notif_Assigned" xml:space="preserve">
+  <data name="Notification_Assigned" xml:space="preserve">
     <value>Kurumunuza yeni bir talep atandı: {cat} {id}</value>
   </data>
-  <data name="Notif_AssignedAdmin" xml:space="preserve">
+  <data name="Notification_AssignedAdmin" xml:space="preserve">
     <value>Bir sorun kuruma atandı: {cat} {id}</value>
   </data>
-  <data name="Notif_EmptyText" xml:space="preserve">
+  <data name="Notification_EmptyText" xml:space="preserve">
     <value>Sorunlarınızla ilgili gelişmeler burada görünecek.</value>
   </data>
-  <data name="Notif_EmptyTitle" xml:space="preserve">
+  <data name="Notification_EmptyTitle" xml:space="preserve">
     <value>Bildirim yok</value>
   </data>
-  <data name="Notif_Lead" xml:space="preserve">
+  <data name="Notification_Lead" xml:space="preserve">
     <value>{n} okunmamış bildiriminiz var.</value>
   </data>
-  <data name="Notif_MarkAll" xml:space="preserve">
+  <data name="Notification_MarkAll" xml:space="preserve">
     <value>Tümünü okundu işaretle</value>
   </data>
-  <data name="Notif_NewComment" xml:space="preserve">
+  <data name="Notification_NewComment" xml:space="preserve">
     <value>{id} numaralı sorununuza yeni bir yorum yapıldı.</value>
   </data>
-  <data name="Notif_NewMessage" xml:space="preserve">
+  <data name="Notification_NewMessage" xml:space="preserve">
     <value>{id} numaralı sorun için yeni mesajınız var.</value>
   </data>
-  <data name="Notif_NoAccess" xml:space="preserve">
+  <data name="Notification_NoAccess" xml:space="preserve">
     <value>Bu kayda artık erişiminiz yok.</value>
   </data>
-  <data name="Notif_StatusChanged" xml:space="preserve">
+  <data name="Notification_StatusChanged" xml:space="preserve">
     <value>{id} numaralı {cat} sorununuzun durumu güncellendi: {status}</value>
   </data>
-  <data name="Notif_SupportedSolved" xml:space="preserve">
+  <data name="Notification_SupportedSolved" xml:space="preserve">
     <value>Desteklediğiniz {id} numaralı {cat} sorunu çözüldü.</value>
   </data>
-  <data name="Notif_TransferredCitizen" xml:space="preserve">
+  <data name="Notification_TransferredCitizen" xml:space="preserve">
     <value>{id} numaralı sorununuz başka bir kuruma aktarıldı.</value>
   </data>
-  <data name="Notif_TransferredInst" xml:space="preserve">
+  <data name="Notification_TransferredInst" xml:space="preserve">
     <value>Kurumunuza aktarılan bir talep var: {cat} {id}</value>
   </data>
-  <data name="Notif_Unassigned" xml:space="preserve">
+  <data name="Notification_Unassigned" xml:space="preserve">
     <value>Kuruma atanamayan yeni sorun: {cat} {id}</value>
   </data>
-  <data name="Notif_Unread" xml:space="preserve">
+  <data name="Notification_Unread" xml:space="preserve">
     <value>Okunmamış</value>
   </data>
   <data name="Panel_Account" xml:space="preserve">
@@ -1285,6 +1315,9 @@
   <data name="Panel_Col_Status" xml:space="preserve">
     <value>Durum</value>
   </data>
+  <data name="Panel_Col_Support" xml:space="preserve">
+    <value>Destek</value>
+  </data>
   <data name="Panel_Communication" xml:space="preserve">
     <value>İletişim</value>
   </data>
@@ -1311,9 +1344,6 @@
   </data>
   <data name="Panel_General" xml:space="preserve">
     <value>Genel</value>
-  </data>
-  <data name="Panel_GoRequests" xml:space="preserve">
-    <value>Taleplere git</value>
   </data>
   <data name="Panel_Hello" xml:space="preserve">
     <value>Merhaba {name}</value>
@@ -1352,10 +1382,19 @@
     <value>Son gelen talepler</value>
   </data>
   <data name="Panel_Requests" xml:space="preserve">
-    <value>Talepler</value>
+    <value>Sorunlar</value>
   </data>
   <data name="Panel_Rules" xml:space="preserve">
     <value>Yönlendirme kuralları</value>
+  </data>
+  <data name="Panel_Sort" xml:space="preserve">
+    <value>Sıralama</value>
+  </data>
+  <data name="Panel_SortNewest" xml:space="preserve">
+    <value>En yeni</value>
+  </data>
+  <data name="Panel_SortPriority" xml:space="preserve">
+    <value>En öncelikli</value>
   </data>
   <data name="Panel_StatusIs" xml:space="preserve">
     <value>Durum: {status}</value>

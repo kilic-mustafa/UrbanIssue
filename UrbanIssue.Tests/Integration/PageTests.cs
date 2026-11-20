@@ -125,6 +125,10 @@ public class PageTests(AppFactory factory)
         Assert.Contains("badge-pill st-Solved", html);
         Assert.Contains("issue-card", html);
         Assert.Contains("class=\"vote", html);
+        // a closed (solved / rejected) incident shows a lock and a "closed" hint instead of the arrow
+        Assert.Matches("class=\"vote[^\"]*\\bclosed\\b", html);
+        Assert.Contains("bi-lock-fill", html);
+        Assert.Contains("title=\"Bu sorun kapandı; artık destek verilemez.\"", html);
         Assert.Contains("class=\"timeline\"", html);
         Assert.Contains("inst-logo", html);
         Assert.Contains("uploads/incidents/", html);   // real sample photos

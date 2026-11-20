@@ -69,6 +69,34 @@ public partial class ResourceTests
         Assert.DoesNotContain(Load("tr").Keys, k => k.StartsWith("Demo_", StringComparison.Ordinal));
     }
 
+    private static readonly Regex DemoText = new(@"\b([A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+):\s*""((?:[^""\\]|\\.)*)""", RegexOptions.Compiled);
+
+    [Fact]
+    public void Every_demo_text_exists_in_both_resource_files()
+    {
+        // The static demo (docs/ui-demo) is the approved interface (PROJECT_PLAN 8.0): a text added or renamed there has to be
+        // carried over to the resx files. Only the demo's own role guide (Demo_*, Auth_DemoAccounts) stays out.
+        var js = File.ReadAllText(Path.Combine(TestDatabase.RepoRoot, "docs", "ui-demo", "js", "i18n.js"));
+        var split = js.IndexOf("\n  en: {", StringComparison.Ordinal);
+        Assert.True(split > 0, "The English block of i18n.js was not found.");
+
+        foreach (var (language, block) in new[] { ("tr", js[..split]), ("en", js[split..]) })
+        {
+            var resource = Load(language);
+            var demo = DemoText.Matches(block)
+                .Select(m => (Key: m.Groups[1].Value, Value: m.Groups[2].Value))
+                .Where(t => !t.Key.StartsWith("Demo_", StringComparison.Ordinal) && t.Key != "Auth_DemoAccounts")
+                .ToList();
+            Assert.True(demo.Count > 400, $"The scan found suspiciously few demo texts in {language}.");
+
+            var missing = demo.Where(t => !resource.ContainsKey(t.Key)).Select(t => t.Key).ToList();
+            Assert.True(missing.Count == 0, $"Demo texts missing in the {language} resource file: {string.Join(", ", missing)}");
+
+            var placeholderMismatch = demo.Where(t => !Placeholders(t.Value).SetEquals(Placeholders(resource[t.Key]))).Select(t => t.Key).ToList();
+            Assert.True(placeholderMismatch.Count == 0, $"Placeholders differ from the demo in {language}: {string.Join(", ", placeholderMismatch)}");
+        }
+    }
+
     [Fact]
     public void Every_key_used_in_views_and_code_exists()
     {
@@ -101,7 +129,7 @@ public partial class ResourceTests
     [Theory]
     [InlineData("Status_", new[] { "New", "UnderReview", "InProgress", "Solved", "Rejected" })]
     [InlineData("Role_", new[] { "Citizen", "InstitutionUser", "SuperAdmin", "Guest" })]
-    [InlineData("Notif_", new[] { "SupportedSolved" })]
+    [InlineData("Notification_", new[] { "SupportedSolved" })]
     [InlineData("Error_", new[] { "403_Title", "403_Text", "404_Title", "404_Text", "500_Title", "500_Text", "BackHome" })]
     [InlineData("Home_Step", new[] { "Snap", "SnapText", "Send", "SendText", "Solve", "SolveText" })]
     [InlineData("Home_Feat", new[] { "Routing", "RoutingText", "Track", "TrackText", "Message", "MessageText", "Community", "CommunityText" })]

@@ -3,8 +3,11 @@ body.layout-panel { background: var(--ui-bg); }
 .panel-top { background: var(--ui-panel-dark); color: #fff; height: 64px; position: sticky; top: 0; z-index: 1030; display: flex; align-items: center; padding: 0 1.25rem; gap: 1rem; }
 .panel-top .brand { color: #fff; }
 .panel-top .brand-mark::after { border-color: var(--ui-panel-dark); }
-.panel-top .ctx { font-size: .85rem; color: #e4e8f5; font-weight: 600; border-left: 1px solid rgba(255,255,255,.15); padding-left: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: .6rem; }
-.panel-top .ctx .inst-logo { border-radius: 0; overflow: visible; }
+.panel-top .ctx { font-size: .85rem; color: #e4e8f5; font-weight: 600; border-left: 1px solid rgba(255,255,255,.15); padding-left: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: .75rem; }
+/* Institution logo in the top bar: a square the same size as the UrbanIssue logo (34px, radius 11px); a real logo sits on white */
+.panel-top .ctx .inst-logo { border-radius: 11px; overflow: hidden; }
+.panel-top .ctx .inst-logo.has-logo { background: #fff; }
+.panel-top .ctx .inst-logo img { padding: 3px; box-sizing: border-box; }
 .panel-top .bell { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.12); color: #fff; }
 .panel-top .bell .count { border-color: var(--ui-panel-dark); }
 .panel-top .lang-switch { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.12); }
@@ -106,3 +109,14 @@ body.layout-panel { background: var(--ui-bg); }
 }
 
 @media (max-width: 479.98px) { .brand-text { display: none; } .filter-bar .form-select, .filter-bar .form-control { min-width: 0; flex: 1 1 140px; } }
+
+/* Support count in request lists and details (PROJECT_PLAN 6.5.1) */
+.sup-count { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .55rem .18rem .4rem; border-radius: 999px; background: #F1F0EC; color: var(--ui-muted); font-weight: 800; font-size: .85rem; white-space: nowrap; }
+.sup-count i { font-size: 1.05rem; }
+
+/* Request list filter bar: on wide screens every control stays on one row and the sort selector sits at the far right.
+   Narrower screens wrap (the sort selector then ends the last row) instead of squeezing the selects. */
+.filter-bar > .ms-auto { flex-shrink: 0; }
+@media (min-width: 1480px) {
+  .filter-bar { flex-wrap: nowrap; }
+}

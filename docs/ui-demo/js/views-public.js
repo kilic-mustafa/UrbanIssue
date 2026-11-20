@@ -6,10 +6,13 @@
   // ---------- Support (upvote) button ----------
   UI.voteBtn = (inc, big) => {
     const me = S.user, on = !!(me && inc.supporters.includes(me.id)), own = !!(me && me.id === inc.citizenId);
-    return `<span class="vote ${big ? "vote-lg" : ""} ${on ? "on" : ""} ${own ? "own" : ""}" role="button" tabindex="0" data-vote="${inc.id}" aria-pressed="${on}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" title="${own ? esc(t("Detail_CannotSupportOwn")) : esc(t("Detail_Support"))}"><i class="bi ${on ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="n">${UI.supportCount(inc)}</span></span>`;
+    const closed = inc.status === "Solved" || inc.status === "Rejected";
+    const tip = closed ? t("Detail_SupportClosed") : own ? t("Detail_CannotSupportOwn") : t("Detail_Support");
+    return `<span class="vote ${big ? "vote-lg" : ""} ${on ? "on" : ""} ${own ? "own" : ""} ${closed ? "closed" : ""}" role="button" tabindex="0" data-vote="${inc.id}" aria-pressed="${on}" aria-disabled="${closed || own}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" title="${esc(tip)}"><i class="bi ${closed ? "bi-lock-fill" : on ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="n">${UI.supportCount(inc)}</span></span>`;
   };
   const doVote = id => {
     const inc = UI.inc(id);
+    if (inc.status === "Solved" || inc.status === "Rejected") return UI.toast(t("Detail_SupportClosed"), "info");
     if (!S.user) { S.returnTo = location.hash.slice(1); UI.toast(t("Auth_LoginRequired"), "info"); return UI.go("login"); }
     if (S.user.role !== "Citizen") return UI.toast(t("Detail_CitizensOnly"), "warn");
     if (S.user.id === inc.citizenId) return UI.toast(t("Detail_CannotSupportOwn"), "warn");
@@ -118,8 +121,8 @@
         <div class="blob" style="width:260px;height:260px;background:rgba(47,107,255,.35);right:-60px;top:-80px"></div>
         <div class="blob" style="width:140px;height:140px;background:rgba(255,197,49,.25);right:180px;bottom:-60px"></div>
         <div class="row align-items-center g-4 position-relative">
-          <div class="col-lg-8"><span class="badge-pill tone-sun mb-3"><i class="bi bi-buildings"></i>${t("Home_InstEyebrow")}</span><h2 class="mb-2">${t("Home_InstTitle")}</h2><p class="mb-0" style="color:#aab3d1">${t("Home_InstText")}</p></div>
-          <div class="col-lg-4 text-lg-end d-flex gap-2 justify-content-lg-end flex-wrap"><a href="#register" class="btn btn-primary btn-lg">${t("Nav_Register")}</a><a href="#login" class="btn btn-lg" style="background:rgba(255,255,255,.1);color:#fff">${t("Home_InstLogin")}</a></div>
+          <div class="col-lg-8"><span class="badge-pill tone-sun mb-3"><i class="bi bi-megaphone-fill"></i>${t("Home_JoinEyebrow")}</span><h2 class="mb-2">${t("Home_JoinTitle")}</h2><p class="mb-0" style="color:#aab3d1">${t("Home_JoinText")}</p></div>
+          <div class="col-lg-4 text-lg-end d-flex gap-2 justify-content-lg-end flex-wrap"><a href="#report" class="btn btn-primary btn-lg"><i class="bi bi-camera-fill"></i>${t("Home_CtaReport")}</a><a href="#explore" class="btn btn-lg" style="background:rgba(255,255,255,.1);color:#fff"><i class="bi bi-compass"></i>${t("Home_CtaExplore")}</a></div>
         </div>
       </div></div></section>`;
     }
@@ -302,43 +305,44 @@
   });
 
   // ---------- Explore ----------
-  const EX = S.view.explore = { district: "", cat: "", status: "all", sort: "top", shown: 12 };
+  // tab: "open" = Aktif (open issues), "solved" = Çözülenler (most recently solved first, no selector). Rejected issues are in neither tab.
+  // sort (Aktif tab only): "new" = newest (default), "top" = most supported.
+  const EX = S.view.explore = { district: "", cat: "", tab: "open", sort: "new", shown: 12 };
   const filterBar = (mode) => `
-    <div class="d-flex flex-wrap gap-2 align-items-center mb-4">
-      <div class="seg" role="tablist">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-4 ex-filters">
+      <div class="seg" id="exView" role="tablist">
         <button class="${mode === "feed" ? "active" : ""}" data-go="explore"><i class="bi bi-grid"></i>${t("Explore_Feed")}</button>
         <button class="${mode === "map" ? "active" : ""}" data-go="explore-map"><i class="bi bi-map"></i>${t("Explore_Map")}</button>
       </div>
       <select class="form-select" id="exCity" style="width:auto;min-width:130px" aria-label="${t("Field_City")}" disabled><option>Manisa</option></select>
       <select class="form-select" id="exDist" style="width:auto;min-width:150px" aria-label="${t("Field_District")}"><option value="">${t("Explore_AllDistricts")}</option>${S.db.districts.map(d => `<option value="${d.id}" ${String(EX.district) === String(d.id) ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
       <select class="form-select" id="exCat" style="width:auto" aria-label="${t("Field_Category")}"><option value="">${t("Explore_AllCategories")}</option>${S.db.categories.filter(c => c.active).map(c => `<option value="${c.id}" ${String(EX.cat) === String(c.id) ? "selected" : ""}>${esc(UI.catName(c))}</option>`).join("")}</select>
-      <div class="seg" id="exStatus">${["all", "open", "solved"].map(k => `<button data-st="${k}" class="${EX.status === k ? "active" : ""}">${t("Explore_Status_" + k)}</button>`).join("")}</div>
-      ${mode === "feed" ? `<select class="form-select ms-lg-auto" id="exSort" style="width:auto;min-width:220px" aria-label="${t("Explore_Sort")}"><option value="top" ${EX.sort === "top" ? "selected" : ""}>${t("Explore_SortTop")}</option><option value="new" ${EX.sort === "new" ? "selected" : ""}>${t("Explore_SortNew")}</option></select>` : ""}
+      <div class="seg" id="exTab" role="tablist">${[["open", "bi-arrow-up-circle"], ["solved", "bi-check2-circle"]].map(([k, ic]) => `<button data-tab="${k}" role="tab" aria-selected="${EX.tab === k}" class="${EX.tab === k ? "active" : ""}"><i class="bi ${ic}"></i>${t("Explore_Tab_" + k)}</button>`).join("")}</div>
+      ${mode === "feed" && EX.tab === "open" ? `<select class="form-select ms-lg-auto" id="exSort" style="width:auto;min-width:220px" aria-label="${t("Explore_Sort")}"><option value="new" ${EX.sort === "new" ? "selected" : ""}>${t("Explore_SortNew")}</option><option value="top" ${EX.sort === "top" ? "selected" : ""}>${t("Explore_SortTop")}</option></select>` : ""}
     </div>`;
   const filtered = () => {
     let l = pub();
     if (EX.district) l = l.filter(i => i.districtId === Number(EX.district));
     if (EX.cat) l = l.filter(i => i.categoryId === Number(EX.cat));
-    if (EX.status === "open") l = l.filter(i => UI.isOpen(i.status));
-    if (EX.status === "solved") l = l.filter(i => i.status === "Solved");
-    l = l.slice().sort(EX.sort === "top" ? (a, b) => UI.supportCount(b) - UI.supportCount(a) || b.createdAt.localeCompare(a.createdAt) : (a, b) => b.createdAt.localeCompare(a.createdAt));
-    return l;
+    if (EX.tab === "solved") return l.filter(i => i.status === "Solved").sort((a, b) => b.solvedAt.localeCompare(a.solvedAt));
+    l = l.filter(i => UI.isOpen(i.status));
+    return l.sort(EX.sort === "top" ? (a, b) => UI.supportCount(b) - UI.supportCount(a) || b.createdAt.localeCompare(a.createdAt) : (a, b) => b.createdAt.localeCompare(a.createdAt));
   };
   const bindFilters = () => {
     document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => UI.go(b.dataset.go));
     const ch = () => { EX.shown = 12; UI.rerender(); };
     document.getElementById("exDist").onchange = e => { EX.district = e.target.value; ch(); };
     document.getElementById("exCat").onchange = e => { EX.cat = e.target.value; ch(); };
-    document.querySelectorAll("#exStatus [data-st]").forEach(b => b.onclick = () => { EX.status = b.dataset.st; ch(); });
+    document.querySelectorAll("#exTab [data-tab]").forEach(b => b.onclick = () => { EX.tab = b.dataset.tab; ch(); });
     const so = document.getElementById("exSort"); if (so) so.onchange = e => { EX.sort = e.target.value; ch(); };
   };
-  const exploreHead = () => `<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3"><div><span class="small-caps">${t("Explore_Eyebrow")}</span><h1 class="mt-2">${t("Explore_Title")}</h1><p class="text-muted mb-0 mt-1">${t("Explore_Lead")}</p></div>${!S.user ? `<a href="#login" class="btn btn-soft"><i class="bi bi-box-arrow-in-right"></i>${t("Explore_LoginToSupport")}</a>` : ""}</div>`;
+  const exploreHead = () => `<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3"><div><span class="small-caps">${t("Explore_Eyebrow")}</span><h1 class="mt-2">${t("Explore_Title")}</h1><p class="text-muted mb-0 mt-1">${t("Explore_Lead")}</p></div></div>`;
   UI.route("explore", {
     title: () => t("Explore_Title"),
     render() {
       const l = filtered();
       return `<div class="container">${exploreHead()}${filterBar("feed")}
-        <div class="small text-muted fw-semibold mb-3">${t("Explore_Count", { n: l.length })}</div>
+        <div class="small text-muted fw-semibold mb-3">${t("Explore_Count", { n: l.length })} · ${t(EX.tab === "solved" ? "Explore_SolvedHint" : "Explore_OpenHint")}</div>
         ${l.length ? `<div class="row g-4">${l.slice(0, EX.shown).map(i => `<div class="col-sm-6 col-lg-4 col-xl-3">${UI.issueCard(i)}</div>`).join("")}</div>
           ${l.length > EX.shown ? `<div class="text-center mt-4"><button class="btn btn-outline-dark btn-lg" id="exMore"><i class="bi bi-arrow-down-circle"></i>${t("Explore_LoadMore")}</button></div>` : ""}`
           : `<div class="ui-card">${UI.empty("bi-search", t("Explore_EmptyTitle"), t("Explore_EmptyText"))}</div>`}
@@ -375,6 +379,7 @@
       const me = S.user;
       const isOwner = me && me.id === inc.citizenId;
       const supported = me && inc.supporters.includes(me.id);
+      const isClosed = inc.status === "Solved" || inc.status === "Rejected";
       const canInteract = me && me.role === "Citizen";
       return `<div class="container" style="max-width:1100px">
         <div class="pt-3">${UI.baHeader(inc, "explore")}</div>
@@ -395,16 +400,16 @@
             <div class="ui-card ui-card-pad">
               <div class="d-flex align-items-center justify-content-between gap-3">
                 <div class="d-flex align-items-center gap-3">${UI.voteBtn(inc, true)}<div class="small text-muted fw-semibold">${t("Detail_SupportCount")}</div></div>
-                <button class="btn btn-outline-dark support-btn ${supported ? "on" : ""}" id="supBtn" ${isOwner ? "disabled" : ""}><i class="bi ${supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i>${supported ? t("Detail_Supported_Btn") : t("Detail_AffectsMe")}</button>
+                <button class="btn btn-outline-dark support-btn ${supported ? "on" : ""}" id="supBtn" ${isOwner || isClosed ? "disabled" : ""}${isClosed ? ` title="${esc(t("Detail_SupportClosed"))}"` : ""}><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i>${isClosed ? t("Detail_SupportClosedBtn") : supported ? t("Detail_Supported_Btn") : t("Detail_Support")}</button>
               </div>
-              ${isOwner ? `<div class="small text-muted mt-2">${t("Detail_CannotSupportOwn")}</div>` : ""}
+              ${isClosed ? `<div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>${t("Detail_SupportClosed")}</div>` : isOwner ? `<div class="small text-muted mt-2">${t("Detail_CannotSupportOwn")}</div>` : ""}
             </div>
             <div class="ui-card overflow-hidden mt-3"><div class="map mini border-0 rounded-0" id="dMap"></div><div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div>
             <div class="ui-card ui-card-pad mt-3"><h2 class="h6 fw-bold mb-3">${t("Detail_Timeline")}</h2>${UI.timeline(inc, false)}</div>
           </div>
         </div>
         <div class="action-bar"><div class="d-flex gap-2" style="max-width:520px;margin-left:auto">
-          ${isOwner ? `<a href="#issue-${inc.id}" class="btn btn-outline-dark"><i class="bi bi-chat-dots"></i>${t("Detail_OpenMine")}</a>` : `<button class="btn btn-outline-dark support-btn ${supported ? "on" : ""}" id="supBtn2" ${isOwner ? "disabled" : ""}><i class="bi ${supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i>${supported ? t("Detail_Supported_Btn") : t("Detail_Support")}</button>`}
+          ${isOwner ? `<a href="#issue-${inc.id}" class="btn btn-outline-dark"><i class="bi bi-chat-dots"></i>${t("Detail_OpenMine")}</a>` : `<button class="btn btn-outline-dark support-btn ${supported ? "on" : ""}" id="supBtn2" ${isOwner || isClosed ? "disabled" : ""}${isClosed ? ` title="${esc(t("Detail_SupportClosed"))}"` : ""}><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i>${isClosed ? t("Detail_SupportClosedBtn") : supported ? t("Detail_Supported_Btn") : t("Detail_Support")}</button>`}
           <button class="btn btn-primary" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button></div></div>
       </div>`;
     },
@@ -415,6 +420,7 @@
       L.marker([inc.lat, inc.lng], { icon: UI.pinIcon(UI.STATUS_TONE[inc.status], UI.cat(inc.categoryId).icon, true), interactive: false }).addTo(map);
       document.querySelectorAll("[data-share]").forEach(b => b.onclick = () => UI.share(inc));
       const sup = () => {
+        if (inc.status === "Solved" || inc.status === "Rejected") return UI.toast(t("Detail_SupportClosed"), "info");
         if (!S.user) { S.returnTo = "explore-" + id; UI.toast(t("Auth_LoginRequired"), "info"); return UI.go("login"); }
         if (S.user.role !== "Citizen") return UI.toast(t("Detail_CitizensOnly"), "warn");
         const on = UI.toggleSupport(inc);

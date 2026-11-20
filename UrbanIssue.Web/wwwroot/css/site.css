@@ -348,3 +348,31 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .container-narrow { max-width: var(--narrow-width, 880px); }
 .panel-narrow { max-width: 880px; }
 @media (min-width: 768px) and (max-width: 991.98px) { .container-narrow { max-width: 720px; } }
+
+/* Closed issue: the support pill stays visible but cannot be clicked (PROJECT_PLAN 6.5) */
+.vote.closed { cursor: not-allowed; opacity: .6; }
+.vote.closed:hover { background: #F1F0EC; color: var(--ui-muted); }
+.vote.closed.on:hover { background: var(--ui-coral); color: #fff; }
+
+/* Duplicate hint in wizard step 4 (PROJECT_PLAN 6.5.1) */
+.duplicate-card { border: 1px solid var(--ui-sun); background: var(--ui-sun-soft); }
+.duplicate-item { display: flex; gap: .85rem; align-items: stretch; background: #fff; border: 1px solid var(--ui-border); border-radius: 16px; padding: .65rem; min-width: 0; }
+.duplicate-photo { flex: 0 0 76px; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; background: #F1F0EC; }
+.duplicate-photo img, .duplicate-photo > * { width: 100%; height: 100%; object-fit: cover; }
+.duplicate-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.duplicate-card .d-grid { grid-template-columns: minmax(0, 1fr); }
+.duplicate-item > .flex-grow-1 { flex: 1 1 180px; min-width: 0; }
+@media (max-width: 575.98px) { .duplicate-item { flex-wrap: wrap; } .duplicate-item > .btn { width: 100%; } }
+
+/* Explore filters: compact on phones (two small segs on the first row, district + category side by side, the fixed pilot city hidden) */
+@media (max-width: 575.98px) {
+  .ex-filters { gap: .4rem !important; margin-bottom: 1rem !important; }
+  .ex-filters .seg { padding: 3px; }
+  .ex-filters .seg button { padding: .3rem .6rem; font-size: .78rem; }
+  .ex-filters .seg button i { display: none; }
+  #exView { order: 1; } #exTab { order: 2; }
+  #exCity { display: none; }
+  #exDist { order: 3; } #exCat { order: 4; } #exSort { order: 5; }
+  .ex-filters .form-select { flex: 1 1 calc(50% - .2rem); min-width: 0 !important; width: auto; padding: .35rem 1.6rem .35rem .65rem; font-size: .82rem; }
+  #exSort { flex-basis: 100%; }
+}
