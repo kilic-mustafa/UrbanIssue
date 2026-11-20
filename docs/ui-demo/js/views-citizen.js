@@ -94,8 +94,7 @@
       const open = mine.filter(i => UI.isOpen(i.status)).length;
       return `<div class="container" style="max-width:980px">
         <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
-          <div><span class="small-caps">${t("My_Eyebrow", { name: esc(S.user.name.split(" ")[0]) })}</span><h1 class="mt-2">${t("Nav_MyIssues")}</h1><p class="text-muted mb-0 mt-1">${t("My_Lead", { open, total: mine.length })}</p></div>
-          <a href="#report" class="btn btn-primary btn-lg"><i class="bi bi-plus-lg"></i>${t("My_New")}</a></div>
+          <div><span class="small-caps">${t("My_Eyebrow", { name: esc(S.user.name.split(" ")[0]) })}</span><h1 class="mt-2">${t("Nav_MyIssues")}</h1><p class="text-muted mb-0 mt-1">${t("My_Lead", { open, total: mine.length })}</p></div></div>
         <div class="seg mb-3">${keys.map(k => `<button data-f="${k}" class="${MY.status === k ? "active" : ""}">${k === "all" ? t("Common_All") : t("Status_" + k)}<span class="n">${cnt(k)}</span></button>`).join("")}</div>
         ${list.length ? `<div class="ui-card">${list.map((inc, i) => {
           const c = UI.cat(inc.categoryId);
@@ -114,7 +113,8 @@
   });
 
   // ================= Report an issue (5-step wizard) =================
-  const newWiz = () => ({ step: 1, photos: [], lat: UI.MAP.lat, lng: UI.MAP.lng, districtId: 15, roadClass: "local", roadAuto: true, address: "", categoryId: null, description: "", isPublic: true, outside: false });
+  // Demo only: the pin starts ~35 m from open issue #1050 (potholes), so the duplicate hint of step 4 can be tried at once
+  const newWiz = () => ({ step: 1, photos: [], lat: 38.6096, lng: 27.4294, districtId: 15, roadClass: "local", roadAuto: true, address: "", categoryId: null, description: "", isPublic: true, outside: false });
   const STEP_KEYS = ["Photo", "Details", "Location", "Category", "Confirm"];
   UI.route("report", {
     roles: ["Citizen"], title: () => t("Wizard_Title"),
@@ -161,6 +161,7 @@
             <h1 class="h3 mt-3">${t("Wizard_CatTitle")}</h1><p class="text-muted">${t("Wizard_CatLead")}</p>
             <div class="cat-grid" role="radiogroup" aria-label="${t("Field_Category")}">${S.db.categories.filter(c => c.active).sort((a, b) => a.sort - b.sort).map(c => `<button type="button" class="cat-opt" role="radio" data-cat="${c.id}">${UI.catChip(c)}<span>${esc(UI.catName(c))}</span></button>`).join("")}</div>
             <div class="alert alert-danger rounded-4 small mt-3 d-none" id="wCatErr">${t("Wizard_CatRequired")}</div>
+            <div class="mt-4 d-none" id="wDuplicate" aria-live="polite"></div>
           </section>
           <!-- 2 Description -->
           <section class="wiz-step" data-step="2">
@@ -246,7 +247,37 @@
 
       // Category
       const drawCats = () => document.querySelectorAll("[data-cat]").forEach(b => { const on = Number(b.dataset.cat) === W.categoryId; b.classList.toggle("selected", on); b.setAttribute("aria-checked", on); });
-      document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { W.categoryId = Number(b.dataset.cat); $("wCatErr").classList.add("d-none"); drawCats(); });
+      // Duplicate hint (PROJECT_PLAN 6.5.1): nearby open issue of the same category → "Support" instead of a new report
+      const duplicateKey = () => `${W.categoryId}|${W.lat.toFixed(5)}|${W.lng.toFixed(5)}`;
+      const renderDuplicate = (scrollTo = false) => {
+        const box = $("wDuplicate");
+        const list = W.categoryId && W.duplicateSkip !== duplicateKey() ? UI.findNearby(W.lat, W.lng, W.categoryId) : [];
+        box.classList.toggle("d-none", !list.length);
+        if (!list.length) { box.innerHTML = ""; return; }
+        box.innerHTML = `<div class="ui-card ui-card-pad duplicate-card">
+          <div class="d-flex align-items-start gap-3 mb-3"><span class="icon-circle tone-sun"><i class="bi bi-exclamation-triangle-fill"></i></span>
+            <div><div class="fw-bold">${t("Duplicate_Title")}</div><div class="small text-muted">${t("Duplicate_Lead")}</div></div></div>
+          <div class="d-grid gap-3">${list.map(({ inc, meters }) => `
+            <div class="duplicate-item">
+              <div class="duplicate-photo">${UI.cover(inc)}</div>
+              <div class="flex-grow-1" style="min-width:0">
+                <div class="fw-semibold duplicate-desc">${esc(inc.description)}</div>
+                <div class="small text-muted text-truncate"><i class="bi bi-geo-alt me-1"></i>${esc(inc.address)}</div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">${UI.statusBadge(inc.status)}<span class="small text-muted fw-semibold">${t("Duplicate_Away", { n: meters })}</span>${UI.voteBtn(inc)}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm align-self-center" data-duplicate-support="${inc.id}"><i class="bi bi-arrow-up-circle"></i>${t("Detail_Support")}</button>
+            </div>`).join("")}</div>
+          <div class="d-flex justify-content-end mt-3"><button type="button" class="btn btn-outline-dark" id="wDuplicateNo">${t("Duplicate_NotSame")}</button></div></div>`;
+        box.querySelectorAll("[data-duplicate-support]").forEach(b => b.onclick = () => {
+          const inc = UI.inc(b.dataset.duplicateSupport);
+          if (!inc.supporters.includes(S.user.id)) UI.toggleSupport(inc);
+          S.view.wiz = null;
+          UI.go("supported-" + inc.id);
+        });
+        $("wDuplicateNo").onclick = () => { W.duplicateSkip = duplicateKey(); renderDuplicate(); };
+        if (scrollTo) box.scrollIntoView({ behavior: "smooth", block: "center" }); // on a phone the category grid is long: bring the hint into view
+      };
+      document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { W.categoryId = Number(b.dataset.cat); $("wCatErr").classList.add("d-none"); drawCats(); renderDuplicate(true); });
       drawCats();
 
       // Details
@@ -284,6 +315,7 @@
         $("wNext").innerHTML = W.step === 5 ? `<i class="bi bi-send-fill"></i>${t("Wizard_Submit")}` : `${t("Common_Next")}<i class="bi bi-arrow-right"></i>`;
         $("wPrev").style.visibility = W.step > 1 ? "visible" : "hidden";
         if (W.step === 3) setTimeout(initMap, 30);
+        if (W.step === 4) renderDuplicate();
         if (W.step === 5) summary();
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
@@ -331,6 +363,26 @@
         </div>
         <div class="d-grid gap-2 mt-4"><a href="#issue-${inc.id}" class="btn btn-primary btn-lg"><i class="bi bi-eye"></i>${t("Created_Track")}</a><a href="#report" class="btn btn-outline-dark btn-lg">${t("Created_Another")}</a></div>
         <div class="small text-muted mt-4"><i class="bi bi-bell me-1"></i>${t("Created_NotifyHint")}</div>
+      </div></div>`;
+    }
+  });
+
+  // ================= Support saved from the duplicate hint (no new report is created) =================
+  UI.route("supported-:id", {
+    roles: ["Citizen"], title: () => t("Duplicate_SavedTitle"),
+    render(id) {
+      const inc = UI.inc(id);
+      if (!inc || !inc.isPublic || !inc.supporters.includes(S.user.id)) return null;
+      return `<div class="container" style="max-width:560px"><div class="text-center py-5">
+        <div class="mb-3 d-inline-block">${UI.celebrateSVG(128)}</div>
+        <h1 class="display-6 fw-bold">${t("Duplicate_SavedTitle")}</h1>
+        <p class="text-muted fs-5">${t("Duplicate_SavedLead", { n: UI.supportCount(inc) })}</p>
+        <div class="ui-card ui-card-pad text-start mt-4">
+          <div class="d-flex justify-content-between align-items-center"><span class="text-muted fw-semibold">${t("Created_TrackNo")}</span><span class="fw-display h3 mb-0">${UI.track(inc.id)}</span></div>
+          <hr style="border-color:var(--ui-border)">
+          <div class="d-flex align-items-center gap-3">${UI.catChip(UI.cat(inc.categoryId))}<div style="min-width:0"><div class="fw-semibold">${esc(UI.catName(UI.cat(inc.categoryId)))}</div><div class="small text-muted text-truncate">${esc(inc.address)}</div></div><span class="ms-auto">${UI.statusBadge(inc.status)}</span></div>
+        </div>
+        <div class="d-grid gap-2 mt-4"><a href="#explore-${inc.id}" class="btn btn-primary btn-lg"><i class="bi bi-compass"></i>${t("Duplicate_SavedView")}</a><a href="#report" class="btn btn-outline-dark btn-lg">${t("Duplicate_SavedDifferent")}</a></div>
       </div></div>`;
     }
   });
@@ -408,24 +460,25 @@
       const list = UI.myNotifs();
       const unread = list.filter(n => !n.isRead).length;
       const panel = S.user.role !== "Citizen";
-      const head = panel ? `<div class="panel-head"><div><div class="crumb">${t("Panel_Account")}</div><h1>${t("Nav_Notifications")}</h1></div>${unread ? `<button class="btn btn-soft" id="markAll"><i class="bi bi-check2-all"></i>${t("Notif_MarkAll")}</button>` : ""}</div>`
-        : `<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2"><div><h1>${t("Nav_Notifications")}</h1><p class="text-muted mb-0 mt-1">${t("Notif_Lead", { n: unread })}</p></div>${unread ? `<button class="btn btn-soft" id="markAll"><i class="bi bi-check2-all"></i>${t("Notif_MarkAll")}</button>` : ""}</div>`;
+      const head = panel ? `<div class="panel-head"><div><div class="crumb">${t("Panel_Account")}</div><h1>${t("Nav_Notifications")}</h1></div>${unread ? `<button class="btn btn-soft" id="markAll"><i class="bi bi-check2-all"></i>${t("Notification_MarkAll")}</button>` : ""}</div>`
+        : `<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2"><div><h1>${t("Nav_Notifications")}</h1><p class="text-muted mb-0 mt-1">${t("Notification_Lead", { n: unread })}</p></div>${unread ? `<button class="btn btn-soft" id="markAll"><i class="bi bi-check2-all"></i>${t("Notification_MarkAll")}</button>` : ""}</div>`;
       const body = list.length ? `<div class="ui-card overflow-hidden">${list.map(n => {
         const [ic, tone] = UI.NOTIF_ICON[n.type];
-        return `<a href="#" class="notif ${n.isRead ? "" : "unread"}" data-open="${n.id}"><span class="icon-circle tone-${tone}"><i class="bi ${ic}"></i></span><div class="flex-grow-1"><div class="t">${esc(UI.notifText(n))}</div><div class="small text-muted mt-1">${UI.relTime(n.at)}</div></div>${n.isRead ? "" : `<span class="unread-dot" aria-label="${t("Notif_Unread")}"></span>`}</a>`;
-      }).join("")}</div>` : `<div class="ui-card">${UI.empty("bi-bell-slash", t("Notif_EmptyTitle"), t("Notif_EmptyText"))}</div>`;
+        return `<a href="#" class="notif ${n.isRead ? "" : "unread"}" data-open="${n.id}"><span class="icon-circle tone-${tone}"><i class="bi ${ic}"></i></span><div class="flex-grow-1"><div class="t">${esc(UI.notifText(n))}</div><div class="small text-muted mt-1">${UI.relTime(n.at)}</div></div>${n.isRead ? "" : `<span class="unread-dot" aria-label="${t("Notification_Unread")}"></span>`}</a>`;
+      }).join("")}</div>` : `<div class="ui-card">${UI.empty("bi-bell-slash", t("Notification_EmptyTitle"), t("Notification_EmptyText"))}</div>`;
       return panel ? head + `<div style="max-width:820px">${body}</div>` : `<div class="container" style="max-width:820px">${head}${body}</div>`;
     },
     mount() {
       const ma = document.getElementById("markAll");
-      if (ma) ma.onclick = () => { UI.myNotifs().forEach(n => n.isRead = true); UI.toast(t("Notif_AllRead"), "info"); UI.rerender(); };
+      if (ma) ma.onclick = () => { UI.myNotifs().forEach(n => n.isRead = true); UI.toast(t("Notification_AllRead"), "info"); UI.rerender(); };
       document.querySelectorAll("[data-open]").forEach(a => a.onclick = e => {
         e.preventDefault();
         const n = S.db.notifications.find(x => x.id === Number(a.dataset.open));
         n.isRead = true;
         const inc = UI.inc(n.incidentId);
-        if (!inc || (S.user.role === "InstitutionUser" && inc.institutionId !== S.user.institutionId)) { UI.toast(t("Notif_NoAccess"), "warn"); UI.rerender(); return; }
-        UI.go(UI.detailRouteFor(n.incidentId));
+        if (!inc || (S.user.role === "InstitutionUser" && inc.institutionId !== S.user.institutionId)) { UI.toast(t("Notification_NoAccess"), "warn"); UI.rerender(); return; }
+        // a supporter is not the owner: the public Explore page, not "my issue"
+        UI.go(n.type === "SupportedIncidentSolved" ? "explore-" + n.incidentId : UI.detailRouteFor(n.incidentId));
       });
     }
   });
