@@ -88,6 +88,21 @@ public class NotificationListTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_texts_follow_the_language_of_the_page_including_the_category_and_the_status()
+    {
+        var (client, userId) = await NewCitizenAsync();
+        var incident = await AnIncidentAsync();
+        await AddAsync(userId, incident.Id, (NotificationType.StatusChanged, false, 1), (NotificationType.NewMessage, false, 2));
+        await HttpHelpers.PostFormAsync(client, "/Notifications", "/Home/SetLanguage", new Dictionary<string, string> { ["culture"] = "en", ["returnUrl"] = "/Notifications" });
+
+        var html = await BodyAsync(await client.GetAsync("/Notifications"));
+
+        Assert.Contains($"Your {incident.Category.NameEn} report #{incident.Id} was updated: ", html);
+        Assert.Contains($"New message on report #{incident.Id}.", html);
+        Assert.DoesNotContain("numaralı", html);
+    }
+
+    [Fact]
     public async Task The_list_shows_only_the_notifications_of_the_signed_in_user()
     {
         var (_, otherId) = await NewCitizenAsync();

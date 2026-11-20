@@ -919,12 +919,19 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 
 #### M2 — Mesajlaşma, bildirimler, geri bildirim (vatandaş tarafı)
-- [ ] Sorun detayında mesajlaşma (vatandaş tarafı), alt sabit eylem çubuğu ("Mesaj yaz")
-- [ ] Zil ikonu ve okunmamış sayacı (ortak `notifications.js` ile), `/Notifications` listesi, tıklayınca yönlendirme
-- [ ] Çözülen sorun için kutlama bloğu + puan + yorum (`IncidentReportService`)
-- [ ] Bölüm 6.6'daki vatandaş tarafında oluşan olayların bildirimleri (destekleyene giden "Desteklediğin sorun çözüldü" metni ve tıklayınca Keşfet detayına yönlendirme dahil; `SupportedIncidentSolved` türü, `Notification_SupportedSolved` anahtarı ve `NotificationsController.Open` yönlendirmesi Faz 0 sonrası ortak değişiklik olarak hazırdır; burada yalnızca liste görünümü ve metin yer tutucuları ({id}, {cat}) doldurulur)
+- [x] Sorun detayında mesajlaşma (vatandaş tarafı), alt sabit eylem çubuğu ("Mesaj yaz")
+- [x] Zil ikonu ve okunmamış sayacı (ortak `notifications.js` ile), `/Notifications` listesi, tıklayınca yönlendirme
+- [x] Çözülen sorun için kutlama bloğu + puan + yorum (`IncidentReportService`)
+- [x] Bölüm 6.6'daki vatandaş tarafında oluşan olayların bildirimleri (destekleyene giden "Desteklediğin sorun çözüldü" metni ve tıklayınca Keşfet detayına yönlendirme dahil; `SupportedIncidentSolved` türü, `Notification_SupportedSolved` anahtarı ve `NotificationsController.Open` yönlendirmesi Faz 0 sonrası ortak değişiklik olarak hazırdır; burada yalnızca liste görünümü ve metin yer tutucuları ({id}, {cat}) doldurulur)
 
 **Kabul:** Vatandaş yalnızca kendi sorununun mesajlarını görür ve yazar; örnek verideki bir durum değişikliği bildirimi zilde sayılır ve tıklanınca soruna götürür; geri bildirim yalnızca çözülmüş ve kendi sorununa bir kez verilir; bildirim metinleri seçili dilde görünür.
+
+**M2 notları (uygulama kararları):**
+- `/Notifications` listesi **tüm roller için tek sayfadır** (vatandaşta genel, kurum ve yönetici panelinde panel düzeniyle); metin, simge ve ton `NotificationTextBuilder` ile liste gösterilirken üretilir. Ertuğrul'un E3 görevinde ayrıca liste sayfası yazılmaz.
+- Mesaj servisi (`IncidentMessageService`) şimdilik yalnızca vatandaş tarafını yazar; kurumun mesaj yazması E tarafındadır ve aynı servise eklenir (kurum yazınca sorun sahibine `NewMessage` bildirimi gider).
+- Sorun detayında alt eylem çubuğunda şimdilik yalnızca "Mesaj yaz" vardır; "Paylaş" ve "Çözümü paylaş" M3'tedir.
+- Geri bildirim bir kez verilir; "bir kez" kuralı güncelleme sorgusunun kendisinde uygulanır (aynı anda gelen iki istek iki puan kaydedemez). Geri bildirim için ayrı bir bildirim üretilmez (6.6 tablosunda yoktur).
+
 
 #### M3 — Keşfet
 - [ ] Akış: "Aktif" (yalnızca açık sorunlar; varsayılan) ve "Çözülenler" (başarı hikâyeleri) sekmeleri, il/ilçe ve kategori filtreleri, yalnızca Aktif sekmesinde "En yeni (varsayılan) / En çok desteklenen" sıralaması (Çözülenler sabit: en son çözülen üstte), sayfa başına 12 kart ile "Daha fazla yükle" (6.5)
