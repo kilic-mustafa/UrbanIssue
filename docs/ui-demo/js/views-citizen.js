@@ -7,12 +7,13 @@
   UI.baHeader = (inc, backRoute) => {
     const before = inc.photos.filter(p => p.type === "Before");
     const after = inc.photos.filter(p => p.type === "After");
+    // each panel counts its own photos, and only when it has more than one
+    const counter = n => n > 1 ? `<span class="ba-counter"><i class="bi bi-images me-1"></i>1 / ${n}</span>` : "";
     return `<div class="ba-header" id="baHeader">
       ${backRoute ? `<a href="#${backRoute}" class="ba-back" aria-label="${t("Common_Back")}"><i class="bi bi-arrow-left"></i></a>` : ""}
-      <div class="ba-panel" data-ba="0" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_Before")}</span>${UI.photo(before[0], { alt: t("Detail_Before") })}</div>
-      ${after.length ? `<div class="ba-panel" data-ba="${before.length}" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_After")}</span>${UI.photo(after[0], { alt: t("Detail_After") })}</div>`
+      <div class="ba-panel" data-ba="0" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_Before")}</span>${UI.photo(before[0], { alt: t("Detail_Before") })}${counter(before.length)}</div>
+      ${after.length ? `<div class="ba-panel" data-ba="${before.length}" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_After")}</span>${UI.photo(after[0], { alt: t("Detail_After") })}${counter(after.length)}</div>`
         : `<div class="ba-panel" style="cursor:default"><span class="ba-label">${t("Detail_After")}</span><div class="ba-wait"><i class="bi bi-camera"></i>${t("Detail_AfterWaiting")}</div></div>`}
-      <span class="ba-counter"><i class="bi bi-images me-1"></i>1 / ${inc.photos.length}</span>
     </div>`;
   };
   UI.mountBA = inc => {

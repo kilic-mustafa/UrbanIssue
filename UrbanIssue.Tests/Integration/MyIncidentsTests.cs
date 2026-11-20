@@ -221,6 +221,54 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains($"data-viewer-index=\"{labels.Count(l => l == "Önce")}\"", html); // the "after" panel opens the first after photo
     }
 
+    private async Task<int> AddIncidentWithPhotosAsync(int before, int after)
+    {
+        var id = await factory.WithDbAsync(async db =>
+        {
+            var owner = await db.Users.SingleAsync(u => u.Email == AppFactory.CitizenEmail);
+            var category = await db.Categories.OrderBy(c => c.SortOrder).FirstAsync();
+            var district = await db.Districts.SingleAsync(d => d.Name == "Yunusemre");
+            var photos = Enumerable.Range(1, before).Select(i => new IncidentPhoto { FilePath = $"uploads/test/b{i}.jpg", Type = PhotoType.Before })
+                .Concat(Enumerable.Range(1, after).Select(i => new IncidentPhoto { FilePath = $"uploads/test/a{i}.jpg", Type = PhotoType.After })).ToList();
+            var incident = new Incident
+            {
+                CitizenId = owner.Id, CategoryId = category.Id, CityId = district.CityId, DistrictId = district.Id, Description = "photo counter test", Address = "x",
+                Latitude = 38.45, Longitude = 27.95, Photos = photos
+            };
+            db.Incidents.Add(incident);
+            await db.SaveChangesAsync();
+            return incident.Id;
+        });
+        _created.Add(id);
+        return id;
+    }
+
+    [Theory]
+    [InlineData(1, 0, 0, 0)]  // one photo, nothing to count
+    [InlineData(2, 0, 1, 0)]  // the counter belongs to the "before" panel, not to the empty "after" placeholder
+    [InlineData(3, 1, 1, 0)]
+    [InlineData(1, 2, 0, 1)]
+    [InlineData(2, 3, 1, 1)]
+    public async Task Each_photo_panel_counts_only_its_own_photos(int before, int after, int expectedBeforeCounters, int expectedAfterCounters)
+    {
+        var id = await AddIncidentWithPhotosAsync(before, after);
+
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{id}"));
+
+        // the header up to the end of the photo panels; the "after" panel starts at its label
+        var start = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
+        var header = html[start..html.IndexOf("class=\"row g-4", start, StringComparison.Ordinal)];
+        var split = header.IndexOf(">Sonra<", StringComparison.Ordinal);
+        Assert.True(split > 0, "the 'after' panel was not found");
+        var beforePanel = header[..split];
+        var afterPanel = header[split..];
+
+        Assert.Equal(expectedBeforeCounters, Regex.Matches(beforePanel, "class=\"ba-counter\"").Count);
+        Assert.Equal(expectedAfterCounters, Regex.Matches(afterPanel, "class=\"ba-counter\"").Count);
+        if (expectedBeforeCounters > 0) Assert.Contains($"1 / {before}", beforePanel);
+        if (expectedAfterCounters > 0) Assert.Contains($"1 / {after}", afterPanel);
+    }
+
     [Fact]
     public async Task A_private_incident_is_visible_to_its_owner_and_marked()
     {

@@ -691,7 +691,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
   - Gönderim sonrası "Gönderildi!" ekranı (kurum adı + takip numarası).
 - **Sorun kartı:** kapak fotoğrafı (üstünde durum rozeti ve fotoğraf sayısı), kategori ikonu + adı, açıklamanın ilk iki satırı, ilçe, göreli tarih ("5 gün önce"), destek hapı (yukarı ok + sayı).
 - **Detay ekranı** (yukarıdan aşağıya, mobilde tek sütun):
-  1. **Önce / Sonra başlığı:** ekranın üstünde yan yana iki eşit panel. Solda vatandaşın fotoğrafı ("Önce" etiketi), sağda kurumun çözüm fotoğrafı ("Sonra" etiketi). Sonra fotoğrafı yoksa sağ panel koyu zeminli bir yer tutucudur (kamera ikonu + "Çözüm fotoğrafı bekleniyor"). Köşede fotoğraf sayacı (`1 / 3`), solda yuvarlak geri düğmesi.
+  1. **Önce / Sonra başlığı:** ekranın üstünde yan yana iki eşit panel. Solda vatandaşın fotoğrafı ("Önce" etiketi), sağda kurumun çözüm fotoğrafı ("Sonra" etiketi). Sonra fotoğrafı yoksa sağ panel koyu zeminli bir yer tutucudur (kamera ikonu + "Çözüm fotoğrafı bekleniyor"). Her panel kendi fotoğraflarını sayar: birden fazla fotoğrafı olan panelin sağ alt köşesinde sayaç (`1 / 3`) durur; tek fotoğraflı veya fotoğrafı olmayan panelde sayaç yoktur. Solda yuvarlak geri düğmesi.
   2. **Tam ekran görüntüleyici:** fotoğrafa dokununca açılır; kaydırarak geçiş, sayaç, kapat düğmesi. Ek kütüphane kullanılmaz (Bootstrap modal + birkaç satır JS).
   3. **Özet satırı:** durum tonunda dairesel kategori ikonu, durum rozeti, kategori adı, tarih/saat, takip numarası. Dairenin ve rozetin rengi duruma göre değişir (ör. `New` mavi, `Solved` nane).
   4. **Harita kartı:** yuvarlak köşeli, etkileşimsiz mini harita + altında adres.

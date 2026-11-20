@@ -7,6 +7,7 @@
     var before = Model.FirstBefore;
     var after = Model.FirstAfter;
     var beforeCount = Model.Photos.Count(p => !p.IsAfter);
+    var afterCount = Model.Photos.Count(p => p.IsAfter);
     var beforeLabel = L["Detail_Before"].Value;
     var afterLabel = L["Detail_After"].Value;
     var viewerPhotos = Model.Photos.Select(p => new { src = Url.Content("~/" + p.Path), label = p.IsAfter ? afterLabel : beforeLabel });
@@ -25,12 +26,20 @@
             <div class="ba-panel" data-viewer-index="0" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
                 <span class="ba-label">@L["Detail_Before"]</span>
                 <partial name="_PhotoBox" model="beforeBox" />
+                @if (beforeCount > 1)
+                {
+                    <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @beforeCount</span>
+                }
             </div>
             @if (afterBox is not null)
             {
                 <div class="ba-panel" data-viewer-index="@beforeCount" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
                     <span class="ba-label">@L["Detail_After"]</span>
                     <partial name="_PhotoBox" model="afterBox" />
+                    @if (afterCount > 1)
+                    {
+                        <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @afterCount</span>
+                    }
                 </div>
             }
             else
@@ -40,7 +49,6 @@
                     <div class="ba-wait"><i class="bi bi-camera" aria-hidden="true"></i>@L["Detail_AfterWaiting"]</div>
                 </div>
             }
-            <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @Model.Photos.Count</span>
         </div>
     </div>
 
