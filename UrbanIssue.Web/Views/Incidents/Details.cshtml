@@ -96,8 +96,49 @@
                 <h2 class="h6 fw-bold mb-3">@L["Detail_Timeline"]</h2>
                 <partial name="_Timeline" model="Model.Timeline" />
             </div>
+
+            <div class="ui-card ui-card-pad mt-3" id="msgCard">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">@L["Detail_Messages"]</h2>
+                    <span class="small text-muted"><i class="bi bi-lock me-1" aria-hidden="true"></i>@L["Chat_PrivateNote"]</span>
+                </div>
+                <div class="chat" id="chat">
+                    @if (Model.Messages.Count == 0)
+                    {
+                        <div class="chat-empty">@L["Chat_Empty"]</div>
+                    }
+                    @foreach (var message in Model.Messages)
+                    {
+                        <div class="bubble @(message.IsMine ? "me" : "them")">
+                            <div class="who">@message.Who</div>@message.Body
+                            <div class="at">@DateTimeHelper.Format(message.At, withTime: true)</div>
+                        </div>
+                    }
+                </div>
+                @if (Model.CanMessage)
+                {
+                    <form asp-action="Message" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 mt-3" id="msgForm" novalidate>
+                        <label class="visually-hidden" for="msgBody">@L["Detail_WriteMessage"]</label>
+                        <input class="form-control" id="msgBody" name="body" maxlength="@UrbanIssue.Web.Services.IncidentMessageService.MaxLength" placeholder="@L["Chat_Placeholder"]" autocomplete="off" />
+                        <button type="submit" class="btn btn-primary btn-icon" aria-label="@L["Common_Send"]"><i class="bi bi-send-fill" aria-hidden="true"></i></button>
+                    </form>
+                }
+                else
+                {
+                    <div class="small p-3 rounded-4 tone-sun mt-2"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>@L["Chat_NoInstitution"]</div>
+                }
+            </div>
         </div>
     </div>
+
+    @if (Model.CanMessage)
+    {
+        <div class="action-bar">
+            <div class="d-flex gap-2" style="max-width:520px;margin-left:auto">
+                <button type="button" class="btn btn-outline-dark" id="goMsg"><i class="bi bi-chat-dots" aria-hidden="true"></i>@L["Detail_WriteMessage"]</button>
+            </div>
+        </div>
+    }
 </div>
 
 <partial name="_PhotoViewer" />

@@ -19,6 +19,27 @@
     L.marker([lat, lng], { icon, interactive: false, keyboard: false }).addTo(map);
   }
 
+  // ---------- conversation ----------
+  const chat = document.getElementById("chat");
+  if (chat) chat.scrollTop = chat.scrollHeight; // newest message in view
+
+  const messageBody = document.getElementById("msgBody");
+  const messageCard = document.getElementById("msgCard");
+  const messageForm = document.getElementById("msgForm");
+  const writeButton = document.getElementById("goMsg");
+  if (writeButton && messageCard) {
+    writeButton.addEventListener("click", () => {
+      messageCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => { if (messageBody) messageBody.focus(); }, 350);
+    });
+  }
+  if (messageForm) {
+    messageForm.addEventListener("submit", (e) => {
+      if (!messageBody.value.trim()) { e.preventDefault(); messageBody.focus(); return; } // an empty message is not sent
+      messageForm.querySelector("button[type=submit]").disabled = true; // no double send
+    });
+  }
+
   // ---------- photo viewer ----------
   const modalElement = document.getElementById("viewerModal");
   const dataElement = document.getElementById("viewer-data");

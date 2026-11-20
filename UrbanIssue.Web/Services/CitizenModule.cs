@@ -10,6 +10,7 @@ public static class CitizenModule
     {
         services.AddScoped<RoutingService>();
         services.AddScoped<IncidentReportService>();
+        services.AddScoped<IncidentMessageService>();
         return services;
     }
 }

@@ -35,6 +35,9 @@ public class MyIncidentsViewModel
 /// <summary>A photo of the details header and the full-screen viewer.</summary>
 public record DetailPhoto(string Path, bool IsAfter);
 
+/// <summary>A message of the conversation with the institution. <see cref="Who"/> is "you" or the institution (already localized).</summary>
+public record ChatMessage(bool IsMine, string Who, string Body, DateTime At);
+
 /// <summary>Incident details of its owner (PROJECT_PLAN 8.3). Never carries the road class.</summary>
 public class IncidentDetailsViewModel
 {
@@ -58,6 +61,12 @@ public class IncidentDetailsViewModel
     /// <summary>Before photos first, then after photos: the order of the viewer.</summary>
     public List<DetailPhoto> Photos { get; set; } = [];
     public TimelineViewModel Timeline { get; set; } = new();
+
+    /// <summary>Oldest first.</summary>
+    public List<ChatMessage> Messages { get; set; } = [];
+
+    /// <summary>Messages can be written once the incident has an institution.</summary>
+    public bool CanMessage => InstitutionId is not null;
 
     public DetailPhoto? FirstBefore => Photos.FirstOrDefault(p => !p.IsAfter);
     public DetailPhoto? FirstAfter => Photos.FirstOrDefault(p => p.IsAfter);

@@ -19,6 +19,7 @@ namespace UrbanIssue.Web.Controllers;
 public class IncidentsController(
     AppDbContext db,
     IncidentReportService reports,
+    IncidentMessageService messages,
     IConfiguration configuration,
     IStringLocalizer<SharedResource> localizer) : Controller
 {
@@ -88,6 +89,7 @@ public class IncidentsController(
             .Include(i => i.History).ThenInclude(h => h.User).ThenInclude(u => u.Institution)
             .Include(i => i.History).ThenInclude(h => h.FromInstitution)
             .Include(i => i.History).ThenInclude(h => h.ToInstitution)
+            .Include(i => i.Messages).ThenInclude(m => m.Sender).ThenInclude(u => u.Institution)
             .FirstOrDefaultAsync(i => i.Id == id && i.CitizenId == userId, ct);
         if (incident is null) return NotFound();
 
@@ -110,8 +112,33 @@ public class IncidentsController(
             InstitutionLogoPath = incident.Institution?.LogoPath,
             Photos = photos.Where(p => p.Type == PhotoType.Before).Concat(photos.Where(p => p.Type == PhotoType.After))
                 .Select(p => new DetailPhoto(p.FilePath, p.Type == PhotoType.After)).ToList(),
-            Timeline = TimelineBuilder.Build(incident, localizer, showNotes: true)
+            Timeline = TimelineBuilder.Build(incident, localizer, showNotes: true),
+            Messages = incident.Messages.OrderBy(m => m.CreatedAt).ThenBy(m => m.Id)
+                .Select(m => new ChatMessage(!m.IsFromInstitution,
+                    m.IsFromInstitution ? m.Sender.Institution?.Name ?? localizer["Role_InstitutionUser"].Value : localizer["Chat_You"].Value,
+                    m.Body, m.CreatedAt)).ToList()
         });
+    }
+
+    /// <summary>Writes to the institution of the citizen's own incident, then returns to the conversation.</summary>
+    [HttpPost]
+    public async Task<IActionResult> Message(int id, string? body, CancellationToken ct)
+    {
+        switch (await messages.SendFromCitizenAsync(User.GetUserId()!, id, body, ct))
+        {
+            case SendMessageOutcome.NotFound:
+                return NotFound();
+            case SendMessageOutcome.Sent:
+                this.SetToast("Chat_Sent");
+                break;
+            case SendMessageOutcome.NoInstitution:
+                this.SetToast("Chat_NoInstitution", "warn");
+                break;
+            default:
+                this.SetToast("Validation_Required", "warn");
+                break;
+        }
+        return Redirect(Url.Action(nameof(Details), new { id }) + "#msgCard");
     }
 
     // ---------------- report wizard ----------------
