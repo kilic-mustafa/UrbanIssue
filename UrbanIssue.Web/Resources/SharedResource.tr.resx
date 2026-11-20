@@ -484,6 +484,12 @@
   <data name="Common_PageInfo" xml:space="preserve">
     <value>{total} kayıttan {from}–{to} arası gösteriliyor</value>
   </data>
+  <data name="Common_PageNext" xml:space="preserve">
+    <value>Sonraki</value>
+  </data>
+  <data name="Common_PagePrevious" xml:space="preserve">
+    <value>Önceki</value>
+  </data>
   <data name="Common_Passive" xml:space="preserve">
     <value>Pasif</value>
   </data>

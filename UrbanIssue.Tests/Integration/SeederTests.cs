@@ -59,7 +59,10 @@ public class SeederTests(AppFactory factory)
         await factory.WithDbAsync(async db =>
         {
             Assert.Equal(21, await db.Institutions.CountAsync()); // 6 from the demo + 15 other district municipalities
-            Assert.Equal(4, await CountUsersInRole(db, AppRoles.Citizen));
+            // other tests register citizens too, so the four demo citizens are checked by their addresses
+            var demoCitizens = new[] { "elif@example.com", "mert@example.com", "zeynep@example.com", "can@example.com" };
+            Assert.Equal(4, await (from u in db.Users join ur in db.UserRoles on u.Id equals ur.UserId join r in db.Roles on ur.RoleId equals r.Id
+                                   where r.Name == AppRoles.Citizen && demoCitizens.Contains(u.Email!) select u.Id).CountAsync());
             Assert.Equal(21, await CountUsersInRole(db, AppRoles.InstitutionUser)); // one user per institution
 
             // every institution has an institution user

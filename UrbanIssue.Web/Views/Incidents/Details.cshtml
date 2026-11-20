@@ -1,0 +1,109 @@
+@using System.Text.Json
+@model UrbanIssue.Web.ViewModels.Incidents.IncidentDetailsViewModel
+@* Details of the citizen's own incident (PROJECT_PLAN 8.3). Messages and the bottom action bar come with task M2, sharing with M3. *@
+@{
+    ViewData["Title"] = "#" + Model.Id;
+    var tone = StatusHelper.Tone(Model.Status);
+    var before = Model.FirstBefore;
+    var after = Model.FirstAfter;
+    var beforeCount = Model.Photos.Count(p => !p.IsAfter);
+    var beforeLabel = L["Detail_Before"].Value;
+    var afterLabel = L["Detail_After"].Value;
+    var viewerPhotos = Model.Photos.Select(p => new { src = Url.Content("~/" + p.Path), label = p.IsAfter ? afterLabel : beforeLabel });
+    var beforeBox = new PhotoBoxViewModel(before?.Path, Model.CategoryIcon, Model.CategoryTone, beforeLabel);
+    var afterBox = after is null ? null : new PhotoBoxViewModel(after.Path, "bi-check-lg", "mint", afterLabel);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+}
+
+<div class="container" style="max-width:1100px">
+    <div class="pt-3">
+        <div class="ba-header" id="baHeader">
+            <a asp-action="Index" class="ba-back" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+            <div class="ba-panel" data-viewer-index="0" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+                <span class="ba-label">@L["Detail_Before"]</span>
+                <partial name="_PhotoBox" model="beforeBox" />
+            </div>
+            @if (afterBox is not null)
+            {
+                <div class="ba-panel" data-viewer-index="@beforeCount" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+                    <span class="ba-label">@L["Detail_After"]</span>
+                    <partial name="_PhotoBox" model="afterBox" />
+                </div>
+            }
+            else
+            {
+                <div class="ba-panel" style="cursor:default">
+                    <span class="ba-label">@L["Detail_After"]</span>
+                    <div class="ba-wait"><i class="bi bi-camera" aria-hidden="true"></i>@L["Detail_AfterWaiting"]</div>
+                </div>
+            }
+            <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @Model.Photos.Count</span>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+            <div class="ui-card ui-card-pad">
+                <div class="summary-line">
+                    <span class="icon-circle lg vivid-@tone"><i class="bi @Model.CategoryIcon" aria-hidden="true"></i></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex gap-2 align-items-center flex-wrap">
+                            <partial name="_StatusBadge" model="Model.Status" />
+                            <span class="track-no">#@Model.Id</span>
+                            @if (!Model.IsPublic)
+                            {
+                                <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
+                            }
+                        </div>
+                        <h1 class="h5 fw-bold mb-0 mt-1">@Model.CategoryName</h1>
+                        <div class="small text-muted"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@DateTimeHelper.Format(Model.CreatedAt, withTime: true)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ui-card overflow-hidden mt-3">
+                <div class="map mini border-0 rounded-0" id="dMap" data-lat="@Model.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@Model.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                     data-tone="@tone" data-icon="@Model.CategoryIcon" role="img" aria-label="@Model.Address"></div>
+                <div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)" aria-hidden="true"></i>@Model.Address</div>
+            </div>
+
+            <div class="ui-card ui-card-pad mt-3">
+                <div class="small-caps mb-2">@L["Detail_Description"]</div>
+                <p class="mb-0" style="line-height:1.6">@Model.Description</p>
+            </div>
+
+            <div class="ui-card ui-card-pad mt-3 d-flex gap-3 align-items-center">
+                @if (Model.InstitutionName is not null)
+                {
+                    <partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(Model.InstitutionName, Model.InstitutionLogoPath, 44, Model.InstitutionId)" />
+                }
+                else
+                {
+                    <span class="icon-circle tone-sun"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+                }
+                <div>
+                    <div class="small text-muted fw-semibold">@L["Wizard_ResponsibleInst"]</div>
+                    <div class="fw-bold">@(Model.InstitutionName ?? L["Wizard_NoRule"].Value)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="ui-card ui-card-pad">
+                <h2 class="h6 fw-bold mb-3">@L["Detail_Timeline"]</h2>
+                <partial name="_Timeline" model="Model.Timeline" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_PhotoViewer" />
+<script type="application/json" id="viewer-data">@Html.Raw(JsonSerializer.Serialize(viewerPhotos, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/incident-detail.js" asp-append-version="true"></script>
+}

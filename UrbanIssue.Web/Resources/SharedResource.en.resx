@@ -484,6 +484,12 @@
   <data name="Common_PageInfo" xml:space="preserve">
     <value>Showing {from}–{to} of {total}</value>
   </data>
+  <data name="Common_PageNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Common_PagePrevious" xml:space="preserve">
+    <value>Previous</value>
+  </data>
   <data name="Common_Passive" xml:space="preserve">
     <value>Inactive</value>
   </data>

@@ -24,10 +24,95 @@ public class IncidentsController(
 {
     private static readonly StringComparer TurkishOrder = StringComparer.Create(new CultureInfo("tr-TR"), ignoreCase: false);
 
-    public IActionResult Index() => this.ComingSoon("Nav_MyIssues");
+    public const int PageSize = 10;
 
-    /// <summary>Placeholder until the details page of the next slice.</summary>
-    public IActionResult Details(int id) => this.ComingSoon("Nav_MyIssues");
+    // ---------------- my incidents ----------------
+
+    /// <summary>"Sorunlarım": the citizen's own incidents, newest first, with a status filter and paging.</summary>
+    [HttpGet]
+    public async Task<IActionResult> Index(string? status, int page = 1, CancellationToken ct = default)
+    {
+        var userId = User.GetUserId()!;
+        var filter = Enum.TryParse<IncidentStatus>(status, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed) ? parsed : (IncidentStatus?)null;
+
+        var perStatus = await db.Incidents.AsNoTracking().Where(i => i.CitizenId == userId)
+            .GroupBy(i => i.Status).Select(g => new { Status = g.Key, Count = g.Count() }).ToListAsync(ct);
+        var counts = Enum.GetValues<IncidentStatus>().ToDictionary(s => s, s => perStatus.FirstOrDefault(x => x.Status == s)?.Count ?? 0);
+
+        var query = db.Incidents.AsNoTracking().Where(i => i.CitizenId == userId);
+        if (filter is not null) query = query.Where(i => i.Status == filter);
+        var filtered = filter is null ? counts.Values.Sum() : counts[filter.Value];
+
+        var pageCount = Math.Max(1, (int)Math.Ceiling(filtered / (double)PageSize));
+        page = Math.Clamp(page, 1, pageCount);
+
+        var rows = await query.OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
+            .Skip((page - 1) * PageSize).Take(PageSize)
+            .Select(i => new
+            {
+                i.Id, i.Description, i.Status, i.IsPublic, i.Category.NameTr, i.Category.NameEn, i.Category.Icon, Tone = i.Category.ColorKey,
+                InstitutionName = i.Institution != null ? i.Institution.Name : null, i.UpdatedAt,
+                Cover = i.Photos.Where(p => p.Type == PhotoType.Before).OrderBy(p => p.Id).Select(p => p.FilePath).FirstOrDefault()
+            })
+            .ToListAsync(ct);
+
+        var english = CultureHelper.IsEnglish;
+        var fullName = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.FullName).FirstOrDefaultAsync(ct) ?? string.Empty;
+
+        return View(new MyIncidentsViewModel
+        {
+            FirstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? fullName,
+            TotalCount = counts.Values.Sum(),
+            OpenCount = counts.Where(c => StatusHelper.IsOpen(c.Key)).Sum(c => c.Value),
+            Status = filter,
+            StatusCounts = counts,
+            Page = page,
+            PageCount = pageCount,
+            FilteredCount = filtered,
+            From = filtered == 0 ? 0 : (page - 1) * PageSize + 1,
+            To = (page - 1) * PageSize + rows.Count,
+            Items = rows.Select(r => new MyIncidentRow(r.Id, r.Description, r.Status, r.IsPublic, english ? r.NameEn : r.NameTr, r.Icon, r.Tone,
+                r.InstitutionName, r.UpdatedAt, r.Cover)).ToList()
+        });
+    }
+
+    // ---------------- details ----------------
+
+    /// <summary>Details of the citizen's own incident. Anyone else's incident is a 404 (PROJECT_PLAN 6.7).</summary>
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, CancellationToken ct)
+    {
+        var userId = User.GetUserId()!;
+        var incident = await db.Incidents.AsNoTracking().AsSplitQuery()
+            .Include(i => i.Category).Include(i => i.Institution).Include(i => i.Photos)
+            .Include(i => i.History).ThenInclude(h => h.User).ThenInclude(u => u.Institution)
+            .Include(i => i.History).ThenInclude(h => h.FromInstitution)
+            .Include(i => i.History).ThenInclude(h => h.ToInstitution)
+            .FirstOrDefaultAsync(i => i.Id == id && i.CitizenId == userId, ct);
+        if (incident is null) return NotFound();
+
+        var photos = incident.Photos.OrderBy(p => p.Id).ToList();
+        return View(new IncidentDetailsViewModel
+        {
+            Id = incident.Id,
+            Status = incident.Status,
+            IsPublic = incident.IsPublic,
+            CategoryName = StatusHelper.CategoryName(incident.Category),
+            CategoryIcon = incident.Category.Icon,
+            CategoryTone = incident.Category.ColorKey,
+            Description = incident.Description,
+            Address = incident.Address,
+            Latitude = incident.Latitude,
+            Longitude = incident.Longitude,
+            CreatedAt = incident.CreatedAt,
+            InstitutionId = incident.InstitutionId,
+            InstitutionName = incident.Institution?.Name,
+            InstitutionLogoPath = incident.Institution?.LogoPath,
+            Photos = photos.Where(p => p.Type == PhotoType.Before).Concat(photos.Where(p => p.Type == PhotoType.After))
+                .Select(p => new DetailPhoto(p.FilePath, p.Type == PhotoType.After)).ToList(),
+            Timeline = TimelineBuilder.Build(incident, localizer, showNotes: true)
+        });
+    }
 
     // ---------------- report wizard ----------------
 
