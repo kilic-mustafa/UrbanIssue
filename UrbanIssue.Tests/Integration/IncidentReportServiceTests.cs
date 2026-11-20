@@ -14,7 +14,7 @@ namespace UrbanIssue.Tests.Integration;
 [Collection(IntegrationCollection.Name)]
 public class IncidentReportServiceTests(AppFactory factory) : IAsyncLifetime
 {
-    // a spot in the pilot city that has no seeded incident nearby
+    // a spot in the city that has no seeded incident nearby
     private const double BaseLat = 38.45, BaseLng = 27.95;
     private const double MetersPerDegree = 111_195;
     private const int Roads = 3, Pavement = 4, AbandonedVehicle = 9, Noise = 10;
@@ -193,8 +193,8 @@ public class IncidentReportServiceTests(AppFactory factory) : IAsyncLifetime
         Assert.Equal(CreateIncidentError.AddressInvalid, noAddress.Error);
         Assert.Equal(CreateIncidentError.CategoryNotFound, unknownCategory.Error);
         Assert.Equal(CreateIncidentError.PlaceNotFound, unknownDistrict.Error);
-        Assert.Equal(CreateIncidentError.OutsidePilotArea, izmir.Error);
-        Assert.Equal(CreateIncidentError.OutsidePilotArea, notANumber.Error);
+        Assert.Equal(CreateIncidentError.OutsideServiceArea, izmir.Error);
+        Assert.Equal(CreateIncidentError.OutsideServiceArea, notANumber.Error);
         Assert.Equal(before, await IncidentCountAsync());
     }
 

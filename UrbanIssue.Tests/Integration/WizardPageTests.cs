@@ -184,7 +184,7 @@ public class WizardPageTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_location_outside_the_pilot_area_blocks_the_report()
+    public async Task A_location_outside_the_service_area_blocks_the_report()
     {
         var client = await CitizenAsync();
         var before = await IncidentCountAsync();

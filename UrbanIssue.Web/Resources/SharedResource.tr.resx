@@ -511,6 +511,12 @@
   <data name="Common_Unassigned" xml:space="preserve">
     <value>Atanmamış</value>
   </data>
+  <data name="Contact_AreaText" xml:space="preserve">
+    <value>Şu anda yalnızca Manisa ve ilçelerinde hizmet veriyoruz.</value>
+  </data>
+  <data name="Contact_AreaTitle" xml:space="preserve">
+    <value>Hizmet bölgesi</value>
+  </data>
   <data name="Contact_EmailText" xml:space="preserve">
     <value>Her türlü soru ve öneriniz için e-posta adresimizden bize ulaşabilirsiniz.</value>
   </data>
@@ -534,12 +540,6 @@
   </data>
   <data name="Contact_Lead" xml:space="preserve">
     <value>Görüş, öneri ve sorularınızı iletin. Mesajınız yönetici paneline düşer.</value>
-  </data>
-  <data name="Contact_PilotText" xml:space="preserve">
-    <value>Şu anda yalnızca Manisa ve ilçelerinde hizmet veriyoruz.</value>
-  </data>
-  <data name="Contact_PilotTitle" xml:space="preserve">
-    <value>Pilot bölge</value>
   </data>
   <data name="Contact_SendAnother" xml:space="preserve">
     <value>Yeni mesaj yaz</value>
@@ -782,7 +782,7 @@
     <value>Hayır. Sorunun kategorisini seçmeniz yeterli; sistem konumdan il/ilçeyi çıkarır ve yönlendirme kurallarına göre sorumlu kurumu bulur. Kural yoksa sorun yönetici kuyruğuna düşer ve yönetici uygun kuruma atar.</value>
   </data>
   <data name="Faq_A2" xml:space="preserve">
-    <value>UrbanIssue şu anda pilot olarak yalnızca Manisa ve 17 ilçesinde hizmet veriyor. Pilot bölge dışından bildirim kabul edilmez.</value>
+    <value>UrbanIssue şu anda yalnızca Manisa ve 17 ilçesinde hizmet veriyor. Manisa dışından bildirim kabul edilmez.</value>
   </data>
   <data name="Faq_A3" xml:space="preserve">
     <value>Her sorun için en az 1, en fazla 4 fotoğraf ekleyebilirsiniz. Her biri en çok 5 MB olmalı; JPG, PNG ve WEBP desteklenir.</value>
@@ -919,9 +919,6 @@
   <data name="Field_Subject" xml:space="preserve">
     <value>Konu</value>
   </data>
-  <data name="Footer_Pilot" xml:space="preserve">
-    <value>Pilot bölge: Manisa</value>
-  </data>
   <data name="Footer_Slogan" xml:space="preserve">
     <value>Şehrindeki sorunlar artık tek yerde.</value>
   </data>
@@ -1017,9 +1014,6 @@
   </data>
   <data name="Home_Lead" xml:space="preserve">
     <value>Çukuru, yanmayan lambayı, taşan çöpü fotoğrafla, konumunu işaretle, gönder. Hangi kurumun sorumlu olduğunu bilmene gerek yok — UrbanIssue doğru kuruma iletir, sen de süreci adım adım takip edersin.</value>
-  </data>
-  <data name="Home_PilotTag" xml:space="preserve">
-    <value>Pilot</value>
   </data>
   <data name="Home_RecentEyebrow" xml:space="preserve">
     <value>Keşfet'ten</value>
@@ -1669,8 +1663,8 @@
   <data name="Wizard_NoRuleText" xml:space="preserve">
     <value>Bu bölge ve kategori için kural yok; sorun yöneticiye iletilecek ve uygun kuruma atanacak.</value>
   </data>
-  <data name="Wizard_OutOfPilot" xml:space="preserve">
-    <value>UrbanIssue şu anda yalnızca {cities} ilinde hizmet veriyor. Lütfen pilot bölge içinde bir konum seçin.</value>
+  <data name="Wizard_OutOfArea" xml:space="preserve">
+    <value>UrbanIssue şu anda yalnızca {cities} ilinde hizmet veriyor. Lütfen {cities} içinde bir konum seçin.</value>
   </data>
   <data name="Wizard_PhotoLead" xml:space="preserve">
     <value>Sorunu net gösteren 1–4 fotoğraf ekleyin.</value>
@@ -1686,9 +1680,6 @@
   </data>
   <data name="Wizard_PhotosRemaining" xml:space="preserve">
     <value>Kalan fotoğraf: {n}</value>
-  </data>
-  <data name="Wizard_PilotNote" xml:space="preserve">
-    <value>Pilot bölge: Manisa.</value>
   </data>
   <data name="Wizard_ReAddPhotos" xml:space="preserve">
     <value>Güvenlik nedeniyle fotoğrafları yeniden eklemeniz gerekiyor; yazdıklarınız korundu.</value>
@@ -1731,9 +1722,6 @@
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>Sorun bildir</value>
-  </data>
-  <data name="Wizard_TryOutside" xml:space="preserve">
-    <value>Pilot bölge dışını dene (İzmir)</value>
   </data>
   <data name="Wizard_UseMyLocation" xml:space="preserve">
     <value>Konumumu kullan</value>

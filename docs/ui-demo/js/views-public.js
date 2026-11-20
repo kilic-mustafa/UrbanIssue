@@ -51,7 +51,7 @@
       return `
       <section class="hero"><div class="container"><div class="row align-items-center g-5">
         <div class="col-lg-6">
-          <span class="eyebrow"><span class="tag">${t("Home_PilotTag")}</span>${t("Home_Eyebrow")}</span>
+          <span class="eyebrow">${t("Home_Eyebrow")}</span>
           <h1 class="mt-3 mb-3">${h1}</h1>
           <p class="lead mb-4">${t("Home_Lead")}</p>
           <div class="d-flex flex-wrap gap-2">
@@ -164,7 +164,7 @@
             </form></div></div>
           <div class="col-lg-5 d-flex flex-column gap-3 contact-side">
             <div class="ui-card ui-card-pad d-flex gap-3"><span class="icon-circle vivid-blue"><i class="bi bi-envelope-fill"></i></span><div style="min-width:0"><div class="fw-bold">${t("Contact_EmailTitle")}</div><div class="text-muted small">${t("Contact_EmailText")}</div><a href="mailto:urbanissue.io@gmail.com" class="small fw-bold d-inline-block mt-1 text-break">urbanissue.io@gmail.com</a></div></div>
-            ${[["blue", "bi-question-circle", "Contact_FaqTitle", "Contact_FaqText", "#faq", "Nav_Faq"], ["mint", "bi-buildings", "Contact_InstTitle", "Contact_InstText"], ["sun", "bi-geo-alt", "Contact_PilotTitle", "Contact_PilotText"]].map(([tone, ic, h, p, href, l]) => `
+            ${[["blue", "bi-question-circle", "Contact_FaqTitle", "Contact_FaqText", "#faq", "Nav_Faq"], ["mint", "bi-buildings", "Contact_InstTitle", "Contact_InstText"], ["sun", "bi-geo-alt", "Contact_AreaTitle", "Contact_AreaText"]].map(([tone, ic, h, p, href, l]) => `
             <div class="ui-card ui-card-pad d-flex gap-3"><span class="icon-circle tone-${tone}"><i class="bi ${ic}"></i></span><div><div class="fw-bold">${t(h)}</div><div class="text-muted small">${t(p)}</div>${href ? `<a href="${href}" class="small fw-bold d-inline-block mt-1">${t(l)} →</a>` : ""}</div></div>`).join("")}
           </div>
         </div></div>`;

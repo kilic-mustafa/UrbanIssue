@@ -98,8 +98,7 @@ a { text-decoration: none; }
 .hero { padding: 3.5rem 0 2.5rem; position: relative; overflow: hidden; }
 .hero h1 { font-size: clamp(2.3rem, 5.4vw, 4.1rem); line-height: 1.05; }
 .hero .lead { font-size: 1.12rem; color: var(--ui-muted); max-width: 520px; }
-.eyebrow { display: inline-flex; align-items: center; gap: .5rem; background: #fff; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-pill); padding: .35rem .85rem .35rem .4rem; font-weight: 600; font-size: .85rem; }
-.eyebrow .tag { background: var(--ui-mint-soft); color: var(--ui-mint-ink); border-radius: var(--ui-radius-pill); padding: .15rem .55rem; font-weight: 800; font-size: .72rem; }
+.eyebrow { display: inline-flex; align-items: center; gap: .5rem; background: #fff; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-pill); padding: .4rem .95rem; font-weight: 600; font-size: .85rem; }
 .hero-visual { position: relative; min-height: 440px; }
 .phone { width: 270px; height: 540px; border-radius: 40px; background: #fff; border: 1px solid var(--ui-border); box-shadow: 0 30px 60px rgba(16,25,53,.12); padding: 12px; position: absolute; }
 .phone-screen { width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: var(--ui-bg); position: relative; }
@@ -357,7 +356,7 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .duplicate-item { min-width: 0; }
 .duplicate-item > .flex-grow-1 { flex: 1 1 180px; min-width: 0; }
 
-/* Explore filters: compact on phones (two small segs on the first row, district + category side by side, the fixed pilot city hidden) */
+/* Explore filters: compact on phones (two small segs on the first row, district + category side by side, the fixed city box hidden) */
 @media (max-width: 575.98px) {
   .ex-filters { gap: .4rem !important; margin-bottom: 1rem !important; }
   .ex-filters .seg { padding: 3px; }

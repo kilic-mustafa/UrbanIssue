@@ -220,7 +220,7 @@
         W.outside = !d;
         const o = $("wOutside");
         o.classList.toggle("d-none", !!d);
-        o.querySelector("span").textContent = t("Wizard_OutOfPilot", { cities: S.db.cities.map(c => c.name).join(", ") });
+        o.querySelector("span").textContent = t("Wizard_OutOfArea", { cities: S.db.cities.map(c => c.name).join(", ") });
         const road = UI.roadAt(lat, lng);
         W.roadClass = road.cls; W.roadAuto = true; // in the background; never shown to the citizen
         if (d) { W.districtId = d.id; W.address = UI.fakeAddress(lat, lng, d, road); $("wDist").value = d.id; $("wAddr").value = W.address; }
@@ -267,7 +267,7 @@
               </div>
               <button type="button" class="btn btn-primary btn-sm align-self-center" data-duplicate-support="${inc.id}"><i class="bi bi-arrow-up-circle"></i>${t("Detail_Support")}</button>
             </div>`).join("")}</div>
-          <div class="d-flex justify-content-end mt-3"><button type="button" class="btn btn-outline-dark" id="wDuplicateNo">${t("Duplicate_NotSame")}</button></div></div>`;
+          <div class="mt-3"><button type="button" class="btn btn-outline-dark w-100" id="wDuplicateNo">${t("Duplicate_NotSame")}</button></div></div>`;
         box.querySelectorAll("[data-duplicate-support]").forEach(b => b.onclick = () => {
           const inc = UI.inc(b.dataset.duplicateSupport);
           if (!inc.supporters.includes(S.user.id)) UI.toggleSupport(inc);

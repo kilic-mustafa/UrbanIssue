@@ -9,7 +9,7 @@ public record DistrictOption(int Id, string Name);
 
 public record CityOption(int Id, string Name, IReadOnlyList<DistrictOption> Districts);
 
-/// <summary>Where the maps start and the rectangle of the pilot city (appsettings.json → Map).</summary>
+/// <summary>Where the maps start and the rectangle of the city (appsettings.json → Map).</summary>
 public record MapSettings(double Lat, double Lng, int Zoom, MapBounds Bounds);
 
 /// <summary>

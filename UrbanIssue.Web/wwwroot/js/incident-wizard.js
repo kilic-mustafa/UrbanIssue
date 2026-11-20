@@ -142,7 +142,7 @@
   function showOutside(show) {
     const box = $("wOutside");
     box.classList.toggle("d-none", !show);
-    box.querySelector("span").textContent = T.outOfPilot;
+    box.querySelector("span").textContent = T.outOfArea;
   }
 
   function writeCoordinates() {
@@ -267,8 +267,8 @@
     head.appendChild(heading);
     const list = element("div", "d-grid gap-3");
     items.forEach((item) => list.appendChild(duplicateItem(item)));
-    const footer = element("div", "d-flex justify-content-end mt-3");
-    const notSame = element("button", "btn btn-outline-dark", T.duplicateNotSame);
+    const footer = element("div", "mt-3");
+    const notSame = element("button", "btn btn-outline-dark w-100", T.duplicateNotSame);
     notSame.type = "button";
     notSame.addEventListener("click", () => { state.duplicateSkip = duplicateKey(); hide(); });
     footer.appendChild(notSame);

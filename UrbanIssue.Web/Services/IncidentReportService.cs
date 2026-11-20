@@ -13,7 +13,7 @@ public enum CreateIncidentError
     DescriptionInvalid,
     AddressInvalid,
     PlaceNotFound,
-    OutsidePilotArea,
+    OutsideServiceArea,
     NoPhoto,
     TooManyPhotos,
     PhotoInvalid
@@ -40,7 +40,7 @@ public record SupportResult(SupportOutcome Outcome, int Count)
 /// <summary>An open public incident close to a place, for the duplicate hint of the wizard (6.5.1).</summary>
 public record NearbyIncident(int Id, string Description, string Address, int Meters, IncidentStatus Status, int SupportCount, string? CoverPhotoPath, bool IsSupported);
 
-/// <summary>The rectangle that holds the pilot city. Approximate: the database keeps no district borders (PROJECT_PLAN 6.9).</summary>
+/// <summary>The rectangle that holds the city of the service area. Approximate: the database keeps no district borders (PROJECT_PLAN 6.9).</summary>
 public record MapBounds(double MinLat, double MaxLat, double MinLng, double MaxLng)
 {
     public static readonly MapBounds Manisa = new(38.05, 39.40, 27.20, 29.05);
@@ -82,7 +82,7 @@ public class IncidentReportService(
 
         if (!await db.Categories.AnyAsync(c => c.Id == request.CategoryId && c.IsActive, ct)) return Fail(CreateIncidentError.CategoryNotFound);
         if (!await db.Districts.AnyAsync(d => d.Id == request.DistrictId && d.CityId == request.CityId, ct)) return Fail(CreateIncidentError.PlaceNotFound);
-        if (!IsFinite(request.Latitude, request.Longitude) || !Bounds.Contains(request.Latitude, request.Longitude)) return Fail(CreateIncidentError.OutsidePilotArea);
+        if (!IsFinite(request.Latitude, request.Longitude) || !Bounds.Contains(request.Latitude, request.Longitude)) return Fail(CreateIncidentError.OutsideServiceArea);
 
         if (request.Photos.Count == 0) return Fail(CreateIncidentError.NoPhoto);
         if (request.Photos.Count > PhotoStorageService.MaxIncidentPhotos) return Fail(CreateIncidentError.TooManyPhotos);

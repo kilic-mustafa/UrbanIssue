@@ -147,7 +147,7 @@ public class IncidentsController(
         CreateIncidentError.AddressInvalid => localizer["Wizard_ErrorAddress"],
         CreateIncidentError.CategoryNotFound => localizer["Wizard_ErrorCategory"],
         CreateIncidentError.PlaceNotFound => localizer["Wizard_ErrorPlace"],
-        CreateIncidentError.OutsidePilotArea => localizer.Named("Wizard_OutOfPilot", new { cities = await CityNamesAsync(ct) }),
+        CreateIncidentError.OutsideServiceArea => localizer.Named("Wizard_OutOfArea", new { cities = await CityNamesAsync(ct) }),
         CreateIncidentError.NoPhoto or CreateIncidentError.TooManyPhotos => localizer["Wizard_ErrorPhotoCount"],
         CreateIncidentError.PhotoInvalid => result.PhotoProblem == PhotoValidationResult.TooLarge ? localizer["Photo_TooLarge"] : localizer["Photo_InvalidType"],
         _ => localizer["Wizard_ErrorRetry"]

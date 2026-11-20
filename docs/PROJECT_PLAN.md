@@ -452,7 +452,7 @@ var rule = await _db.RoutingRules
 - Yorum: giriş yapmış vatandaşlar herkese açık sorunlara yorum yazabilir. Vatandaş kendi yorumunu, yönetici her yorumu silebilir.
 - **Sekmeler (demoda `#explore`):** Keşfet iki sekmeli açılır. **Aktif** (varsayılan): yalnızca açık sorunlar (`New`, `UnderReview`, `InProgress`). **Çözülenler**: yalnızca `Solved`, başarı hikâyelerini gösterir; sıralama seçicisi yoktur, sabit olarak en son çözülen (`SolvedAt`) üstte. `Rejected` sorunlar iki sekmede de listelenmez (doğrudan bağlantıyla açılır).
 - Filtreler: il/ilçe, kategori (durum filtresinin yerini sekmeler alır).
-- Sıralama (yalnızca Aktif sekmesinde bir seçici vardır; seçenekler bu sırayla): **En yeni (varsayılan)** / **En çok desteklenen** (eşitlikte en yeni üstte). Ziyaretçiye ayrı bir "Desteklemek için giriş yap" düğmesi gösterilmez (destek düğmesi girişe yönlendirir). Telefonda filtreler küçük ve iki sütunlu durur (sabit pilot şehir kutusu gizlenir).
+- Sıralama (yalnızca Aktif sekmesinde bir seçici vardır; seçenekler bu sırayla): **En yeni (varsayılan)** / **En çok desteklenen** (eşitlikte en yeni üstte). Ziyaretçiye ayrı bir "Desteklemek için giriş yap" düğmesi gösterilmez (destek düğmesi girişe yönlendirir). Telefonda filtreler küçük ve iki sütunlu durur (sabit Manisa şehir kutusu gizlenir).
 - Görünümler: akış (kartlar, "Daha fazla yükle") ve harita.
 - Akış sayfa başına **12 kart** yükler. 12, ızgaranın 1/2/3/4 sütunlu hallerine tam bölündüğü için "Daha fazla yükle" düğmesinin üstündeki satır her ekran genişliğinde dolu kalır (Bölüm 10'daki 20 kayıt kuralının istisnası).
 
@@ -514,8 +514,8 @@ Navbar'daki zil ikonu okunmamış sayısını gösterir (sayfa yüklenince + 60 
   - Belirlenemezse `null`; bu durumda yalnızca yol türü belirtilmemiş genel kurallar uygulanır.
   - Değer formda gizli alanla gönderilir, sunucuda enum olarak doğrulanır.
   - Vatandaş yol türünü göremez ve değiştiremez. Sihirbazda ve özet ekranında yol türü alanı **yoktur**.
-- **Pilot bölge:** Haritalar varsayılan olarak Manisa merkezine odaklanır (yaklaşık `38.614, 27.429`, yakınlaştırma 12). Başlangıç konumu ve yakınlaştırma `appsettings.json` → `Map:DefaultLat / DefaultLng / DefaultZoom` değerlerinden okunur.
-- **Pilot bölge dışı:** Seçilen konumun ili `City` tablosunda yoksa (ör. İzmir'de bir nokta) form ilerlemez ve "UrbanIssue şu anda yalnızca Manisa'da hizmet veriyor" uyarısı gösterilir. Kontrol hem istemcide hem sunucuda yapılır; metin sabit yazılmaz, kayıtlı il adlarından üretilir. **Sunucu kontrolü:** gönderilen ilçe, gönderilen ile ait olmalıdır ve koordinat `appsettings.json` → `Map:Bounds` (`MinLat / MaxLat / MinLng / MaxLng`) ile tanımlı Manisa sınır kutusunun içinde kalmalıdır; aksi hâlde sorun kaydedilmez. Veritabanında ilçe sınırı tutulmaz, kutu yaklaşıktır.
+- **Hizmet bölgesi:** Haritalar varsayılan olarak Manisa merkezine odaklanır (yaklaşık `38.614, 27.429`, yakınlaştırma 12). Başlangıç konumu ve yakınlaştırma `appsettings.json` → `Map:DefaultLat / DefaultLng / DefaultZoom` değerlerinden okunur.
+- **Manisa dışı:** Seçilen konumun ili `City` tablosunda yoksa (ör. İzmir'de bir nokta) form ilerlemez ve "UrbanIssue şu anda yalnızca Manisa'da hizmet veriyor" uyarısı gösterilir. Kontrol hem istemcide hem sunucuda yapılır; metin sabit yazılmaz, kayıtlı il adlarından üretilir. **Sunucu kontrolü:** gönderilen ilçe, gönderilen ile ait olmalıdır ve koordinat `appsettings.json` → `Map:Bounds` (`MinLat / MaxLat / MinLng / MaxLng`) ile tanımlı Manisa sınır kutusunun içinde kalmalıdır; aksi hâlde sorun kaydedilmez. Veritabanında ilçe sınırı tutulmaz, kutu yaklaşıktır.
 
 ---
 
@@ -676,14 +676,14 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 
 ### 8.3 Vatandaş arayüzü (mobil öncelikli)
 - **Mobil alt gezinme çubuğu** (5 öğe): Keşfet · Sorunlarım · **＋ Bildir** (ortada, büyük, birincil renk) · Bildirimler · Profil. Masaüstünde üst navbar.
-- **Altbilgi:** logo + slogan, Keşfet · SSS · İletişim bağlantıları, "© {yıl} UrbanIssue". E-posta adresi ve pilot bölge yazısı altbilgide yer almaz.
+- **Altbilgi:** logo + slogan, Keşfet · SSS · İletişim bağlantıları, "© {yıl} UrbanIssue". E-posta adresi ve bölge yazısı altbilgide yer almaz.
 - **Giriş ve kayıt sayfaları:** üst navbar ve mobil alt gezinme çubuğu **gösterilmez**, altbilgi gösterilir. Masaüstünde sol yarıda koyu tanıtım paneli (logo, slogan başlığı, kısa metin; adım etiketleri yok), sağda form; sağ üstte TR/EN dil seçici. Mobilde tanıtım paneli gizlenir; üstte logo (ana sayfaya bağlantı) ve dil seçici kalır. Bunun için ayrı bir `_AuthLayout` kullanılır.
 - **Açılış sayfası:** büyük başlık, "Çek / Gönder / Çöz" üç adım kartı (her biri farklı ton), "Sorun bildir" çağrısı, Keşfet'ten birkaç çözülmüş örnek. Sayfanın altında koyu bir çağrı bandı bulunur: rozet "Sıra sende", başlık "Gördüğün sorunu şimdi bildir", kısa açıklama ve iki düğme ("Sorun bildir", "Keşfet"). Band herkese seslenir; "vatandaşlar için" gibi bir etiket taşımaz ve kurumlara yönelik bir çağrı içermez (resx anahtarları `Home_Join*`).
 - **Çok adımlı form (5 adım, tek sayfa, tek `<form>`):**
   1. **Fotoğraf**: büyük "Fotoğraf ekle" kutusu, küçük önizlemeler, "kalan fotoğraf" sayacı
   2. **Açıklama**: açıklama (karakter sayacı, en çok 500), "Herkese açık / Özel" seçimi
   3. **Konum**: harita, "Konumumu kullan", adres ("otomatik bulundu, düzenleyebilirsiniz") + il/ilçe. Yol türü burada belirlenir ama **gösterilmez** (6.9).
-  4. **Kategori**: ikonlu kart ızgarası (her kategori kendi tonunda). Kategori seçilince yakında benzer bir sorun varsa "Bu sorun zaten bildirilmiş olabilir" uyarı kartı çıkar ("Hayır, farklı bir sorun" düğmesi kartın sağ altına yaslıdır; 6.5.1; demoda `#report` 4. adımında ve "Desteğin kaydedildi" ekranında (`#supported-{id}`) vardır).
+  4. **Kategori**: ikonlu kart ızgarası (her kategori kendi tonunda). Kategori seçilince yakında benzer bir sorun varsa "Bu sorun zaten bildirilmiş olabilir" uyarı kartı çıkar ("Hayır, farklı bir sorun" düğmesi kartın tam genişliğindedir; 6.5.1; demoda `#report` 4. adımında ve "Desteğin kaydedildi" ekranında (`#supported-{id}`) vardır).
   5. **Onay**: özet + "Sorumlu kurum: …" (logosuyla; koordinatör kurumsa açıklamasıyla) + Gönder. Özette yol türü satırı yoktur.
   - **Sıranın gerekçesi:** Açıklama ve fotoğraf kategoriden önce alınır. İleride yapay zekâ bu ikisinden kategori önerebilir (Bölüm 13). O özellik gelene kadar kategori adımı elle seçimdir.
   - Üstte ince ilerleme çubuğu ve geri oku; altta sabit, tam genişlikte "İleri" düğmesi.
@@ -768,7 +768,7 @@ dotnet test --project UrbanIssue.Tests
 ### 11.2 Başlangıç verisi (`DbSeeder`, uygulama açılışında, yoksa ekler)
 - **Roller:** `Citizen`, `InstitutionUser`, `SuperAdmin`
 - **Yönetici:** yapılandırmadaki e-posta/şifre ile bir SuperAdmin
-- **İl/ilçe:** `Data/Seed/cities.json` — pilot il **yalnızca Manisa** ve 17 ilçesi: Ahmetli, Akhisar, Alaşehir, Demirci, Gölmarmara, Gördes, Kırkağaç, Köprübaşı, Kula, Salihli, Sarıgöl, Saruhanlı, Selendi, Soma, Şehzadeler, Turgutlu, Yunusemre. `City` / `District` tabloları ve il seçimi yapısı korunur; yeni il eklemek için yalnızca bu dosya genişletilir, kod değişmez.
+- **İl/ilçe:** `Data/Seed/cities.json` — hizmet verilen il **yalnızca Manisa** ve 17 ilçesi: Ahmetli, Akhisar, Alaşehir, Demirci, Gölmarmara, Gördes, Kırkağaç, Köprübaşı, Kula, Salihli, Sarıgöl, Saruhanlı, Selendi, Soma, Şehzadeler, Turgutlu, Yunusemre. `City` / `District` tabloları ve il seçimi yapısı korunur; yeni il eklemek için yalnızca bu dosya genişletilir, kod değişmez.
 - **Kategoriler** (`Data/Seed/categories.json`):
 
 | # | TR | EN | İkon (öneri) | Ton |
@@ -1029,7 +1029,7 @@ Gereksinimlerde açık olmayan noktalarda aşağıdaki sade varsayımlar yapılm
 1. Sorumluluk alanları **il/ilçe + isteğe bağlı yol türü** bazındadır (harita poligonu değil). Yol türü konumdan otomatik bulunur ve vatandaşa gösterilmez.
 2. Kategoriler **tek seviyelidir**.
 3. Her sorun için **en az bir fotoğraf zorunludur**.
-4. Pilot il **yalnızca Manisa**'dır; başka konumlardan bildirim kabul edilmez. Yeni iller JSON dosyasına eklenerek açılır.
+4. Hizmet verilen il **yalnızca Manisa**'dır; başka konumlardan bildirim kabul edilmez. Yeni iller JSON dosyasına eklenerek açılır.
 5. E-posta altyapısı olmadığı için "şifremi unuttum" akışı yoktur; unutulan şifreyi **yönetici sıfırlar**. Kullanıcılar mevcut şifrelerini profilden değiştirebilir.
 6. Vatandaş gönderdiği sorunu **düzenleyemez / geri çekemez**.
 7. Keşfet'te bildiren kişi **"Ad S."** biçiminde görünür.

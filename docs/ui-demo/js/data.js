@@ -23,7 +23,7 @@
     { id: 11, tr: "Diğer", en: "Other", icon: "bi-three-dots", tone: "blue", sort: 11, active: true, defaultInstitutionId: 1 }
   ];
 
-  // Pilot city: Manisa and its 17 districts only (approximate center coordinates)
+  // City: Manisa and its 17 districts only (approximate center coordinates)
   const cities = [{ id: 45, name: "Manisa" }];
   const districts = [
     { id: 1, cityId: 45, name: "Ahmetli", lat: 38.518, lng: 27.938 },
