@@ -31,7 +31,7 @@ window.I18N = {
     Demo_Step6: "Yönetici olarak “Atanmamış” kuyruğundan bir sorunu kuruma atayın; kural ekleyin.",
     Demo_Reset: "Demo verisini sıfırla", Demo_ResetDone: "Demo verisi başlangıç durumuna döndü.",
     // Landing
-    Home_Title: "Ana sayfa", Home_Eyebrow: "Manisa'da hizmetinizde",
+    Home_Title: "Ana sayfa",
     Home_Hero: "Şehrindeki sorunlar artık {hl} yerde.", Home_HeroHighlight: "tek",
     Home_Lead: "Çukuru, yanmayan lambayı, taşan çöpü fotoğrafla, konumunu işaretle, gönder. Hangi kurumun sorumlu olduğunu bilmene gerek yok — UrbanIssue doğru kuruma iletir, sen de süreci adım adım takip edersin.",
     Home_CtaReport: "Sorun bildir", Home_CtaExplore: "Keşfet",
@@ -236,7 +236,7 @@ window.I18N = {
     Demo_Step5: "Back to the citizen: bell counter, timeline and the “Issue solved!” rating block.",
     Demo_Step6: "As admin, assign an issue from the “Unassigned” queue and add a routing rule.",
     Demo_Reset: "Reset demo data", Demo_ResetDone: "Demo data restored to its initial state.",
-    Home_Title: "Home", Home_Eyebrow: "Now serving Manisa",
+    Home_Title: "Home",
     Home_Hero: "Urban issues, all in {hl} place.", Home_HeroHighlight: "one",
     Home_Lead: "Snap the pothole, the broken street light or the overflowing bin, pin it on the map and send. You don't need to know who's responsible — UrbanIssue routes it to the right institution and you follow every step.",
     Home_CtaReport: "Report an issue", Home_CtaExplore: "Explore",

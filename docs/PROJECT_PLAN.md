@@ -121,7 +121,7 @@ Bu doküman projenin **tek doğruluk kaynağıdır**. Proje iki kişiyle (Mustaf
 - `Microsoft.EntityFrameworkCore.Design` (10.0.15)
 - Yalnızca `UrbanIssue.Tests`: `xunit.v3`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Playwright` (ilk E2E çalıştırmada Chromium indirilir)
 
-Şablonla gelen jQuery + jQuery Validation yalnızca istemci tarafı form doğrulaması için kalır. Kendi yazdığımız JavaScript **sade (vanilla) JS + `fetch`** kullanır.
+Şablonla gelen jQuery ve jQuery Validation sayfalara **yüklenmez** (formlar `novalidate`; istemci doğrulaması `site.js` içindeki sade JS ile, asıl doğrulama sunucuda yapılır). Kendi yazdığımız JavaScript **sade (vanilla) JS + `fetch`** kullanır.
 
 ---
 

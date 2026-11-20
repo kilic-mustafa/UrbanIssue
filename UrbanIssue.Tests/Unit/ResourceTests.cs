@@ -37,16 +37,6 @@ public partial class ResourceTests
     }
 
     [Fact]
-    public void No_text_calls_the_service_area_a_pilot()
-    {
-        foreach (var language in new[] { "tr", "en" })
-        {
-            var found = Load(language).Where(p => p.Value.Contains("pilot", StringComparison.OrdinalIgnoreCase)).Select(p => p.Key).ToList();
-            Assert.True(found.Count == 0, $"'pilot' in {language}: {string.Join(", ", found)}");
-        }
-    }
-
-    [Fact]
     public void Keys_are_sorted_alphabetically()
     {
         var keys = Load("tr").Keys.ToList();

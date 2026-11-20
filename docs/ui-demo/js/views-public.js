@@ -51,7 +51,6 @@
       return `
       <section class="hero"><div class="container"><div class="row align-items-center g-5">
         <div class="col-lg-6">
-          <span class="eyebrow">${t("Home_Eyebrow")}</span>
           <h1 class="mt-3 mb-3">${h1}</h1>
           <p class="lead mb-4">${t("Home_Lead")}</p>
           <div class="d-flex flex-wrap gap-2">
