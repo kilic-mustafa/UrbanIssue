@@ -63,7 +63,7 @@
             <div class="col-4"><div class="val">${S.db.institutions.filter(i => i.active).length}</div><div class="small text-muted fw-semibold">${t("Home_StatInstitutions")}</div></div>
           </div>
         </div>
-        <div class="col-lg-6 d-none d-md-block"><div class="hero-visual">
+        <div class="col-lg-6"><div class="hero-visual">
           <div class="blob" style="width:340px;height:340px;background:var(--ui-blue-soft);left:12%;top:40px"></div>
           <div class="blob" style="width:160px;height:160px;background:var(--ui-sun-soft);right:6%;top:10px"></div>
           <div class="blob" style="width:120px;height:120px;background:var(--ui-mint-soft);left:4%;bottom:10px"></div>
