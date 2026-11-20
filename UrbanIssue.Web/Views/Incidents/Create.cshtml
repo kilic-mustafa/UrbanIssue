@@ -1,0 +1,188 @@
+@using System.Text.Json
+@model UrbanIssue.Web.ViewModels.Incidents.CreateIncidentViewModel
+@* Report wizard: 5 steps in one page and one form (PROJECT_PLAN 8.3). Steps are shown and hidden by incident-wizard.js; the server validates the post. *@
+@{
+    ViewData["Title"] = L["Wizard_Title"].Value;
+    var city = Model.Cities.FirstOrDefault();
+    var cityNames = string.Join(", ", Model.Cities.Select(c => c.Name));
+    var steps = new[] { "Photo", "Details", "Location", "Category", "Confirm" };
+
+    // texts the script needs, in the language of the page
+    var texts = new Dictionary<string, string>
+    {
+        ["photosRemaining"] = L["Wizard_PhotosRemaining"].Value, ["maxPhotos"] = L["Wizard_MaxPhotos"].Value,
+        ["photoRequired"] = L["Wizard_PhotoRequired"].Value, ["invalidType"] = L["Photo_InvalidType"].Value,
+        ["tooLarge"] = L["Photo_TooLarge"].Value, ["remove"] = L["Common_Remove"].Value,
+        ["outOfPilot"] = L.Named("Wizard_OutOfPilot", new { cities = cityNames }),
+        ["geoDenied"] = L["Wizard_GeoDenied"].Value, ["geoOk"] = L["Wizard_GeoOk"].Value, ["addressFailed"] = L["Wizard_AddrFailed"].Value,
+        ["next"] = L["Common_Next"].Value, ["submit"] = L["Wizard_Submit"].Value, ["sending"] = L["Wizard_Sending"].Value,
+        ["duplicateTitle"] = L["Duplicate_Title"].Value, ["duplicateLead"] = L["Duplicate_Lead"].Value,
+        ["duplicateAway"] = L["Duplicate_Away"].Value, ["duplicateNotSame"] = L["Duplicate_NotSame"].Value,
+        ["support"] = L["Detail_Support"].Value, ["supportedButton"] = L["Detail_Supported_Btn"].Value, ["closed"] = L["Detail_SupportClosed"].Value,
+        ["category"] = L["Field_Category"].Value, ["location"] = L["Field_Location"].Value, ["description"] = L["Field_Description"].Value,
+        ["visibility"] = L["Wizard_Visibility"].Value, ["public"] = L["Visibility_Public"].Value, ["private"] = L["Visibility_Private"].Value,
+        ["responsible"] = L["Wizard_ResponsibleInst"].Value, ["noRule"] = L["Wizard_NoRule"].Value,
+        ["ruleText"] = L["Wizard_RuleText"].Value, ["defaultText"] = L["Wizard_DefaultText"].Value, ["noRuleText"] = L["Wizard_NoRuleText"].Value,
+        ["select"] = L["Common_Select"].Value
+    };
+    var config = new
+    {
+        language = CultureHelper.CurrentLanguage,
+        map = new { lat = Model.Map.Lat, lng = Model.Map.Lng, zoom = Model.Map.Zoom, bounds = new { minLat = Model.Map.Bounds.MinLat, maxLat = Model.Map.Bounds.MaxLat, minLng = Model.Map.Bounds.MinLng, maxLng = Model.Map.Bounds.MaxLng } },
+        cities = Model.Cities,
+        urls = new
+        {
+            roadClass = Url.Action("RoadClass", "Lookup"),
+            resolve = Url.Action("ResolveInstitution", "Lookup"),
+            nearby = Url.Action("NearbyIncidents", "Lookup"),
+            support = Url.Action("Support", "Explore", new { id = "__ID__" }),
+            supported = Url.Action("Supported", "Incidents", new { id = "__ID__" })
+        },
+        initial = new
+        {
+            description = Model.Description, isPublic = Model.IsPublic, latitude = Model.Latitude, longitude = Model.Longitude,
+            address = Model.Address, cityId = Model.CityId, districtId = Model.DistrictId, categoryId = Model.CategoryId, roadClass = Model.RoadClass
+        },
+        texts
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+}
+
+<div class="container">
+    <div class="wizard" id="wizard">
+        <div class="wiz-top">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <button type="button" class="btn btn-icon btn-outline-dark" id="wBack" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left"></i></button>
+                <div class="flex-grow-1">
+                    <div class="small text-muted fw-semibold">@Html.Raw(L["Wizard_StepOf"].Value.Replace("{n}", "<span id=\"wN\">1</span>").Replace("{total}", "5"))</div>
+                    <div class="fw-bold" id="wTitle"></div>
+                </div>
+                <a asp-action="Index" class="btn btn-sm btn-outline-dark">@L["Common_Cancel"]</a>
+            </div>
+            <div class="wiz-progress"><div id="wBar"></div></div>
+            <div class="wiz-steps d-none d-sm-flex">
+                @for (var i = 0; i < steps.Length; i++)
+                {
+                    <span data-sl="@(i + 1)"><i class="bi bi-circle-fill" style="font-size:6px"></i>@L["Wizard_Step_" + steps[i]]</span>
+                }
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger rounded-4 mt-3" role="alert" id="wServerError">
+                @Model.ErrorMessage
+                <div class="small mt-1">@L["Wizard_ReAddPhotos"]</div>
+            </div>
+        }
+
+        <form id="wForm" method="post" asp-action="Create" enctype="multipart/form-data" novalidate>
+            <input type="file" name="Photos" id="photosInput" multiple hidden />
+            <input type="hidden" name="Latitude" id="fLat" value="@Model.Latitude" />
+            <input type="hidden" name="Longitude" id="fLng" value="@Model.Longitude" />
+            <input type="hidden" name="RoadClass" id="fRoad" value="@Model.RoadClass" />
+            <input type="hidden" name="CategoryId" id="fCategory" value="@Model.CategoryId" />
+            <input type="hidden" name="IsPublic" id="fPublic" value="@(Model.IsPublic ? "true" : "false")" />
+
+            <!-- 1 Photo -->
+            <section class="wiz-step" data-step="1" data-title="@L["Wizard_Step_Photo"]">
+                <h1 class="h3 mt-3">@L["Wizard_PhotoTitle"]</h1><p class="text-muted">@L["Wizard_PhotoLead"]</p>
+                <label class="drop-zone d-block" id="dz" for="wFile">
+                    <span class="icon-circle tone-blue mb-3"><i class="bi bi-camera-fill"></i></span>
+                    <div class="fw-bold fs-5">@L["Wizard_AddPhoto"]</div><div class="text-muted small mt-1">@L["Wizard_PhotoRules"]</div>
+                    <input type="file" id="wFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="visually-hidden" />
+                </label>
+                <div class="d-flex justify-content-between align-items-center mt-3 mb-2"><span class="fw-bold small" id="wRemain"></span></div>
+                <div class="thumbs" id="wThumbs"></div>
+                <div class="alert alert-danger rounded-4 small mt-3 d-none" id="wPhotoErr" role="alert"></div>
+            </section>
+
+            <!-- 2 Description -->
+            <section class="wiz-step" data-step="2" data-title="@L["Wizard_Step_Details"]">
+                <h1 class="h3 mt-3">@L["Wizard_DetailTitle"]</h1><p class="text-muted">@L["Wizard_DetailLead"]</p>
+                <label class="form-label" for="wDesc">@L["Field_Description"]</label>
+                <textarea class="form-control" id="wDesc" name="Description" rows="5" maxlength="500" placeholder="@L["Wizard_DescPlaceholder"]">@Model.Description</textarea>
+                <div class="d-flex justify-content-between mt-1"><div class="invalid-msg">@L["Validation_Required"]</div><span class="small text-muted ms-auto" id="wCount">0 / 500</span></div>
+                <div class="form-label mt-4">@L["Wizard_Visibility"]</div>
+                <div class="row g-3">
+                    <div class="col-sm-6"><div class="visibility-opt" data-vis="1" role="radio" tabindex="0"><span class="icon-circle tone-mint"><i class="bi bi-globe2"></i></span><div><div class="fw-bold">@L["Visibility_Public"]</div><div class="small text-muted">@L["Visibility_PublicText"]</div></div></div></div>
+                    <div class="col-sm-6"><div class="visibility-opt" data-vis="0" role="radio" tabindex="0"><span class="icon-circle tone-violet"><i class="bi bi-lock-fill"></i></span><div><div class="fw-bold">@L["Visibility_Private"]</div><div class="small text-muted">@L["Visibility_PrivateText"]</div></div></div></div>
+                </div>
+            </section>
+
+            <!-- 3 Location -->
+            <section class="wiz-step" data-step="3" data-title="@L["Wizard_Step_Location"]">
+                <h1 class="h3 mt-3">@L["Wizard_LocTitle"]</h1><p class="text-muted">@L["Wizard_LocLead"]</p>
+                <div class="position-relative">
+                    <div class="map" id="wMap"></div>
+                    <button type="button" class="btn btn-light btn-sm position-absolute shadow-sm" style="top:12px;right:12px;z-index:500;background:#fff" id="wGeo"><i class="bi bi-crosshair"></i>@L["Wizard_UseMyLocation"]</button>
+                </div>
+                <div class="alert rounded-4 small mt-3 d-none tone-coral border-0" id="wOutside" role="alert"><i class="bi bi-exclamation-triangle-fill me-1"></i><span></span></div>
+                <div class="row g-3 mt-1">
+                    <div class="col-12">
+                        <label class="form-label" for="wAddr">@L["Field_Address"] <span class="text-muted fw-normal small">· @L["Wizard_AddrHint"]</span></label>
+                        <input class="form-control" id="wAddr" name="Address" maxlength="300" value="@Model.Address" />
+                        <div class="invalid-msg">@L["Validation_Required"]</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="wCity">@L["Field_City"]</label>
+                        <select class="form-select" id="wCity" name="CityId">
+                            @foreach (var c in Model.Cities)
+                            {
+                                <option value="@c.Id" selected="@(Model.CityId == c.Id)">@c.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="wDist">@L["Field_District"]</label>
+                        <select class="form-select" id="wDist" name="DistrictId">
+                            <option value="">@L["Common_Select"]</option>
+                            @foreach (var d in city?.Districts ?? [])
+                            {
+                                <option value="@d.Id" selected="@(Model.DistrictId == d.Id)">@d.Name</option>
+                            }
+                        </select>
+                        <div class="invalid-msg">@L["Validation_Required"]</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 Category -->
+            <section class="wiz-step" data-step="4" data-title="@L["Wizard_Step_Category"]">
+                <h1 class="h3 mt-3">@L["Wizard_CatTitle"]</h1><p class="text-muted">@L["Wizard_CatLead"]</p>
+                <div class="cat-grid" role="radiogroup" aria-label="@L["Field_Category"]">
+                    @foreach (var c in Model.Categories)
+                    {
+                        <button type="button" class="cat-opt" role="radio" data-cat="@c.Id">
+                            <span class="cat-chip tone-@c.Tone" aria-hidden="true"><i class="bi @c.Icon"></i></span><span>@c.Name</span>
+                        </button>
+                    }
+                </div>
+                <div class="alert alert-danger rounded-4 small mt-3 d-none" id="wCatErr">@L["Wizard_CatRequired"]</div>
+                <div class="mt-4 d-none" id="wDuplicate" aria-live="polite"></div>
+            </section>
+
+            <!-- 5 Confirm -->
+            <section class="wiz-step" data-step="5" data-title="@L["Wizard_Step_Confirm"]">
+                <h1 class="h3 mt-3">@L["Wizard_ConfirmTitle"]</h1><p class="text-muted">@L["Wizard_ConfirmLead"]</p>
+                <div id="wSummary"></div>
+            </section>
+
+            <div class="wiz-actions">
+                <button type="button" class="btn btn-outline-dark d-none d-sm-flex" id="wPrev" style="flex:0 0 auto">@L["Common_Back"]</button>
+                <button type="submit" class="btn btn-primary btn-lg" id="wNext"></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="application/json" id="wizard-config">@Html.Raw(JsonSerializer.Serialize(config, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/map-picker.js" asp-append-version="true"></script>
+    <script src="~/js/incident-wizard.js" asp-append-version="true"></script>
+}

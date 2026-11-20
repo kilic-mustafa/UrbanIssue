@@ -1588,6 +1588,9 @@
   <data name="Wizard_AddPhoto" xml:space="preserve">
     <value>Fotoğraf ekle</value>
   </data>
+  <data name="Wizard_AddrFailed" xml:space="preserve">
+    <value>Adres bulunamadı. Lütfen adresi elle yazın.</value>
+  </data>
   <data name="Wizard_AddrHint" xml:space="preserve">
     <value>otomatik bulundu, düzenleyebilirsiniz</value>
   </data>
@@ -1620,6 +1623,24 @@
   </data>
   <data name="Wizard_DragPin" xml:space="preserve">
     <value>Sürükleyerek konumu değiştirin</value>
+  </data>
+  <data name="Wizard_ErrorAddress" xml:space="preserve">
+    <value>Adres boş olamaz ve en fazla 300 karakter olabilir.</value>
+  </data>
+  <data name="Wizard_ErrorCategory" xml:space="preserve">
+    <value>Seçtiğiniz kategori artık kullanılamıyor. Lütfen başka bir kategori seçin.</value>
+  </data>
+  <data name="Wizard_ErrorDescription" xml:space="preserve">
+    <value>Açıklama boş olamaz ve en fazla 500 karakter olabilir.</value>
+  </data>
+  <data name="Wizard_ErrorPhotoCount" xml:space="preserve">
+    <value>Bir ile dört arasında fotoğraf eklemelisiniz.</value>
+  </data>
+  <data name="Wizard_ErrorPlace" xml:space="preserve">
+    <value>Seçtiğiniz il ve ilçe geçerli değil. Lütfen konumu yeniden seçin.</value>
+  </data>
+  <data name="Wizard_ErrorRetry" xml:space="preserve">
+    <value>Bildiriminiz gönderilemedi. Alanları kontrol edip tekrar deneyin.</value>
   </data>
   <data name="Wizard_GeoDenied" xml:space="preserve">
     <value>Tarayıcı konum iznini vermedi; örnek bir konum seçildi.</value>
@@ -1663,6 +1684,9 @@
   <data name="Wizard_PilotNote" xml:space="preserve">
     <value>Pilot bölge: Manisa.</value>
   </data>
+  <data name="Wizard_ReAddPhotos" xml:space="preserve">
+    <value>Güvenlik nedeniyle fotoğrafları yeniden eklemeniz gerekiyor; yazdıklarınız korundu.</value>
+  </data>
   <data name="Wizard_ResponsibleInst" xml:space="preserve">
     <value>Sorumlu kurum</value>
   </data>
@@ -1674,6 +1698,9 @@
   </data>
   <data name="Wizard_RuleText" xml:space="preserve">
     <value>Kategori ve konuma göre otomatik belirlendi.</value>
+  </data>
+  <data name="Wizard_Sending" xml:space="preserve">
+    <value>Gönderiliyor…</value>
   </data>
   <data name="Wizard_StepOf" xml:space="preserve">
     <value>Adım {n} / {total}</value>

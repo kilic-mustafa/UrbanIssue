@@ -1,0 +1,25 @@
+@model UrbanIssue.Web.ViewModels.Incidents.SupportSavedViewModel
+@* After "Destekle" in the duplicate hint: no new report is created (PROJECT_PLAN 6.5.1). *@
+@{
+    ViewData["Title"] = L["Duplicate_SavedTitle"].Value;
+}
+<div class="container" style="max-width:560px">
+    <div class="text-center py-5">
+        <div class="mb-3 d-inline-block"><partial name="_Celebrate" model="128" /></div>
+        <h1 class="display-6 fw-bold">@L["Duplicate_SavedTitle"]</h1>
+        <p class="text-muted fs-5">@L.Named("Duplicate_SavedLead", new { n = Model.SupportCount })</p>
+        <div class="ui-card ui-card-pad text-start mt-4">
+            <div class="d-flex justify-content-between align-items-center"><span class="text-muted fw-semibold">@L["Created_TrackNo"]</span><span class="fw-display h3 mb-0">#@Model.Id</span></div>
+            <hr style="border-color:var(--ui-border)">
+            <div class="d-flex align-items-center gap-3">
+                <partial name="_CategoryLine" model="new CategoryLineViewModel(Model.CategoryIcon, Model.CategoryTone, Model.CategoryName)" />
+                <span class="ms-auto"><partial name="_StatusBadge" model="Model.Status" /></span>
+            </div>
+            <div class="small text-muted mt-2"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>@Model.Address</div>
+        </div>
+        <div class="d-grid gap-2 mt-4">
+            <a asp-controller="Explore" asp-action="Index" class="btn btn-primary btn-lg"><i class="bi bi-compass" aria-hidden="true"></i>@L["Duplicate_SavedView"]</a>
+            <a asp-action="Create" class="btn btn-outline-dark btn-lg">@L["Duplicate_SavedDifferent"]</a>
+        </div>
+    </div>
+</div>
