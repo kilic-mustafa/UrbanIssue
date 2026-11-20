@@ -1,0 +1,8 @@
+@model int
+@* "Mark all read": shown only while something is unread. The model is the unread count. *@
+@if (Model > 0)
+{
+    <form asp-controller="Notifications" asp-action="MarkAllRead" method="post">
+        <button type="submit" class="btn btn-soft"><i class="bi bi-check2-all" aria-hidden="true"></i>@L["Notification_MarkAll"]</button>
+    </form>
+}

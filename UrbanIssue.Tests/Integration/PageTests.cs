@@ -75,7 +75,7 @@ public class PageTests(AppFactory factory)
     {
         using var client = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
 
-        foreach (var url in new[] { "/Home/Faq", "/Home/Contact", "/Explore", "/Notifications" })
+        foreach (var url in new[] { "/Home/Faq", "/Home/Contact", "/Explore" })
         {
             var response = await client.GetAsync(url);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);

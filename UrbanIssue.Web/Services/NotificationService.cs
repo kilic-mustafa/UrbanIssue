@@ -37,6 +37,9 @@ public class NotificationService(AppDbContext db, TimeProvider time)
             where role.Name == AppRoles.SuperAdmin && user.IsActive
             select user.Id).ToListAsync(ct);
 
+    public Task<int> GetTotalCountAsync(string userId, CancellationToken ct = default)
+        => db.Notifications.CountAsync(n => n.UserId == userId, ct);
+
     public Task<int> GetUnreadCountAsync(string userId, CancellationToken ct = default)
         => db.Notifications.CountAsync(n => n.UserId == userId && !n.IsRead, ct);
 
