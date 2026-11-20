@@ -67,7 +67,7 @@
           <div class="blob" style="width:340px;height:340px;background:var(--ui-blue-soft);left:12%;top:40px"></div>
           <div class="blob" style="width:160px;height:160px;background:var(--ui-sun-soft);right:6%;top:10px"></div>
           <div class="blob" style="width:120px;height:120px;background:var(--ui-mint-soft);left:4%;bottom:10px"></div>
-          <div class="phone" style="left:22%;top:0">
+          <div class="phone" style="left:10%;top:0">
             <div class="phone-screen">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;height:190px">
                 <div style="position:relative">${UI.photo(demoInc.photos[0])}<span class="ba-label" style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;z-index:3">${t("Detail_Before")}</span></div>
@@ -86,7 +86,7 @@
           </div>
           <div class="float-chip" style="left:0;bottom:40px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipRouted")}</div><div>${esc(UI.instName(1).replace("Büyükşehir Belediyesi", "BB"))}</div></div></div>
           <div class="float-chip" style="right:0;top:300px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipStatus")}</div><div>${t("Status_Solved")}</div></div></div>
-          <div class="float-chip" style="right:2%;top:40px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>${t("Home_ChipRating")}</div></div>
+          <div class="float-chip" style="right:0;top:40px;max-width:150px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>${t("Home_ChipRating")}</div></div>
         </div></div>
       </div></div></section>
 
@@ -132,7 +132,7 @@
     title: () => t("Nav_Faq"),
     render() {
       const qs = [1, 2, 3, 4, 5, 6, 7, 8];
-      return `<div class="container" style="max-width:860px">
+      return `<div class="container container-narrow" style="--narrow-width:860px">
         <div class="page-head text-center"><span class="small-caps">${t("Faq_Eyebrow")}</span><h1 class="mt-2">${t("Faq_Title")}</h1><p class="text-muted mt-2">${t("Faq_Lead")}</p></div>
         <div class="accordion faq" id="faqAcc">${qs.map(i => `
           <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button ${i === 1 ? "" : "collapsed"}" type="button" data-bs-toggle="collapse" data-bs-target="#fq${i}" aria-expanded="${i === 1}">${t("Faq_Q" + i)}</button></h2>
@@ -148,7 +148,7 @@
     title: () => t("Nav_Contact"),
     render() {
       const u = S.user;
-      return `<div class="container" style="max-width:1040px">
+      return `<div class="container container-narrow" style="--narrow-width:1040px">
         <div class="page-head"><span class="small-caps">${t("Contact_Eyebrow")}</span><h1 class="mt-2">${t("Contact_Title")}</h1><p class="text-muted mt-2 mb-0">${t("Contact_Lead")}</p></div>
         <div class="row g-4">
           <div class="col-lg-7 d-flex"><div class="ui-card ui-card-pad contact-box" id="contactBox">
@@ -380,7 +380,7 @@
       const supported = me && inc.supporters.includes(me.id);
       const isClosed = inc.status === "Solved" || inc.status === "Rejected";
       const canInteract = me && me.role === "Citizen";
-      return `<div class="container" style="max-width:1100px">
+      return `<div class="container container-narrow" style="--narrow-width:1100px">
         <div class="pt-3">${UI.baHeader(inc, "explore")}</div>
         ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t("Detail_SolvedPublic", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
         <div class="row g-4 mt-1">

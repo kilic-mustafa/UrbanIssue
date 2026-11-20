@@ -101,7 +101,7 @@ a { text-decoration: none; }
 .hero-visual { position: relative; min-height: 440px; }
 .phone { width: 270px; height: 540px; border-radius: 40px; background: #fff; border: 1px solid var(--ui-border); box-shadow: 0 30px 60px rgba(16,25,53,.12); padding: 12px; position: absolute; }
 .phone-screen { width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: var(--ui-bg); position: relative; }
-.float-chip { position: absolute; background: #fff; border: 1px solid var(--ui-border); border-radius: 16px; padding: .65rem .85rem; display: flex; gap: .6rem; align-items: center; box-shadow: var(--ui-shadow); font-size: .85rem; font-weight: 600; animation: floaty 6s ease-in-out infinite; }
+.float-chip { position: absolute; z-index: 3; background: #fff; border: 1px solid var(--ui-border); border-radius: 16px; padding: .65rem .85rem; display: flex; gap: .6rem; align-items: center; box-shadow: var(--ui-shadow); font-size: .85rem; font-weight: 600; animation: floaty 6s ease-in-out infinite; }
 @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 .blob { position: absolute; border-radius: 50%; filter: blur(0); opacity: .9; }
 .step-card { border-radius: var(--ui-radius-card); padding: 1.75rem; height: 100%; position: relative; overflow: hidden; }
@@ -341,11 +341,15 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .form-check.show-invalid { border-color: var(--ui-coral) !important; }
 [hidden] { display: none !important; }
 
-/* Narrow page column (profile, "coming soon"). Between 768 and 991px the header uses the 720px Bootstrap container,
-   so the content must not be wider than that or the two stop lining up. */
+/* Page column narrower than the Bootstrap container (profile, lists, details, "coming soon"). It is never wider than the
+   container of the header at the same screen width, so the page and the header always line up (set --narrow-width per page). */
 .container-narrow { max-width: var(--narrow-width, 880px); }
+@media (min-width: 576px) { .container-narrow { max-width: min(var(--narrow-width, 880px), 540px); } }
+@media (min-width: 768px) { .container-narrow { max-width: min(var(--narrow-width, 880px), 720px); } }
+@media (min-width: 992px) { .container-narrow { max-width: min(var(--narrow-width, 880px), 960px); } }
+@media (min-width: 1200px) { .container-narrow { max-width: min(var(--narrow-width, 880px), 1140px); } }
+@media (min-width: 1400px) { .container-narrow { max-width: min(var(--narrow-width, 880px), 1320px); } }
 .panel-narrow { max-width: 880px; }
-@media (min-width: 768px) and (max-width: 991.98px) { .container-narrow { max-width: 720px; } }
 
 /* Closed issue: the support pill stays visible but cannot be clicked (PROJECT_PLAN 6.5) */
 .vote.closed { cursor: not-allowed; opacity: .6; }

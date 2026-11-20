@@ -712,6 +712,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 - Tüm form alanlarında `<label>`, görsellerde `alt`, klavye ile gezilebilirlik, görünür odak halkası.
 - Renk tek başına anlam taşımaz: durum rozetlerinde metin (ve mümkünse ikon) bulunur.
 - Her liste için boş durum ekranı; hatalar için anlaşılır mesaj.
+- **Sayfa genişliği:** Başlık ve içerik her ekran genişliğinde aynı hizada durur. Dar sayfalar (liste, detay, profil) `container container-narrow` ve `--narrow-width` ile yazılır; içerik, o genişlikteki Bootstrap container'ını (540 / 720 / 960 / 1140 / 1320 px) hiçbir zaman aşmaz. Satır içi `max-width` ile `container` kullanılmaz.
 
 ---
 
