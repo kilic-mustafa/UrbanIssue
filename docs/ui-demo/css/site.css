@@ -101,6 +101,14 @@ a { text-decoration: none; }
 .hero-visual { position: relative; min-height: 440px; }
 /* Stacked layout (phone and tablet): the phone mock-up sits under the text, centered, with room for its full height */
 @media (max-width: 991.98px) { .hero-visual { min-height: 580px; max-width: 460px; margin: 1.5rem auto 0; } }
+/* Phone screens: the three cards would hide the phone, so the status card is dropped (the phone already says "Çözüldü") and the other two
+   sit in the empty bottom part of the phone, under its buttons */
+@media (max-width: 575.98px) {
+  .hero-visual .float-chip { font-size: .78rem; padding: .5rem .7rem; }
+  .hero-visual .chip-status { display: none; }
+  .hero-visual .chip-rating { top: 452px !important; right: 2% !important; }
+  .hero-visual .chip-routed { top: 510px !important; bottom: auto !important; left: 0 !important; }
+}
 .phone { width: 270px; height: 540px; border-radius: 40px; background: #fff; border: 1px solid var(--ui-border); box-shadow: 0 30px 60px rgba(16,25,53,.12); padding: 12px; position: absolute; }
 .phone-screen { width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: var(--ui-bg); position: relative; }
 .float-chip { position: absolute; z-index: 3; background: #fff; border: 1px solid var(--ui-border); border-radius: 16px; padding: .65rem .85rem; display: flex; gap: .6rem; align-items: center; box-shadow: var(--ui-shadow); font-size: .85rem; font-weight: 600; animation: floaty 6s ease-in-out infinite; }
