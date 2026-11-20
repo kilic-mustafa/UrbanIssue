@@ -92,7 +92,7 @@
       const cnt = k => k === "all" ? mine.length : mine.filter(i => i.status === k).length;
       const list = MY.status === "all" ? mine : mine.filter(i => i.status === MY.status);
       const open = mine.filter(i => UI.isOpen(i.status)).length;
-      return `<div class="container" style="max-width:980px">
+      return `<div class="container container-narrow" style="--narrow-width:980px">
         <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
           <div><span class="small-caps">${t("My_Eyebrow", { name: esc(S.user.name.split(" ")[0]) })}</span><h1 class="mt-2">${t("Nav_MyIssues")}</h1><p class="text-muted mb-0 mt-1">${t("My_Lead", { open, total: mine.length })}</p></div></div>
         <div class="seg mb-3">${keys.map(k => `<button data-f="${k}" class="${MY.status === k ? "active" : ""}">${k === "all" ? t("Common_All") : t("Status_" + k)}<span class="n">${cnt(k)}</span></button>`).join("")}</div>
@@ -220,7 +220,7 @@
         W.outside = !d;
         const o = $("wOutside");
         o.classList.toggle("d-none", !!d);
-        o.querySelector("span").textContent = t("Wizard_OutOfPilot", { cities: S.db.cities.map(c => c.name).join(", ") });
+        o.querySelector("span").textContent = t("Wizard_OutOfArea", { cities: S.db.cities.map(c => c.name).join(", ") });
         const road = UI.roadAt(lat, lng);
         W.roadClass = road.cls; W.roadAuto = true; // in the background; never shown to the citizen
         if (d) { W.districtId = d.id; W.address = UI.fakeAddress(lat, lng, d, road); $("wDist").value = d.id; $("wAddr").value = W.address; }
@@ -267,7 +267,7 @@
               </div>
               <button type="button" class="btn btn-primary btn-sm align-self-center" data-duplicate-support="${inc.id}"><i class="bi bi-arrow-up-circle"></i>${t("Detail_Support")}</button>
             </div>`).join("")}</div>
-          <div class="d-flex justify-content-end mt-3"><button type="button" class="btn btn-outline-dark" id="wDuplicateNo">${t("Duplicate_NotSame")}</button></div></div>`;
+          <div class="mt-3"><button type="button" class="btn btn-outline-dark w-100" id="wDuplicateNo">${t("Duplicate_NotSame")}</button></div></div>`;
         box.querySelectorAll("[data-duplicate-support]").forEach(b => b.onclick = () => {
           const inc = UI.inc(b.dataset.duplicateSupport);
           if (!inc.supporters.includes(S.user.id)) UI.toggleSupport(inc);
@@ -351,7 +351,7 @@
     render(id) {
       const inc = UI.inc(id);
       if (!inc || inc.citizenId !== S.user.id) return null;
-      return `<div class="container" style="max-width:560px"><div class="text-center py-5">
+      return `<div class="container container-narrow" style="--narrow-width:560px"><div class="text-center py-5">
         <div class="mb-3 d-inline-block">${UI.celebrateSVG(128)}</div>
         <h1 class="display-6 fw-bold">${t("Created_Title")}</h1>
         <p class="text-muted fs-5">${t("Created_Lead")}</p>
@@ -373,7 +373,7 @@
     render(id) {
       const inc = UI.inc(id);
       if (!inc || !inc.isPublic || !inc.supporters.includes(S.user.id)) return null;
-      return `<div class="container" style="max-width:560px"><div class="text-center py-5">
+      return `<div class="container container-narrow" style="--narrow-width:560px"><div class="text-center py-5">
         <div class="mb-3 d-inline-block">${UI.celebrateSVG(128)}</div>
         <h1 class="display-6 fw-bold">${t("Duplicate_SavedTitle")}</h1>
         <p class="text-muted fs-5">${t("Duplicate_SavedLead", { n: UI.supportCount(inc) })}</p>
@@ -403,7 +403,7 @@
             <form id="fbForm">${UI.starsHTML(0, false)}<div class="mt-2 d-flex gap-2 flex-wrap"><label class="visually-hidden" for="fbText">${t("Feedback_Comment")}</label><input class="form-control" id="fbText" maxlength="500" placeholder="${t("Feedback_CommentPh")}" style="max-width:360px;background:rgba(255,255,255,.8)"><button class="btn btn-success">${t("Feedback_Submit")}</button></div><div class="small mt-1 d-none" id="fbErr" style="color:var(--ui-coral-ink)">${t("Feedback_RatingRequired")}</div></form>`}
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
-      return `<div class="container" style="max-width:1100px">
+      return `<div class="container container-narrow" style="--narrow-width:1100px">
         <div class="pt-3">${UI.baHeader(inc, "issues")}</div>
         ${celebrate}
         <div class="row g-4 mt-1">
@@ -466,7 +466,7 @@
         const [ic, tone] = UI.NOTIF_ICON[n.type];
         return `<a href="#" class="notif ${n.isRead ? "" : "unread"}" data-open="${n.id}"><span class="icon-circle tone-${tone}"><i class="bi ${ic}"></i></span><div class="flex-grow-1"><div class="t">${esc(UI.notifText(n))}</div><div class="small text-muted mt-1">${UI.relTime(n.at)}</div></div>${n.isRead ? "" : `<span class="unread-dot" aria-label="${t("Notification_Unread")}"></span>`}</a>`;
       }).join("")}</div>` : `<div class="ui-card">${UI.empty("bi-bell-slash", t("Notification_EmptyTitle"), t("Notification_EmptyText"))}</div>`;
-      return panel ? head + `<div style="max-width:820px">${body}</div>` : `<div class="container" style="max-width:820px">${head}${body}</div>`;
+      return panel ? head + `<div style="max-width:820px">${body}</div>` : `<div class="container container-narrow" style="--narrow-width:820px">${head}${body}</div>`;
     },
     mount() {
       const ma = document.getElementById("markAll");
@@ -486,7 +486,7 @@
   // ================= Profile =================
   const profileWrap = (inner) => S.user.role !== "Citizen"
     ? `<div class="panel-head"><div><div class="crumb">${t("Panel_Account")}</div><h1>${t("Profile_Title")}</h1></div></div><div style="max-width:880px">${inner}</div>`
-    : `<div class="container" style="max-width:880px"><div class="page-head"><h1>${t("Profile_Title")}</h1></div>${inner}</div>`;
+    : `<div class="container container-narrow" style="--narrow-width:880px"><div class="page-head"><h1>${t("Profile_Title")}</h1></div>${inner}</div>`;
   const profTabs = active => `<div class="seg mb-3"><button data-go="profile" class="${active === "profile" ? "active" : ""}"><i class="bi bi-person"></i>${t("Profile_Info")}</button><button data-go="password" class="${active === "password" ? "active" : ""}"><i class="bi bi-shield-lock"></i>${t("Nav_ChangePassword")}</button></div>`;
   UI.route("profile", {
     roles: ALL, layout: "auto", title: () => t("Profile_Title"),

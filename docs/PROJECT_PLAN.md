@@ -121,7 +121,7 @@ Bu doküman projenin **tek doğruluk kaynağıdır**. Proje iki kişiyle (Mustaf
 - `Microsoft.EntityFrameworkCore.Design` (10.0.15)
 - Yalnızca `UrbanIssue.Tests`: `xunit.v3`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Playwright` (ilk E2E çalıştırmada Chromium indirilir)
 
-Şablonla gelen jQuery + jQuery Validation yalnızca istemci tarafı form doğrulaması için kalır. Kendi yazdığımız JavaScript **sade (vanilla) JS + `fetch`** kullanır.
+Şablonla gelen jQuery ve jQuery Validation sayfalara **yüklenmez** (formlar `novalidate`; istemci doğrulaması `site.js` içindeki sade JS ile, asıl doğrulama sunucuda yapılır). Kendi yazdığımız JavaScript **sade (vanilla) JS + `fetch`** kullanır.
 
 ---
 
@@ -452,7 +452,7 @@ var rule = await _db.RoutingRules
 - Yorum: giriş yapmış vatandaşlar herkese açık sorunlara yorum yazabilir. Vatandaş kendi yorumunu, yönetici her yorumu silebilir.
 - **Sekmeler (demoda `#explore`):** Keşfet iki sekmeli açılır. **Aktif** (varsayılan): yalnızca açık sorunlar (`New`, `UnderReview`, `InProgress`). **Çözülenler**: yalnızca `Solved`, başarı hikâyelerini gösterir; sıralama seçicisi yoktur, sabit olarak en son çözülen (`SolvedAt`) üstte. `Rejected` sorunlar iki sekmede de listelenmez (doğrudan bağlantıyla açılır).
 - Filtreler: il/ilçe, kategori (durum filtresinin yerini sekmeler alır).
-- Sıralama (yalnızca Aktif sekmesinde bir seçici vardır; seçenekler bu sırayla): **En yeni (varsayılan)** / **En çok desteklenen** (eşitlikte en yeni üstte). Ziyaretçiye ayrı bir "Desteklemek için giriş yap" düğmesi gösterilmez (destek düğmesi girişe yönlendirir). Telefonda filtreler küçük ve iki sütunlu durur (sabit pilot şehir kutusu gizlenir).
+- Sıralama (yalnızca Aktif sekmesinde bir seçici vardır; seçenekler bu sırayla): **En yeni (varsayılan)** / **En çok desteklenen** (eşitlikte en yeni üstte). Ziyaretçiye ayrı bir "Desteklemek için giriş yap" düğmesi gösterilmez (destek düğmesi girişe yönlendirir). Telefonda filtreler küçük ve iki sütunlu durur (sabit Manisa şehir kutusu gizlenir).
 - Görünümler: akış (kartlar, "Daha fazla yükle") ve harita.
 - Akış sayfa başına **12 kart** yükler. 12, ızgaranın 1/2/3/4 sütunlu hallerine tam bölündüğü için "Daha fazla yükle" düğmesinin üstündeki satır her ekran genişliğinde dolu kalır (Bölüm 10'daki 20 kayıt kuralının istisnası).
 
@@ -514,8 +514,8 @@ Navbar'daki zil ikonu okunmamış sayısını gösterir (sayfa yüklenince + 60 
   - Belirlenemezse `null`; bu durumda yalnızca yol türü belirtilmemiş genel kurallar uygulanır.
   - Değer formda gizli alanla gönderilir, sunucuda enum olarak doğrulanır.
   - Vatandaş yol türünü göremez ve değiştiremez. Sihirbazda ve özet ekranında yol türü alanı **yoktur**.
-- **Pilot bölge:** Haritalar varsayılan olarak Manisa merkezine odaklanır (yaklaşık `38.614, 27.429`, yakınlaştırma 12). Başlangıç konumu ve yakınlaştırma `appsettings.json` → `Map:DefaultLat / DefaultLng / DefaultZoom` değerlerinden okunur.
-- **Pilot bölge dışı:** Seçilen konumun ili `City` tablosunda yoksa (ör. İzmir'de bir nokta) form ilerlemez ve "UrbanIssue şu anda yalnızca Manisa'da hizmet veriyor" uyarısı gösterilir. Kontrol hem istemcide hem sunucuda yapılır; metin sabit yazılmaz, kayıtlı il adlarından üretilir.
+- **Hizmet bölgesi:** Haritalar varsayılan olarak Manisa merkezine odaklanır (yaklaşık `38.614, 27.429`, yakınlaştırma 12). Başlangıç konumu ve yakınlaştırma `appsettings.json` → `Map:DefaultLat / DefaultLng / DefaultZoom` değerlerinden okunur.
+- **Manisa dışı:** Seçilen konumun ili `City` tablosunda yoksa (ör. İzmir'de bir nokta) form ilerlemez ve "UrbanIssue şu anda yalnızca Manisa'da hizmet veriyor" uyarısı gösterilir. Kontrol hem istemcide hem sunucuda yapılır; metin sabit yazılmaz, kayıtlı il adlarından üretilir. **Sunucu kontrolü:** gönderilen ilçe, gönderilen ile ait olmalıdır ve koordinat `appsettings.json` → `Map:Bounds` (`MinLat / MaxLat / MinLng / MaxLng`) ile tanımlı Manisa sınır kutusunun içinde kalmalıdır; aksi hâlde sorun kaydedilmez. Veritabanında ilçe sınırı tutulmaz, kutu yaklaşıktır.
 
 ---
 
@@ -536,7 +536,7 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | POST | `/Account/Logout` | Çıkış | Giriş yapmış |
 | GET/POST | `/Profile` | Ad, telefon, dil | Giriş yapmış |
 | GET/POST | `/Profile/ChangePassword` | Şifre değiştir | Giriş yapmış |
-| GET | `/Incidents` | Sorunlarım (durum filtresi) | Citizen |
+| GET | `/Incidents?status=&page=` | Sorunlarım (durum filtresi, sayfa başına 10) | Citizen |
 | GET/POST | `/Incidents/Create` | Çok adımlı form | Citizen |
 | GET | `/Incidents/Created/{id}` | "Gönderildi" ekranı | Citizen (sahibi) |
 | GET | `/Incidents/Details/{id}` | Detay + zaman çizelgesi + mesajlar | Citizen (sahibi) |
@@ -556,6 +556,7 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | POST | `/Notifications/MarkAllRead` | | Giriş yapmış |
 | GET | `/Lookup/Districts?cityId=` | **JSON** ilçeler | Herkes |
 | GET | `/Lookup/ResolveInstitution?categoryId=&cityId=&districtId=&roadClass=` | **JSON** sorumlu kurum adı, logosu ve kaynağı (`Rule` / `CategoryDefault` / atanamadı) | Citizen |
+| GET | `/Lookup/RoadClass?highway=&ref=` | **JSON** `{ roadClass }`: Nominatim'in OSM yol türü ve numarasından yol türü (`State` / `Main` / `Local` / `null`). Eşleme yalnızca `RoadClassHelper`'da tutulur; sihirbaz sonucu gizli alana yazar (6.9) | Citizen |
 | GET | `/Lookup/NearbyIncidents?lat=&lng=&categoryId=` | **JSON** konuma 150 m içindeki, aynı kategorideki, açık ve herkese açık sorunlar (en yakın 3; kendi sorunları hariç; 6.5.1) | Citizen |
 
 ### 7.2 Kurum paneli (`/Institution/...`, rol: `InstitutionUser`)
@@ -675,14 +676,14 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 
 ### 8.3 Vatandaş arayüzü (mobil öncelikli)
 - **Mobil alt gezinme çubuğu** (5 öğe): Keşfet · Sorunlarım · **＋ Bildir** (ortada, büyük, birincil renk) · Bildirimler · Profil. Masaüstünde üst navbar.
-- **Altbilgi:** logo + slogan, Keşfet · SSS · İletişim bağlantıları, "© {yıl} UrbanIssue". E-posta adresi ve pilot bölge yazısı altbilgide yer almaz.
+- **Altbilgi:** logo + slogan, Keşfet · SSS · İletişim bağlantıları, "© {yıl} UrbanIssue". E-posta adresi ve bölge yazısı altbilgide yer almaz.
 - **Giriş ve kayıt sayfaları:** üst navbar ve mobil alt gezinme çubuğu **gösterilmez**, altbilgi gösterilir. Masaüstünde sol yarıda koyu tanıtım paneli (logo, slogan başlığı, kısa metin; adım etiketleri yok), sağda form; sağ üstte TR/EN dil seçici. Mobilde tanıtım paneli gizlenir; üstte logo (ana sayfaya bağlantı) ve dil seçici kalır. Bunun için ayrı bir `_AuthLayout` kullanılır.
 - **Açılış sayfası:** büyük başlık, "Çek / Gönder / Çöz" üç adım kartı (her biri farklı ton), "Sorun bildir" çağrısı, Keşfet'ten birkaç çözülmüş örnek. Sayfanın altında koyu bir çağrı bandı bulunur: rozet "Sıra sende", başlık "Gördüğün sorunu şimdi bildir", kısa açıklama ve iki düğme ("Sorun bildir", "Keşfet"). Band herkese seslenir; "vatandaşlar için" gibi bir etiket taşımaz ve kurumlara yönelik bir çağrı içermez (resx anahtarları `Home_Join*`).
 - **Çok adımlı form (5 adım, tek sayfa, tek `<form>`):**
   1. **Fotoğraf**: büyük "Fotoğraf ekle" kutusu, küçük önizlemeler, "kalan fotoğraf" sayacı
   2. **Açıklama**: açıklama (karakter sayacı, en çok 500), "Herkese açık / Özel" seçimi
   3. **Konum**: harita, "Konumumu kullan", adres ("otomatik bulundu, düzenleyebilirsiniz") + il/ilçe. Yol türü burada belirlenir ama **gösterilmez** (6.9).
-  4. **Kategori**: ikonlu kart ızgarası (her kategori kendi tonunda). Kategori seçilince yakında benzer bir sorun varsa "Bu sorun zaten bildirilmiş olabilir" uyarı kartı çıkar ("Hayır, farklı bir sorun" düğmesi kartın sağ altına yaslıdır; 6.5.1; demoda `#report` 4. adımında ve "Desteğin kaydedildi" ekranında (`#supported-{id}`) vardır).
+  4. **Kategori**: ikonlu kart ızgarası (her kategori kendi tonunda). Kategori seçilince yakında benzer bir sorun varsa "Bu sorun zaten bildirilmiş olabilir" uyarı kartı çıkar ("Hayır, farklı bir sorun" düğmesi kartın tam genişliğindedir; 6.5.1; demoda `#report` 4. adımında ve "Desteğin kaydedildi" ekranında (`#supported-{id}`) vardır).
   5. **Onay**: özet + "Sorumlu kurum: …" (logosuyla; koordinatör kurumsa açıklamasıyla) + Gönder. Özette yol türü satırı yoktur.
   - **Sıranın gerekçesi:** Açıklama ve fotoğraf kategoriden önce alınır. İleride yapay zekâ bu ikisinden kategori önerebilir (Bölüm 13). O özellik gelene kadar kategori adımı elle seçimdir.
   - Üstte ince ilerleme çubuğu ve geri oku; altta sabit, tam genişlikte "İleri" düğmesi.
@@ -711,6 +712,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 - Tüm form alanlarında `<label>`, görsellerde `alt`, klavye ile gezilebilirlik, görünür odak halkası.
 - Renk tek başına anlam taşımaz: durum rozetlerinde metin (ve mümkünse ikon) bulunur.
 - Her liste için boş durum ekranı; hatalar için anlaşılır mesaj.
+- **Sayfa genişliği:** Başlık ve içerik her ekran genişliğinde aynı hizada durur. Dar sayfalar (liste, detay, profil) `container container-narrow` ve `--narrow-width` ile yazılır; içerik, o genişlikteki Bootstrap container'ını (540 / 720 / 960 / 1140 / 1320 px) hiçbir zaman aşmaz. Satır içi `max-width` ile `container` kullanılmaz.
 
 ---
 
@@ -767,7 +769,7 @@ dotnet test --project UrbanIssue.Tests
 ### 11.2 Başlangıç verisi (`DbSeeder`, uygulama açılışında, yoksa ekler)
 - **Roller:** `Citizen`, `InstitutionUser`, `SuperAdmin`
 - **Yönetici:** yapılandırmadaki e-posta/şifre ile bir SuperAdmin
-- **İl/ilçe:** `Data/Seed/cities.json` — pilot il **yalnızca Manisa** ve 17 ilçesi: Ahmetli, Akhisar, Alaşehir, Demirci, Gölmarmara, Gördes, Kırkağaç, Köprübaşı, Kula, Salihli, Sarıgöl, Saruhanlı, Selendi, Soma, Şehzadeler, Turgutlu, Yunusemre. `City` / `District` tabloları ve il seçimi yapısı korunur; yeni il eklemek için yalnızca bu dosya genişletilir, kod değişmez.
+- **İl/ilçe:** `Data/Seed/cities.json` — hizmet verilen il **yalnızca Manisa** ve 17 ilçesi: Ahmetli, Akhisar, Alaşehir, Demirci, Gölmarmara, Gördes, Kırkağaç, Köprübaşı, Kula, Salihli, Sarıgöl, Saruhanlı, Selendi, Soma, Şehzadeler, Turgutlu, Yunusemre. `City` / `District` tabloları ve il seçimi yapısı korunur; yeni il eklemek için yalnızca bu dosya genişletilir, kod değişmez.
 - **Kategoriler** (`Data/Seed/categories.json`):
 
 | # | TR | EN | İkon (öneri) | Ton |
@@ -896,18 +898,25 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 #### M1 — Sorun bildirme ve takip
 **Amaç:** "Çek → Gönder" uçtan uca çalışır.
-- [ ] Açılış sayfası (demodaki `#home`; son çözülenler M3'te gelir)
-- [ ] `RoutingService`: yol türü önceliği + koordinatör kurum yedeği (6.2); sonuç kurumla birlikte kaynağı da döndürür. `/Lookup/ResolveInstitution`
-- [ ] `RoadClassHelper` (6.9)
-- [ ] `IncidentReportService.CreateAsync`: yönlendirme, fotoğraflar, ilk geçmiş kaydı, kuruma / yöneticiye bildirim
-- [ ] Çok adımlı form (Fotoğraf → Açıklama → Konum → Kategori → Onay; demodaki `#report`): fotoğraf önizleme, karakter sayacı, Leaflet konum seçici, konumumu kullan, reverse geocoding + otomatik yol türü (gizli), kategori ızgarası, özet, sorumlu kurum önizlemesi (logo + koordinatör açıklaması)
-- [ ] Destek servisi ve uç noktası (sihirbaz da kullandığı için M3'ten öne alındı): `IncidentReportService.ToggleSupportAsync` (6.5 kuralları: kendi sorunu ve kapanmış sorun reddedilir, tekrar tıklayınca geri alınır) + `POST /Explore/Support/{id}` (JSON). Keşfet arayüzü M3'tedir
-- [ ] Mükerrer sorun uyarısı (6.5.1): `IncidentReportService.FindNearbyAsync` (150 m + aynı kategori + açık + herkese açık, kendi sorunları hariç, en yakın 3) + `/Lookup/NearbyIncidents`; sihirbazın 4. adımında uyarı kartı: "Destekle" (destek verip yeni kayıt açmadan bitirir) ve "Hayır, farklı bir sorun" (devam). Resx anahtarları (`Duplicate_*`) hazırdır
-- [ ] "Gönderildi" ekranı, Sorunlarım listesi (durum filtresi, sayfalama, boş durum)
-- [ ] Sorun detayı (8.3): Önce/Sonra başlığı, tam ekran fotoğraf görüntüleyici, özet satırı, harita kartı, zaman çizelgesi (kurumun yazdığı geçmiş kayıtları dahil)
-- [ ] Testler: yönlendirme önceliği (yol türü + ilçe > yol türü + il > ilçe > il > koordinatör > atanamadı), pasif kurumların atlanması, sahiplik kontrolü, dosya doğrulama, mükerrer uyarısı (150 m sınırı: 149 m görünür / 151 m görünmez; farklı kategori, kapalı, özel ve kendi sorunu hariç; en yakın 3), destek kuralları (kendi sorunu ve kapalı sorun reddedilir, ikinci tık geri alır, sayı her yerde aynı)
+- [x] Açılış sayfası (demodaki `#home`; son çözülenler M3'te gelir)
+- [x] `RoutingService`: yol türü önceliği + koordinatör kurum yedeği (6.2); sonuç kurumla birlikte kaynağı da döndürür. `/Lookup/ResolveInstitution`
+- [x] `RoadClassHelper` (6.9)
+- [x] `IncidentReportService.CreateAsync`: yönlendirme, fotoğraflar, ilk geçmiş kaydı, kuruma / yöneticiye bildirim
+- [x] Çok adımlı form (Fotoğraf → Açıklama → Konum → Kategori → Onay; demodaki `#report`): fotoğraf önizleme, karakter sayacı, Leaflet konum seçici, konumumu kullan, reverse geocoding + otomatik yol türü (gizli), kategori ızgarası, özet, sorumlu kurum önizlemesi (logo + koordinatör açıklaması)
+- [x] Destek servisi ve uç noktası (sihirbaz da kullandığı için M3'ten öne alındı): `IncidentReportService.ToggleSupportAsync` (6.5 kuralları: kendi sorunu ve kapanmış sorun reddedilir, tekrar tıklayınca geri alınır) + `POST /Explore/Support/{id}` (JSON). Keşfet arayüzü M3'tedir
+- [x] Mükerrer sorun uyarısı (6.5.1): `IncidentReportService.FindNearbyAsync` (150 m + aynı kategori + açık + herkese açık, kendi sorunları hariç, en yakın 3) + `/Lookup/NearbyIncidents`; sihirbazın 4. adımında uyarı kartı: "Destekle" (destek verip yeni kayıt açmadan bitirir) ve "Hayır, farklı bir sorun" (devam). Resx anahtarları (`Duplicate_*`) hazırdır
+- [x] "Gönderildi" ekranı, Sorunlarım listesi (durum filtresi, sayfalama, boş durum)
+- [x] Sorun detayı (8.3): Önce/Sonra başlığı, tam ekran fotoğraf görüntüleyici, özet satırı, harita kartı, zaman çizelgesi (kurumun yazdığı geçmiş kayıtları dahil)
+- [x] Testler: yönlendirme önceliği (yol türü + ilçe > yol türü + il > ilçe > il > koordinatör > atanamadı), pasif kurumların atlanması, sahiplik kontrolü, dosya doğrulama, mükerrer uyarısı (150 m sınırı: 149 m görünür / 151 m görünmez; farklı kategori, kapalı, özel ve kendi sorunu hariç; en yakın 3), destek kuralları (kendi sorunu ve kapalı sorun reddedilir, ikinci tık geri alır, sayı her yerde aynı)
 
 **Kabul:** Telefon genişliğinde bir sorun 5 adımda oluşturulur. Aynı ilçede ara sokaktaki çukur ilçe belediyesine, ana caddedeki Büyükşehir'e, devlet yolundaki Karayolları'na gider; kuralı olmayan "Terk Edilmiş Araç" Büyükşehir'e, "Gürültü" atanmamış kuyruğuna düşer. Vatandaş hiçbir ekranda yol türünü görmez. Manisa dışında bir konumda form ilerlemez ve uyarı gösterilir. Geçersiz dosya ve eksik alan reddedilir. Başka vatandaşın sorununa URL ile erişilemez. Konumun 150 m içinde aynı kategoride açık bir sorun varsa 4. adımda uyarı çıkar; "Destekle" yeni kayıt açmadan desteği kaydeder, "Hayır, farklı bir sorun" forma devam ettirir.
+
+**M1 notları (uygulama kararları):**
+- Sunucu doğrulaması hata verirse sihirbaz yazılan metin, adres ve konumla yeniden açılır; dosyalar tarayıcıya geri gönderilemediği için fotoğrafların yeniden eklenmesi gerektiği yazılır.
+- Mükerrer uyarısında kullanıcı zaten destekliyorsa düğme "Desteklendi" olur ve desteği geri almadan "Desteğin kaydedildi" ekranına götürür.
+- Sorun detayında mesajlaşma, alt eylem çubuğu, kutlama/puan bloğu ve herkese açık sayfa bağlantısı sırasıyla M2 ve M3'te eklenir; açılış sayfasındaki "son çözülenler" de M3'tedir.
+- Açılış sayfasındaki telefon örneği, en son çözülen herkese açık (önce ve sonra fotoğraflı) sorunu gösterir; özel sorunlar hiçbir zaman gösterilmez. Sayaçlar yalnızca sayıdır. Telefon örneği mobilde de görünür (metnin altında, ortalanmış).
+
 
 #### M2 — Mesajlaşma, bildirimler, geri bildirim (vatandaş tarafı)
 - [ ] Sorun detayında mesajlaşma (vatandaş tarafı), alt sabit eylem çubuğu ("Mesaj yaz")
@@ -1021,7 +1030,7 @@ Gereksinimlerde açık olmayan noktalarda aşağıdaki sade varsayımlar yapılm
 1. Sorumluluk alanları **il/ilçe + isteğe bağlı yol türü** bazındadır (harita poligonu değil). Yol türü konumdan otomatik bulunur ve vatandaşa gösterilmez.
 2. Kategoriler **tek seviyelidir**.
 3. Her sorun için **en az bir fotoğraf zorunludur**.
-4. Pilot il **yalnızca Manisa**'dır; başka konumlardan bildirim kabul edilmez. Yeni iller JSON dosyasına eklenerek açılır.
+4. Hizmet verilen il **yalnızca Manisa**'dır; başka konumlardan bildirim kabul edilmez. Yeni iller JSON dosyasına eklenerek açılır.
 5. E-posta altyapısı olmadığı için "şifremi unuttum" akışı yoktur; unutulan şifreyi **yönetici sıfırlar**. Kullanıcılar mevcut şifrelerini profilden değiştirebilir.
 6. Vatandaş gönderdiği sorunu **düzenleyemez / geri çekemez**.
 7. Keşfet'te bildiren kişi **"Ad S."** biçiminde görünür.

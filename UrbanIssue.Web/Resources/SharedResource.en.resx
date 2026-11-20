@@ -484,6 +484,12 @@
   <data name="Common_PageInfo" xml:space="preserve">
     <value>Showing {from}–{to} of {total}</value>
   </data>
+  <data name="Common_PageNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Common_PagePrevious" xml:space="preserve">
+    <value>Previous</value>
+  </data>
   <data name="Common_Passive" xml:space="preserve">
     <value>Inactive</value>
   </data>
@@ -504,6 +510,12 @@
   </data>
   <data name="Common_Unassigned" xml:space="preserve">
     <value>Unassigned</value>
+  </data>
+  <data name="Contact_AreaText" xml:space="preserve">
+    <value>We currently serve Manisa and its districts only.</value>
+  </data>
+  <data name="Contact_AreaTitle" xml:space="preserve">
+    <value>Service area</value>
   </data>
   <data name="Contact_EmailText" xml:space="preserve">
     <value>For any questions or suggestions, you can reach us at our email address.</value>
@@ -528,12 +540,6 @@
   </data>
   <data name="Contact_Lead" xml:space="preserve">
     <value>Send us feedback, suggestions or questions. Your message goes to the admin panel.</value>
-  </data>
-  <data name="Contact_PilotText" xml:space="preserve">
-    <value>We currently serve Manisa and its districts only.</value>
-  </data>
-  <data name="Contact_PilotTitle" xml:space="preserve">
-    <value>Pilot region</value>
   </data>
   <data name="Contact_SendAnother" xml:space="preserve">
     <value>Write another message</value>
@@ -776,7 +782,7 @@
     <value>No. Just pick a category; the system derives the city/district from the location and finds the responsible institution using routing rules. If no rule matches, the report goes to the admin queue and an administrator assigns it.</value>
   </data>
   <data name="Faq_A2" xml:space="preserve">
-    <value>UrbanIssue currently runs as a pilot in Manisa and its 17 districts only. Reports outside the pilot region are not accepted.</value>
+    <value>UrbanIssue currently serves Manisa and its 17 districts only. Reports from outside Manisa are not accepted.</value>
   </data>
   <data name="Faq_A3" xml:space="preserve">
     <value>At least 1 and at most 4 photos per report, up to 5 MB each. JPG, PNG and WEBP are supported.</value>
@@ -913,9 +919,6 @@
   <data name="Field_Subject" xml:space="preserve">
     <value>Subject</value>
   </data>
-  <data name="Footer_Pilot" xml:space="preserve">
-    <value>Pilot region: Manisa</value>
-  </data>
   <data name="Footer_Slogan" xml:space="preserve">
     <value>Urban issues, all in one place.</value>
   </data>
@@ -960,9 +963,6 @@
   </data>
   <data name="Home_CtaReport" xml:space="preserve">
     <value>Report an issue</value>
-  </data>
-  <data name="Home_Eyebrow" xml:space="preserve">
-    <value>Now serving Manisa</value>
   </data>
   <data name="Home_FeatCommunity" xml:space="preserve">
     <value>Community support</value>
@@ -1011,9 +1011,6 @@
   </data>
   <data name="Home_Lead" xml:space="preserve">
     <value>Snap the pothole, the broken street light or the overflowing bin, pin it on the map and send. You don't need to know who's responsible — UrbanIssue routes it to the right institution and you follow every step.</value>
-  </data>
-  <data name="Home_PilotTag" xml:space="preserve">
-    <value>Pilot</value>
   </data>
   <data name="Home_RecentEyebrow" xml:space="preserve">
     <value>From Explore</value>
@@ -1588,6 +1585,9 @@
   <data name="Wizard_AddPhoto" xml:space="preserve">
     <value>Add photos</value>
   </data>
+  <data name="Wizard_AddrFailed" xml:space="preserve">
+    <value>The address could not be found. Please type it in.</value>
+  </data>
   <data name="Wizard_AddrHint" xml:space="preserve">
     <value>found automatically, editable</value>
   </data>
@@ -1621,6 +1621,24 @@
   <data name="Wizard_DragPin" xml:space="preserve">
     <value>Drag to change the location</value>
   </data>
+  <data name="Wizard_ErrorAddress" xml:space="preserve">
+    <value>The address cannot be empty and can be at most 300 characters.</value>
+  </data>
+  <data name="Wizard_ErrorCategory" xml:space="preserve">
+    <value>The category you chose is no longer available. Please choose another one.</value>
+  </data>
+  <data name="Wizard_ErrorDescription" xml:space="preserve">
+    <value>The description cannot be empty and can be at most 500 characters.</value>
+  </data>
+  <data name="Wizard_ErrorPhotoCount" xml:space="preserve">
+    <value>Please add between one and four photos.</value>
+  </data>
+  <data name="Wizard_ErrorPlace" xml:space="preserve">
+    <value>The city and district you chose are not valid. Please choose the location again.</value>
+  </data>
+  <data name="Wizard_ErrorRetry" xml:space="preserve">
+    <value>Your report could not be sent. Please check the fields and try again.</value>
+  </data>
   <data name="Wizard_GeoDenied" xml:space="preserve">
     <value>Location permission was not granted; a sample location was picked.</value>
   </data>
@@ -1642,8 +1660,8 @@
   <data name="Wizard_NoRuleText" xml:space="preserve">
     <value>There's no rule for this area and category; an administrator will assign it.</value>
   </data>
-  <data name="Wizard_OutOfPilot" xml:space="preserve">
-    <value>UrbanIssue currently serves {cities} only. Please choose a location inside the pilot region.</value>
+  <data name="Wizard_OutOfArea" xml:space="preserve">
+    <value>UrbanIssue currently serves {cities} only. Please choose a location inside {cities}.</value>
   </data>
   <data name="Wizard_PhotoLead" xml:space="preserve">
     <value>Add 1–4 photos that clearly show the issue.</value>
@@ -1660,8 +1678,8 @@
   <data name="Wizard_PhotosRemaining" xml:space="preserve">
     <value>Photos left: {n}</value>
   </data>
-  <data name="Wizard_PilotNote" xml:space="preserve">
-    <value>Pilot region: Manisa.</value>
+  <data name="Wizard_ReAddPhotos" xml:space="preserve">
+    <value>For security, please add the photos again; what you typed was kept.</value>
   </data>
   <data name="Wizard_ResponsibleInst" xml:space="preserve">
     <value>Responsible institution</value>
@@ -1674,6 +1692,9 @@
   </data>
   <data name="Wizard_RuleText" xml:space="preserve">
     <value>Determined automatically from category and location.</value>
+  </data>
+  <data name="Wizard_Sending" xml:space="preserve">
+    <value>Sending…</value>
   </data>
   <data name="Wizard_StepOf" xml:space="preserve">
     <value>Step {n} of {total}</value>
@@ -1698,9 +1719,6 @@
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>Report an issue</value>
-  </data>
-  <data name="Wizard_TryOutside" xml:space="preserve">
-    <value>Try a point outside the pilot region (Izmir)</value>
   </data>
   <data name="Wizard_UseMyLocation" xml:space="preserve">
     <value>Use my location</value>

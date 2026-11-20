@@ -51,7 +51,6 @@
       return `
       <section class="hero"><div class="container"><div class="row align-items-center g-5">
         <div class="col-lg-6">
-          <span class="eyebrow"><span class="tag">${t("Home_PilotTag")}</span>${t("Home_Eyebrow")}</span>
           <h1 class="mt-3 mb-3">${h1}</h1>
           <p class="lead mb-4">${t("Home_Lead")}</p>
           <div class="d-flex flex-wrap gap-2">
@@ -64,7 +63,7 @@
             <div class="col-4"><div class="val">${S.db.institutions.filter(i => i.active).length}</div><div class="small text-muted fw-semibold">${t("Home_StatInstitutions")}</div></div>
           </div>
         </div>
-        <div class="col-lg-6 d-none d-md-block"><div class="hero-visual">
+        <div class="col-lg-6"><div class="hero-visual">
           <div class="blob" style="width:340px;height:340px;background:var(--ui-blue-soft);left:12%;top:40px"></div>
           <div class="blob" style="width:160px;height:160px;background:var(--ui-sun-soft);right:6%;top:10px"></div>
           <div class="blob" style="width:120px;height:120px;background:var(--ui-mint-soft);left:4%;bottom:10px"></div>
@@ -85,9 +84,9 @@
               </div>
             </div>
           </div>
-          <div class="float-chip" style="left:0;bottom:40px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipRouted")}</div><div>${esc(UI.instName(1).replace("Büyükşehir Belediyesi", "BB"))}</div></div></div>
-          <div class="float-chip" style="right:0;top:300px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipStatus")}</div><div>${t("Status_Solved")}</div></div></div>
-          <div class="float-chip" style="right:2%;top:40px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>${t("Home_ChipRating")}</div></div>
+          <div class="float-chip chip-routed" style="left:0;bottom:40px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipRouted")}</div><div>${esc(UI.instName(1).replace("Büyükşehir Belediyesi", "BB"))}</div></div></div>
+          <div class="float-chip chip-status" style="right:0;top:300px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipStatus")}</div><div>${t("Status_Solved")}</div></div></div>
+          <div class="float-chip chip-rating" style="right:2%;top:40px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>${t("Home_ChipRating")}</div></div>
         </div></div>
       </div></div></section>
 
@@ -133,7 +132,7 @@
     title: () => t("Nav_Faq"),
     render() {
       const qs = [1, 2, 3, 4, 5, 6, 7, 8];
-      return `<div class="container" style="max-width:860px">
+      return `<div class="container container-narrow" style="--narrow-width:860px">
         <div class="page-head text-center"><span class="small-caps">${t("Faq_Eyebrow")}</span><h1 class="mt-2">${t("Faq_Title")}</h1><p class="text-muted mt-2">${t("Faq_Lead")}</p></div>
         <div class="accordion faq" id="faqAcc">${qs.map(i => `
           <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button ${i === 1 ? "" : "collapsed"}" type="button" data-bs-toggle="collapse" data-bs-target="#fq${i}" aria-expanded="${i === 1}">${t("Faq_Q" + i)}</button></h2>
@@ -149,7 +148,7 @@
     title: () => t("Nav_Contact"),
     render() {
       const u = S.user;
-      return `<div class="container" style="max-width:1040px">
+      return `<div class="container container-narrow" style="--narrow-width:1040px">
         <div class="page-head"><span class="small-caps">${t("Contact_Eyebrow")}</span><h1 class="mt-2">${t("Contact_Title")}</h1><p class="text-muted mt-2 mb-0">${t("Contact_Lead")}</p></div>
         <div class="row g-4">
           <div class="col-lg-7 d-flex"><div class="ui-card ui-card-pad contact-box" id="contactBox">
@@ -164,7 +163,7 @@
             </form></div></div>
           <div class="col-lg-5 d-flex flex-column gap-3 contact-side">
             <div class="ui-card ui-card-pad d-flex gap-3"><span class="icon-circle vivid-blue"><i class="bi bi-envelope-fill"></i></span><div style="min-width:0"><div class="fw-bold">${t("Contact_EmailTitle")}</div><div class="text-muted small">${t("Contact_EmailText")}</div><a href="mailto:urbanissue.io@gmail.com" class="small fw-bold d-inline-block mt-1 text-break">urbanissue.io@gmail.com</a></div></div>
-            ${[["blue", "bi-question-circle", "Contact_FaqTitle", "Contact_FaqText", "#faq", "Nav_Faq"], ["mint", "bi-buildings", "Contact_InstTitle", "Contact_InstText"], ["sun", "bi-geo-alt", "Contact_PilotTitle", "Contact_PilotText"]].map(([tone, ic, h, p, href, l]) => `
+            ${[["blue", "bi-question-circle", "Contact_FaqTitle", "Contact_FaqText", "#faq", "Nav_Faq"], ["mint", "bi-buildings", "Contact_InstTitle", "Contact_InstText"], ["sun", "bi-geo-alt", "Contact_AreaTitle", "Contact_AreaText"]].map(([tone, ic, h, p, href, l]) => `
             <div class="ui-card ui-card-pad d-flex gap-3"><span class="icon-circle tone-${tone}"><i class="bi ${ic}"></i></span><div><div class="fw-bold">${t(h)}</div><div class="text-muted small">${t(p)}</div>${href ? `<a href="${href}" class="small fw-bold d-inline-block mt-1">${t(l)} →</a>` : ""}</div></div>`).join("")}
           </div>
         </div></div>`;
@@ -381,7 +380,7 @@
       const supported = me && inc.supporters.includes(me.id);
       const isClosed = inc.status === "Solved" || inc.status === "Rejected";
       const canInteract = me && me.role === "Citizen";
-      return `<div class="container" style="max-width:1100px">
+      return `<div class="container container-narrow" style="--narrow-width:1100px">
         <div class="pt-3">${UI.baHeader(inc, "explore")}</div>
         ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t("Detail_SolvedPublic", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
         <div class="row g-4 mt-1">

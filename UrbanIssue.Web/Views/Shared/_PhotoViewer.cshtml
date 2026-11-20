@@ -1,0 +1,17 @@
+@* Full-screen photo viewer (PROJECT_PLAN 8.3). A Bootstrap modal; wwwroot/js/incident-detail.js fills and opens it.
+   Pages that use it put the photos in <script type="application/json" id="viewer-data"> and mark the openers with data-viewer-index. *@
+<div class="modal fade viewer" id="viewerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="d-flex justify-content-between align-items-center p-3 text-white">
+                <span class="fw-bold"><span class="v-label"></span> · <span class="v-count"></span></span>
+                <button type="button" class="btn btn-icon" style="background:rgba(255,255,255,.14);color:#fff" data-bs-dismiss="modal" aria-label="@L["Common_Close"]"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="stage">
+                <button type="button" class="nav-btn prev" style="left:16px" aria-label="@L["Common_PagePrevious"]"><i class="bi bi-chevron-left"></i></button>
+                <div class="frame"></div>
+                <button type="button" class="nav-btn next" style="right:16px" aria-label="@L["Common_PageNext"]"><i class="bi bi-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+</div>

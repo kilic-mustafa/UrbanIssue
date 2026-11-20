@@ -1,0 +1,279 @@
+using System.Net;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using UrbanIssue.Tests.Infrastructure;
+using UrbanIssue.Web.Controllers;
+using UrbanIssue.Web.Models;
+using UrbanIssue.Web.Models.Enums;
+
+namespace UrbanIssue.Tests.Integration;
+
+/// <summary>"Sorunlarım" and the incident details of the owner (PROJECT_PLAN 7.1, 8.3, 6.7). Incidents added by a test are removed again.</summary>
+[Collection(IntegrationCollection.Name)]
+public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
+{
+    private const string MertEmail = "mert@example.com";
+
+    private readonly List<int> _created = [];
+
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_created.Count == 0) return;
+        await factory.WithDbAsync(async db =>
+        {
+            db.Incidents.RemoveRange(await db.Incidents.Where(i => _created.Contains(i.Id)).ToListAsync());
+            await db.SaveChangesAsync();
+        });
+    }
+
+    // ---------------- helpers ----------------
+
+    private Task<HttpClient> CitizenAsync(string email = AppFactory.CitizenEmail) => HttpHelpers.SignedInClientAsync(factory, email, AppFactory.DemoPassword);
+
+    private static int RowCount(string html) => Regex.Matches(html, "class=\"issue-row").Count;
+
+    private static async Task<string> BodyAsync(HttpResponseMessage response) => await response.Content.ReadAsStringAsync();
+
+    private Task<List<Incident>> IncidentsOfAsync(string email) => factory.WithDbAsync(db => db.Incidents.AsNoTracking().Where(i => i.Citizen.Email == email).ToListAsync());
+
+    /// <summary>Adds old incidents for the citizen so that the list needs a second page.</summary>
+    private async Task AddIncidentsAsync(string email, int count)
+    {
+        await factory.WithDbAsync(async db =>
+        {
+            var owner = await db.Users.SingleAsync(u => u.Email == email);
+            var category = await db.Categories.OrderBy(c => c.SortOrder).FirstAsync();
+            var district = await db.Districts.SingleAsync(d => d.Name == "Yunusemre");
+            var added = Enumerable.Range(1, count).Select(k => new Incident
+            {
+                CitizenId = owner.Id, CategoryId = category.Id, CityId = district.CityId, DistrictId = district.Id,
+                Description = $"paging test {k}", Address = "x", Latitude = 38.45, Longitude = 27.95,
+                CreatedAt = DateTime.UtcNow.AddDays(-200 - k), UpdatedAt = DateTime.UtcNow.AddDays(-200 - k)
+            }).ToList();
+            db.Incidents.AddRange(added);
+            await db.SaveChangesAsync();
+            _created.AddRange(added.Select(i => i.Id));
+        });
+    }
+
+    // ---------------- the list ----------------
+
+    [Fact]
+    public async Task The_list_shows_only_the_incidents_of_the_signed_in_citizen_with_their_counts()
+    {
+        var elif = await IncidentsOfAsync(AppFactory.CitizenEmail);
+        var mert = await IncidentsOfAsync(MertEmail);
+        var client = await CitizenAsync();
+
+        var html = await BodyAsync(await client.GetAsync("/Incidents"));
+
+        Assert.Equal(Math.Min(elif.Count, IncidentsController.PageSize), RowCount(html));
+        foreach (var incident in elif.Take(IncidentsController.PageSize).Where(i => i.CreatedAt > DateTime.UtcNow.AddDays(-100))) Assert.Contains($"/Incidents/Details/{incident.Id}\"", html);
+        foreach (var incident in mert) Assert.DoesNotContain($"/Incidents/Details/{incident.Id}\"", html);
+        Assert.Matches($"""class="n">{elif.Count}</span>""", html); // "all" count
+        Assert.Contains("hâlâ açık", html);                          // the lead sentence
+    }
+
+    [Fact]
+    public async Task The_status_filter_lists_only_that_status()
+    {
+        var elif = await IncidentsOfAsync(AppFactory.CitizenEmail);
+        var solved = elif.Where(i => i.Status == IncidentStatus.Solved).ToList();
+        Assert.NotEmpty(solved);
+        var client = await CitizenAsync();
+
+        var html = await BodyAsync(await client.GetAsync("/Incidents?status=Solved"));
+
+        Assert.Equal(solved.Count, RowCount(html));
+        foreach (var incident in elif.Where(i => i.Status != IncidentStatus.Solved)) Assert.DoesNotContain($"/Incidents/Details/{incident.Id}\"", html);
+        Assert.Contains("class=\"active\"", html);
+    }
+
+    [Theory]
+    [InlineData("/Incidents?status=bogus")]
+    [InlineData("/Incidents?status=99")]
+    [InlineData("/Incidents?status=1")]  // a number is not a status name
+    [InlineData("/Incidents?page=-3")]
+    [InlineData("/Incidents?page=999")]
+    [InlineData("/Incidents?page=abc")]
+    public async Task Odd_query_values_never_break_the_list(string url)
+    {
+        var response = await (await CitizenAsync()).GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_status_without_incidents_shows_the_filter_empty_state_without_a_report_button()
+    {
+        var elif = await IncidentsOfAsync(AppFactory.CitizenEmail);
+        Assert.DoesNotContain(elif, i => i.Status == IncidentStatus.Rejected);
+
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync("/Incidents?status=Rejected"));
+
+        Assert.Equal(0, RowCount(html));
+        Assert.Contains("Bu durumda sorun yok", html);
+        Assert.DoesNotContain("bi-camera-fill", html); // only the empty state of an empty list has the "report" button
+    }
+
+    [Fact]
+    public async Task A_new_citizen_sees_the_empty_state_with_a_button_to_report()
+    {
+        var email = $"empty-{Guid.NewGuid():N}@example.com";
+        using var client = factory.CreateBrowser();
+        var register = await HttpHelpers.PostFormAsync(client, "/Account/Register", "/Account/Register", new Dictionary<string, string>
+        {
+            ["FullName"] = "Boş Liste", ["Email"] = email, ["Password"] = "Pass1234a", ["ConfirmPassword"] = "Pass1234a", ["AcceptKvkk"] = "true"
+        });
+        Assert.Equal(HttpStatusCode.Redirect, register.StatusCode);
+
+        var html = await BodyAsync(await client.GetAsync("/Incidents"));
+
+        Assert.Equal(0, RowCount(html));
+        Assert.Contains("Henüz bir sorun bildirmediniz", html);
+        Assert.Contains("bi-camera-fill", html);
+        Assert.Contains("Merhaba Boş", html);
+    }
+
+    [Fact]
+    public async Task A_long_list_is_split_into_pages_with_working_links()
+    {
+        await AddIncidentsAsync(AppFactory.CitizenEmail, 8);
+        var total = (await IncidentsOfAsync(AppFactory.CitizenEmail)).Count;
+        Assert.True(total > IncidentsController.PageSize);
+        var client = await CitizenAsync();
+
+        var first = await BodyAsync(await client.GetAsync("/Incidents"));
+        var second = await BodyAsync(await client.GetAsync("/Incidents?page=2"));
+        var beyond = await BodyAsync(await client.GetAsync("/Incidents?page=99"));
+
+        Assert.Equal(IncidentsController.PageSize, RowCount(first));
+        Assert.Contains("rel=\"next\"", first);
+        Assert.DoesNotContain("rel=\"prev\"", first);
+        Assert.Equal(total - IncidentsController.PageSize, RowCount(second));
+        Assert.Contains("rel=\"prev\"", second);
+        Assert.DoesNotContain("rel=\"next\"", second);
+        Assert.Equal(RowCount(second), RowCount(beyond)); // a page past the end shows the last page
+        Assert.Contains($"{total} kayıttan 11–{total} arası", second);
+    }
+
+    [Fact]
+    public async Task Only_citizens_can_open_the_list()
+    {
+        Assert.Equal(HttpStatusCode.Redirect, (await factory.CreateBrowser().GetAsync("/Incidents")).StatusCode);
+        var institution = await HttpHelpers.SignedInClientAsync(factory, AppFactory.InstitutionEmail, AppFactory.DemoPassword);
+        Assert.StartsWith("/Account/AccessDenied", HttpHelpers.RedirectPath(await institution.GetAsync("/Incidents")));
+    }
+
+    // ---------------- the details ----------------
+
+    [Fact]
+    public async Task The_owner_sees_the_details_with_header_map_summary_institution_and_timeline()
+    {
+        var incident = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Institution).Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.Status == IncidentStatus.InProgress && i.InstitutionId != null)
+            .OrderBy(i => i.Id).FirstAsync());
+        var client = await CitizenAsync();
+
+        var response = await client.GetAsync($"/Incidents/Details/{incident.Id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await BodyAsync(response);
+        Assert.Contains($"#{incident.Id}", html);
+        Assert.Contains("class=\"ba-header\"", html);
+        Assert.Contains("Çözüm fotoğrafı bekleniyor", html);      // no "after" photo yet
+        Assert.Contains("id=\"dMap\"", html);
+        var text = WebUtility.HtmlDecode(html); // the page encodes quotes and apostrophes
+        Assert.Contains(incident.Address, text);
+        Assert.Contains(incident.Description, text);
+        Assert.Contains(incident.Institution!.Name, text);
+        Assert.Contains("Sorun bildirildi", html);                 // the first timeline entry
+        Assert.Contains("id=\"viewerModal\"", html);
+        Assert.Contains("/js/incident-detail.js", html);
+    }
+
+    [Fact]
+    public async Task The_details_never_show_the_road_class()
+    {
+        var incident = await factory.WithDbAsync(db => db.Incidents.Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.RoadClass != null).FirstAsync());
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
+
+        Assert.DoesNotContain("RoadClass", html);
+        Assert.DoesNotContain("Yol türü", html);
+    }
+
+    [Fact]
+    public async Task A_solved_incident_shows_the_before_and_after_photos_in_the_viewer()
+    {
+        var incident = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Photos)
+            .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.Status == IncidentStatus.Solved && i.Photos.Any(p => p.Type == PhotoType.After)).FirstAsync());
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
+
+        Assert.DoesNotContain("Çözüm fotoğrafı bekleniyor", html);
+        var json = Regex.Match(html, "<script type=\"application/json\" id=\"viewer-data\">(.*?)</script>", RegexOptions.Singleline).Groups[1].Value;
+        using var photos = JsonDocument.Parse(System.Net.WebUtility.HtmlDecode(json));
+        var labels = photos.RootElement.EnumerateArray().Select(p => p.GetProperty("label").GetString()).ToList();
+        Assert.Equal(incident.Photos.Count, labels.Count);
+        Assert.Equal("Sonra", labels[^1]);   // after photos come last
+        Assert.Equal("Önce", labels[0]);
+        Assert.Equal(labels.Count(l => l == "Önce"), incident.Photos.Count(p => p.Type == PhotoType.Before));
+        Assert.Contains($"data-viewer-index=\"{labels.Count(l => l == "Önce")}\"", html); // the "after" panel opens the first after photo
+    }
+
+    [Fact]
+    public async Task A_private_incident_is_visible_to_its_owner_and_marked()
+    {
+        var incident = await factory.WithDbAsync(db => db.Incidents.Where(i => i.Citizen.Email == AppFactory.CitizenEmail && !i.IsPublic).FirstAsync());
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
+
+        Assert.Contains("badge-pill tone-violet", html);
+        Assert.Contains("Özel", html);
+    }
+
+    [Fact]
+    public async Task Another_citizens_incident_and_unknown_ids_are_not_found()
+    {
+        var mertsIncident = (await IncidentsOfAsync(MertEmail)).First(i => i.IsPublic);
+        var elif = await CitizenAsync();
+
+        Assert.Equal(HttpStatusCode.NotFound, (await elif.GetAsync($"/Incidents/Details/{mertsIncident.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await elif.GetAsync("/Incidents/Details/999999")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await elif.GetAsync("/Incidents/Details/0")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Visitors_and_institution_users_cannot_open_the_details()
+    {
+        var incident = (await IncidentsOfAsync(AppFactory.CitizenEmail)).First();
+
+        Assert.Equal(HttpStatusCode.Redirect, (await factory.CreateBrowser().GetAsync($"/Incidents/Details/{incident.Id}")).StatusCode);
+        var institution = await HttpHelpers.SignedInClientAsync(factory, AppFactory.InstitutionEmail, AppFactory.DemoPassword);
+        Assert.StartsWith("/Account/AccessDenied", HttpHelpers.RedirectPath(await institution.GetAsync($"/Incidents/Details/{incident.Id}")));
+    }
+
+    [Fact]
+    public async Task An_incident_without_an_institution_says_that_it_is_not_assigned_yet()
+    {
+        var noise = await factory.WithDbAsync(db => db.Categories.Where(c => c.SortOrder == 10).Select(c => c.Id).SingleAsync());
+        await factory.WithDbAsync(async db =>
+        {
+            var owner = await db.Users.SingleAsync(u => u.Email == AppFactory.CitizenEmail);
+            var district = await db.Districts.SingleAsync(d => d.Name == "Yunusemre");
+            var incident = new Incident
+            {
+                CitizenId = owner.Id, CategoryId = noise, CityId = district.CityId, DistrictId = district.Id,
+                Description = "unassigned details test", Address = "x", Latitude = 38.45, Longitude = 27.95
+            };
+            db.Incidents.Add(incident);
+            await db.SaveChangesAsync();
+            _created.Add(incident.Id);
+        });
+        var id = _created[^1];
+
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{id}"));
+
+        Assert.Contains("Henüz atanmadı", html);
+        Assert.Contains("hourglass-split", html);
+    }
+}
