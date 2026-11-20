@@ -37,7 +37,7 @@
                         var progress = new[] { ("blue", "bi-send", L["History_Created"].Value), ("sun", "bi-hourglass-split", L["Status_InProgress"].Value), ("mint", "bi-check2", L["Status_Solved"].Value) };
                         var beforeBox = new PhotoBoxViewModel(showcase.BeforePhotoPath, showcase.CategoryIcon, "mint", showcase.CategoryName);
                         var afterBox = new PhotoBoxViewModel(showcase.AfterPhotoPath, "bi-check-lg", "mint", showcase.CategoryName);
-                        <div class="phone" style="left:10%;top:0">
+                        <div class="phone" style="left:22%;top:0">
                             <div class="phone-screen">
                                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;height:190px">
                                     <div style="position:relative">
@@ -71,7 +71,7 @@
                         </div>
                         <div class="float-chip" style="left:0;bottom:40px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div><div style="font-size:11px" class="text-muted">@L["Home_ChipRouted"]</div><div>@((showcase.InstitutionName ?? string.Empty).Replace("Büyükşehir Belediyesi", "BB", StringComparison.Ordinal))</div></div></div>
                         <div class="float-chip" style="right:0;top:300px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div><div style="font-size:11px" class="text-muted">@L["Home_ChipStatus"]</div><div>@L["Status_Solved"]</div></div></div>
-                        <div class="float-chip" style="right:0;top:40px;max-width:150px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>@L["Home_ChipRating"]</div></div>
+                        <div class="float-chip" style="right:2%;top:40px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>@L["Home_ChipRating"]</div></div>
                     }
                     else
                     {

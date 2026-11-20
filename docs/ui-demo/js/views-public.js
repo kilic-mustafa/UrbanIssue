@@ -67,7 +67,7 @@
           <div class="blob" style="width:340px;height:340px;background:var(--ui-blue-soft);left:12%;top:40px"></div>
           <div class="blob" style="width:160px;height:160px;background:var(--ui-sun-soft);right:6%;top:10px"></div>
           <div class="blob" style="width:120px;height:120px;background:var(--ui-mint-soft);left:4%;bottom:10px"></div>
-          <div class="phone" style="left:10%;top:0">
+          <div class="phone" style="left:22%;top:0">
             <div class="phone-screen">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;height:190px">
                 <div style="position:relative">${UI.photo(demoInc.photos[0])}<span class="ba-label" style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;z-index:3">${t("Detail_Before")}</span></div>
@@ -86,7 +86,7 @@
           </div>
           <div class="float-chip" style="left:0;bottom:40px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipRouted")}</div><div>${esc(UI.instName(1).replace("Büyükşehir Belediyesi", "BB"))}</div></div></div>
           <div class="float-chip" style="right:0;top:300px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipStatus")}</div><div>${t("Status_Solved")}</div></div></div>
-          <div class="float-chip" style="right:0;top:40px;max-width:150px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>${t("Home_ChipRating")}</div></div>
+          <div class="float-chip" style="right:2%;top:40px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>${t("Home_ChipRating")}</div></div>
         </div></div>
       </div></div></section>
 
