@@ -515,7 +515,7 @@ Navbar'daki zil ikonu okunmamış sayısını gösterir (sayfa yüklenince + 60 
   - Değer formda gizli alanla gönderilir, sunucuda enum olarak doğrulanır.
   - Vatandaş yol türünü göremez ve değiştiremez. Sihirbazda ve özet ekranında yol türü alanı **yoktur**.
 - **Pilot bölge:** Haritalar varsayılan olarak Manisa merkezine odaklanır (yaklaşık `38.614, 27.429`, yakınlaştırma 12). Başlangıç konumu ve yakınlaştırma `appsettings.json` → `Map:DefaultLat / DefaultLng / DefaultZoom` değerlerinden okunur.
-- **Pilot bölge dışı:** Seçilen konumun ili `City` tablosunda yoksa (ör. İzmir'de bir nokta) form ilerlemez ve "UrbanIssue şu anda yalnızca Manisa'da hizmet veriyor" uyarısı gösterilir. Kontrol hem istemcide hem sunucuda yapılır; metin sabit yazılmaz, kayıtlı il adlarından üretilir.
+- **Pilot bölge dışı:** Seçilen konumun ili `City` tablosunda yoksa (ör. İzmir'de bir nokta) form ilerlemez ve "UrbanIssue şu anda yalnızca Manisa'da hizmet veriyor" uyarısı gösterilir. Kontrol hem istemcide hem sunucuda yapılır; metin sabit yazılmaz, kayıtlı il adlarından üretilir. **Sunucu kontrolü:** gönderilen ilçe, gönderilen ile ait olmalıdır ve koordinat `appsettings.json` → `Map:Bounds` (`MinLat / MaxLat / MinLng / MaxLng`) ile tanımlı Manisa sınır kutusunun içinde kalmalıdır; aksi hâlde sorun kaydedilmez. Veritabanında ilçe sınırı tutulmaz, kutu yaklaşıktır.
 
 ---
 
@@ -556,6 +556,7 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | POST | `/Notifications/MarkAllRead` | | Giriş yapmış |
 | GET | `/Lookup/Districts?cityId=` | **JSON** ilçeler | Herkes |
 | GET | `/Lookup/ResolveInstitution?categoryId=&cityId=&districtId=&roadClass=` | **JSON** sorumlu kurum adı, logosu ve kaynağı (`Rule` / `CategoryDefault` / atanamadı) | Citizen |
+| GET | `/Lookup/RoadClass?highway=&ref=` | **JSON** `{ roadClass }`: Nominatim'in OSM yol türü ve numarasından yol türü (`State` / `Main` / `Local` / `null`). Eşleme yalnızca `RoadClassHelper`'da tutulur; sihirbaz sonucu gizli alana yazar (6.9) | Citizen |
 | GET | `/Lookup/NearbyIncidents?lat=&lng=&categoryId=` | **JSON** konuma 150 m içindeki, aynı kategorideki, açık ve herkese açık sorunlar (en yakın 3; kendi sorunları hariç; 6.5.1) | Citizen |
 
 ### 7.2 Kurum paneli (`/Institution/...`, rol: `InstitutionUser`)
