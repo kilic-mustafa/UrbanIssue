@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using UrbanIssue.Web.Data;
 using UrbanIssue.Web.Helpers;
 using UrbanIssue.Web.Models.Enums;
@@ -10,7 +11,7 @@ using UrbanIssue.Web.Services;
 namespace UrbanIssue.Web.Controllers;
 
 /// <summary>Small JSON endpoints used by forms and filters.</summary>
-public class LookupController(AppDbContext db, RoutingService routing) : Controller
+public class LookupController(AppDbContext db, RoutingService routing, IncidentReportService reports, IStringLocalizer<SharedResource> localizer) : Controller
 {
     private static readonly StringComparer TurkishOrder = StringComparer.Create(new CultureInfo("tr-TR"), ignoreCase: false);
 
@@ -54,5 +55,28 @@ public class LookupController(AppDbContext db, RoutingService routing) : Control
             },
             source = result.Source?.ToString() // "Rule", "CategoryDefault" or null (nobody: unassigned queue)
         });
+    }
+
+    /// <summary>
+    /// Open public incidents of the same category within 150 m (PROJECT_PLAN 6.5.1): the wizard asks before a duplicate is reported.
+    /// The citizen's own incidents are left out. At most three, nearest first.
+    /// </summary>
+    [HttpGet, Authorize(Roles = AppRoles.Citizen)]
+    public async Task<IActionResult> NearbyIncidents(double lat, double lng, int categoryId, CancellationToken ct)
+    {
+        var nearby = await reports.FindNearbyAsync(lat, lng, categoryId, User.GetUserId()!, ct);
+        return Json(nearby.Select(n => new
+        {
+            id = n.Id,
+            description = n.Description.Length > 140 ? n.Description[..140].TrimEnd() + "…" : n.Description,
+            address = n.Address,
+            meters = n.Meters,
+            status = n.Status.ToString(),
+            statusLabel = localizer["Status_" + n.Status].Value,
+            supportCount = n.SupportCount,
+            supported = n.IsSupported,
+            coverUrl = string.IsNullOrEmpty(n.CoverPhotoPath) ? null : Url.Content("~/" + n.CoverPhotoPath),
+            detailUrl = Url.Action("Details", "Explore", new { id = n.Id })
+        }));
     }
 }
