@@ -32,6 +32,24 @@ public record CreateIncidentResult(Incident? Incident, CreateIncidentError Error
 
 public enum SupportOutcome { Added, Removed, NotFound, Own, Closed }
 
+/// <summary>Result of the feedback of the owner (PROJECT_PLAN 6.6).</summary>
+public enum FeedbackOutcome
+{
+    Saved,
+
+    /// <summary>The incident does not exist or is not the citizen's (answered with 404).</summary>
+    NotFound,
+
+    /// <summary>Feedback is only for solved incidents.</summary>
+    NotSolved,
+
+    /// <summary>It can be given only once.</summary>
+    AlreadyGiven,
+
+    /// <summary>The rating is not between 1 and 5 or the comment is too long.</summary>
+    Invalid
+}
+
 public record SupportResult(SupportOutcome Outcome, int Count)
 {
     public bool Succeeded => Outcome is SupportOutcome.Added or SupportOutcome.Removed;
@@ -64,6 +82,7 @@ public class IncidentReportService(
     public const int MaxAddressLength = 300;
     public const int NearbyRadiusMeters = 150;
     public const int NearbyMaxResults = 3;
+    public const int MaxFeedbackCommentLength = 500;
 
     private MapBounds Bounds => configuration.GetSection("Map:Bounds").Get<MapBounds>() ?? MapBounds.Manisa;
 
@@ -218,5 +237,26 @@ public class IncidentReportService(
             .Take(NearbyMaxResults)
             .Select(x => new NearbyIncident(x.Item.Id, x.Item.Description, x.Item.Address, (int)Math.Round(x.Meters), x.Item.Status, x.Item.SupportCount, x.Item.Cover, x.Item.IsSupported))
             .ToList();
+    }
+
+    /// <summary>
+    /// The owner rates a solved incident once, with an optional comment (6.6). The "only once" rule is enforced in the update itself,
+    /// so two quick requests cannot both succeed.
+    /// </summary>
+    public async Task<FeedbackOutcome> GiveFeedbackAsync(string citizenId, int incidentId, int rating, string? comment, CancellationToken ct = default)
+    {
+        var incident = await db.Incidents.AsNoTracking().Where(i => i.Id == incidentId && i.CitizenId == citizenId)
+            .Select(i => new { i.Status, i.Rating }).FirstOrDefaultAsync(ct);
+        if (incident is null) return FeedbackOutcome.NotFound;
+        if (incident.Status != IncidentStatus.Solved) return FeedbackOutcome.NotSolved;
+        if (incident.Rating is not null) return FeedbackOutcome.AlreadyGiven;
+
+        var text = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
+        if (rating is < 1 or > 5 || text?.Length > MaxFeedbackCommentLength) return FeedbackOutcome.Invalid;
+
+        var now = time.GetUtcNow().UtcDateTime;
+        var saved = await db.Incidents.Where(i => i.Id == incidentId && i.CitizenId == citizenId && i.Rating == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(i => i.Rating, rating).SetProperty(i => i.FeedbackComment, text).SetProperty(i => i.FeedbackAt, now), ct);
+        return saved == 1 ? FeedbackOutcome.Saved : FeedbackOutcome.AlreadyGiven;
     }
 }

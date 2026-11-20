@@ -40,6 +40,24 @@
     });
   }
 
+  // ---------- rating of a solved incident ----------
+  const feedbackForm = document.getElementById("fbForm");
+  if (feedbackForm) {
+    const stars = feedbackForm.querySelectorAll("[data-star]");
+    const ratingField = document.getElementById("fbRating");
+    const ratingError = document.getElementById("fbErr");
+    stars.forEach((star) => star.addEventListener("click", () => {
+      const value = Number(star.dataset.star);
+      ratingField.value = value;
+      stars.forEach((other) => other.classList.toggle("on", Number(other.dataset.star) <= value));
+      ratingError.classList.add("d-none");
+    }));
+    feedbackForm.addEventListener("submit", (e) => {
+      if (!ratingField.value) { e.preventDefault(); ratingError.classList.remove("d-none"); return; } // a rating is required
+      feedbackForm.querySelector("button[type=submit]").disabled = true; // no double send
+    });
+  }
+
   // ---------- photo viewer ----------
   const modalElement = document.getElementById("viewerModal");
   const dataElement = document.getElementById("viewer-data");

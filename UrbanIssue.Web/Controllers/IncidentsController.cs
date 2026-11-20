@@ -107,6 +107,8 @@ public class IncidentsController(
             Latitude = incident.Latitude,
             Longitude = incident.Longitude,
             CreatedAt = incident.CreatedAt,
+            Rating = incident.Rating,
+            FeedbackComment = incident.FeedbackComment,
             InstitutionId = incident.InstitutionId,
             InstitutionName = incident.Institution?.Name,
             InstitutionLogoPath = incident.Institution?.LogoPath,
@@ -118,6 +120,30 @@ public class IncidentsController(
                     m.IsFromInstitution ? m.Sender.Institution?.Name ?? localizer["Role_InstitutionUser"].Value : localizer["Chat_You"].Value,
                     m.Body, m.CreatedAt)).ToList()
         });
+    }
+
+    /// <summary>Rating and comment for the citizen's own solved incident; once only.</summary>
+    [HttpPost]
+    public async Task<IActionResult> Feedback(int id, int rating, string? comment, CancellationToken ct)
+    {
+        switch (await reports.GiveFeedbackAsync(User.GetUserId()!, id, rating, comment, ct))
+        {
+            case FeedbackOutcome.NotFound:
+                return NotFound();
+            case FeedbackOutcome.Saved:
+                this.SetToast("Feedback_Saved");
+                break;
+            case FeedbackOutcome.AlreadyGiven:
+                this.SetToast("Feedback_Thanks", "info");
+                break;
+            case FeedbackOutcome.Invalid:
+                this.SetToast("Feedback_RatingRequired", "warn");
+                break;
+            default:
+                this.SetToast("Validation_Invalid", "warn");
+                break;
+        }
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     /// <summary>Writes to the institution of the citizen's own incident, then returns to the conversation.</summary>

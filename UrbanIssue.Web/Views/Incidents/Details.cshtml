@@ -44,6 +44,39 @@
         </div>
     </div>
 
+    @if (Model.Status == IncidentStatus.Solved)
+    {
+        <div class="celebrate mt-4">
+            <partial name="_Celebrate" model="96" />
+            <div class="flex-grow-1" style="min-width:240px">
+                <h2 class="h3 mb-1">@L["Detail_SolvedTitle"]</h2>
+                @if (Model.Rating is int rating)
+                {
+                    <div class="text-muted mb-2">@L["Feedback_Thanks"]</div>
+                    <partial name="_Stars" model="new StarsViewModel(rating, true)" />
+                    @if (!string.IsNullOrEmpty(Model.FeedbackComment))
+                    {
+                        <div class="small mt-2 fst-italic">“@Model.FeedbackComment”</div>
+                    }
+                }
+                else
+                {
+                    <div class="text-muted mb-2">@L["Feedback_Ask"]</div>
+                    <form asp-action="Feedback" asp-route-id="@Model.Id" method="post" id="fbForm" novalidate>
+                        <input type="hidden" name="rating" id="fbRating" value="" />
+                        <partial name="_Stars" model="new StarsViewModel(0, false)" />
+                        <div class="mt-2 d-flex gap-2 flex-wrap">
+                            <label class="visually-hidden" for="fbText">@L["Feedback_Comment"]</label>
+                            <input class="form-control" id="fbText" name="comment" maxlength="@UrbanIssue.Web.Services.IncidentReportService.MaxFeedbackCommentLength" placeholder="@L["Feedback_CommentPh"]" autocomplete="off" style="max-width:360px;background:rgba(255,255,255,.8)" />
+                            <button type="submit" class="btn btn-success">@L["Feedback_Submit"]</button>
+                        </div>
+                        <div class="small mt-1 d-none" id="fbErr" role="alert" style="color:var(--ui-coral-ink)">@L["Feedback_RatingRequired"]</div>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+
     <div class="row g-4 mt-1">
         <div class="col-lg-6">
             <div class="ui-card ui-card-pad">

@@ -89,3 +89,6 @@ public class ComponentGalleryViewModel
 
 /// <summary>One link of the panel side menu (partial _SideLink). TitleKey is a resource key.</summary>
 public record SideLinkViewModel(string Area, string Controller, string Action, string Icon, string TitleKey);
+
+/// <summary>Five stars (partial _Stars): the rating to show and whether it can be changed.</summary>
+public record StarsViewModel(int Value, bool ReadOnly);

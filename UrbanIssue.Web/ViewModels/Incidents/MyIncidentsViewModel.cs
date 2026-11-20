@@ -53,6 +53,10 @@ public class IncidentDetailsViewModel
     public double Longitude { get; set; }
     public DateTime CreatedAt { get; set; }
 
+    /// <summary>1–5, set once after the incident is solved.</summary>
+    public int? Rating { get; set; }
+    public string? FeedbackComment { get; set; }
+
     /// <summary>Null = still in the admin queue.</summary>
     public string? InstitutionName { get; set; }
     public string? InstitutionLogoPath { get; set; }
