@@ -30,7 +30,7 @@ public record CreateIncidentResult(Incident? Incident, CreateIncidentError Error
     public bool Succeeded => Error == CreateIncidentError.None;
 }
 
-public enum SupportOutcome { Added, Removed, NotFound, Own, Closed }
+public enum SupportOutcome { Added, Removed, NotFound, Closed }
 
 /// <summary>Result of the feedback of the owner (PROJECT_PLAN 6.6).</summary>
 public enum FeedbackOutcome
@@ -177,10 +177,9 @@ public class IncidentReportService(
     {
         var incident = await db.Incidents
             .Where(i => i.Id == incidentId && i.IsPublic)
-            .Select(i => new { i.CitizenId, i.Status })
+            .Select(i => new { i.Status })
             .FirstOrDefaultAsync(ct);
         if (incident is null) return new SupportResult(SupportOutcome.NotFound, 0);
-        if (incident.CitizenId == userId) return new SupportResult(SupportOutcome.Own, await CountAsync(incidentId, ct));
         if (incident.Status is IncidentStatus.Solved or IncidentStatus.Rejected) return new SupportResult(SupportOutcome.Closed, await CountAsync(incidentId, ct));
 
         var existing = await db.Supports.FirstOrDefaultAsync(s => s.IncidentId == incidentId && s.UserId == userId, ct);

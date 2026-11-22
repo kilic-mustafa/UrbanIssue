@@ -583,9 +583,6 @@
   <data name="Detail_Before" xml:space="preserve">
     <value>Before</value>
   </data>
-  <data name="Detail_CannotSupportOwn" xml:space="preserve">
-    <value>You can't support your own report.</value>
-  </data>
   <data name="Detail_CitizensOnly" xml:space="preserve">
     <value>Support and comments are available to citizen accounts only.</value>
   </data>

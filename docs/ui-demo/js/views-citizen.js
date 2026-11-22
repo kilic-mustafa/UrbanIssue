@@ -67,9 +67,9 @@
   UI.messageBtn = inc => inc.institutionId && (["New", "UnderReview", "InProgress"].includes(inc.status) || inc.messages.length)
     ? `<a href="#messages-${inc.id}" class="btn btn-primary btn-lg"><i class="bi bi-chat-dots-fill me-2"></i>${t("Detail_SendMessage")}</a>` : "";
   /** own page, public incident: jump to its public page */
-  UI.publicBtn = inc => inc.isPublic ? `<a href="#explore-${inc.id}" class="line-link"><i class="bi bi-compass"></i>${t("Detail_ViewPublic")}</a>` : "";
-  /** own page: the support count as information (not clickable) */
-  UI.supportInfo = inc => inc.isPublic ? `<span class="btn btn-lg support-btn static" title="${esc(t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}"><i class="bi ${inc.status === "Solved" || inc.status === "Rejected" ? "bi-lock-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span></span>` : "";
+  UI.publicBtn = inc => inc.isPublic ? `<a href="#explore-${inc.id}" class="btn btn-soft btn-lg"><i class="bi bi-compass me-2"></i>${t("Detail_ViewPublic")}</a>` : "";
+  /** own page: the support count as information (not clickable), shown in the info line */
+  UI.supportInfo = inc => inc.isPublic ? `<span class="line-count" title="${esc(t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}"><i class="bi ${inc.status === "Solved" || inc.status === "Rejected" ? "bi-lock-fill" : "bi-arrow-up-circle"}"></i>${UI.supportCount(inc)}</span>` : "";
   UI.detailTop = (inc, backRoute, actions, reporter, lineEnd) => {
     const c = UI.cat(inc.categoryId);
     return `<div class="detail-top pt-3">
@@ -491,7 +491,7 @@
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
       return `<div class="container container-narrow" style="--narrow-width:1100px">
-        ${UI.detailTop(inc, "issues", UI.supportInfo(inc) + UI.messageBtn(inc), null, UI.publicBtn(inc))}
+        ${UI.detailTop(inc, "issues", UI.publicBtn(inc) + UI.messageBtn(inc), null, UI.supportInfo(inc))}
         ${celebrate}
         ${UI.detailBody(inc, true)}
       </div>`;

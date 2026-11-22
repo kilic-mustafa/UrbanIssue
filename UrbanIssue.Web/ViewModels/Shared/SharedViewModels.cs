@@ -26,7 +26,7 @@ public record PhotoBoxViewModel(string? Path, string CategoryIcon, string Catego
 
 /// <summary>Upvote pill: up arrow + count (partial _SupportButton).</summary>
 /// <param name="IsClosed">The incident is solved or rejected: the pill stays visible but cannot be clicked (PROJECT_PLAN 6.5).</param>
-public record SupportButtonViewModel(int IncidentId, int Count, bool IsSupported, bool IsOwn, bool Large = false, bool IsClosed = false);
+public record SupportButtonViewModel(int IncidentId, int Count, bool IsSupported, bool Large = false, bool IsClosed = false);
 
 /// <summary>Round avatar with initials (partial _Avatar).</summary>
 public record AvatarViewModel(string Name, string? ExtraClass = null, int? Size = null);
@@ -53,7 +53,6 @@ public class IssueCardViewModel
     public DateTime CreatedAt { get; set; }
     public int SupportCount { get; set; }
     public bool IsSupported { get; set; }
-    public bool IsOwn { get; set; }
 }
 
 /// <summary>Timeline entry (partial _Timeline). Texts are already localized.</summary>

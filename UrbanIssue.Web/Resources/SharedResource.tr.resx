@@ -583,9 +583,6 @@
   <data name="Detail_Before" xml:space="preserve">
     <value>Önce</value>
   </data>
-  <data name="Detail_CannotSupportOwn" xml:space="preserve">
-    <value>Kendi sorununuzu destekleyemezsiniz.</value>
-  </data>
   <data name="Detail_CitizensOnly" xml:space="preserve">
     <value>Destek ve yorum yalnızca vatandaş hesaplarına açıktır.</value>
   </data>

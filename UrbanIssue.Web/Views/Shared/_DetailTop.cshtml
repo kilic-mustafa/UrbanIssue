@@ -1,6 +1,6 @@
 @model DetailTopViewModel
 @* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the Before and After photos side by side, one info line above them (status, number, reporter on the public page, date) and the actions below
-   (own page: support count and send message; public page: support and share). *@
+   (own page: view in Explore and send message, the support count sits in the info line; public page: support and share). *@
 @{
     var d = Model.Incident;
     var before = d.FirstBefore;
@@ -27,7 +27,8 @@
         <h1 class="visually-hidden">@d.CategoryName</h1>
         @if (d.IsPublic && Model.ExtraPartial is null)
         {
-            <a asp-controller="Explore" asp-action="Details" asp-route-id="@d.Id" class="line-link"><i class="bi bi-compass" aria-hidden="true"></i>@L["Detail_ViewPublic"]</a>
+            var closed = d.Status is IncidentStatus.Solved or IncidentStatus.Rejected;
+            <span class="line-count" title="@L["Detail_Support"]" aria-label="@L["Detail_Support"]: @d.SupportCount"><i class="bi @(closed ? "bi-lock-fill" : "bi-arrow-up-circle")" aria-hidden="true"></i>@d.SupportCount</span>
         }
     </div>
     <div class="detail-photos">
@@ -75,8 +76,7 @@
             {
                 @if (d.IsPublic)
                 {
-                    var closed = d.Status is IncidentStatus.Solved or IncidentStatus.Rejected;
-                    <span class="btn btn-lg support-btn static" title="@L["Detail_Support"]" aria-label="@L["Detail_Support"]: @d.SupportCount"><i class="bi @(closed ? "bi-lock-fill" : "bi-arrow-up-circle")" aria-hidden="true"></i><span class="support-count">@d.SupportCount</span></span>
+                    <a asp-controller="Explore" asp-action="Details" asp-route-id="@d.Id" class="btn btn-soft btn-lg"><i class="bi bi-compass me-2" aria-hidden="true"></i>@L["Detail_ViewPublic"]</a>
                 }
                 @if (d.CanMessage)
                 {

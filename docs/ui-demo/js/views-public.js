@@ -5,17 +5,16 @@
 
   // ---------- Support (upvote) button ----------
   UI.voteBtn = (inc, big) => {
-    const me = S.user, on = !!(me && inc.supporters.includes(me.id)), own = !!(me && me.id === inc.citizenId);
+    const me = S.user, on = !!(me && inc.supporters.includes(me.id));
     const closed = inc.status === "Solved" || inc.status === "Rejected";
-    const tip = closed ? t("Detail_SupportClosed") : own ? t("Detail_CannotSupportOwn") : t("Detail_Support");
-    return `<span class="vote ${big ? "vote-lg" : ""} ${on ? "on" : ""} ${own ? "own" : ""} ${closed ? "closed" : ""}" role="button" tabindex="0" data-vote="${inc.id}" aria-pressed="${on}" aria-disabled="${closed || own}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" title="${esc(tip)}"><i class="bi ${closed ? "bi-lock-fill" : on ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="n">${UI.supportCount(inc)}</span></span>`;
+    const tip = closed ? t("Detail_SupportClosed") : t("Detail_Support");
+    return `<span class="vote ${big ? "vote-lg" : ""} ${on ? "on" : ""} ${closed ? "closed" : ""}" role="button" tabindex="0" data-vote="${inc.id}" aria-pressed="${on}" aria-disabled="${closed}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" title="${esc(tip)}"><i class="bi ${closed ? "bi-lock-fill" : on ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="n">${UI.supportCount(inc)}</span></span>`;
   };
   const doVote = id => {
     const inc = UI.inc(id);
     if (inc.status === "Solved" || inc.status === "Rejected") return UI.toast(t("Detail_SupportClosed"), "info");
     if (!S.user) { S.returnTo = location.hash.slice(1); UI.toast(t("Auth_LoginRequired"), "info"); return UI.go("login"); }
     if (S.user.role !== "Citizen") return UI.toast(t("Detail_CitizensOnly"), "warn");
-    if (S.user.id === inc.citizenId) return UI.toast(t("Detail_CannotSupportOwn"), "warn");
     const on = UI.toggleSupport(inc);
     UI.toast(on ? t("Detail_Supported") : t("Detail_Unsupported"), on ? "ok" : "info");
     UI.rerender();
@@ -376,17 +375,15 @@
       const c = UI.cat(inc.categoryId);
       const owner = UI.user(inc.citizenId);
       const me = S.user;
-      const isOwner = me && me.id === inc.citizenId;
       const supported = me && inc.supporters.includes(me.id);
       const isClosed = inc.status === "Solved" || inc.status === "Rejected";
-      // up arrow + count only; the owner sees the same button (it only explains that an own report cannot be supported)
-      const supportBtn = `<button class="btn btn-lg support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""} title="${esc(isClosed ? t("Detail_SupportClosed") : t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" aria-pressed="${!!supported}"><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span></button>`;
-      const mineLink = isOwner ? `<a href="#issue-${inc.id}" class="line-link"><i class="bi bi-person-lines-fill"></i>${t("Detail_OpenMine")}</a>` : "";
+      // up arrow + count + "| Support" / "| Supported"; everybody (the owner too) can support
+      const supportLabel = isClosed ? t("Detail_SupportClosedBtn") : supported ? t("Detail_Supported_Btn") : t("Detail_Support");
+      const supportBtn = `<button class="btn btn-lg support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""} title="${esc(isClosed ? t("Detail_SupportClosed") : t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" aria-pressed="${!!supported}"><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span><span class="support-label">| ${supportLabel}</span></button>`;
       const shareBtn = `<button class="btn btn-primary btn-lg" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button>`;
       const reporter = `<i class="bi bi-person me-1"></i><b class="text-body">${esc(UI.shortName(owner.name))}</b>`;
-      const note = isClosed ? `<div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>${t("Detail_SupportClosed")}</div>` : isOwner ? `<div class="small text-muted mt-2">${t("Detail_CannotSupportOwn")}</div>` : "";
       return `<div class="container container-narrow" style="--narrow-width:1100px">
-        ${UI.detailTop(inc, "explore", supportBtn + shareBtn, reporter, mineLink) + (note ? `<div class="mt-2">${note}</div>` : "")}
+        ${UI.detailTop(inc, "explore", supportBtn + shareBtn, reporter)}
         ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t("Detail_SolvedPublic", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
         ${UI.detailBody(inc, false)}
       </div>`;
@@ -398,7 +395,6 @@
         if (inc.status === "Solved" || inc.status === "Rejected") return UI.toast(t("Detail_SupportClosed"), "info");
         if (!S.user) { S.returnTo = "explore-" + id; UI.toast(t("Auth_LoginRequired"), "info"); return UI.go("login"); }
         if (S.user.role !== "Citizen") return UI.toast(t("Detail_CitizensOnly"), "warn");
-        if (S.user.id === inc.citizenId) return UI.toast(t("Detail_CannotSupportOwn"), "warn");
         const on = UI.toggleSupport(inc);
         UI.toast(on ? t("Detail_Supported") : t("Detail_Unsupported"), on ? "ok" : "info");
         UI.rerender();

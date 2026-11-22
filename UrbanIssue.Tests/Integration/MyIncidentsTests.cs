@@ -218,8 +218,10 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.DoesNotContain("ba-switch", html);
         Assert.Contains($"href=\"/Messages/Thread/{incident.Id}\"", html[actions..tabs]);
         Assert.Contains("Mesaj gönder", html[actions..tabs]);
-        Assert.Contains($"href=\"/Explore/Details/{incident.Id}\"", html[line..photos]);   // a public incident links to its public page ...
-        Assert.Contains("support-btn static", html[actions..tabs]);      // ...and shows its support count, not clickable
+        Assert.Contains("class=\"line-count\"", html[line..photos]);          // the support count is in the info line (information only)
+        Assert.DoesNotContain("support-btn", html);
+        var viewPublic = html.IndexOf($"href=\"/Explore/Details/{incident.Id}\"", actions, StringComparison.Ordinal);
+        Assert.True(viewPublic > 0 && viewPublic < html.IndexOf("Mesaj gönder", actions, StringComparison.Ordinal), "view-in-Explore comes before send-message");
         Assert.DoesNotContain("data-vote=", html);   // nothing to click: the count is information only
 
         foreach (var key in new[] { "overview", "comments", "history" })

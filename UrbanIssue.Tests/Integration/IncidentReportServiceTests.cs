@@ -244,12 +244,13 @@ public class IncidentReportServiceTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_citizen_cannot_support_their_own_incident()
+    public async Task A_citizen_can_support_and_unsupport_their_own_incident()
     {
         var (incidentId, _) = await OpenPublicIncidentOfElifAsync();
-        var result = await ToggleAsync(incidentId, AppFactory.CitizenEmail);
-        Assert.Equal(SupportOutcome.Own, result.Outcome);
-        Assert.False(await factory.WithDbAsync(async db => await db.Supports.AnyAsync(s => s.IncidentId == incidentId && s.User.Email == AppFactory.CitizenEmail)));
+        var added = await ToggleAsync(incidentId, AppFactory.CitizenEmail);
+        Assert.Equal(SupportOutcome.Added, added.Outcome);
+        Assert.True(await factory.WithDbAsync(async db => await db.Supports.AnyAsync(s => s.IncidentId == incidentId && s.User.Email == AppFactory.CitizenEmail)));
+        Assert.Equal(SupportOutcome.Removed, (await ToggleAsync(incidentId, AppFactory.CitizenEmail)).Outcome);
     }
 
     [Fact]
@@ -301,9 +302,11 @@ public class IncidentReportServiceTests(AppFactory factory) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await HttpHelpers.PostJsonAsync(mert, "/Profile", "/Explore/Support/999999")).StatusCode);
 
         using var elif = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
-        var own = await HttpHelpers.PostJsonAsync(elif, "/Profile", $"/Explore/Support/{open}");
-        Assert.Equal(HttpStatusCode.Conflict, own.StatusCode);
-        Assert.Contains("own", await own.Content.ReadAsStringAsync());
+        var own = await HttpHelpers.PostJsonAsync(elif, "/Profile", $"/Explore/Support/{open}");   // the owner may support too
+        Assert.Equal(HttpStatusCode.OK, own.StatusCode);
+        using (var json = JsonDocument.Parse(await own.Content.ReadAsStringAsync()))
+            Assert.True(json.RootElement.GetProperty("supported").GetBoolean());
+        await HttpHelpers.PostJsonAsync(elif, "/Profile", $"/Explore/Support/{open}");   // take it back
     }
 
     [Fact]

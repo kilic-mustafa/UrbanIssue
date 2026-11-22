@@ -22,7 +22,7 @@ public class ExploreController(IncidentReportService reports, IncidentCommentSer
     [AllowAnonymous]
     public IActionResult Map() => this.ComingSoon("Nav_Explore");
 
-    /// <summary>Gives or takes back a support. JSON: <c>{ supported, count }</c>; 409 with <c>{ reason }</c> for an own or a closed incident.</summary>
+    /// <summary>Gives or takes back a support. JSON: <c>{ supported, count }</c>; 409 with <c>{ reason }</c> for a closed incident.</summary>
     [HttpPost, Authorize(Roles = AppRoles.Citizen)]
     public async Task<IActionResult> Support(int id, CancellationToken ct)
     {
@@ -30,7 +30,6 @@ public class ExploreController(IncidentReportService reports, IncidentCommentSer
         return result.Outcome switch
         {
             SupportOutcome.NotFound => NotFound(),
-            SupportOutcome.Own => Conflict(new { reason = "own", count = result.Count }),
             SupportOutcome.Closed => Conflict(new { reason = "closed", count = result.Count }),
             _ => Json(new { supported = result.Outcome == SupportOutcome.Added, count = result.Count })
         };

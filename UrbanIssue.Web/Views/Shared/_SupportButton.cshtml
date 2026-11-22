@@ -3,13 +3,12 @@
    A closed incident (solved / rejected) shows a lock and cannot be supported any more (PROJECT_PLAN 6.5). *@
 @{
     var tip = Model.IsClosed ? L["Detail_SupportClosed"].Value
-        : Model.IsOwn ? L["Detail_CannotSupportOwn"].Value
         : L["Detail_Support"].Value;
     var icon = Model.IsClosed ? "bi-lock-fill" : Model.IsSupported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle";
 }
-<span class="vote @(Model.Large ? "vote-lg" : null) @(Model.IsSupported ? "on" : null) @(Model.IsOwn ? "own" : null) @(Model.IsClosed ? "closed" : null)"
+<span class="vote @(Model.Large ? "vote-lg" : null) @(Model.IsSupported ? "on" : null) @(Model.IsClosed ? "closed" : null)"
       role="button" tabindex="0" data-vote="@Model.IncidentId" aria-pressed="@(Model.IsSupported ? "true" : "false")"
-      aria-disabled="@(Model.IsClosed || Model.IsOwn ? "true" : "false")"
+      aria-disabled="@(Model.IsClosed ? "true" : "false")"
       aria-label="@L["Detail_Support"]: @Model.Count"
       title="@tip">
     <i class="bi @icon"></i><span class="n">@Model.Count</span>
