@@ -1,0 +1,32 @@
+@model IncidentMapViewModel
+@{
+    ViewData["Title"] = L["Panel_Map"].Value;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true" />
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb">@Model.InstitutionName</div>
+        <h1>@L["Panel_MapTitle"]</h1>
+    </div>
+</div>
+
+<partial name="_IncidentFilters" model="Model.Filter" />
+
+<partial name="_MapModeToggle" />
+
+<div class="map tall" data-incident-map data-url="@Model.DataUrl" data-lat="@Model.DefaultLat" data-lng="@Model.DefaultLng" data-zoom="@Model.DefaultZoom"
+     data-details-label="@L["Common_Details"]" role="application" aria-label="@L["Panel_MapTitle"]"></div>
+<div class="legend-row mt-3" data-pin-legend>
+    @foreach (var status in Enum.GetValues<IncidentStatus>())
+    {
+        <span><span class="d dot-@status"></span>@L[StatusHelper.ResourceKey(status)]</span>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js" asp-append-version="true"></script>
+    <script src="~/lib/leaflet-heat/leaflet-heat.js" asp-append-version="true"></script>
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

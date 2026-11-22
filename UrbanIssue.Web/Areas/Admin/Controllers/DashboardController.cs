@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
+using UrbanIssue.Web.Services;
 
 namespace UrbanIssue.Web.Areas.Admin.Controllers;
 
-public class DashboardController : AdminBaseController
+/// <summary>Admin dashboard (PROJECT_PLAN 7.3): totals, the unassigned queue and the distribution charts.</summary>
+public class DashboardController(StatsService stats) : AdminBaseController
 {
-    // Empty dashboard. Statistics are built in task E4.
-    public IActionResult Index() => View();
+    [HttpGet]
+    public async Task<IActionResult> Index(CancellationToken ct = default)
+        => View(await stats.GetAdminDashboardStatsAsync(ct));
 }

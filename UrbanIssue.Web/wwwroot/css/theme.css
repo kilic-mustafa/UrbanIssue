@@ -12,11 +12,14 @@
   --ui-muted: #667085;
   --ui-border: #E6E4DD;
   --ui-panel-dark: #101935;
+  --ui-panel-dark-2: #1B2A5C;
 
-  --ui-radius-card: 20px;
+  --ui-radius-card: 24px;
+  --ui-radius-xl: 32px;
   --ui-radius-input: 14px;
   --ui-radius-pill: 999px;
   --ui-shadow: 0 6px 24px rgba(20, 22, 31, .06);
+  --ui-shadow-lg: 0 12px 32px rgba(20, 22, 31, .10);
   --ui-ease: 180ms ease;
   --ui-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 

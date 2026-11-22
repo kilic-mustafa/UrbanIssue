@@ -112,7 +112,7 @@ public class NotificationListTests(AppFactory factory) : IAsyncLifetime
 
         var html = await BodyAsync(await client.GetAsync("/Notifications"));
 
-        Assert.Equal(0, Regex.Matches(html, "class=\"notif").Count);
+        Assert.Empty(Regex.Matches(html, "class=\"notif"));
         Assert.Contains("Bildirim yok", html);
     }
 
@@ -205,7 +205,7 @@ public class NotificationListTests(AppFactory factory) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/Notifications", HttpHelpers.RedirectPath(response));
         var html = await BodyAsync(await client.GetAsync("/Notifications"));
-        Assert.Equal(0, Regex.Matches(html, "class=\"notif unread\"").Count);
+        Assert.Empty(Regex.Matches(html, "class=\"notif unread\""));
         Assert.DoesNotContain("Tümünü okundu işaretle", html);   // the button disappears with nothing left to mark
         Assert.Contains("okundu olarak işaretlendi", html);      // the toast
         Assert.Contains("\"count\":0", await (await client.GetAsync("/Notifications/UnreadCount")).Content.ReadAsStringAsync());

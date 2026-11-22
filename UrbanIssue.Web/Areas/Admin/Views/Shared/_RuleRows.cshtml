@@ -1,0 +1,58 @@
+@model RuleTableViewModel
+@* Rows of the rule table: category, region, road type, (institution), date, delete. Used by the rule list and the institution page. *@
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var columns = Model.ShowInstitution ? 6 : 5;
+}
+<div class="table-responsive-lg">
+    <table class="ui-table responsive">
+        <thead>
+            <tr>
+                <th>@L["Field_Category"]</th>
+                <th>@L["Admin_Region"]</th>
+                <th>@L["Field_RoadClass"]</th>
+                @if (Model.ShowInstitution)
+                {
+                    <th>@L["Admin_Institution"]</th>
+                }
+                <th>@L["Panel_Col_Date"]</th>
+                <th><span class="visually-hidden">@L["Common_Actions"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var rule in Model.Rows)
+            {
+                <tr>
+                    <td class="td-main"><partial name="_CategoryLine" model="new CategoryLineViewModel(rule.CategoryIcon, rule.CategoryTone, rule.CategoryName)" /></td>
+                    <td data-label="@L["Admin_Region"]">
+                        @rule.CityName
+                        @if (rule.DistrictName is not null)
+                        {
+                            <text>/ @rule.DistrictName</text>
+                        }
+                        else
+                        {
+                            <span class="badge-pill tone-blue ms-1" style="padding:.1rem .5rem">@L["Admin_WholeCity"]</span>
+                        }
+                    </td>
+                    <td data-label="@L["Field_RoadClass"]"><partial name="_RoadClassBadge" model="rule.RoadClass" /></td>
+                    @if (Model.ShowInstitution)
+                    {
+                        <td data-label="@L["Admin_Institution"]" class="small fw-semibold">@rule.InstitutionName</td>
+                    }
+                    <td data-label="@L["Panel_Col_Date"]" class="small text-muted">@DateTimeHelper.Format(rule.CreatedAt)</td>
+                    <td class="text-end">
+                        <form asp-area="Admin" asp-controller="RoutingRules" asp-action="Delete" asp-route-id="@rule.Id" method="post" data-confirm="@L["Admin_DeleteRuleQ"]" class="d-inline">
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button type="submit" class="btn btn-sm btn-soft-danger" aria-label="@L["Common_Delete"]"><i class="bi bi-trash3"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (Model.Rows.Count == 0)
+            {
+                <tr><td colspan="@columns"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-diagram-3", "Admin_NoRules", "Admin_NoRulesText")' /></td></tr>
+            }
+        </tbody>
+    </table>
+</div>

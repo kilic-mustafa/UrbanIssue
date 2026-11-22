@@ -76,9 +76,9 @@ public class RoutingTests(AppFactory factory)
     public async Task A_district_rule_for_side_streets_does_not_apply_to_main_streets()
     {
         var p = await PlaceIdsAsync();
-        // every district municipality has a rule for its side streets only
-        Assert.Equal("Turgutlu Belediyesi", (await ResolveAsync(Roads, p.City, p.Turgutlu, RoadClass.Local)).InstitutionName);
-        Assert.Equal("Manisa Büyükşehir Belediyesi", (await ResolveAsync(Roads, p.City, p.Turgutlu, RoadClass.Main)).InstitutionName);
+        // the district municipalities of the demo data (only the central districts have one) have a rule for their side streets only
+        Assert.Equal("Yunusemre Belediyesi", (await ResolveAsync(Roads, p.City, p.Yunusemre, RoadClass.Local)).InstitutionName);
+        Assert.Equal("Manisa Büyükşehir Belediyesi", (await ResolveAsync(Roads, p.City, p.Yunusemre, RoadClass.Main)).InstitutionName);
     }
 
     [Fact]

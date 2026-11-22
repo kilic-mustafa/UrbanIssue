@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using UrbanIssue.Web.Data;
 using UrbanIssue.Web.Helpers;
 using UrbanIssue.Web.Models.Enums;
 using UrbanIssue.Web.Services;
@@ -13,7 +15,7 @@ namespace UrbanIssue.Web.Controllers;
 /// opening a notification and "mark all read".
 /// </summary>
 [Authorize]
-public class NotificationsController(NotificationService notifications, IStringLocalizer<SharedResource> localizer) : Controller
+public class NotificationsController(NotificationService notifications, AppDbContext db, IStringLocalizer<SharedResource> localizer) : Controller
 {
     public const int PageSize = 20;
 
@@ -53,6 +55,17 @@ public class NotificationsController(NotificationService notifications, IStringL
         var notification = await notifications.MarkReadAsync(id, User.GetUserId()!, ct);
         if (notification is null) return NotFound();
         if (notification.IncidentId is not int incidentId) return RedirectToAction(nameof(Index));
+
+        // An institution user whose institution no longer has the incident (it was transferred away) is told so instead of getting a 404 page.
+        if (User.IsInRole(AppRoles.InstitutionUser))
+        {
+            var institutionId = User.GetInstitutionId();
+            if (!await db.Incidents.AnyAsync(i => i.Id == incidentId && i.InstitutionId == institutionId, ct))
+            {
+                this.SetToast("Notification_NoAccess", "warn");
+                return RedirectToAction(nameof(Index));
+            }
+        }
 
         // A supporter is not the owner of the incident, so the owner's page would be a 404: use the public page.
         var target = notification.Type == NotificationType.SupportedIncidentSolved ? $"/Explore/Details/{incidentId}"

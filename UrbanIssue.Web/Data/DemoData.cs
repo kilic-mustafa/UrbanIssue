@@ -78,6 +78,12 @@ public class DemoIncident
 {
     /// <summary>Number of the demo photo files (incident-{n}.jpg). Used only to find the files; not stored.</summary>
     public int PhotoNumber { get; set; }
+
+    /// <summary>Optional file name in the demo photo folder for the "before" photo; null = incident-{PhotoNumber}.jpg.</summary>
+    public string? PhotoFile { get; set; }
+
+    /// <summary>Optional file name for the "after" photo; null = incident-{PhotoNumber}-after.jpg.</summary>
+    public string? AfterPhotoFile { get; set; }
     public string Citizen { get; set; } = string.Empty;
     public int CategorySortOrder { get; set; }
     public string? Institution { get; set; }

@@ -1,0 +1,88 @@
+@model CitizenListViewModel
+@{
+    ViewData["Title"] = L["Panel_Citizens"].Value;
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb">@L["Panel_Management"]</div>
+        <h1>@L["Panel_Citizens"]</h1>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="ui-card filter-bar" role="search">
+    <div class="position-relative flex-grow-1" style="max-width:420px">
+        <i class="bi bi-search position-absolute text-muted" style="left:14px;top:50%;transform:translateY(-50%)" aria-hidden="true"></i>
+        <input type="search" name="q" value="@Model.Query" class="form-control w-100" style="padding-left:2.4rem" maxlength="100"
+               placeholder="@L["Admin_SearchCitizens"]" aria-label="@L["Admin_SearchCitizens"]" />
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i>@L["Common_Search"]</button>
+    @if (Model.Query is not null)
+    {
+        <a asp-action="Index" class="btn btn-sm btn-link">@L["Common_ClearFilters"]</a>
+    }
+    <span class="small text-muted ms-auto">@L.Named("Explore_Count", new { n = Model.Citizens.TotalCount })</span>
+</form>
+
+<div class="ui-card overflow-hidden">
+    <div class="table-responsive-lg">
+        <table class="ui-table responsive">
+            <thead>
+                <tr>
+                    <th>@L["Field_FullName"]</th>
+                    <th>@L["Field_Phone"]</th>
+                    <th>@L["Profile_Reports"]</th>
+                    <th>@L["Admin_CreatedAt"]</th>
+                    <th>@L["Panel_Col_Status"]</th>
+                    <th class="text-end">@L["Common_Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var citizen in Model.Citizens.Items)
+                {
+                    <tr class="clickable" data-href="@Url.Action("Details", new { id = citizen.Id })">
+                        <td class="td-main">
+                            <div class="d-flex gap-2 align-items-center">
+                                <partial name="_Avatar" model="new AvatarViewModel(citizen.FullName)" />
+                                <div>
+                                    <a asp-action="Details" asp-route-id="@citizen.Id" class="fw-bold text-reset text-decoration-none">@citizen.FullName</a>
+                                    <div class="small text-muted">@citizen.Email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="@L["Field_Phone"]" class="small">@(string.IsNullOrEmpty(citizen.Phone) ? "–" : citizen.Phone)</td>
+                        <td data-label="@L["Profile_Reports"]">@citizen.IncidentCount</td>
+                        <td data-label="@L["Admin_CreatedAt"]" class="small text-muted">@DateTimeHelper.Format(citizen.CreatedAt)</td>
+                        <td data-label="@L["Panel_Col_Status"]"><partial name="_ActiveBadge" model="citizen.IsActive" /></td>
+                        <td>
+                            <div class="d-flex gap-1 justify-content-end align-items-center">
+                                <a asp-action="Details" asp-route-id="@citizen.Id" class="btn btn-sm btn-outline-dark" title="@L["Common_Details"]" aria-label="@L["Common_Details"]"><i class="bi bi-eye"></i></a>
+                                <a asp-action="ResetPassword" asp-route-id="@citizen.Id" class="btn btn-sm btn-outline-dark" title="@L["Admin_ResetPassword"]" aria-label="@L["Admin_ResetPassword"]"><i class="bi bi-key"></i></a>
+                                <span class="ms-1"><partial name="_ToggleSwitch" model='new ToggleSwitchViewModel("Toggle", citizen.Id, citizen.IsActive)' /></span>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Citizens.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6">
+                            @if (Model.Query is null)
+                            {
+                                <partial name="_EmptyState" model='new EmptyStateViewModel("bi-people", "Admin_NoCitizens", "Admin_NoCitizensText")' />
+                            }
+                            else
+                            {
+                                <partial name="_EmptyState" model='new EmptyStateViewModel("bi-search", "Explore_EmptyTitle", "Admin_NoCitizenMatch")' />
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model='Model.Citizens.ToPager("Index", new Dictionary<string, string?> { ["q"] = Model.Query })' />
+</div>
+
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

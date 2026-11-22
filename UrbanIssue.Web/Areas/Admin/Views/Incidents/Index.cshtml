@@ -1,0 +1,94 @@
+@model AdminIncidentListViewModel
+@{
+    ViewData["Title"] = L["Panel_AllIssues"].Value;
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb">@L["Panel_AdminCtx"]</div>
+        <h1>@L["Panel_AllIssues"]</h1>
+    </div>
+</div>
+
+@if (Model.Filter.UnassignedCount > 0 && !Model.Filter.IsUnassignedTab)
+{
+    <a asp-action="Index" asp-route-tab="unassigned" class="queue-alert tone-coral mb-3 text-decoration-none">
+        <span class="icon-circle vivid-coral"><i class="bi bi-exclamation-triangle"></i></span>
+        <div class="flex-grow-1">
+            <div class="fw-bold">@L.Named("Admin_QueueTitle", new { n = Model.Filter.UnassignedCount })</div>
+            <div class="small" style="opacity:.85">@L["Admin_QueueText"]</div>
+        </div>
+        <span class="fw-bold">@L["Admin_QueueCta"] →</span>
+    </a>
+}
+
+<partial name="_IncidentFilters" model="Model.Filter" />
+
+<div class="ui-card overflow-hidden">
+    <div class="table-responsive-lg">
+        <table class="ui-table responsive">
+            <thead>
+                <tr>
+                    <th>@L["Panel_Col_Request"]</th>
+                    <th>@L["Field_Category"]</th>
+                    <th>@L["Panel_Col_Institution"]</th>
+                    <th>@L["Panel_Col_Status"]</th>
+                    <th>@L["Panel_Col_Support"]</th>
+                    <th>@L["Panel_Col_Date"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Incidents.Items)
+                {
+                    <tr class="clickable" data-href="@Url.Action("Details", new { id = row.Id })">
+                        <td class="td-main">
+                            <div class="d-flex gap-3 align-items-center">
+                                <div class="tbl-thumb"><partial name="_PhotoBox" model="new PhotoBoxViewModel(row.CoverPhotoPath, row.CategoryIcon, row.CategoryTone, row.Description)" /></div>
+                                <div style="min-width:0;max-width:340px">
+                                    <div class="track-no small">
+                                        #@row.Id
+                                        @if (!row.IsPublic)
+                                        {
+                                            <i class="bi bi-lock-fill ms-1" style="color:var(--ui-violet-ink)" title="@L["Visibility_Private"]"></i>
+                                            <span class="visually-hidden">@L["Visibility_Private"]</span>
+                                        }
+                                    </div>
+                                    <a asp-action="Details" asp-route-id="@row.Id" class="fw-semibold text-truncate d-block text-reset text-decoration-none">@row.Description</a>
+                                    <div class="small text-muted">@row.DistrictName</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="@L["Field_Category"]"><partial name="_CategoryLine" model="new CategoryLineViewModel(row.CategoryIcon, row.CategoryTone, row.CategoryName)" /></td>
+                        <td data-label="@L["Panel_Col_Institution"]">
+                            @if (row.InstitutionName is null)
+                            {
+                                <span class="badge-pill tone-coral"><i class="bi bi-exclamation-circle"></i>@L["Common_Unassigned"]</span>
+                            }
+                            else
+                            {
+                                <div class="d-flex gap-2 align-items-center">
+                                    <partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(row.InstitutionName, row.InstitutionLogoPath, 28, row.InstitutionId)" />
+                                    <span class="small fw-semibold">@row.InstitutionName</span>
+                                </div>
+                            }
+                        </td>
+                        <td data-label="@L["Panel_Col_Status"]"><partial name="_StatusBadge" model="row.Status" /></td>
+                        <td data-label="@L["Panel_Col_Support"]"><partial name="_SupportCount" model="row.SupportCount" /></td>
+                        <td data-label="@L["Panel_Col_Date"]" class="small text-muted text-nowrap">
+                            @DateTimeHelper.Format(row.CreatedAt)
+                            <div style="font-size:11px">@DateTimeHelper.Relative(row.CreatedAt, L)</div>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Incidents.Items.Count == 0)
+                {
+                    <tr><td colspan="6"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-inbox", "Panel_EmptyTitle", "Panel_EmptyText")' /></td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model='Model.Incidents.ToPager("Index", Model.Filter.ToRouteValues())' />
+</div>
+
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

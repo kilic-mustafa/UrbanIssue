@@ -1,0 +1,73 @@
+@model RuleListViewModel
+@{
+    ViewData["Title"] = L["Panel_Rules"].Value;
+    var hasFilter = Model.InstitutionId is not null || Model.CategoryId is not null || Model.District is not null || Model.Road is not null;
+    var routeValues = new Dictionary<string, string?>
+    {
+        ["institutionId"] = Model.InstitutionId?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        ["categoryId"] = Model.CategoryId?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        ["district"] = Model.District,
+        ["road"] = Model.Road
+    };
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb">@L["Panel_Management"]</div>
+        <h1>@L["Panel_Rules"]</h1>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i>@L["Admin_BulkAddRules"]</a>
+    </div>
+</div>
+
+<div class="p-3 rounded-4 tone-violet small mb-3 d-flex gap-2"><i class="bi bi-signpost-split"></i><div>@L["Admin_RulesInfo"]</div></div>
+
+<form method="get" asp-action="Index" class="ui-card filter-bar">
+    <select name="institutionId" class="form-select" data-autosubmit aria-label="@L["Admin_Institution"]">
+        <option value="">@L["Admin_AllInstitutions"]</option>
+        @foreach (var item in Model.Institutions)
+        {
+            <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+        }
+    </select>
+    <select name="categoryId" class="form-select" data-autosubmit aria-label="@L["Field_Category"]">
+        <option value="">@L["Explore_AllCategories"]</option>
+        @foreach (var item in Model.Categories)
+        {
+            <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+        }
+    </select>
+    <select name="district" class="form-select" data-autosubmit aria-label="@L["Admin_Region"]">
+        <option value="">@L["Explore_AllDistricts"]</option>
+        <option value="all" selected="@(Model.District == "all")">@L["Admin_WholeCity"]</option>
+        @foreach (var item in Model.Districts)
+        {
+            <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+        }
+    </select>
+    <select name="road" class="form-select" data-autosubmit aria-label="@L["Field_RoadClass"]">
+        <option value="">@L["Admin_AllRoadClasses"]</option>
+        <option value="any" selected="@(Model.Road == "any")">@L["Admin_RoadGeneralOnly"]</option>
+        @foreach (var road in Enum.GetValues<RoadClass>())
+        {
+            <option value="@road" selected="@(Model.Road is not null && string.Equals(Model.Road, road.ToString(), StringComparison.OrdinalIgnoreCase))">@L["RoadClass_" + road.ToString().ToLowerInvariant()]</option>
+        }
+    </select>
+    @if (hasFilter)
+    {
+        <a asp-action="Index" class="btn btn-sm btn-outline-dark">@L["Common_ClearFilters"]</a>
+    }
+    <noscript><button type="submit" class="btn btn-sm btn-primary">@L["Common_Confirm"]</button></noscript>
+    <span class="small text-muted ms-auto">@L.Named("Admin_RuleCount", new { n = Model.Rules.TotalCount })</span>
+</form>
+
+<div class="ui-card overflow-hidden">
+    <partial name="_RuleRows" model="new RuleTableViewModel(Model.Rules.Items, true)" />
+    <partial name="_Pager" model='Model.Rules.ToPager("Index", routeValues)' />
+</div>
+
+<partial name="_ConfirmModal" />
+
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

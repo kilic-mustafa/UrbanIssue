@@ -1,0 +1,49 @@
+@using Microsoft.AspNetCore.Routing
+@model PagerViewModel
+@* "x–y of n" and the page buttons under a list. Active filters stay in the links. *@
+@if (Model.TotalCount > 0)
+{
+    string PageUrl(int page)
+    {
+        var values = new RouteValueDictionary();
+        foreach (var (key, value) in Model.RouteValues)
+        {
+            if (!string.IsNullOrEmpty(value)) values[key] = value;
+        }
+        values["page"] = page;
+        return Url.Action(Model.Action, values)!;
+    }
+
+    var first = Math.Max(1, Model.Page - 2);
+    var last = Math.Min(Model.TotalPages, first + 4);
+    first = Math.Max(1, last - 4);
+
+    <div class="pager">
+        <span>@L.Named("Common_PageInfo", new { from = Model.From, to = Model.To, total = Model.TotalCount })</span>
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="d-flex gap-1">
+                @if (Model.Page > 1)
+                {
+                    <a class="btn btn-sm btn-outline-dark" href="@PageUrl(Model.Page - 1)" aria-label="@L["Common_Back"]"><i class="bi bi-chevron-left"></i></a>
+                }
+                else
+                {
+                    <span class="btn btn-sm btn-outline-dark disabled" aria-hidden="true"><i class="bi bi-chevron-left"></i></span>
+                }
+                @for (var p = first; p <= last; p++)
+                {
+                    <a class="btn btn-sm @(p == Model.Page ? "btn-dark" : "btn-outline-dark")" href="@PageUrl(p)" aria-current="@(p == Model.Page ? "page" : null)">@p</a>
+                }
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a class="btn btn-sm btn-outline-dark" href="@PageUrl(Model.Page + 1)" aria-label="@L["Common_Next"]"><i class="bi bi-chevron-right"></i></a>
+                }
+                else
+                {
+                    <span class="btn btn-sm btn-outline-dark disabled" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+                }
+            </nav>
+        }
+    </div>
+}

@@ -91,11 +91,11 @@
             {
                 var (tone, icon, key) = steps[i];
                 <div class="col-md-4">
-                    <div class="step-card tone-@tone">
-                        <span class="num">@(i + 1)</span>
-                        <span class="icon-circle lg vivid-@tone mb-4"><i class="bi @icon"></i></span>
+                    <div class="step-card step-@tone">
+                        <span class="num">0@(i + 1)</span>
+                        <span class="icon-circle lg tone-@tone mb-4"><i class="bi @icon"></i></span>
                         <h3>@L["Home_Step" + key]</h3>
-                        <p class="mb-0" style="color:var(--ui-text);opacity:.75">@L["Home_Step" + key + "Text"]</p>
+                        <p class="mb-0">@L["Home_Step" + key + "Text"]</p>
                     </div>
                 </div>
             }
