@@ -51,7 +51,7 @@
     </select>
     <select name="status" class="form-select" data-autosubmit aria-label="@L["Panel_Col_Status"]">
         <option value="">@L["Panel_AllStatuses"]</option>
-        @foreach (var status in Enum.GetValues<IncidentStatus>())
+        @foreach (var status in Model.StatusChoices)
         {
             <option value="@status" selected="@(Model.Status == status)">@L[StatusHelper.ResourceKey(status)]</option>
         }
@@ -59,6 +59,13 @@
     @if (Model.IsActive)
     {
         <a asp-action="@action" class="btn btn-sm btn-link">@L["Common_ClearFilters"]</a>
+    }
+    @if (Model.Mode == "list")
+    {
+        <select name="sort" class="form-select ms-auto" data-autosubmit aria-label="@L["Panel_Sort"]" style="width:auto;min-width:170px">
+            <option value="@IncidentSort.Priority" selected="@(Model.Sort == IncidentSort.Priority)">@L["Panel_SortPriority"]</option>
+            <option value="@IncidentSort.Newest" selected="@(Model.Sort == IncidentSort.Newest)">@L["Panel_SortNewest"]</option>
+        </select>
     }
     <noscript><button type="submit" class="btn btn-sm btn-primary">@L["Common_Confirm"]</button></noscript>
 </form>

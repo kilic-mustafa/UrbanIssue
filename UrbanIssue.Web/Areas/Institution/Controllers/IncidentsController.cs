@@ -27,16 +27,15 @@ public class IncidentsController(
     // ---------------- List and map ----------------
 
     [HttpGet]
-    public async Task<IActionResult> Index(int? categoryId, string? status, string? from, string? to, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(int? categoryId, string? status, string? from, string? to, string? sort, int page = 1, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("list", categoryId, status, from, to, ct);
-        var rows = Filtered(filter)
-            .OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
+        var filter = await BuildFilterAsync("list", categoryId, status, from, to, sort, ct);
+        var rows = IncidentSort.Apply(Filtered(filter), filter.Sort)
             .Select(i => new IncidentRow(
                 i.Id, i.Description,
                 i.Photos.Where(p => p.Type == PhotoType.Before).OrderBy(p => p.Id).Select(p => p.FilePath).FirstOrDefault(),
                 CultureHelper.IsEnglish ? i.Category.NameEn : i.Category.NameTr, i.Category.Icon, i.Category.ColorKey,
-                i.District.Name, i.Status, i.CreatedAt));
+                i.District.Name, i.Status, i.CreatedAt, i.Supports.Count));
 
         return View(new IncidentListViewModel
         {
@@ -47,9 +46,9 @@ public class IncidentsController(
     }
 
     [HttpGet]
-    public async Task<IActionResult> Map(int? categoryId, string? status, string? from, string? to, CancellationToken ct = default)
+    public async Task<IActionResult> Map(int? categoryId, string? status, string? from, string? to, string? sort, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("map", categoryId, status, from, to, ct);
+        var filter = await BuildFilterAsync("map", categoryId, status, from, to, sort, ct);
         return View(new IncidentMapViewModel
         {
             Filter = filter,
@@ -63,9 +62,9 @@ public class IncidentsController(
 
     /// <summary>JSON pins for the map (at most 500).</summary>
     [HttpGet]
-    public async Task<IActionResult> MapData(int? categoryId, string? status, string? from, string? to, CancellationToken ct = default)
+    public async Task<IActionResult> MapData(int? categoryId, string? status, string? from, string? to, string? sort, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("map", categoryId, status, from, to, ct);
+        var filter = await BuildFilterAsync("map", categoryId, status, from, to, sort, ct);
         var english = CultureHelper.IsEnglish;
         var items = await Filtered(filter)
             .OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
@@ -218,7 +217,7 @@ public class IncidentsController(
         return query;
     }
 
-    private async Task<IncidentFilterViewModel> BuildFilterAsync(string mode, int? categoryId, string? status, string? from, string? to, CancellationToken ct)
+    private async Task<IncidentFilterViewModel> BuildFilterAsync(string mode, int? categoryId, string? status, string? from, string? to, string? sort, CancellationToken ct)
     {
         var english = CultureHelper.IsEnglish;
         var categories = await db.Categories.AsNoTracking().OrderBy(c => c.SortOrder)
@@ -227,11 +226,15 @@ public class IncidentsController(
 
         // Garbage in the query string is dropped so the page never shows a filter that is not applied
         IncidentStatus? parsedStatus = Enum.TryParse<IncidentStatus>(status, ignoreCase: true, out var s) && Enum.IsDefined(s) ? s : null;
+        // The priority order lists open requests only, so a closed status cannot be filtered there (it would always be empty)
+        var parsedSort = IncidentSort.Normalize(sort);
+        if (mode == "list" && parsedSort == IncidentSort.Priority && parsedStatus is { } closed && !StatusHelper.IsOpen(closed)) parsedStatus = null;
         return new IncidentFilterViewModel
         {
             Mode = mode,
             CategoryId = categories.Any(c => c.Selected) ? categoryId : null,
             Status = parsedStatus,
+            Sort = parsedSort,
             From = ParseDate(from)?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             To = ParseDate(to)?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             Categories = categories
@@ -288,6 +291,7 @@ public class IncidentsController(
             Longitude = incident.Longitude.ToString("0.00000", CultureInfo.InvariantCulture),
             RoadClass = usesRoadClass ? incident.RoadClass : null,
             IsPublic = incident.IsPublic,
+            SupportCount = await db.Supports.CountAsync(s => s.IncidentId == incident.Id, ct),
             Description = incident.Description,
             Photos = incident.Photos.OrderBy(p => p.Type).ThenBy(p => p.Id).Select(p => new PhotoItem(p.FilePath, p.Type)).ToList(),
             CitizenName = incident.Citizen.FullName,

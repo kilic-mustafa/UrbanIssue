@@ -26,17 +26,16 @@ public class IncidentsController(
     // ---------------- List and map ----------------
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? tab, int? institutionId, int? categoryId, string? status, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? tab, int? institutionId, int? categoryId, string? status, string? sort, int page = 1, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("list", tab, institutionId, categoryId, status, ct);
-        var rows = Filtered(filter)
-            .OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
+        var filter = await BuildFilterAsync("list", tab, institutionId, categoryId, status, sort, ct);
+        var rows = IncidentSort.Apply(Filtered(filter), filter.Sort)
             .Select(i => new AdminIncidentRow(
                 i.Id, i.Description,
                 i.Photos.Where(p => p.Type == PhotoType.Before).OrderBy(p => p.Id).Select(p => p.FilePath).FirstOrDefault(),
                 CultureHelper.IsEnglish ? i.Category.NameEn : i.Category.NameTr, i.Category.Icon, i.Category.ColorKey,
                 i.District.Name, i.InstitutionId, i.Institution != null ? i.Institution.Name : null,
-                i.Institution != null ? i.Institution.LogoPath : null, i.IsPublic, i.Status, i.CreatedAt));
+                i.Institution != null ? i.Institution.LogoPath : null, i.IsPublic, i.Status, i.CreatedAt, i.Supports.Count));
 
         return View(new AdminIncidentListViewModel
         {
@@ -46,9 +45,9 @@ public class IncidentsController(
     }
 
     [HttpGet]
-    public async Task<IActionResult> Map(string? tab, int? institutionId, int? categoryId, string? status, CancellationToken ct = default)
+    public async Task<IActionResult> Map(string? tab, int? institutionId, int? categoryId, string? status, string? sort, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("map", tab, institutionId, categoryId, status, ct);
+        var filter = await BuildFilterAsync("map", tab, institutionId, categoryId, status, sort, ct);
         var values = filter.ToRouteValues().Where(p => !string.IsNullOrEmpty(p.Value)).ToDictionary(p => p.Key, p => (object?)p.Value);
         return View(new AdminIncidentMapViewModel
         {
@@ -62,9 +61,9 @@ public class IncidentsController(
 
     /// <summary>JSON pins for the map (at most 500).</summary>
     [HttpGet]
-    public async Task<IActionResult> MapData(string? tab, int? institutionId, int? categoryId, string? status, CancellationToken ct = default)
+    public async Task<IActionResult> MapData(string? tab, int? institutionId, int? categoryId, string? status, string? sort, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("map", tab, institutionId, categoryId, status, ct);
+        var filter = await BuildFilterAsync("map", tab, institutionId, categoryId, status, sort, ct);
         var english = CultureHelper.IsEnglish;
         var items = await Filtered(filter)
             .OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
@@ -204,7 +203,7 @@ public class IncidentsController(
     }
 
     private async Task<AdminIncidentFilterViewModel> BuildFilterAsync(
-        string mode, string? tab, int? institutionId, int? categoryId, string? status, CancellationToken ct)
+        string mode, string? tab, int? institutionId, int? categoryId, string? status, string? sort, CancellationToken ct)
     {
         var english = CultureHelper.IsEnglish;
         var categories = await db.Categories.AsNoTracking().OrderBy(c => c.SortOrder)
@@ -217,6 +216,9 @@ public class IncidentsController(
         // Garbage in the query string is dropped so the page never shows a filter that is not applied
         var unassignedTab = string.Equals(tab, AdminIncidentFilterViewModel.TabUnassigned, StringComparison.OrdinalIgnoreCase);
         IncidentStatus? parsedStatus = Enum.TryParse<IncidentStatus>(status, ignoreCase: true, out var s) && Enum.IsDefined(s) ? s : null;
+        // The priority order lists open requests only, so a closed status cannot be filtered there (it would always be empty)
+        var parsedSort = IncidentSort.Normalize(sort);
+        if (mode == "list" && parsedSort == IncidentSort.Priority && parsedStatus is { } closed && !StatusHelper.IsOpen(closed)) parsedStatus = null;
         return new AdminIncidentFilterViewModel
         {
             Mode = mode,
@@ -224,6 +226,7 @@ public class IncidentsController(
             InstitutionId = !unassignedTab && institutions.Any(i => i.Selected) ? institutionId : null,
             CategoryId = categories.Any(c => c.Selected) ? categoryId : null,
             Status = parsedStatus,
+            Sort = parsedSort,
             UnassignedCount = await db.Incidents.CountAsync(i => i.InstitutionId == null, ct),
             Institutions = institutions,
             Categories = categories
@@ -266,6 +269,7 @@ public class IncidentsController(
             Longitude = incident.Longitude.ToString("0.00000", CultureInfo.InvariantCulture),
             RoadClass = usesRoadClass ? incident.RoadClass : null,
             IsPublic = incident.IsPublic,
+            SupportCount = await db.Supports.CountAsync(s => s.IncidentId == incident.Id, ct),
             Description = incident.Description,
             Photos = incident.Photos.OrderBy(p => p.Type).ThenBy(p => p.Id).Select(p => new PhotoItem(p.FilePath, p.Type)).ToList(),
             InstitutionId = incident.InstitutionId,

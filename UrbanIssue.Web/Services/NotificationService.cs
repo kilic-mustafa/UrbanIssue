@@ -25,6 +25,21 @@ public class NotificationService(AppDbContext db, TimeProvider time)
         return created;
     }
 
+
+    /// <summary>
+    /// A solved incident tells the people who supported it (PROJECT_PLAN 6.5.1): one <see cref="NotificationType.SupportedIncidentSolved"/>
+    /// per active supporter, the owner excluded. Nothing is added for a private incident, because its public page would answer 404.
+    /// The rows are saved by the caller together with the status change.
+    /// </summary>
+    public async Task AddSupportersSolvedAsync(Incident incident, CancellationToken ct = default)
+    {
+        if (!incident.IsPublic) return;
+        var supporters = await db.Supports
+            .Where(s => s.IncidentId == incident.Id && s.UserId != incident.CitizenId && s.User.IsActive)
+            .Select(s => s.UserId).ToListAsync(ct);
+        Add(supporters, NotificationType.SupportedIncidentSolved, incident);
+    }
+
     /// <summary>Active users of an institution.</summary>
     public Task<List<string>> GetInstitutionUserIdsAsync(int institutionId, CancellationToken ct = default)
         => db.Users.Where(u => u.InstitutionId == institutionId && u.IsActive).Select(u => u.Id).ToListAsync(ct);

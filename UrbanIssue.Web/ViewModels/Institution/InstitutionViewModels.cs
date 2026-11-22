@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using UrbanIssue.Web.Helpers;
 using UrbanIssue.Web.Models.Enums;
 using UrbanIssue.Web.Services;
 using UrbanIssue.Web.ViewModels.Admin;
@@ -13,7 +14,7 @@ namespace UrbanIssue.Web.ViewModels.Institution;
 /// <summary>One row of the request list.</summary>
 public record IncidentRow(
     int Id, string Description, string? CoverPhotoPath, string CategoryName, string CategoryIcon, string CategoryTone,
-    string DistrictName, IncidentStatus Status, DateTime CreatedAt);
+    string DistrictName, IncidentStatus Status, DateTime CreatedAt, int SupportCount);
 
 /// <summary>The filters of the list and map pages (query string). Dates are yyyy-MM-dd in the local (Istanbul) time.</summary>
 public class IncidentFilterViewModel
@@ -23,18 +24,25 @@ public class IncidentFilterViewModel
     public string? From { get; init; }
     public string? To { get; init; }
 
+    /// <summary>"priority" (default) or "newest" (<see cref="IncidentSort"/>). Only the list page applies it.</summary>
+    public string Sort { get; init; } = IncidentSort.Priority;
+
     /// <summary>"list" or "map": which page the filter bar belongs to.</summary>
     public string Mode { get; init; } = "list";
     public List<SelectListItem> Categories { get; init; } = [];
 
     public bool IsActive => CategoryId is not null || Status is not null || From is not null || To is not null;
 
+    /// <summary>The list offers only the open statuses while it is in the priority order; the map always offers all.</summary>
+    public IEnumerable<IncidentStatus> StatusChoices => IncidentSort.StatusChoices(Mode == "list" ? Sort : IncidentSort.Newest);
+
     public IDictionary<string, string?> ToRouteValues() => new Dictionary<string, string?>
     {
         ["categoryId"] = CategoryId?.ToString(System.Globalization.CultureInfo.InvariantCulture),
         ["status"] = Status?.ToString(),
         ["from"] = From,
-        ["to"] = To
+        ["to"] = To,
+        ["sort"] = Sort == IncidentSort.Newest ? Sort : null
     };
 }
 
@@ -121,6 +129,7 @@ public class IncidentDetailsViewModel
     /// <summary>Set only when some rule of this category depends on the road type (PROJECT_PLAN 5.1, 8.4).</summary>
     public RoadClass? RoadClass { get; init; }
     public bool IsPublic { get; init; }
+    public int SupportCount { get; init; }
     public string Description { get; init; } = string.Empty;
     public List<PhotoItem> Photos { get; init; } = [];
 

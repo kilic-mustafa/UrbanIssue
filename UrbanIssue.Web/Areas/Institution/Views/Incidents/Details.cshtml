@@ -34,6 +34,8 @@
                 <div class="v"><partial name="_CategoryLine" model="new CategoryLineViewModel(Model.CategoryIcon, Model.CategoryTone, Model.CategoryName)" /></div>
                 <div class="k">@L["Panel_Col_Status"]</div>
                 <div class="v"><partial name="_StatusBadge" model="Model.Status" /></div>
+                <div class="k">@L["Panel_Col_Support"]</div>
+                <div class="v"><partial name="_SupportCount" model="Model.SupportCount" /></div>
                 <div class="k">@L["Panel_Col_Date"]</div>
                 <div class="v">@DateTimeHelper.Format(Model.CreatedAt, withTime: true)</div>
                 <div class="k">@L["Field_Address"]</div>

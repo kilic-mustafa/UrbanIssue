@@ -111,6 +111,7 @@ public class IncidentManagementService(
             incident.Photos.Add(new IncidentPhoto { FilePath = photoPath, Type = PhotoType.After, CreatedAt = Now });
         }
         notifications.Add([incident.CitizenId], NotificationType.StatusChanged, incident);
+        if (newStatus == IncidentStatus.Solved) await notifications.AddSupportersSolvedAsync(incident, ct);
 
         try
         {

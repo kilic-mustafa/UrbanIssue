@@ -20,6 +20,7 @@
                     <th>@L["Field_Category"]</th>
                     <th>@L["Field_District"]</th>
                     <th>@L["Panel_Col_Status"]</th>
+                    <th>@L["Panel_Col_Support"]</th>
                     <th>@L["Panel_Col_Date"]</th>
                 </tr>
             </thead>
@@ -39,6 +40,7 @@
                         <td data-label="@L["Field_Category"]"><partial name="_CategoryLine" model="new CategoryLineViewModel(row.CategoryIcon, row.CategoryTone, row.CategoryName)" /></td>
                         <td data-label="@L["Field_District"]">@row.DistrictName</td>
                         <td data-label="@L["Panel_Col_Status"]"><partial name="_StatusBadge" model="row.Status" /></td>
+                        <td data-label="@L["Panel_Col_Support"]"><partial name="_SupportCount" model="row.SupportCount" /></td>
                         <td data-label="@L["Panel_Col_Date"]" class="small text-muted text-nowrap">
                             @DateTimeHelper.Format(row.CreatedAt)
                             <div style="font-size:11px">@DateTimeHelper.Relative(row.CreatedAt, L)</div>
@@ -47,7 +49,7 @@
                 }
                 @if (Model.Incidents.Items.Count == 0)
                 {
-                    <tr><td colspan="5"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-inbox", "Panel_EmptyTitle", "Panel_EmptyText")' /></td></tr>
+                    <tr><td colspan="6"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-inbox", "Panel_EmptyTitle", "Panel_EmptyText")' /></td></tr>
                 }
             </tbody>
         </table>

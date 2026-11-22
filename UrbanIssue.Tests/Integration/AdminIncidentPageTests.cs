@@ -115,16 +115,16 @@ public partial class AdminIncidentPageTests(AppFactory factory)
         var category2 = await factory.WithDbAsync(db => db.Categories.Where(c => c.SortOrder == 2).Select(c => c.Id).SingleAsync());
         using var admin = await AdminHttp.AdminAsync(factory);
 
-        var ofA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}")));
+        var ofA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&sort=newest")));
         Assert.Contains(scope.Name("AllNew"), ofA);
         Assert.Contains(scope.Name("AllSolved"), ofA);
         Assert.DoesNotContain(scope.Name("OfB"), ofA);
 
-        var solvedOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&status=Solved")));
+        var solvedOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&status=Solved&sort=newest")));
         Assert.Contains(scope.Name("AllSolved"), solvedOfA);
         Assert.DoesNotContain(scope.Name("AllNew"), solvedOfA);
 
-        var categoryOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&categoryId={category2}")));
+        var categoryOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&categoryId={category2}&sort=newest")));
         Assert.Contains(scope.Name("AllSolved"), categoryOfA);
         Assert.DoesNotContain(scope.Name("AllNew"), categoryOfA);
 

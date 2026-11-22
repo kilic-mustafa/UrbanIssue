@@ -974,9 +974,9 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 **Amaç:** "Çöz." kurum tarafında çalışır (örnek verideki sorunlarla).
 - [x] Harita görünümü (duruma göre renkli işaretçiler)
 - [x] Talep detayı (8.4); ilk açılışta otomatik `UnderReview` ("İncelemede") — `IncidentManagementService`
-- [ ] Talep listesi: kategori, durum, tarih filtresi, sayfalama, **Destek** sütunu ve sıralama seçicisi (satırın en sağında: "En öncelikli" varsayılan / "En yeni"; 6.5.1); talep detayında "Destek" satırı (yalnızca sayı hapı)
-- [ ] Durum güncelleme (+ not, çözümde "sonra" fotoğrafı), başka kuruma aktarma; her işlem `IncidentHistoryService` ile geçmişe yazılır ve vatandaşa `NotificationService` ile bildirim gider; `Solved` olunca destek verenlere de `SupportedIncidentSolved` bildirimi gider (6.5.1)
-- [ ] Testler: veri izolasyonu (başka kurumun talebi `404`), geçerli durum geçişleri, aktarma, "En öncelikli" sıralaması (yalnızca açık talepler, destek sayısı çoktan aza, eşitse en yeni; kapalı talepler listelenmez, "En yeni"de görünür), `Solved` olunca destekleyenlere bildirim (sorun sahibi hariç, kişi başına bir kez)
+- [x] Talep listesi: kategori, durum, tarih filtresi, sayfalama, **Destek** sütunu ve sıralama seçicisi (satırın en sağında: "En öncelikli" varsayılan / "En yeni"; 6.5.1); talep detayında "Destek" satırı (yalnızca sayı hapı)
+- [x] Durum güncelleme (+ not, çözümde "sonra" fotoğrafı), başka kuruma aktarma; her işlem `IncidentHistoryService` ile geçmişe yazılır ve vatandaşa `NotificationService` ile bildirim gider; `Solved` olunca destek verenlere de `SupportedIncidentSolved` bildirimi gider (6.5.1)
+- [x] Testler: veri izolasyonu (başka kurumun talebi `404`), geçerli durum geçişleri, aktarma, "En öncelikli" sıralaması (yalnızca açık talepler, destek sayısı çoktan aza, eşitse en yeni; kapalı talepler listelenmez, "En yeni"de görünür), `Solved` olunca destekleyenlere bildirim (sorun sahibi hariç, kişi başına bir kez)
 
 **Kabul:** Kurum A kullanıcısı Kurum B'nin taleplerini listede göremez ve URL ile açamaz (`404`); her durum değişikliği geçmiş kaydı ve vatandaş bildirimi oluşturur; aktarılan talep eski kurumun listesinden çıkar; liste varsayılan olarak "En öncelikli" sırasında açılır (yalnızca açık talepler, en çok desteklenen üstte; çözülmüş ve reddedilmiş talepler burada görünmez) ve sıralama seçicisiyle "En yeni"ye geçer.
 
@@ -999,7 +999,7 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 - [x] Vatandaş yönetimi (arama, detay, şifre sıfırlama, aktif/pasif)
 - [x] İletişim mesajları listesi
 - [x] `StatsService` + Chart.js
-- [ ] Tüm sorunlar (Destek sütunu ve kurum paneliyle aynı sıralama seçicisi: "En öncelikli" varsayılan / "En yeni"; 6.5.1), "Atanmamış" kuyruğu, kurum atama, durum ve görünürlük değiştirme, silme, yorum silme
+- [x] Tüm sorunlar (Destek sütunu ve kurum paneliyle aynı sıralama seçicisi: "En öncelikli" varsayılan / "En yeni"; 6.5.1), "Atanmamış" kuyruğu, kurum atama, durum ve görünürlük değiştirme, silme, yorum silme
   - Kurum: duruma ve kategoriye göre dağılım, son 30 gün eğilimi, ortalama çözüm süresi, ortalama puan
   - Yönetici: toplam kullanıcı/kurum/sorun, kuruma / kategoriye / ile göre dağılım, atanmamış sayısı
 
@@ -1007,6 +1007,7 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 > Notlar: Yönetici her durumu seçebilir (sistem durumları da, düzeltme için); `Rejected` için not zorunlu, `Solved` `SolvedAt` yazar, çözümden çıkınca `SolvedAt` temizlenir. Kuruma atama / yeniden atama, kapalı (`Solved` / `Rejected`) sorunda yapılmaz (önce yeniden açılır); atanan sorun `New` olur, geçmişe `Transferred` yazılır (ilk atamada `FromInstitution` boş), `RoutedVia` boşalır. İlk atamada sorun sahibine ve kurum kullanıcılarına `IncidentAssigned`, yeniden atamada `Transferred` bildirimi gider. Yönetici mesaj içeriğini görmez, yalnızca sayısını görür (6.4). Silme, fotoğraf dosyalarını da siler; yorum silme rotası hem sorun hem yorum kimliğini rotadan alır. Vatandaş sayfaları yalnızca `Citizen` rolündeki kullanıcılara ulaşır (başka kimlik `404`).
 
+> Destek ve sıralama (6.5.1, E2/E4): iki panelin listesi aynı koddan beslenir (`IncidentSort`, `Views/Shared/_SupportCount`). `?sort=priority` (varsayılan) yalnızca açık talepleri gösterir, durum filtresi bu sırada yalnızca açık durumları sunar ve kapalı bir durum gelirse düşürülür; `?sort=newest` her durumu listeler. Harita sıralamayı uygulamaz (tüm durumlar, tüm iğneler) ama seçimi liste ↔ harita geçişinde taşır. `Solved` olunca destekleyenlere bildirim `NotificationService.AddSupportersSolvedAsync` ile kurum ve yönetici servislerinde aynı `SaveChanges` içinde eklenir; **özel (`IsPublic == false`) sorun için eklenmez**, çünkü bildirimin gittiği herkese açık sayfa `404` verirdi; kapalı sorun yeniden açılıp tekrar çözülürse destekleyenler yeniden bilgilendirilir.
 > Isı haritası (plan dışı ek, E3/E1 haritalarının uzantısı): yönetici ve kurum haritasında "İşaretçiler / Yoğunluk" geçişi. Veri aynı `MapData` JSON'udur (filtreler ve veri izolasyonu aynen geçerli, ek endpoint yok); açık talepler tam, çözülen ve reddedilenler 0,35 ağırlıkla sayılır. Yalnızca `Areas/Admin`, `Areas/Institution`, `panel.js`, `panel.css` ve yeni `Views/Shared/_MapModeToggle.cshtml` değişti; Keşfet haritası (M3) ve konum seçici (M1) etkilenmedi. Keşfet'e de istenirse eklenti hazırdır (`wwwroot/lib/leaflet-heat`), ama o M3'ün işidir.
 > İngilizce: tüm yönetici ve kurum sayfaları `PanelEnglishAndHeatMapTests` ile İngilizce modda gezilip Türkçe arayüz metni kalmadığı doğrulanır.
 

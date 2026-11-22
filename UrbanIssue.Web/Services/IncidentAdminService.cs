@@ -79,6 +79,7 @@ public class IncidentAdminService(
         incident.UpdatedAt = Now;
         incident.SolvedAt = newStatus == IncidentStatus.Solved ? Now : null;
         notifications.Add([incident.CitizenId], NotificationType.StatusChanged, incident);
+        if (newStatus == IncidentStatus.Solved) await notifications.AddSupportersSolvedAsync(incident, ct);
 
         await db.SaveChangesAsync(ct);
         return new ManageResult(ManageStatus.Ok);

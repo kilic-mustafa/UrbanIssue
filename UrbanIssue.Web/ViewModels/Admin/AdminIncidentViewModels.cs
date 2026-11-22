@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using UrbanIssue.Web.Helpers;
 using UrbanIssue.Web.Models.Enums;
 using UrbanIssue.Web.Services;
 using UrbanIssue.Web.ViewModels.Institution;
@@ -16,7 +17,7 @@ namespace UrbanIssue.Web.ViewModels.Admin;
 public record AdminIncidentRow(
     int Id, string Description, string? CoverPhotoPath, string CategoryName, string CategoryIcon, string CategoryTone,
     string DistrictName, int? InstitutionId, string? InstitutionName, string? InstitutionLogoPath, bool IsPublic,
-    IncidentStatus Status, DateTime CreatedAt);
+    IncidentStatus Status, DateTime CreatedAt, int SupportCount);
 
 /// <summary>The filters of the admin list and map (query string).</summary>
 public class AdminIncidentFilterViewModel
@@ -29,6 +30,9 @@ public class AdminIncidentFilterViewModel
     public int? InstitutionId { get; init; }
     public int? CategoryId { get; init; }
     public IncidentStatus? Status { get; init; }
+
+    /// <summary>"priority" (default) or "newest" (<see cref="IncidentSort"/>). Only the list page applies it.</summary>
+    public string Sort { get; init; } = IncidentSort.Priority;
 
     /// <summary>"list" or "map": which page the filter bar belongs to.</summary>
     public string Mode { get; init; } = "list";
@@ -43,12 +47,16 @@ public class AdminIncidentFilterViewModel
     /// <summary>Anything beyond the plain "all" tab is a filter the "clear" link can remove.</summary>
     public bool IsActive => IsUnassignedTab || InstitutionId is not null || CategoryId is not null || Status is not null;
 
+    /// <summary>The list offers only the open statuses while it is in the priority order; the map always offers all.</summary>
+    public IEnumerable<IncidentStatus> StatusChoices => IncidentSort.StatusChoices(Mode == "list" ? Sort : IncidentSort.Newest);
+
     public IDictionary<string, string?> ToRouteValues() => new Dictionary<string, string?>
     {
         ["tab"] = IsUnassignedTab ? TabUnassigned : null,
         ["institutionId"] = InstitutionId?.ToString(System.Globalization.CultureInfo.InvariantCulture),
         ["categoryId"] = CategoryId?.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        ["status"] = Status?.ToString()
+        ["status"] = Status?.ToString(),
+        ["sort"] = Sort == IncidentSort.Newest ? Sort : null
     };
 }
 
@@ -113,6 +121,7 @@ public class AdminIncidentDetailsViewModel
     /// <summary>Set only when some rule of this category depends on the road type (PROJECT_PLAN 5.1, 8.4).</summary>
     public RoadClass? RoadClass { get; init; }
     public bool IsPublic { get; init; }
+    public int SupportCount { get; init; }
     public string Description { get; init; } = string.Empty;
     public List<PhotoItem> Photos { get; init; } = [];
 
