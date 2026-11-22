@@ -225,7 +225,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.DoesNotContain("Zaman çizelgesi", html);
         Assert.DoesNotContain("Durum: ", html);                   // status names only
         Assert.Contains("/js/detail-tabs.js", html);
-        Assert.DoesNotContain("--narrow-width", html);   // as wide as the navbar
+        Assert.Contains("--narrow-width:1100px", html);   // the body is centered
         Assert.Contains("data-dtab=\"location\"", html); // the map has its own tab
     }
 

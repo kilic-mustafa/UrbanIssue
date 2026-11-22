@@ -426,3 +426,18 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .min-w-0 { min-width: 0; }
 
 .msg-list .thread-group { padding: .6rem 1rem; font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); background: #faf9f6; border-bottom: 1px solid var(--ui-border); }
+
+/* Detail pages, final layout: photos on top, the information in one strip below them */
+.detail-top { display: block; }
+.detail-top .ba-header { height: 340px; }
+@media (max-width: 575.98px) { .detail-top .ba-header { height: 240px; } }
+.detail-top .detail-info { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 2rem; }
+.detail-info .status-line { margin: 0; }
+.detail-info .info-main { min-width: 0; }
+.detail-info .info-list { display: flex; flex-wrap: wrap; gap: .9rem 2rem; margin: 0; }
+.detail-info .info-row { border: 0; padding: 0; }
+.detail-info .info-actions { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.detail-info .support-count { margin-left: .5rem; padding-left: .5rem; border-left: 1px solid currentColor; font-weight: 800; }
+@media (max-width: 767.98px) { .detail-info .info-actions { margin-left: 0; width: 100%; } .detail-info .info-actions .btn { flex: 1; } }
+@media (min-width: 992px) { .detail-top .detail-info { flex-wrap: nowrap; gap: 1rem 1.5rem; } .detail-info .info-list { flex: 1 1 auto; flex-wrap: nowrap; gap: 1rem 1.5rem; } .detail-info .info-actions { flex-shrink: 0; flex-wrap: nowrap; } }
+.detail-info .info-main { flex-shrink: 0; }

@@ -1,6 +1,6 @@
 @model DetailTopViewModel
-@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the before / after photos on the left and the information panel on the right
-   (under the photos on a phone): status, the reporter (public page), then category and responsible institution from top to bottom. *@
+@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the before / after photos on top and the information strip below them
+   under the photos in one strip: status, the reporter (public page), category and responsible institution, and the support actions. *@
 @{
     var d = Model.Incident;
     var before = d.FirstBefore;
@@ -49,24 +49,26 @@
     </div>
 
     <div class="ui-card ui-card-pad detail-info">
-        <div class="status-line">
-            <partial name="_StatusBadge" model="d.Status" />
-            <span class="track-no">#@d.Id</span>
-            @if (!d.IsPublic)
-            {
-                <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
-            }
-        </div>
-        <div class="small text-muted mt-1"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@DateTimeHelper.Format(d.CreatedAt, withTime: true)</div>
-        @if (d.ReporterName is not null)
-        {
-            <div class="reporter mt-3">
-                <partial name="_Avatar" model="new AvatarViewModel(d.ReporterName)" />
-                <div class="min-w-0"><div class="small text-muted">@L["Detail_ReportedBy"]</div><div class="fw-bold">@d.ReporterName <span class="small text-muted fw-normal">· @DateTimeHelper.Relative(d.CreatedAt, L)</span></div></div>
+        <div class="info-main">
+            <div class="status-line">
+                <partial name="_StatusBadge" model="d.Status" />
+                <span class="track-no">#@d.Id</span>
+                @if (!d.IsPublic)
+                {
+                    <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
+                }
             </div>
-        }
+            <div class="small text-muted mt-1"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@DateTimeHelper.Format(d.CreatedAt, withTime: true)</div>
+        </div>
 
         <div class="info-list">
+            @if (d.ReporterName is not null)
+            {
+                <div class="info-row reporter">
+                    <partial name="_Avatar" model="new AvatarViewModel(d.ReporterName)" />
+                    <div class="min-w-0"><div class="small text-muted">@L["Detail_ReportedBy"]</div><div class="fw-bold">@d.ReporterName <span class="small text-muted fw-normal">· @DateTimeHelper.Relative(d.CreatedAt, L)</span></div></div>
+                </div>
+            }
             <div class="info-row">
                 <span class="icon-circle tone-@d.CategoryTone"><i class="bi @d.CategoryIcon" aria-hidden="true"></i></span>
                 <div class="min-w-0"><div class="small text-muted fw-semibold">@L["Field_Category"]</div><h1 class="h6 fw-bold mb-0">@d.CategoryName</h1></div>
@@ -84,15 +86,18 @@
             </div>
         </div>
 
-        @if (d.IsPublic)
+        @if (d.IsPublic || Model.ExtraPartial is not null)
         {
-            <div class="d-flex align-items-center gap-2 mt-3 pt-3 border-top" style="border-color:var(--ui-border)!important">
-                <partial name="_SupportButton" model="support" />
+            <div class="info-actions">
+                @if (Model.ExtraPartial is not null)
+                {
+                    <partial name="@Model.ExtraPartial" model="d" />
+                }
+                else
+                {
+                    <partial name="_SupportButton" model="support" />
+                }
             </div>
-        }
-        @if (Model.ExtraPartial is not null)
-        {
-            <partial name="@Model.ExtraPartial" model="d" />
         }
     </div>
 </div>
