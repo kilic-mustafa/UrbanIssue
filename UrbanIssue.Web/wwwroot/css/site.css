@@ -89,8 +89,8 @@ a { text-decoration: none; }
 .bn-report .plus { width: 56px; height: 56px; border-radius: 18px; background: var(--ui-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-top: -22px; box-shadow: 0 8px 20px rgba(47,107,255,.35); }
 .bn-report span { color: var(--ui-blue-ink); }
 @media (max-width: 991.98px) {
-  body.layout-site .bottom-nav { display: block; }
-  body.layout-site main { padding-bottom: 96px; }
+  body.has-bottom-nav .bottom-nav { display: block; }
+  body.has-bottom-nav main { padding-bottom: 96px; }
   .nav-links { display: none; }
 }
 
@@ -398,7 +398,13 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 
 /* Detail pages: photos on the left, information on the right (below the photos on a phone) */
 .detail-top { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 768px) { .detail-top { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: stretch; } .detail-top .ba-header { height: 100%; min-height: 360px; } }
+@media (min-width: 768px) { .detail-top { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; } .detail-top .ba-header { height: 100%; min-height: 420px; } }
+.detail-info .reporter { display: flex; align-items: center; gap: .65rem; padding-bottom: .9rem; margin-bottom: .9rem; border-bottom: 1px solid var(--ui-border); }
+.detail-info .status-line { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.ba-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.94); box-shadow: 0 2px 10px rgba(0,0,0,.2); color: var(--ui-text); display: flex; align-items: center; justify-content: center; }
+.ba-nav.prev { left: 10px; } .ba-nav.next { right: 10px; }
+.ba-nav:hover { background: #fff; }
+.ba-photo { position: absolute; inset: 0; }
 .detail-info .info-list { margin-top: .75rem; }
 .info-row { display: flex; gap: .8rem; align-items: center; padding: .75rem 0; border-top: 1px solid var(--ui-border); }
 .info-row .icon-circle { flex-shrink: 0; }
@@ -418,3 +424,5 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 
 /* lets a flex child shrink below its content so long text can be truncated */
 .min-w-0 { min-width: 0; }
+
+.msg-list .thread-group { padding: .6rem 1rem; font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); background: #faf9f6; border-bottom: 1px solid var(--ui-border); }

@@ -11,8 +11,8 @@ using UrbanIssue.Web.ViewModels.Messages;
 namespace UrbanIssue.Web.Controllers;
 
 /// <summary>
-/// The citizen's conversations with the institutions (PROJECT_PLAN 6.6): the active incidents that have an institution are listed,
-/// and the chosen one opens its conversation. Only the owner can open or write; the detail page of an incident has no messaging.
+/// The citizen's conversations with the institutions (PROJECT_PLAN 6.6): the active incidents that have an institution are listed
+/// (closed ones only when they have a conversation, read-only), and the chosen one opens its conversation. Only the owner can open or write; the detail page of an incident has no messaging.
 /// Every incident query filters with <c>i.CitizenId == currentUserId</c> (6.7).
 /// </summary>
 [Authorize(Roles = AppRoles.Citizen)]
@@ -37,8 +37,8 @@ public class MessagesController(
         var incident = await db.Incidents.AsNoTracking()
             .Include(i => i.Category).Include(i => i.Institution)
             .Include(i => i.Messages).ThenInclude(m => m.Sender).ThenInclude(u => u.Institution)
-            .FirstOrDefaultAsync(i => i.Id == id && i.CitizenId == userId && i.InstitutionId != null && Open.Contains(i.Status), ct);
-        if (incident is null) return NotFound(); // not yours, no institution yet or closed
+            .FirstOrDefaultAsync(i => i.Id == id && i.CitizenId == userId && i.InstitutionId != null && (Open.Contains(i.Status) || i.Messages.Any()), ct);
+        if (incident is null) return NotFound(); // not yours, no institution yet, or closed without a conversation
 
         await notifications.MarkIncidentMessagesReadAsync(userId, id, ct);
 
@@ -52,6 +52,7 @@ public class MessagesController(
                 IncidentId = incident.Id,
                 CategoryName = StatusHelper.CategoryName(incident.Category),
                 InstitutionId = incident.InstitutionId!.Value,
+                IsClosed = !Open.Contains(incident.Status),
                 InstitutionName = incident.Institution!.Name,
                 InstitutionLogoPath = incident.Institution.LogoPath,
                 Messages = incident.Messages.OrderBy(m => m.CreatedAt).ThenBy(m => m.Id)
@@ -89,9 +90,10 @@ public class MessagesController(
         var english = CultureHelper.IsEnglish;
 
         var rows = await db.Incidents.AsNoTracking()
-            .Where(i => i.CitizenId == userId && i.InstitutionId != null && Open.Contains(i.Status))
+            .Where(i => i.CitizenId == userId && i.InstitutionId != null && (Open.Contains(i.Status) || i.Messages.Any()))
             .Select(i => new
             {
+                i.Status,
                 i.Id, i.Category.NameTr, i.Category.NameEn, i.Category.Icon, Tone = i.Category.ColorKey, Institution = i.Institution!.Name, i.UpdatedAt,
                 Last = i.Messages.OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id).Select(m => new { m.Body, m.CreatedAt }).FirstOrDefault()
             })
@@ -102,8 +104,8 @@ public class MessagesController(
             .Select(n => n.IncidentId!.Value).Distinct().ToListAsync(ct)).ToHashSet();
 
         return rows
-            .Select(r => new ThreadRow(r.Id, english ? r.NameEn : r.NameTr, r.Icon, r.Tone, r.Institution, r.Last?.Body, r.Last?.CreatedAt ?? r.UpdatedAt, unread.Contains(r.Id)))
-            .OrderByDescending(t => t.LastAt).ThenByDescending(t => t.IncidentId)
+            .Select(r => new ThreadRow(r.Id, english ? r.NameEn : r.NameTr, r.Icon, r.Tone, r.Institution, r.Last?.Body, r.Last?.CreatedAt ?? r.UpdatedAt, unread.Contains(r.Id), !Open.Contains(r.Status)))
+            .OrderBy(t => t.IsClosed).ThenByDescending(t => t.LastAt).ThenByDescending(t => t.IncidentId)
             .ToList();
     }
 }

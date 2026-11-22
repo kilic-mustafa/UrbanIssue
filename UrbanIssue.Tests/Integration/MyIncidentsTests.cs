@@ -220,11 +220,12 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.True(category >= 0 && category < location && location < institution, "category, location, institution");
         Assert.Contains(incident.Institution!.Name, panel);
 
-        Assert.Contains("Durum takibi", html);
+        Assert.Contains("Durum geçmişi", html);
         Assert.DoesNotContain("Zaman çizelgesi", html);
         Assert.DoesNotContain("Durum: ", html);                   // status names only
         Assert.Contains("/js/detail-tabs.js", html);
-        Assert.Contains("--narrow-width:1040px", html);
+        Assert.DoesNotContain("--narrow-width", html);   // as wide as the navbar
+        Assert.Contains("data-dtab=\"location\"", html); // the map has its own tab
     }
 
     [Fact]

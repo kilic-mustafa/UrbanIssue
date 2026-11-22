@@ -659,7 +659,7 @@
     <value>Description</value>
   </data>
   <data name="Detail_Timeline" xml:space="preserve">
-    <value>Status tracking</value>
+    <value>Status history</value>
   </data>
   <data name="Detail_Unsupported" xml:space="preserve">
     <value>Support removed.</value>
@@ -1155,6 +1155,15 @@
   </data>
   <data name="Map_StylizedNote" xml:space="preserve">
     <value>Stylised demo map · OpenStreetMap in the real app</value>
+  </data>
+  <data name="Messages_ActiveHeading" xml:space="preserve">
+    <value>Active reports</value>
+  </data>
+  <data name="Messages_ClosedHeading" xml:space="preserve">
+    <value>Closed reports</value>
+  </data>
+  <data name="Messages_ClosedNote" xml:space="preserve">
+    <value>This report is closed; the conversation is read-only.</value>
   </data>
   <data name="Messages_EmptyText" xml:space="preserve">
     <value>Once you report an issue and it is assigned to an institution, you can write here.</value>

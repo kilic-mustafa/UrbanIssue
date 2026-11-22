@@ -17,21 +17,23 @@
     <div class="detail-photos">
         <div class="ba-header" id="baHeader">
             <a href="@Model.BackUrl" class="ba-back" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
-            <div class="ba-panel" data-viewer-index="0" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+            <div class="ba-panel" data-viewer-index="0" data-group="before" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
                 <span class="ba-label">@beforeLabel</span>
-                <partial name="_PhotoBox" model="beforeBox" />
+                <div class="ba-photo"><partial name="_PhotoBox" model="beforeBox" /></div>
                 @if (beforeCount > 1)
                 {
+                    <partial name="_PhotoArrows" />
                     <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @beforeCount</span>
                 }
             </div>
             @if (afterBox is not null)
             {
-                <div class="ba-panel" data-viewer-index="@beforeCount" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+                <div class="ba-panel" data-viewer-index="@beforeCount" data-group="after" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
                     <span class="ba-label">@afterLabel</span>
-                    <partial name="_PhotoBox" model="afterBox" />
+                    <div class="ba-photo"><partial name="_PhotoBox" model="afterBox" /></div>
                     @if (afterCount > 1)
                     {
+                        <partial name="_PhotoArrows" />
                         <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @afterCount</span>
                     }
                 </div>
@@ -47,7 +49,14 @@
     </div>
 
     <div class="ui-card ui-card-pad detail-info">
-        <div class="d-flex gap-2 align-items-center flex-wrap">
+        @if (d.ReporterName is not null)
+        {
+            <div class="reporter">
+                <partial name="_Avatar" model="new AvatarViewModel(d.ReporterName)" />
+                <div class="min-w-0"><div class="small text-muted">@L["Detail_ReportedBy"]</div><div class="fw-bold">@d.ReporterName <span class="small text-muted fw-normal">· @DateTimeHelper.Relative(d.CreatedAt, L)</span></div></div>
+            </div>
+        }
+        <div class="status-line">
             <partial name="_StatusBadge" model="d.Status" />
             <span class="track-no">#@d.Id</span>
             @if (!d.IsPublic)

@@ -53,6 +53,9 @@ public class IncidentDetailsViewModel
     public double Longitude { get; set; }
     public DateTime CreatedAt { get; set; }
 
+    /// <summary>Short name of the citizen who reported it, shown on top of the information panel of the public page. Null on the own page.</summary>
+    public string? ReporterName { get; set; }
+
     /// <summary>1–5, set once after the incident is solved.</summary>
     public int? Rating { get; set; }
     public string? FeedbackComment { get; set; }

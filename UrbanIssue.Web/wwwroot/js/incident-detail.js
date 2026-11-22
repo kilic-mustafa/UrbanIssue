@@ -5,9 +5,10 @@
   // ---------- mini map (no interaction) ----------
   const mapElement = document.getElementById("dMap");
   let map = null;
+  let mapLat = 0, mapLng = 0;
   if (mapElement && window.L) {
-    const lat = parseFloat(mapElement.dataset.lat);
-    const lng = parseFloat(mapElement.dataset.lng);
+    const lat = mapLat = parseFloat(mapElement.dataset.lat);
+    const lng = mapLng = parseFloat(mapElement.dataset.lng);
     map = L.map(mapElement, {
       zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false
     }).setView([lat, lng], 15);
@@ -21,7 +22,7 @@
   }
 
   // a panel that was hidden when it was built needs to be measured again when its tab opens
-  document.addEventListener("detail-tab-shown", (e) => { if (e.detail.key === "overview" && map) map.invalidateSize(); });
+  document.addEventListener("detail-tab-shown", (e) => { if (e.detail.key === "location" && map) { map.invalidateSize(); map.setView([mapLat, mapLng], 15); } });
 
   // ---------- comments ----------
   const commentForm = document.getElementById("cmForm");
@@ -94,6 +95,23 @@
     const dx = e.changedTouches[0].clientX - startX;
     if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1);
     startX = null;
+  });
+
+  // several photos in one panel: arrows switch between them without opening the viewer
+  document.querySelectorAll("[data-group]").forEach((panel) => {
+    const first = Number(panel.dataset.viewerIndex);
+    const size = photos.filter((p) => p.label === photos[first].label).length;
+    const image = () => panel.querySelector(".ba-photo .ph-real");
+    let at = 0;
+    panel.querySelectorAll("[data-step]").forEach((button) => button.addEventListener("click", (e) => {
+      e.stopPropagation();
+      at = (at + Number(button.dataset.step) + size) % size;
+      const target = image();
+      if (target) target.src = photos[first + at].src;
+      const counter = panel.querySelector(".ba-counter");
+      if (counter) counter.lastChild.textContent = (at + 1) + " / " + size;
+      panel.dataset.viewerIndex = String(first + at);
+    }));
   });
 
   document.querySelectorAll("[data-viewer-index]").forEach((opener) => {

@@ -358,7 +358,7 @@
   const bell = () => `<a href="#notifications" class="bell" aria-label="${t("Nav_Notifications")}"><i class="bi bi-bell"></i><span class="count" data-bell-count style="display:none"></span></a>`;
 
   UI.renderLayout = layout => {
-    document.body.className = "layout-" + layout;
+    document.body.className = "layout-" + layout + (layout === "site" && S.user && S.user.role === "Citizen" ? " has-bottom-nav" : "");
     const app = document.getElementById("app");
     const fab = `<button class="demo-tab" data-action="demo" aria-label="${t("Demo_SwitchRole")}"><i class="bi bi-person-badge"></i><span class="lbl">${t("Demo_TabLabel")}</span><span class="role">${S.user ? esc(t("Role_" + S.user.role)) : t("Role_Guest")}</span></button>`;
     const footer = `<footer class="site-footer"><div class="container d-flex flex-wrap gap-3 justify-content-between align-items-center">
@@ -375,8 +375,7 @@
       else if (u.role === "Citizen") right += `<a href="#report" class="btn btn-primary btn-sm d-none d-lg-inline-flex"><i class="bi bi-plus-lg"></i>${t("Nav_Report")}</a>${bell()}${userMenu()}`;
       else right += `<a href="#${UI.homeFor(u)}" class="btn btn-dark btn-sm d-none d-sm-inline-flex"><i class="bi bi-grid-1x2"></i>${t("Nav_Panel")}</a>${bell()}${userMenu()}`;
       const links = [["explore", "Nav_Explore"]];
-      if (!u || u.role === "Citizen") links.push(["issues", "Nav_MyIssues"]);
-      if (u && u.role === "Citizen") links.push(["messages", "Nav_Messages"]);
+      if (u && u.role === "Citizen") links.push(["issues", "Nav_MyIssues"], ["messages", "Nav_Messages"]);
       links.push(["faq", "Nav_Faq"], ["contact", "Nav_Contact"]);
       app.innerHTML = `
         <header class="site-nav" id="siteNav"><div class="container inner">
@@ -386,13 +385,13 @@
         </div></header>
         <main id="view"></main>
         ${footer}
-        <nav class="bottom-nav" aria-label="${t("Nav_Mobile")}"><div class="row-items">
+        ${u && u.role === "Citizen" ? `<nav class="bottom-nav" aria-label="${t("Nav_Mobile")}"><div class="row-items">
           <a href="#explore" class="bn-item" data-nav="explore"><i class="bi bi-compass"></i>${t("Nav_Explore")}</a>
           <a href="#issues" class="bn-item" data-nav="issues"><i class="bi bi-inboxes"></i>${t("Nav_MyIssues")}</a>
           <a href="#report" class="bn-item bn-report" data-nav="report"><span class="plus"><i class="bi bi-plus-lg"></i></span><span>${t("Nav_ReportShort")}</span></a>
           <a href="#messages" class="bn-item" data-nav="messages"><i class="bi bi-chat-dots"></i>${t("Nav_Messages")}<span class="count" data-msg-count style="display:none"></span></a>
           <a href="#profile" class="bn-item" data-nav="profile"><i class="bi bi-person-circle"></i>${t("Nav_Profile")}</a>
-        </div></nav>${fab}`;
+        </div></nav>` : ""}${fab}`;
     } else {
       const u = S.user;
       const isAdmin = u.role === "SuperAdmin";

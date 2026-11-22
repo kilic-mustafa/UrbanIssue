@@ -659,7 +659,7 @@
     <value>Açıklama</value>
   </data>
   <data name="Detail_Timeline" xml:space="preserve">
-    <value>Durum takibi</value>
+    <value>Durum geçmişi</value>
   </data>
   <data name="Detail_Unsupported" xml:space="preserve">
     <value>Desteğiniz geri alındı.</value>
@@ -1155,6 +1155,15 @@
   </data>
   <data name="Map_StylizedNote" xml:space="preserve">
     <value>Stilize demo haritası · gerçek uygulamada OpenStreetMap</value>
+  </data>
+  <data name="Messages_ActiveHeading" xml:space="preserve">
+    <value>Aktif sorunlar</value>
+  </data>
+  <data name="Messages_ClosedHeading" xml:space="preserve">
+    <value>Kapanan sorunlar</value>
+  </data>
+  <data name="Messages_ClosedNote" xml:space="preserve">
+    <value>Bu sorun kapandı; yazışma yalnızca okunabilir.</value>
   </data>
   <data name="Messages_EmptyText" xml:space="preserve">
     <value>Bir sorun bildirdiğinde ve kuruma atandığında burada yazışabilirsin.</value>

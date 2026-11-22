@@ -20,6 +20,10 @@
             }
             @foreach (var thread in Model.Threads)
             {
+                @if (thread.IsClosed && (Model.Threads.IndexOf(thread) == 0 || !Model.Threads[Model.Threads.IndexOf(thread) - 1].IsClosed))
+                {
+                    <div class="thread-group">@L["Messages_ClosedHeading"]</div>
+                }
                 <a asp-action="Thread" asp-route-id="@thread.IncidentId" class="thread @(selected?.IncidentId == thread.IncidentId ? "active" : null)" aria-current="@(selected?.IncidentId == thread.IncidentId ? "true" : null)">
                     <span class="icon-circle tone-@thread.CategoryTone"><i class="bi @thread.CategoryIcon" aria-hidden="true"></i></span>
                     <div class="min-w-0 flex-grow-1">
@@ -75,12 +79,19 @@
                     }
                 </div>
 
+                @if (selected.IsClosed)
+                {
+                    <div class="small p-3 rounded-4 tone-sun mt-3"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>@L["Messages_ClosedNote"]</div>
+                }
+                else
+                {
                 <form asp-action="Send" asp-route-id="@selected.IncidentId" method="post" class="d-flex gap-2 mt-3" id="msgForm" novalidate>
                     <label class="visually-hidden" for="msgBody">@L["Detail_WriteMessage"]</label>
                     <input class="form-control" id="msgBody" name="body" maxlength="@UrbanIssue.Web.Services.IncidentMessageService.MaxLength" placeholder="@L["Chat_Placeholder"]" autocomplete="off" />
                     <button type="submit" class="btn btn-primary btn-icon" aria-label="@L["Common_Send"]"><i class="bi bi-send-fill" aria-hidden="true"></i></button>
                 </form>
                 <div class="small text-muted mt-2"><i class="bi bi-lock me-1" aria-hidden="true"></i>@L["Chat_PrivateNote"]</div>
+                }
             }
         </div>
     </div>

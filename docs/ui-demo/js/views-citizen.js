@@ -8,11 +8,13 @@
     const before = inc.photos.filter(p => p.type === "Before");
     const after = inc.photos.filter(p => p.type === "After");
     // each panel counts its own photos, and only when it has more than one
+    // with several photos in a panel, arrows switch between them without opening the viewer
+    const arrows = n => n > 1 ? `<button type="button" class="ba-nav prev" data-ba-step="-1" aria-label="${t("Common_Back")}"><i class="bi bi-chevron-left"></i></button><button type="button" class="ba-nav next" data-ba-step="1" aria-label="${t("Common_Next")}"><i class="bi bi-chevron-right"></i></button>` : "";
     const counter = n => n > 1 ? `<span class="ba-counter"><i class="bi bi-images me-1"></i>1 / ${n}</span>` : "";
     return `<div class="ba-header" id="baHeader">
       ${backRoute ? `<a href="#${backRoute}" class="ba-back" aria-label="${t("Common_Back")}"><i class="bi bi-arrow-left"></i></a>` : ""}
-      <div class="ba-panel" data-ba="0" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_Before")}</span>${UI.photo(before[0], { alt: t("Detail_Before") })}${counter(before.length)}</div>
-      ${after.length ? `<div class="ba-panel" data-ba="${before.length}" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_After")}</span>${UI.photo(after[0], { alt: t("Detail_After") })}${counter(after.length)}</div>`
+      <div class="ba-panel" data-ba="0" data-ba-group="before" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_Before")}</span><div class="ba-photo">${UI.photo(before[0], { alt: t("Detail_Before") })}</div>${arrows(before.length)}${counter(before.length)}</div>
+      ${after.length ? `<div class="ba-panel" data-ba="${before.length}" data-ba-group="after" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_After")}</span><div class="ba-photo">${UI.photo(after[0], { alt: t("Detail_After") })}</div>${arrows(after.length)}${counter(after.length)}</div>`
         : `<div class="ba-panel" style="cursor:default"><span class="ba-label">${t("Detail_After")}</span><div class="ba-wait"><i class="bi bi-camera"></i>${t("Detail_AfterWaiting")}</div></div>`}
     </div>`;
   };
@@ -20,6 +22,16 @@
     const photos = inc.photos.filter(p => p.type === "Before").concat(inc.photos.filter(p => p.type === "After"));
     const labels = photos.map(p => p.type === "After" ? t("Detail_After") : t("Detail_Before"));
     document.querySelectorAll("[data-ba]").forEach(el => {
+      const group = photos.filter(p => p.type === (el.dataset.baGroup === "after" ? "After" : "Before"));
+      const offset = Number(el.dataset.ba);
+      let idx = 0;
+      el.querySelectorAll("[data-ba-step]").forEach(b => b.onclick = e => {
+        e.stopPropagation();
+        idx = (idx + Number(b.dataset.baStep) + group.length) % group.length;
+        el.querySelector(".ba-photo").innerHTML = UI.photo(group[idx], { alt: labels[offset] });
+        el.querySelector(".ba-counter").innerHTML = `<i class="bi bi-images me-1"></i>${idx + 1} / ${group.length}`;
+        el.dataset.ba = offset + idx;
+      });
       const open = () => UI.viewer(photos, Number(el.dataset.ba), labels);
       el.onclick = open;
       el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
@@ -54,12 +66,13 @@
   UI.supportLine = inc => inc.isPublic
     ? `<div class="d-flex align-items-center gap-2 mt-3 pt-3 border-top" style="border-color:var(--ui-border)!important">${UI.voteBtn(inc, true)}<span class="small text-muted fw-semibold">${t("Detail_SupportCount")}</span></div>` : "";
   /** photos on the left, information on the right (below on a phone): status, then category, location and responsible institution, top to bottom */
-  UI.detailTop = (inc, backRoute, extra) => {
+  UI.detailTop = (inc, backRoute, extra, reporter) => {
     const c = UI.cat(inc.categoryId);
     return `<div class="detail-top pt-3">
       <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
       <div class="ui-card ui-card-pad detail-info">
-        <div class="d-flex gap-2 align-items-center flex-wrap">${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</div>
+        ${reporter || ""}
+        <div class="status-line">${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</div>
         <div class="small text-muted mt-1"><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt, true)}</div>
         <div class="info-list">
           ${UI.infoRow(`<span class="icon-circle tone-${c.tone}"><i class="bi ${c.icon}"></i></span>`, t("Field_Category"), esc(UI.catName(c)))}
@@ -82,13 +95,15 @@
   /** tabs and their panels; a private incident has no comments tab (nobody else can see it) */
   UI.detailBody = (inc, showNotes) => {
     const tab = S.view.dtab && S.view.dtab.id === inc.id ? S.view.dtab.tab : "overview";
-    const tabs = [["overview", "bi-card-text", t("Detail_TabOverview")]];
+    const tabs = [["overview", "bi-card-text", t("Detail_TabOverview")], ["location", "bi-geo-alt", t("Field_Location")]];
     if (inc.isPublic) tabs.push(["comments", "bi-chat-quote", t("Detail_Comments"), inc.comments.length]);
     tabs.push(["history", "bi-clock-history", t("Detail_Timeline")]);
     return `<div class="mt-3">${UI.detailTabs(tabs, tab)}</div>
       <div class="mt-3" data-dpanel="overview">
         <div class="ui-card ui-card-pad"><p class="mb-0" style="font-size:1.05rem;line-height:1.6">${esc(inc.description)}</p></div>
-        <div class="ui-card overflow-hidden mt-3"><div class="map mini border-0 rounded-0" id="dMap"></div></div>
+      </div>
+      <div class="mt-3" data-dpanel="location" hidden>
+        <div class="ui-card overflow-hidden"><div class="map border-0 rounded-0" id="dMap"></div><div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div>
       </div>
       ${inc.isPublic ? `<div class="mt-3" data-dpanel="comments" hidden>${UI.commentsPanel(inc)}</div>` : ""}
       <div class="mt-3" data-dpanel="history" hidden><div class="ui-card ui-card-pad">${UI.timeline(inc, showNotes)}</div></div>`;
@@ -97,7 +112,7 @@
     UI.mountBA(inc);
     const map = UI.makeMap(document.getElementById("dMap"), { static: true, lat: inc.lat, lng: inc.lng, zoom: 15 });
     L.marker([inc.lat, inc.lng], { icon: UI.pinIcon(UI.STATUS_TONE[inc.status], UI.cat(inc.categoryId).icon, true), interactive: false }).addTo(map);
-    UI.mountDetailTabs(inc.id, "overview", k => { if (k === "overview") map.invalidateSize(); });
+    UI.mountDetailTabs(inc.id, "overview", k => { if (k === "location") { map.invalidateSize(); map.setView([inc.lat, inc.lng], 15); } });
     document.querySelectorAll("[data-share]").forEach(b => b.onclick = () => UI.share(inc));
     const f = document.getElementById("cmForm");
     if (f) f.onsubmit = e => { e.preventDefault(); const v = document.getElementById("cmBody").value.trim(); if (!v) return; UI.addComment(inc, v); UI.toast(t("Detail_CommentAdded")); UI.rerender(); };
@@ -475,7 +490,7 @@
             <form id="fbForm">${UI.starsHTML(0, false)}<div class="mt-2 d-flex gap-2 flex-wrap"><label class="visually-hidden" for="fbText">${t("Feedback_Comment")}</label><input class="form-control" id="fbText" maxlength="500" placeholder="${t("Feedback_CommentPh")}" style="max-width:360px;background:rgba(255,255,255,.8)"><button class="btn btn-success">${t("Feedback_Submit")}</button></div><div class="small mt-1 d-none" id="fbErr" style="color:var(--ui-coral-ink)">${t("Feedback_RatingRequired")}</div></form>`}
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
-      return `<div class="container container-narrow" style="--narrow-width:1040px">
+      return `<div class="container">
         ${UI.detailTop(inc, "issues", UI.supportLine(inc))}
         ${celebrate}
         ${UI.detailBody(inc, true)}
@@ -500,13 +515,14 @@
   });
 
   // ================= Messages (citizen): pick an active issue, write to its institution =================
-  const msgThreads = () => {
+  // active issues, and the closed ones that have a conversation (read-only archive)
+  const msgThreads = closed => {
     const lastAt = inc => (inc.messages.length ? inc.messages[inc.messages.length - 1].at : inc.updatedAt);
-    return S.db.incidents.filter(i => i.citizenId === S.user.id && i.institutionId && UI.isOpen(i.status)).sort((a, b) => lastAt(b).localeCompare(lastAt(a)));
+    return S.db.incidents.filter(i => i.citizenId === S.user.id && i.institutionId && (closed ? !UI.isOpen(i.status) && i.messages.length : UI.isOpen(i.status))).sort((a, b) => lastAt(b).localeCompare(lastAt(a)));
   };
   const msgUnread = inc => UI.myNotifs().some(n => n.incidentId === inc.id && n.type === "NewMessage" && !n.isRead);
   const msgLayout = sel => {
-    const items = msgThreads().map(inc => {
+    const row = inc => {
       const c = UI.cat(inc.categoryId), last = inc.messages[inc.messages.length - 1], unread = msgUnread(inc);
       return `<a href="#messages-${inc.id}" class="thread ${sel && sel.id === inc.id ? "active" : ""}">
         <span class="icon-circle tone-${c.tone}"><i class="bi ${c.icon}"></i></span>
@@ -515,16 +531,19 @@
           <div class="small text-muted text-truncate">${esc(UI.instName(inc.institutionId))}</div>
           <div class="small text-truncate ${unread ? "fw-bold" : "text-muted"}">${last ? esc(last.body) : t("Chat_Empty")}</div></div>
         ${unread ? `<span class="unread-dot" aria-label="${t("Notification_Unread")}"></span>` : ""}</a>`;
-    }).join("");
-    const list = items || UI.empty("bi-chat-dots", t("Messages_EmptyTitle"), t("Messages_EmptyText"));
+    };
+    const active = msgThreads(false), closed = msgThreads(true);
+    const heading = k => `<div class="thread-group">${t(k)}</div>`;
+    const list = (active.length ? active.map(row).join("") : UI.empty("bi-chat-dots", t("Messages_EmptyTitle"), t("Messages_EmptyText")))
+      + (closed.length ? heading("Messages_ClosedHeading") + closed.map(row).join("") : "");
     const thread = sel ? `<div class="thread-head d-flex align-items-center gap-3 mb-3">
         <a href="#messages" class="btn btn-icon btn-outline-dark d-md-none" aria-label="${t("Common_Back")}"><i class="bi bi-arrow-left"></i></a>
         ${UI.instLogo(UI.inst(sel.institutionId), 40)}
         <div class="min-w-0 flex-grow-1"><div class="fw-bold text-truncate">${esc(UI.instName(sel.institutionId))}</div><div class="small text-muted text-truncate">${esc(UI.catName(UI.cat(sel.categoryId)))} ${UI.track(sel.id)}</div></div>
         <a href="#issue-${sel.id}" class="btn btn-sm btn-soft flex-shrink-0" aria-label="${t("Messages_OpenIssue")}"><i class="bi bi-box-arrow-up-right"></i><span class="d-none d-sm-inline">${t("Messages_OpenIssue")}</span></a></div>
       <div class="chat" id="chat">${UI.chat(sel, "citizen")}</div>
-      <form id="msgForm" class="d-flex gap-2 mt-3"><label class="visually-hidden" for="msgBody">${t("Detail_WriteMessage")}</label><input class="form-control" id="msgBody" maxlength="1000" placeholder="${t("Chat_Placeholder")}" autocomplete="off"><button class="btn btn-primary btn-icon" aria-label="${t("Common_Send")}"><i class="bi bi-send-fill"></i></button></form>
-      <div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>${t("Chat_PrivateNote")}</div>`
+      ${UI.isOpen(sel.status) ? `<form id="msgForm" class="d-flex gap-2 mt-3"><label class="visually-hidden" for="msgBody">${t("Detail_WriteMessage")}</label><input class="form-control" id="msgBody" maxlength="1000" placeholder="${t("Chat_Placeholder")}" autocomplete="off"><button class="btn btn-primary btn-icon" aria-label="${t("Common_Send")}"><i class="bi bi-send-fill"></i></button></form>
+      <div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>${t("Chat_PrivateNote")}</div>` : `<div class="small p-3 rounded-4 tone-sun mt-3"><i class="bi bi-lock-fill me-1"></i>${t("Messages_ClosedNote")}</div>`}`
       : `<div class="empty"><span class="icon-circle tone-blue"><i class="bi bi-chat-dots"></i></span><h3 class="h5">${t("Messages_PickTitle")}</h3><p class="text-muted mx-auto" style="max-width:340px">${t("Messages_PickText")}</p></div>`;
     return `<div class="container container-narrow" style="--narrow-width:1040px">
       <div class="page-head ${sel ? "d-none d-md-block" : ""}"><h1>${t("Nav_Messages")}</h1><p class="text-muted mb-0 mt-1">${t("Messages_Lead")}</p></div>
@@ -535,7 +554,7 @@
     roles: ["Citizen"], title: () => t("Nav_Messages"),
     render(id) {
       const inc = UI.inc(id);
-      if (!inc || inc.citizenId !== S.user.id || !inc.institutionId || !UI.isOpen(inc.status)) return null; // not yours, no institution yet or closed → 404
+      if (!inc || inc.citizenId !== S.user.id || !inc.institutionId || (!UI.isOpen(inc.status) && !inc.messages.length)) return null; // not yours, no institution yet, or closed without a conversation → 404
       UI.myNotifs().filter(n => n.incidentId === inc.id && n.type === "NewMessage").forEach(n => { n.isRead = true; }); // opening the conversation reads it
       UI.refreshBell();
       return msgLayout(inc);
@@ -544,7 +563,7 @@
       const inc = UI.inc(id);
       const chat = document.getElementById("chat"); chat.scrollTop = chat.scrollHeight;
       const mf = document.getElementById("msgForm");
-      mf.onsubmit = e => { e.preventDefault(); const v = document.getElementById("msgBody").value.trim(); if (!v) return; UI.sendMessage(inc, v); UI.toast(t("Chat_Sent")); UI.rerender(); };
+      if (mf) mf.onsubmit = e => { e.preventDefault(); const v = document.getElementById("msgBody").value.trim(); if (!v) return; UI.sendMessage(inc, v); UI.toast(t("Chat_Sent")); UI.rerender(); };
     }
   });
 
@@ -573,7 +592,7 @@
         const inc = UI.inc(n.incidentId);
         if (!inc || (S.user.role === "InstitutionUser" && inc.institutionId !== S.user.institutionId)) { UI.toast(t("Notification_NoAccess"), "warn"); UI.rerender(); return; }
         // a supporter is not the owner: the public Explore page, not "my issue"
-        UI.go(n.type === "SupportedIncidentSolved" ? "explore-" + n.incidentId : n.type === "NewMessage" && S.user.role === "Citizen" ? (UI.isOpen(inc.status) ? "messages-" + n.incidentId : "issue-" + n.incidentId) : UI.detailRouteFor(n.incidentId));
+        UI.go(n.type === "SupportedIncidentSolved" ? "explore-" + n.incidentId : n.type === "NewMessage" && S.user.role === "Citizen" ? "messages-" + n.incidentId : UI.detailRouteFor(n.incidentId));
       });
     }
   });

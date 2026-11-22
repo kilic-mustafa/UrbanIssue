@@ -382,10 +382,10 @@
       const buttons = `<div class="d-grid gap-2 mt-3">
         ${isOwner ? `<a href="#issue-${inc.id}" class="btn btn-outline-dark"><i class="bi bi-person-lines-fill"></i>${t("Detail_OpenMine")}</a>` : `<button class="btn btn-outline-dark support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""}${isClosed ? ` title="${esc(t("Detail_SupportClosed"))}"` : ""}><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i>${isClosed ? t("Detail_SupportClosedBtn") : supported ? t("Detail_Supported_Btn") : t("Detail_Support")}</button>`}
         <button class="btn btn-primary" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button></div>`;
-      const reporter = `<div class="d-flex align-items-center gap-2 small text-muted mt-3 pt-3 border-top" style="border-color:var(--ui-border)!important">${UI.avatar(owner.name, "")}<span>${t("Detail_ReportedBy")} <b class="text-body">${esc(UI.shortName(owner.name))}</b> · ${UI.relTime(inc.createdAt)}</span></div>`;
+      const reporter = `<div class="reporter">${UI.avatar(owner.name, "")}<div class="min-w-0"><div class="small text-muted">${t("Detail_ReportedBy")}</div><div class="fw-bold">${esc(UI.shortName(owner.name))} <span class="small text-muted fw-normal">· ${UI.relTime(inc.createdAt)}</span></div></div></div>`;
       const note = isClosed ? `<div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>${t("Detail_SupportClosed")}</div>` : isOwner ? `<div class="small text-muted mt-2">${t("Detail_CannotSupportOwn")}</div>` : "";
-      return `<div class="container container-narrow" style="--narrow-width:1040px">
-        ${UI.detailTop(inc, "explore", reporter + UI.supportLine(inc) + buttons + note)}
+      return `<div class="container">
+        ${UI.detailTop(inc, "explore", UI.supportLine(inc) + buttons + note, reporter)}
         ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t("Detail_SolvedPublic", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
         ${UI.detailBody(inc, false)}
       </div>`;

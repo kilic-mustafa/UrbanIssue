@@ -16,7 +16,8 @@ public class PageTests(AppFactory factory)
         Assert.Contains("Şehrindeki sorunlar artık", html);
         Assert.Contains("Keşfet", html);
         Assert.Contains("layout-site", html);
-        Assert.Contains("bottom-nav", html); // mobile bottom bar
+        Assert.DoesNotContain("bottom-nav", html); // the mobile bottom bar is for signed-in citizens only
+        foreach (var href in new[] { "/Incidents\"", "/Messages\"", "/Profile\"" }) Assert.DoesNotContain($"href=\"{href}", html); // no citizen buttons for visitors
     }
 
     [Fact]

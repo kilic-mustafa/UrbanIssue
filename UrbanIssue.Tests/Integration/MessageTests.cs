@@ -166,11 +166,11 @@ public class MessageTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Another_citizens_closed_or_unassigned_incident_has_no_conversation()
+    public async Task Another_citizens_unassigned_or_silent_closed_incident_has_no_conversation()
     {
         var mert = await CitizenAsync(MertEmail);
         var elifs = await ActiveWithMessagesAsync();
-        var closed = await OwnIncidentAsync(q => q.Where(i => i.Status == IncidentStatus.Solved));
+        var closed = await OwnIncidentAsync(q => q.Where(i => i.Status == IncidentStatus.Solved && !i.Messages.Any()));
         var unassigned = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId == null));
         var elif = await CitizenAsync();
 
@@ -261,5 +261,35 @@ public class MessageTests(AppFactory factory) : IAsyncLifetime
         var response = await client.PostAsync($"/Incidents/Message/{incident.Id}", new FormUrlEncodedContent(new Dictionary<string, string> { ["body"] = "x", ["__RequestVerificationToken"] = token }));
         Assert.NotEqual(HttpStatusCode.Redirect, response.StatusCode); // the old post address no longer saves anything (405)
         Assert.False(await factory.WithDbAsync(db => db.Messages.AnyAsync(m => m.IncidentId == incident.Id && m.Body == "x")));
+    }
+
+    [Fact]
+    public async Task A_closed_incident_with_a_conversation_is_listed_in_the_archive_and_can_be_read_but_not_continued()
+    {
+        var closed = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Messages)
+            .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.InstitutionId != null && i.Status == IncidentStatus.Solved && i.Messages.Any()).OrderBy(i => i.Id).FirstOrDefaultAsync());
+        if (closed is null)
+        {
+            closed = await factory.WithDbAsync(async db =>
+            {
+                var solved = await db.Incidents.Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.InstitutionId != null && i.Status == IncidentStatus.Solved).OrderBy(i => i.Id).FirstAsync();
+                var sender = await db.Users.Where(u => u.InstitutionId == solved.InstitutionId).Select(u => u.Id).FirstAsync();
+                db.Messages.Add(new Message { IncidentId = solved.Id, SenderId = sender, IsFromInstitution = true, Body = Marker + "kapanmadan once", CreatedAt = DateTime.UtcNow.AddDays(-30) });
+                await db.SaveChangesAsync();
+                return solved;
+            });
+        }
+        var client = await CitizenAsync();
+
+        var list = WebUtility.HtmlDecode(await (await client.GetAsync("/Messages")).Content.ReadAsStringAsync());
+        var thread = await client.GetAsync($"/Messages/Thread/{closed.Id}");
+        var html = WebUtility.HtmlDecode(await thread.Content.ReadAsStringAsync());
+
+        Assert.Contains($"/Messages/Thread/{closed.Id}\"", list);
+        Assert.Contains("Kapanan sorunlar", list);
+        Assert.Equal(HttpStatusCode.OK, thread.StatusCode);
+        Assert.DoesNotContain("id=\"msgForm\"", html);
+        Assert.Contains("yalnızca okunabilir", html);
+        Assert.Equal(SendMessageOutcome.Closed, await SendAsync(closed.CitizenId, closed.Id, Marker + "x"));
     }
 }
