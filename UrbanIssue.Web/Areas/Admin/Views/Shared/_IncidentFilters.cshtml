@@ -1,0 +1,64 @@
+@model AdminIncidentFilterViewModel
+@* Filter bar of the admin list and map: list / map switch, "All" / "Unassigned" queue tabs, institution, category, status.
+   Changing a field submits the form (panel.js); the tab stays in a hidden field. *@
+@{
+    string UrlFor(string action, string tab)
+    {
+        var values = new RouteValueDictionary();
+        foreach (var (key, value) in Model.ToRouteValues())
+        {
+            if (!string.IsNullOrEmpty(value)) values[key] = value;
+        }
+        values.Remove("tab");
+        if (tab == AdminIncidentFilterViewModel.TabUnassigned)
+        {
+            values["tab"] = tab;
+            values.Remove("institutionId");
+        }
+        return Url.Action(action, values)!;
+    }
+    var action = Model.Mode == "map" ? "Map" : "Index";
+}
+<form method="get" asp-action="@action" class="ui-card filter-bar">
+    <div class="seg">
+        <a href="@UrlFor("Index", Model.Tab)" class="@(Model.Mode == "list" ? "active" : null)" aria-current="@(Model.Mode == "list" ? "page" : null)"><i class="bi bi-list-ul"></i>@L["Panel_List"]</a>
+        <a href="@UrlFor("Map", Model.Tab)" class="@(Model.Mode == "map" ? "active" : null)" aria-current="@(Model.Mode == "map" ? "page" : null)"><i class="bi bi-map"></i>@L["Panel_Map"]</a>
+    </div>
+    <div class="seg">
+        <a href="@UrlFor(action, AdminIncidentFilterViewModel.TabAll)" class="@(Model.IsUnassignedTab ? null : "active")" aria-current="@(Model.IsUnassignedTab ? null : "page")">@L["Common_All"]</a>
+        <a href="@UrlFor(action, AdminIncidentFilterViewModel.TabUnassigned)" class="@(Model.IsUnassignedTab ? "active" : null)" aria-current="@(Model.IsUnassignedTab ? "page" : null)"><i class="bi bi-exclamation-circle"></i>@L["Common_Unassigned"]<span class="n">@Model.UnassignedCount</span></a>
+    </div>
+    @if (Model.IsUnassignedTab)
+    {
+        <input type="hidden" name="tab" value="@AdminIncidentFilterViewModel.TabUnassigned" />
+    }
+    else
+    {
+        <select name="institutionId" class="form-select" data-autosubmit aria-label="@L["Panel_Col_Institution"]">
+            <option value="">@L["Admin_AllInstitutions"]</option>
+            @foreach (var item in Model.Institutions)
+            {
+                <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+            }
+        </select>
+    }
+    <select name="categoryId" class="form-select" data-autosubmit aria-label="@L["Field_Category"]">
+        <option value="">@L["Explore_AllCategories"]</option>
+        @foreach (var item in Model.Categories)
+        {
+            <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+        }
+    </select>
+    <select name="status" class="form-select" data-autosubmit aria-label="@L["Panel_Col_Status"]">
+        <option value="">@L["Panel_AllStatuses"]</option>
+        @foreach (var status in Enum.GetValues<IncidentStatus>())
+        {
+            <option value="@status" selected="@(Model.Status == status)">@L[StatusHelper.ResourceKey(status)]</option>
+        }
+    </select>
+    @if (Model.IsActive)
+    {
+        <a asp-action="@action" class="btn btn-sm btn-link">@L["Common_ClearFilters"]</a>
+    }
+    <noscript><button type="submit" class="btn btn-sm btn-primary">@L["Common_Confirm"]</button></noscript>
+</form>

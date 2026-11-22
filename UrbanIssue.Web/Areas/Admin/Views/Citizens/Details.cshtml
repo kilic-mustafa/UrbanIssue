@@ -1,0 +1,66 @@
+@model CitizenDetailsViewModel
+@{
+    ViewData["Title"] = Model.FullName;
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb"><a asp-action="Index">@L["Panel_Citizens"]</a> / @Model.FullName</div>
+        <h1>@Model.FullName</h1>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-dark"><i class="bi bi-arrow-left"></i>@L["Common_Back"]</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="ui-card ui-card-pad">
+            <div class="d-flex gap-3 align-items-center mb-3">
+                <partial name="_Avatar" model="new AvatarViewModel(Model.FullName, null, 56)" />
+                <div>
+                    <div class="fw-bold">@Model.FullName</div>
+                    <div class="small text-muted">@L.Named("Profile_MemberSince", new { date = DateTimeHelper.Format(Model.CreatedAt) })</div>
+                </div>
+            </div>
+            <div class="info-grid">
+                <div class="k">@L["Field_Email"]</div>
+                <div class="v">@Model.Email</div>
+                <div class="k">@L["Field_Phone"]</div>
+                <div class="v">@(string.IsNullOrEmpty(Model.Phone) ? "–" : Model.Phone)</div>
+                <div class="k">@L["Panel_Col_Status"]</div>
+                <div class="v"><partial name="_ActiveBadge" model="Model.IsActive" /></div>
+                <div class="k">@L["Profile_Reports"]</div>
+                <div class="v">@Model.IncidentCount</div>
+            </div>
+            <div class="d-flex gap-2 align-items-center mt-4 flex-wrap">
+                <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-outline-dark"><i class="bi bi-key"></i>@L["Admin_ResetPassword"]</a>
+                <span class="ms-auto d-inline-flex align-items-center gap-2 small fw-semibold">
+                    @L["Common_Active"]
+                    <partial name="_ToggleSwitch" model='new ToggleSwitchViewModel("Toggle", Model.Id, Model.IsActive)' />
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="ui-card">
+            <div class="p-3 pb-2"><h2 class="h6 fw-bold mb-0">@L.Named("Admin_CitizenIssues", new { n = Model.IncidentCount })</h2></div>
+            @foreach (var incident in Model.Incidents)
+            {
+                <a asp-controller="Incidents" asp-action="Details" asp-route-id="@incident.Id" class="d-flex gap-3 align-items-center px-3 py-2 border-top" style="color:inherit">
+                    <div class="tbl-thumb"><partial name="_PhotoBox" model="new PhotoBoxViewModel(incident.CoverPhotoPath, incident.CategoryIcon, incident.CategoryTone, incident.Description)" /></div>
+                    <div class="flex-grow-1" style="min-width:0">
+                        <div class="fw-semibold text-truncate small">@incident.Description</div>
+                        <div class="small text-muted">#@incident.Id · @DateTimeHelper.Relative(incident.CreatedAt, L)</div>
+                    </div>
+                    <partial name="_StatusBadge" model="incident.Status" />
+                </a>
+            }
+            @if (Model.Incidents.Count == 0)
+            {
+                <div class="p-3 pt-0 small text-muted border-top">@L["Admin_CitizenNoIssues"]</div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

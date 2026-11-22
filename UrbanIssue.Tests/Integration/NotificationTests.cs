@@ -114,11 +114,20 @@ public class NotificationTests(AppFactory factory)
         var created = service.Add([citizenId, clerkId, citizenId], NotificationType.NewMessage, incident, excludeUserId: clerkId);
         await db.SaveChangesAsync();
 
-        var notification = Assert.Single(created);
-        Assert.Equal(citizenId, notification.UserId);
-        Assert.Equal(incident.Id, notification.IncidentId);
-        Assert.False(notification.IsRead);
-        Assert.True(notification.Id > 0);
+        try
+        {
+            var notification = Assert.Single(created);
+            Assert.Equal(citizenId, notification.UserId);
+            Assert.Equal(incident.Id, notification.IncidentId);
+            Assert.False(notification.IsRead);
+            Assert.True(notification.Id > 0);
+        }
+        finally
+        {
+            // the row sits on a seeded incident of a demo user: remove it so the seed counts (SeederTests) stay exact in any test order
+            db.Notifications.RemoveRange(created);
+            await db.SaveChangesAsync();
+        }
     }
 
     [Fact]

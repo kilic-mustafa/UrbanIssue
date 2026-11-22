@@ -1,0 +1,78 @@
+@model InstitutionFormViewModel
+@{
+    var editing = Model.Id is not null;
+    var title = L[editing ? "Admin_EditInstitution" : "Admin_NewInstitution"].Value;
+    ViewData["Title"] = title;
+    var logoPreview = new InstitutionLogoViewModel(
+        string.IsNullOrWhiteSpace(Model.Name) ? "?" : Model.Name, Model.RemoveLogo ? null : Model.CurrentLogoPath, 64, Model.Id);
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb">
+            <a asp-action="Index">@L["Panel_Institutions"]</a>
+            @if (editing)
+            {
+                <text> / <a asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></text>
+            }
+        </div>
+        <h1>@title</h1>
+    </div>
+</div>
+
+<div class="panel-narrow">
+    <div class="ui-card ui-card-pad">
+        <form method="post" enctype="multipart/form-data" novalidate
+              data-logo-form data-err-type="@L["Photo_InvalidType"]" data-err-size="@L["Photo_TooLarge"]">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 py-2 small"></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" maxlength="150" autocomplete="off" data-logo-name />
+                    <span asp-validation-for="Name" class="field-error"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="2" maxlength="500"></textarea>
+                    <span asp-validation-for="Description" class="field-error"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="ContactEmail" class="form-label"></label>
+                    <input asp-for="ContactEmail" class="form-control" type="email" autocomplete="off" />
+                    <span asp-validation-for="ContactEmail" class="field-error"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="ContactPhone" class="form-label"></label>
+                    <input asp-for="ContactPhone" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="ContactPhone" class="field-error"></span>
+                </div>
+                <div class="col-12">
+                    <div class="form-label">@L["Admin_Logo"]</div>
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-4" style="border:1px dashed var(--ui-border);background:#fff">
+                        <div id="logoPreview" data-logo-preview>
+                            <partial name="_InstitutionLogo" model="logoPreview" />
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="small text-muted mb-2">@L["Admin_LogoHint"]</div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <label class="btn btn-sm btn-soft mb-0" for="Logo"><i class="bi bi-upload"></i>@L["Admin_LogoUpload"]</label>
+                                <input asp-for="Logo" type="file" class="visually-hidden" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-logo-input />
+                                <button type="button" class="btn btn-sm btn-soft-danger" data-logo-remove>@L["Common_Remove"]</button>
+                            </div>
+                            <input asp-for="RemoveLogo" type="hidden" value="@Model.RemoveLogo.ToString().ToLowerInvariant()" data-logo-remove-flag />
+                            <span asp-validation-for="Logo" class="field-error" data-logo-error></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a href="@(editing ? Url.Action("Details", new { id = Model.Id }) : Url.Action("Index"))" class="btn btn-outline-dark">@L["Common_Cancel"]</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i>@L["Common_Save"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

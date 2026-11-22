@@ -1,0 +1,53 @@
+@model InstitutionUserCreateViewModel
+@{
+    ViewData["Title"] = L["Admin_NewUser"].Value;
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb"><a asp-action="Index">@L["Panel_InstitutionUsers"]</a></div>
+        <h1>@L["Admin_NewUser"]</h1>
+    </div>
+</div>
+
+<div class="panel-narrow">
+    <div class="ui-card ui-card-pad">
+        <form method="post" novalidate>
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 py-2 small"></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" maxlength="100" autocomplete="off" />
+                    <span asp-validation-for="FullName" class="field-error"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" maxlength="256" autocomplete="off" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="InstitutionId" class="form-label"></label>
+                    <select asp-for="InstitutionId" asp-items="Model.Institutions" class="form-select">
+                        <option value="">@L["Common_Select"]</option>
+                    </select>
+                    <span asp-validation-for="InstitutionId" class="field-error"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="TemporaryPassword" class="form-label"></label>
+                    <input asp-for="TemporaryPassword" class="form-control" type="text" maxlength="100" autocomplete="off" />
+                    <partial name="_PasswordRules" model='"TemporaryPassword"' />
+                    <span asp-validation-for="TemporaryPassword" class="field-error"></span>
+                    <div class="small text-muted mt-1">@L["Admin_TempPasswordHint"]</div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a href="@(Model.ReturnUrl is { } back && Url.IsLocalUrl(back) ? back : Url.Action("Index"))" class="btn btn-outline-dark">@L["Common_Cancel"]</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i>@L["Common_Save"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

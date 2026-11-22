@@ -1,0 +1,86 @@
+@model List<CategoryListItem>
+@{
+    ViewData["Title"] = L["Panel_Categories"].Value;
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb">@L["Panel_Management"]</div>
+        <h1>@L["Panel_Categories"]</h1>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i>@L["Admin_NewCategory"]</a>
+    </div>
+</div>
+
+<div class="ui-card overflow-hidden">
+    <div class="table-responsive-lg">
+        <table class="ui-table responsive">
+            <thead>
+                <tr>
+                    <th style="width:90px">@L["Admin_Order"]</th>
+                    <th>@L["Admin_NameTr"]</th>
+                    <th>@L["Admin_NameEn"]</th>
+                    <th>@L["Admin_DefaultInstShort"]</th>
+                    <th>@L["Admin_UsedIn"]</th>
+                    <th>@L["Panel_Col_Status"]</th>
+                    <th class="text-end">@L["Common_Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr style="@(category.IsActive ? null : "opacity:.55")">
+                        <td data-label="@L["Admin_Order"]">
+                            <div class="d-flex gap-1">
+                                <form asp-action="Move" asp-route-id="@category.Id" method="post" class="m-0">
+                                    <input type="hidden" name="direction" value="up" />
+                                    <button type="submit" class="btn btn-sm btn-outline-dark px-2" disabled="@category.IsFirst" aria-label="@L["Admin_MoveUp"]"><i class="bi bi-arrow-up"></i></button>
+                                </form>
+                                <form asp-action="Move" asp-route-id="@category.Id" method="post" class="m-0">
+                                    <input type="hidden" name="direction" value="down" />
+                                    <button type="submit" class="btn btn-sm btn-outline-dark px-2" disabled="@category.IsLast" aria-label="@L["Admin_MoveDown"]"><i class="bi bi-arrow-down"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                        <td class="td-main">
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="cat-chip tone-@category.ColorKey"><i class="bi @category.Icon" aria-hidden="true"></i></span>
+                                <span class="fw-bold">@category.NameTr</span>
+                            </div>
+                        </td>
+                        <td data-label="@L["Admin_NameEn"]">@category.NameEn</td>
+                        <td data-label="@L["Admin_DefaultInstShort"]" class="small">
+                            @if (category.DefaultInstitutionName is not null)
+                            {
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(category.DefaultInstitutionName, category.DefaultInstitutionLogo, 26, category.DefaultInstitutionId)" />
+                                    <span class="fw-semibold">@category.DefaultInstitutionName</span>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">@L["Admin_NoDefault"]</span>
+                            }
+                        </td>
+                        <td data-label="@L["Admin_UsedIn"]">@category.IncidentCount</td>
+                        <td data-label="@L["Panel_Col_Status"]"><partial name="_ActiveBadge" model="category.IsActive" /></td>
+                        <td>
+                            <div class="d-flex gap-1 justify-content-end align-items-center">
+                                <a asp-action="Edit" asp-route-id="@category.Id" class="btn btn-sm btn-outline-dark" aria-label="@L["Common_Edit"]"><i class="bi bi-pencil"></i></a>
+                                <span class="ms-1"><partial name="_ToggleSwitch" model='new ToggleSwitchViewModel("Toggle", category.Id.ToString(), category.IsActive)' /></span>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-tags", "Panel_EmptyTitle", "Panel_EmptyText")' /></td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,77 @@
+@using UrbanIssue.Web.Services
+@model CategoryFormViewModel
+@{
+    var editing = Model.Id is not null;
+    var title = L[editing ? "Admin_EditCategory" : "Admin_NewCategory"].Value;
+    ViewData["Title"] = title;
+    var tones = CategoryAdminService.ColorKeys;
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb"><a asp-action="Index">@L["Panel_Categories"]</a></div>
+        <h1>@title</h1>
+    </div>
+</div>
+
+<div class="panel-narrow">
+    <div class="ui-card ui-card-pad">
+        <form method="post" novalidate data-category-form>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 py-2 small"></div>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label asp-for="NameTr" class="form-label"></label>
+                    <input asp-for="NameTr" class="form-control" maxlength="80" autocomplete="off" data-cat-name-tr />
+                    <span asp-validation-for="NameTr" class="field-error"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="NameEn" class="form-label"></label>
+                    <input asp-for="NameEn" class="form-control" maxlength="80" autocomplete="off" data-cat-name-en />
+                    <span asp-validation-for="NameEn" class="field-error"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Icon" class="form-label"></label>
+                    <input asp-for="Icon" class="form-control font-monospace" maxlength="50" autocomplete="off" data-cat-icon />
+                    <span asp-validation-for="Icon" class="field-error"></span>
+                    <div class="small text-muted mt-1">Bootstrap Icons</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form-label" id="toneLabel">@L["Admin_Tone"]</div>
+                    <div class="d-flex gap-2" role="group" aria-labelledby="toneLabel">
+                        @foreach (var tone in tones)
+                        {
+                            <button type="button" class="btn btn-icon vivid-@tone" data-tone="@tone" aria-label="@tone" aria-pressed="@((Model.ColorKey == tone).ToString().ToLowerInvariant())"></button>
+                        }
+                    </div>
+                    <input asp-for="ColorKey" type="hidden" data-cat-tone />
+                    <span asp-validation-for="ColorKey" class="field-error"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="DefaultInstitutionId" class="form-label"></label>
+                    <select asp-for="DefaultInstitutionId" asp-items="Model.Institutions" class="form-select">
+                        <option value="">@L["Admin_NoDefault"]</option>
+                    </select>
+                    <span asp-validation-for="DefaultInstitutionId" class="field-error"></span>
+                    <div class="small text-muted mt-1">@L["Admin_DefaultInstHint"]</div>
+                </div>
+                <div class="col-12">
+                    <div class="form-label">@L["Admin_Preview"]</div>
+                    <div class="d-inline-flex">
+                        <span class="cat-opt" style="min-height:auto;width:200px">
+                            <span class="cat-chip tone-@Model.ColorKey" data-cat-chip><i class="bi @Model.Icon" aria-hidden="true"></i></span>
+                            <span data-cat-label></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a asp-action="Index" class="btn btn-outline-dark">@L["Common_Cancel"]</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i>@L["Common_Save"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,24 @@
+@model ContactMessageDetailsViewModel
+@{
+    ViewData["Title"] = Model.Subject;
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb"><a asp-action="Index">@L["Panel_ContactMessages"]</a></div>
+        <h1>@Model.Subject</h1>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-dark"><i class="bi bi-arrow-left"></i>@L["Common_Back"]</a>
+</div>
+
+<div class="panel-narrow">
+    <div class="ui-card ui-card-pad">
+        <div class="d-flex gap-2 align-items-center mb-3">
+            <partial name="_Avatar" model="new AvatarViewModel(Model.Name)" />
+            <div>
+                <div class="fw-bold small">@Model.Name</div>
+                <div class="small text-muted"><a href="mailto:@Model.Email" class="text-reset">@Model.Email</a> · @DateTimeHelper.Format(Model.CreatedAt, withTime: true)</div>
+            </div>
+        </div>
+        <p class="mb-0" style="white-space:pre-wrap;line-height:1.6">@Model.Body</p>
+    </div>
+</div>

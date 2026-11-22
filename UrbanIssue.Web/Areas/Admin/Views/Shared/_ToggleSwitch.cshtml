@@ -1,0 +1,13 @@
+@model ToggleSwitchViewModel
+@* Active / passive switch of a list row. Changing it submits the form with the opposite state (panel.js, data-autosubmit);
+   the id is in the route, the new state is the only form value, and the page comes back to the same list page. *@
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<form asp-action="@Model.Action" asp-route-id="@Model.Id" method="post" class="d-inline-block m-0">
+    <input type="hidden" name="active" value="@((!Model.IsActive).ToString().ToLowerInvariant())" />
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <div class="form-check form-switch d-inline-block m-0">
+        <input class="form-check-input" type="checkbox" role="switch" data-autosubmit @(Model.IsActive ? "checked" : null) aria-label="@L["Common_Active"]" />
+    </div>
+</form>

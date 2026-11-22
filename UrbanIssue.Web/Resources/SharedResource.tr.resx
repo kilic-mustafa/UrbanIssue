@@ -79,8 +79,17 @@
   <data name="Admin_Assign" xml:space="preserve">
     <value>Kuruma ata</value>
   </data>
+  <data name="Admin_AssignClosedHint" xml:space="preserve">
+    <value>Kapalı bir sorun kuruma atanamaz. Önce Durum sekmesinden yeniden açın.</value>
+  </data>
+  <data name="Admin_AssignConfirm" xml:space="preserve">
+    <value>Sorun “{inst}” kurumuna atanacak; şu anki kurum artık bu sorunu göremeyecek.</value>
+  </data>
   <data name="Admin_AssignHint" xml:space="preserve">
     <value>Bu sorun için yönlendirme kuralı bulunamadı. Uygun kurumu seçerek atayın.</value>
+  </data>
+  <data name="Admin_AssignNotPossible" xml:space="preserve">
+    <value>Sorun bu kuruma atanamadı. Kapalı olabilir veya zaten bu kuruma bağlı; gerekirse önce durumunu yeniden açın.</value>
   </data>
   <data name="Admin_Assigned" xml:space="preserve">
     <value>Sorun “{inst}” kurumuna atandı.</value>
@@ -90,6 +99,9 @@
   </data>
   <data name="Admin_CitizenIssues" xml:space="preserve">
     <value>Bildirdiği sorunlar ({n})</value>
+  </data>
+  <data name="Admin_CitizenNoIssues" xml:space="preserve">
+    <value>Bu vatandaş henüz sorun bildirmedi.</value>
   </data>
   <data name="Admin_Contact" xml:space="preserve">
     <value>İletişim</value>
@@ -198,6 +210,15 @@
   </data>
   <data name="Admin_NoCitizenMatch" xml:space="preserve">
     <value>Aramanıza uyan vatandaş yok.</value>
+  </data>
+  <data name="Admin_NoCitizens" xml:space="preserve">
+    <value>Henüz vatandaş yok</value>
+  </data>
+  <data name="Admin_NoCitizensText" xml:space="preserve">
+    <value>Kayıt olan vatandaşlar burada listelenir.</value>
+  </data>
+  <data name="Admin_NoComments" xml:space="preserve">
+    <value>Bu sorunda henüz yorum yok.</value>
   </data>
   <data name="Admin_NoDefault" xml:space="preserve">
     <value>Yok (yönetici kuyruğu)</value>
@@ -324,6 +345,9 @@
   </data>
   <data name="Admin_Unread" xml:space="preserve">
     <value>Yeni</value>
+  </data>
+  <data name="Admin_UnreadMessages" xml:space="preserve">
+    <value>{n} okunmamış mesaj</value>
   </data>
   <data name="Admin_UsedIn" xml:space="preserve">
     <value>Sorun</value>
@@ -495,6 +519,9 @@
   </data>
   <data name="Common_Saved" xml:space="preserve">
     <value>Değişiklikler kaydedildi.</value>
+  </data>
+  <data name="Common_Search" xml:space="preserve">
+    <value>Ara</value>
   </data>
   <data name="Common_Select" xml:space="preserve">
     <value>Seçiniz</value>
@@ -1213,6 +1240,9 @@
   <data name="Notif_AssignedAdmin" xml:space="preserve">
     <value>Bir sorun kuruma atandı: {cat} {id}</value>
   </data>
+  <data name="Notif_AssignedCitizen" xml:space="preserve">
+    <value>{id} numaralı sorununuz sorumlu kuruma atandı.</value>
+  </data>
   <data name="Notif_EmptyText" xml:space="preserve">
     <value>Sorunlarınızla ilgili gelişmeler burada görünecek.</value>
   </data>
@@ -1312,6 +1342,15 @@
   <data name="Panel_GoRequests" xml:space="preserve">
     <value>Taleplere git</value>
   </data>
+  <data name="Panel_HeatHigh" xml:space="preserve">
+    <value>Yoğun</value>
+  </data>
+  <data name="Panel_HeatHint" xml:space="preserve">
+    <value>Renk koyulaştıkça o bölgede daha fazla açık talep var. Çözülen ve reddedilen talepler daha az ağırlıkta sayılır.</value>
+  </data>
+  <data name="Panel_HeatLow" xml:space="preserve">
+    <value>Az</value>
+  </data>
   <data name="Panel_Hello" xml:space="preserve">
     <value>Merhaba {name}</value>
   </data>
@@ -1332,6 +1371,15 @@
   </data>
   <data name="Panel_Map" xml:space="preserve">
     <value>Harita</value>
+  </data>
+  <data name="Panel_MapModeHeat" xml:space="preserve">
+    <value>Yoğunluk</value>
+  </data>
+  <data name="Panel_MapModeLabel" xml:space="preserve">
+    <value>Harita görünümü</value>
+  </data>
+  <data name="Panel_MapModePins" xml:space="preserve">
+    <value>İşaretçiler</value>
   </data>
   <data name="Panel_MapTitle" xml:space="preserve">
     <value>Talep haritası</value>

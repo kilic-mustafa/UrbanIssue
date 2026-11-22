@@ -1,5 +1,20 @@
+@model AdminDashboardStats
 @{
     ViewData["Title"] = L["Panel_Dashboard"].Value;
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    string ToJson(object value) => System.Text.Json.JsonSerializer.Serialize(value);
+
+    const string blue = "#2F6BFF", coral = "#FF5C4D";
+    var trendChart = ToJson(new { kind = "line", labels = Model.TrendDays.Select(d => d.ToString("d MMM", culture)), values = Model.Trend });
+    var institutionChart = ToJson(new
+    {
+        kind = "barh",
+        labels = Model.ByInstitution.Select(i => i.IsUnassigned ? L["Common_Unassigned"].Value : i.Name),
+        values = Model.ByInstitution.Select(i => i.Count),
+        colors = Model.ByInstitution.Select(i => i.IsUnassigned ? coral : blue)
+    });
+    var categoryChart = ToJson(new { kind = "barh", labels = Model.ByCategory.Select(c => c.Name), values = Model.ByCategory.Select(c => c.Count), colors = new[] { blue } });
+    var districtChart = ToJson(new { kind = "barh", labels = Model.ByDistrict.Select(d => d.Name), values = Model.ByDistrict.Select(d => d.Count), colors = new[] { blue } });
 }
 <div class="panel-head">
     <div>
@@ -10,4 +25,103 @@
         <a asp-controller="Incidents" asp-action="Index" class="btn btn-primary"><i class="bi bi-inboxes"></i>@L["Panel_AllIssues"]</a>
     </div>
 </div>
-<div class="ui-card"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-inbox", "Panel_EmptyTitle", "Panel_EmptyText")' /></div>
+
+@if (Model.Unassigned > 0)
+{
+    <a asp-controller="Incidents" asp-action="Index" asp-route-tab="unassigned" class="queue-alert tone-coral mb-3 text-decoration-none">
+        <span class="icon-circle vivid-coral"><i class="bi bi-exclamation-triangle"></i></span>
+        <div class="flex-grow-1">
+            <div class="fw-bold">@L.Named("Admin_QueueTitle", new { n = Model.Unassigned })</div>
+            <div class="small" style="opacity:.85">@L["Admin_QueueText"]</div>
+        </div>
+        <span class="fw-bold">@L["Admin_QueueCta"] →</span>
+    </a>
+}
+
+<div class="row g-3">
+    <div class="col-6 col-xl-3">
+        <a asp-controller="Citizens" asp-action="Index" class="d-block h-100 text-decoration-none">
+            <div class="stat-box tone-blue ui-card-hover">
+                <span class="lbl"><i class="bi bi-people"></i>@L["Admin_TotalCitizens"]</span>
+                <span class="val">@Model.TotalCitizens</span>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a asp-controller="Institutions" asp-action="Index" class="d-block h-100 text-decoration-none">
+            <div class="stat-box tone-violet ui-card-hover">
+                <span class="lbl"><i class="bi bi-buildings"></i>@L["Admin_TotalInstitutions"]</span>
+                <span class="val">@Model.ActiveInstitutions</span>
+                <span class="sub">@L.Named("Admin_InstUsers", new { n = Model.InstitutionUsers })</span>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a asp-controller="Incidents" asp-action="Index" class="d-block h-100 text-decoration-none">
+            <div class="stat-box tone-mint ui-card-hover">
+                <span class="lbl"><i class="bi bi-inboxes"></i>@L["Admin_TotalIssues"]</span>
+                <span class="val">@Model.TotalIncidents</span>
+                <span class="sub">@L.Named("Admin_SolvedCount", new { n = Model.SolvedIncidents })</span>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a asp-controller="Incidents" asp-action="Index" asp-route-tab="unassigned" class="d-block h-100 text-decoration-none">
+            <div class="stat-box tone-coral ui-card-hover">
+                <span class="lbl"><i class="bi bi-hourglass-split"></i>@L["Common_Unassigned"]</span>
+                <span class="val">@Model.Unassigned</span>
+                <span class="sub">@L["Admin_WaitingAssign"]</span>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    @foreach (var (status, count) in Model.ByStatus)
+    {
+        <div class="col-6 col-md-4 col-xl">
+            <a asp-controller="Incidents" asp-action="Index" asp-route-status="@status" class="d-block h-100 text-decoration-none">
+                <div class="stat-box tone-@StatusHelper.Tone(status) ui-card-hover">
+                    <span class="lbl"><i class="bi @StatusHelper.Icon(status)"></i>@L[StatusHelper.ResourceKey(status)]</span>
+                    <span class="val">@count</span>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-xl-6">
+        <div class="ui-card chart-card h-100">
+            <h3>@L["Stats_ByInstitution"]</h3>
+            <div class="hint">@L["Stats_ByInstitutionHint"]</div>
+            <div class="chart-wrap"><canvas data-chart="@institutionChart" role="img" aria-label="@L["Stats_ByInstitution"]"></canvas></div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="ui-card chart-card h-100">
+            <h3>@L["Stats_ByCategory"]</h3>
+            <div class="hint">@L["Stats_ByCategoryHint"]</div>
+            <div class="chart-wrap"><canvas data-chart="@categoryChart" role="img" aria-label="@L["Stats_ByCategory"]"></canvas></div>
+        </div>
+    </div>
+    <div class="col-xl-7">
+        <div class="ui-card chart-card h-100">
+            <h3>@L["Stats_Trend"]</h3>
+            <div class="hint">@L["Stats_TrendHintAll"]</div>
+            <div class="chart-wrap"><canvas data-chart="@trendChart" role="img" aria-label="@L["Stats_Trend"]"></canvas></div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="ui-card chart-card h-100">
+            <h3>@L["Stats_ByDistrict"]</h3>
+            <div class="hint">@L["Stats_ByDistrictHint"]</div>
+            <div class="chart-wrap"><canvas data-chart="@districtChart" role="img" aria-label="@L["Stats_ByDistrict"]"></canvas></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

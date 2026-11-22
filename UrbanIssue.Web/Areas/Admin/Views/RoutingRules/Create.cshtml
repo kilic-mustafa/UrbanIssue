@@ -1,0 +1,111 @@
+@model RuleFormViewModel
+@{
+    ViewData["Title"] = L["Admin_BulkAddRules"].Value;
+    var backUrl = Model.ReturnUrl is { } back && Url.IsLocalUrl(back) ? back : Url.Action("Index");
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb"><a asp-action="Index">@L["Panel_Rules"]</a></div>
+        <h1>@L["Admin_AddArea"]</h1>
+    </div>
+</div>
+
+<div class="panel-narrow">
+    <div class="ui-card ui-card-pad">
+        <form method="post" novalidate data-rule-form>
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 py-2 small"></div>
+            @if (Model.Conflicts.Count > 0)
+            {
+                <div class="alert alert-danger rounded-4 small" role="alert">
+                    @L["Admin_RuleConflict"]
+                    <ul class="mb-0 mt-1">
+                        @foreach (var conflict in Model.Conflicts)
+                        {
+                            <li>@conflict.CategoryName → <b>@conflict.InstitutionName</b></li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            @if (Model.InstitutionFixed && Model.FixedInstitutionName is not null)
+            {
+                <input asp-for="InstitutionId" type="hidden" />
+                <input asp-for="InstitutionFixed" type="hidden" value="true" />
+                <div class="p-3 rounded-4 tone-blue small mb-3"><i class="bi bi-buildings me-1"></i><b>@Model.FixedInstitutionName</b></div>
+            }
+            else
+            {
+                <div class="mb-3">
+                    <label asp-for="InstitutionId" class="form-label"></label>
+                    <select asp-for="InstitutionId" asp-items="Model.Institutions" class="form-select">
+                        <option value="">@L["Common_Select"]</option>
+                    </select>
+                    <span asp-validation-for="InstitutionId" class="field-error"></span>
+                </div>
+            }
+
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <label asp-for="CityId" class="form-label"></label>
+                    <select asp-for="CityId" asp-items="Model.Cities" class="form-select" data-rule-city>
+                        @if (Model.Cities.Count != 1)
+                        {
+                            <option value="">@L["Common_Select"]</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CityId" class="field-error"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="DistrictId" class="form-label"></label>
+                    <select asp-for="DistrictId" class="form-select" data-rule-district>
+                        <option value="">@L["Admin_WholeCity"]</option>
+                        @foreach (var district in Model.Districts)
+                        {
+                            <option value="@district.Id" data-city="@district.CityId" selected="@(Model.DistrictId == district.Id)">@district.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="DistrictId" class="field-error"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="RoadClass" class="form-label"></label>
+                    <select asp-for="RoadClass" class="form-select">
+                        <option value="">@L["RoadClass_any"]</option>
+                        @foreach (var road in Enum.GetValues<RoadClass>())
+                        {
+                            <option value="@road" selected="@(Model.RoadClass == road)">@L["RoadClass_" + road.ToString().ToLowerInvariant()]</option>
+                        }
+                    </select>
+                    <span asp-validation-for="RoadClass" class="field-error"></span>
+                </div>
+            </div>
+            <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>@L["Admin_RoadClassHint"]</div>
+
+            <fieldset class="mt-3">
+                <legend class="form-label">@L["Admin_PickCategories"]</legend>
+                <div class="row g-2">
+                    @foreach (var category in Model.Categories)
+                    {
+                        <div class="col-sm-6">
+                            <label class="d-flex align-items-center gap-2 p-2 rounded-3 border" style="cursor:pointer">
+                                <input class="form-check-input m-0" type="checkbox" name="CategoryIds" value="@category.Id" checked="@Model.CategoryIds.Contains(category.Id)" />
+                                <span class="cat-chip tone-@category.Tone"><i class="bi @category.Icon" aria-hidden="true"></i></span>
+                                <span class="small fw-semibold">@category.Name</span>
+                            </label>
+                        </div>
+                    }
+                </div>
+            </fieldset>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a href="@backUrl" class="btn btn-outline-dark">@L["Common_Cancel"]</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i>@L["Admin_CreateRules"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

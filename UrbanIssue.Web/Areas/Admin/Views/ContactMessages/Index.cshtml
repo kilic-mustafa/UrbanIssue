@@ -1,0 +1,64 @@
+@model ContactMessageListViewModel
+@{
+    ViewData["Title"] = L["Panel_ContactMessages"].Value;
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb">@L["Panel_Communication"]</div>
+        <h1>@L["Panel_ContactMessages"]</h1>
+    </div>
+    @if (Model.UnreadCount > 0)
+    {
+        <span class="badge-pill tone-blue"><i class="bi bi-envelope"></i>@L.Named("Admin_UnreadMessages", new { n = Model.UnreadCount })</span>
+    }
+</div>
+
+@if (Model.Messages.TotalCount == 0)
+{
+    <div class="ui-card"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-envelope-open", "Admin_NoMessages", "Admin_NoMessagesText")' /></div>
+}
+else
+{
+    <div class="ui-card overflow-hidden">
+        <div class="table-responsive-lg">
+            <table class="ui-table responsive">
+                <thead>
+                    <tr>
+                        <th>@L["Field_Subject"]</th>
+                        <th>@L["Admin_Sender"]</th>
+                        <th>@L["Panel_Col_Date"]</th>
+                        <th>@L["Panel_Col_Status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var message in Model.Messages.Items)
+                    {
+                        <tr class="clickable @(message.IsRead ? null : "unread")" data-href="@Url.Action("Details", new { id = message.Id })">
+                            <td class="td-main">
+                                <a asp-action="Details" asp-route-id="@message.Id" class="@(message.IsRead ? "fw-semibold" : "fw-bold") text-reset text-decoration-none">@message.Subject</a>
+                                <div class="small text-muted text-truncate" style="max-width:380px">@message.Preview</div>
+                            </td>
+                            <td data-label="@L["Admin_Sender"]" class="small">@message.Name<div class="text-muted">@message.Email</div></td>
+                            <td data-label="@L["Panel_Col_Date"]" class="small text-muted">@DateTimeHelper.Relative(message.CreatedAt, L)</td>
+                            <td data-label="@L["Panel_Col_Status"]">
+                                @if (message.IsRead)
+                                {
+                                    <span class="badge-pill" style="background:#EEECE6;color:#667085">@L["Admin_Read"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-pill tone-blue"><i class="bi bi-envelope"></i>@L["Admin_Unread"]</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model='Model.Messages.ToPager("Index")' />
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

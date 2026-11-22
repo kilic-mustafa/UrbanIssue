@@ -76,6 +76,7 @@ body.layout-panel { background: var(--ui-bg); }
 .mini-drop { border: 2px dashed #c9ccd6; border-radius: 14px; padding: .9rem; text-align: center; font-size: .85rem; color: var(--ui-muted); cursor: pointer; background: #fff; }
 .mini-drop:hover { border-color: var(--ui-mint); color: var(--ui-mint-ink); }
 .legend-row { display: flex; flex-wrap: wrap; gap: .9rem; font-size: .8rem; font-weight: 600; color: var(--ui-muted); }
+.legend-row[hidden] { display: none; }
 .legend-row span { display: inline-flex; align-items: center; gap: .35rem; }
 .legend-row .d { width: 10px; height: 10px; border-radius: 50%; }
 .queue-alert { border-radius: 18px; padding: 1rem 1.2rem; display: flex; gap: 1rem; align-items: center; }
@@ -106,3 +107,16 @@ body.layout-panel { background: var(--ui-bg); }
 }
 
 @media (max-width: 479.98px) { .brand-text { display: none; } .filter-bar .form-select, .filter-bar .form-control { min-width: 0; flex: 1 1 140px; } }
+
+/* Pins / density switch of the panel maps */
+.map-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; margin-bottom: .85rem; }
+.map-mode { display: inline-flex; padding: 3px; gap: 2px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-pill); }
+.map-mode button { border: 0; background: transparent; color: var(--ui-muted); font-weight: 700; font-size: .85rem; padding: .4rem .95rem; border-radius: var(--ui-radius-pill); display: inline-flex; align-items: center; gap: .4rem; transition: all var(--ui-ease); }
+.map-mode button:hover { color: var(--ui-text); }
+.map-mode button.active { background: var(--ui-blue-soft); color: var(--ui-blue-ink); }
+.map-mode button:focus-visible { outline: 2px solid var(--ui-blue); outline-offset: 2px; }
+.heat-legend { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; font-size: .8rem; font-weight: 600; color: var(--ui-muted); }
+.heat-legend[hidden] { display: none; }
+.heat-bar { width: 120px; height: 10px; border-radius: var(--ui-radius-pill); background: linear-gradient(90deg, #2F6BFF, #12B886, #FFC531, #FF5C4D); }
+.heat-hint { font-weight: 500; flex-basis: 100%; }
+@media (min-width: 992px) { .heat-hint { flex-basis: auto; } }

@@ -1,0 +1,17 @@
+@* Full-screen photo viewer of the incident details (panel.js: [data-photo-src] cells open it). *@
+<div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true" aria-label="@L["Panel_Photos"]">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark text-white border-0">
+            <div class="modal-header border-0">
+                <span class="badge-pill tone-blue" data-photo-label></span>
+                <span class="ms-2 small" data-photo-counter></span>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="@L["Common_Close"]"></button>
+            </div>
+            <div class="modal-body p-0 text-center position-relative">
+                <img data-photo-image src="" alt="" class="img-fluid" style="max-height:70vh" />
+                <button type="button" class="btn btn-light btn-icon position-absolute top-50 start-0 ms-2" data-photo-prev aria-label="@L["Common_Back"]"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" class="btn btn-light btn-icon position-absolute top-50 end-0 me-2" data-photo-next aria-label="@L["Common_Next"]"><i class="bi bi-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+</div>

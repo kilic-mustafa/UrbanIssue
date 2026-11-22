@@ -1,0 +1,13 @@
+@* Pins / density switch of the panel maps. panel.js (requestMap) does the switching; without script both buttons simply do nothing. *@
+<div class="map-tools">
+    <div class="map-mode" role="group" aria-label="@L["Panel_MapModeLabel"]">
+        <button type="button" class="active" data-map-mode="pins" aria-pressed="true"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> @L["Panel_MapModePins"]</button>
+        <button type="button" data-map-mode="heat" aria-pressed="false"><i class="bi bi-fire" aria-hidden="true"></i> @L["Panel_MapModeHeat"]</button>
+    </div>
+    <div class="heat-legend" data-heat-legend hidden>
+        <span>@L["Panel_HeatLow"]</span>
+        <span class="heat-bar" aria-hidden="true"></span>
+        <span>@L["Panel_HeatHigh"]</span>
+        <span class="heat-hint">@L["Panel_HeatHint"]</span>
+    </div>
+</div>

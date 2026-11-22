@@ -44,7 +44,7 @@ When `Seed:DemoData` is `true` (Development only) the login page shows a **quick
 |---|---|
 | Citizen | `elif@example.com` (also `mert@`, `zeynep@`, `can@example.com`) |
 | Institution user (Manisa Metropolitan Municipality) | `ahmet@mbb.urbanissue.io` |
-| Institution user (other institutions) | `selin@yunusemre.urbanissue.io`, `burak@sehzadeler.urbanissue.io`, `hakan@maski.urbanissue.io`, `deniz@gdz.urbanissue.io`, `murat@kgm.urbanissue.io`, `yetkili@<district>.urbanissue.io` |
+| Institution user (other institutions) | `selin@yunusemre.urbanissue.io`, `burak@sehzadeler.urbanissue.io`, `hakan@maski.urbanissue.io`, `deniz@gdz.urbanissue.io`, `murat@kgm.urbanissue.io` |
 | Administrator | the value of `Seed:AdminEmail` |
 
 `/Dev/Components` (Development only) shows the shared partials with the sample data.
