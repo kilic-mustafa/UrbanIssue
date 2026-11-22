@@ -942,8 +942,8 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 **Kabul:** Özel sorunlar akışta, haritada ve doğrudan URL ile görünmez; ziyaretçi görüntüleyebilir ama destek/yorum için girişe yönlendirilir; kullanıcı çözülmüş/reddedilmiş bir sorunu destekleyemez (sunucu da reddeder); kendi sorununu destekleyebilir. Keşfet varsayılan olarak "Aktif" sekmesinde yalnızca açık sorunları, en yenisi üstte gösterir (sıralama seçicisinden "En çok desteklenen" seçilebilir); "Çözülenler" sekmesi yalnızca çözülmüşleri en son çözülen üstte listeler ve sıralama seçicisi yoktur. Bir yerde verilen destek (sihirbaz, Keşfet, detay) her yerde aynı sayıyı gösterir.
 
 #### M4 — İçerik sayfaları
-- [ ] SSS sayfası (resource'tan, akordeon)
-- [ ] İletişim formu + e-posta kartı (form ile aynı yükseklikte; `Contact:Email`) + `ContactMessage` kaydı
+- [x] SSS sayfası (resource'tan, akordeon) — `HomeController.Faq`, `Views/Home/Faq` (Bootstrap akordeonu, bir seferde bir soru açık, ilki açık gelir; sekiz soru `Faq_Q1..8` / `Faq_A1..8` anahtarlarından)
+- [x] İletişim formu + e-posta kartı (form ile aynı yükseklikte; `Contact:Email`) + `ContactMessage` kaydı — `HomeController.Contact` (GET/POST), `ContactViewModel` (ad 100, e-posta 256, konu 150, mesaj 2000 karakter; hepsi zorunlu). Başarılı gönderim `ContactMessage` olarak (kırpılmış metinle, `IsRead = false`) kaydedilir ve sayfa post/yönlendir/göster (PRG) ile "Mesajınız alındı" kartını gösterir (yenileme ikinci kayıt oluşturmaz). Giriş yapmış vatandaşın ad ve e-postası forma gelir. Hatada kullanıcının yazdığı metin kodlanarak geri gelir. **Spam önlemi:** CSRF jetonu, uzunluk sınırları ve görünmeyen bir tuzak alan (`Website`; doluysa kayıt yapılmaz ama bot "gönderildi" görür); istek sıklığı sınırı Bölüm 10'daki güvenlik taramasında değerlendirilir
 
 **Kabul:** İletişim formu doğrulanır ve kaydedilir; iki sayfa iki dilde ve mobilde demodaki gibi görünür.
 
