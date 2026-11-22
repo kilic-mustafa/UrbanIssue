@@ -527,3 +527,29 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .support-btn .support-count { font-weight: 800; }
 .detail-line .line-link { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem; border-radius: var(--ui-radius-pill); background: var(--ui-blue-soft); color: var(--ui-blue-ink); font-size: .9rem; font-weight: 700; text-decoration: none; line-height: 1.2; }
 .detail-line .line-link:hover { background: #d6e2ff; color: var(--ui-blue-ink); }
+
+/* ===== Detail pages: icon-only photo counter, support button as a number pill, one-line info row on phones ===== */
+.ba-counter { padding: .35rem .55rem; font-size: 1rem; line-height: 1; }
+.ba-counter i { margin: 0 !important; }
+.detail-actions .support-btn {
+  --bs-btn-bg: #F1F0EC; --bs-btn-hover-bg: #F1F0EC; --bs-btn-active-bg: #F1F0EC; --bs-btn-disabled-bg: #F1F0EC;
+  --bs-btn-color: var(--ui-muted); --bs-btn-hover-color: var(--ui-muted); --bs-btn-active-color: var(--ui-muted); --bs-btn-disabled-color: var(--ui-muted);
+  --bs-btn-border-color: transparent; --bs-btn-hover-border-color: transparent; --bs-btn-active-border-color: transparent; --bs-btn-disabled-border-color: transparent;
+  --bs-btn-border-radius: var(--ui-radius-pill);
+  gap: .55rem; font-weight: 800;
+}
+.detail-actions .support-btn i { font-size: 1.7rem; line-height: 1; transition: color var(--ui-ease); }
+.detail-actions .support-btn .support-count { font-size: 1.35rem; line-height: 1; }
+.detail-actions .support-btn:hover:not(.static):not(:disabled) i { color: var(--ui-coral); }
+.detail-actions .support-btn.on, .detail-actions .support-btn.on:hover { background: var(--ui-coral-soft); color: var(--ui-coral-ink); }
+.detail-actions .support-btn.on i { color: var(--ui-coral); }
+.detail-actions .support-btn.static { cursor: default; pointer-events: none; }
+.detail-actions .support-btn:disabled { opacity: .65; }
+.detail-line .line-link i { margin: 0; }
+@media (max-width: 575.98px) {
+  .detail-line { flex-wrap: nowrap; gap: .5rem; font-size: .8rem; }
+  .detail-line > * { flex-shrink: 0; white-space: nowrap; }
+  .detail-line > span:not(.badge-pill):not(.track-no) { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
+  .detail-line .line-link { padding: .25rem .6rem; font-size: .8rem; }
+}
+@media (max-width: 575.98px) { .detail-actions .btn-lg { font-size: 1rem; padding-inline: .75rem; white-space: nowrap; } }

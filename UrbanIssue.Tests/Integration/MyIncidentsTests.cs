@@ -211,16 +211,16 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("İşlemde", info);                                    // the status name only
         Assert.Contains($"#{incident.Id}", info);
         Assert.DoesNotContain(incident.Institution!.Name, info);           // category and institution live in the Details tab
-        Assert.DoesNotContain(":", info[(info.IndexOf("calendar3", StringComparison.Ordinal))..]);   // the date has no time
+        Assert.DoesNotContain("calendar3", info);                           // no date on top
         Assert.Contains("class=\"ba-label\">Önce", html[photos..actions]);
         Assert.Contains("class=\"ba-label\">Sonra", html[photos..actions]);
         Assert.DoesNotContain("detail-head", html);
         Assert.DoesNotContain("ba-switch", html);
-        Assert.Contains($"href=\"/Messages/Thread/{incident.Id}\"", html[actions..tabs]);   // "Mesaj gönder" instead of the support button
+        Assert.Contains($"href=\"/Messages/Thread/{incident.Id}\"", html[actions..tabs]);
         Assert.Contains("Mesaj gönder", html[actions..tabs]);
-        Assert.DoesNotContain("Destekle", html);
-        Assert.Contains($"href=\"/Explore/Details/{incident.Id}\"", html[actions..tabs]);   // a public incident links to its public page
-        Assert.True(html.IndexOf("/Explore/Details/", actions, StringComparison.Ordinal) < html.IndexOf("Mesaj gönder", actions, StringComparison.Ordinal), "view-in-Explore comes first");
+        Assert.Contains($"href=\"/Explore/Details/{incident.Id}\"", html[line..photos]);   // a public incident links to its public page ...
+        Assert.Contains("support-btn static", html[actions..tabs]);      // ...and shows its support count, not clickable
+        Assert.DoesNotContain("data-vote=", html);   // nothing to click: the count is information only
 
         foreach (var key in new[] { "overview", "comments", "history" })
         {
@@ -365,8 +365,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         Assert.Equal(expectedBeforeCounters, Regex.Matches(beforePanel, "class=\"ba-counter\"").Count);
         Assert.Equal(expectedAfterCounters, Regex.Matches(afterPanel, "class=\"ba-counter\"").Count);
-        if (expectedBeforeCounters > 0) Assert.Contains($"1 / {before}", beforePanel);
-        if (expectedAfterCounters > 0) Assert.Contains($"1 / {after}", afterPanel);
+        Assert.DoesNotContain("1 / ", header);   // the counter is the icon only
     }
 
     [Fact]

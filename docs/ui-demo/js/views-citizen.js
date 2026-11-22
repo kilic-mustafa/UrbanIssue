@@ -10,7 +10,7 @@
     // each panel counts its own photos, and only when it has more than one
     // with several photos in a panel, arrows switch between them without opening the viewer
     const arrows = n => n > 1 ? `<button type="button" class="ba-nav prev" data-ba-step="-1" aria-label="${t("Common_Back")}"><i class="bi bi-chevron-left"></i></button><button type="button" class="ba-nav next" data-ba-step="1" aria-label="${t("Common_Next")}"><i class="bi bi-chevron-right"></i></button>` : "";
-    const counter = n => n > 1 ? `<span class="ba-counter"><i class="bi bi-images me-1"></i>1 / ${n}</span>` : "";
+    const counter = n => n > 1 ? `<span class="ba-counter" aria-label="${n}"><i class="bi bi-images"></i></span>` : "";
     return `<div class="ba-header" id="baHeader">
       ${backRoute ? `<a href="#${backRoute}" class="ba-back" aria-label="${t("Common_Back")}"><i class="bi bi-arrow-left"></i></a>` : ""}
       <div class="ba-panel" data-ba="0" data-ba-group="before" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_Before")}</span><div class="ba-photo">${UI.photo(before[0], { alt: t("Detail_Before") })}</div>${arrows(before.length)}${counter(before.length)}</div>
@@ -30,7 +30,6 @@
         e.stopPropagation();
         idx = (idx + Number(b.dataset.baStep) + group.length) % group.length;
         el.querySelector(".ba-photo").innerHTML = UI.photo(group[idx], { alt: labels[offset] });
-        el.querySelector(".ba-counter").innerHTML = `<i class="bi bi-images me-1"></i>${idx + 1} / ${group.length}`;
         el.dataset.ba = offset + idx;
       });
       const open = () => UI.viewer(photos, Number(el.dataset.ba), labels);
@@ -68,16 +67,17 @@
   UI.messageBtn = inc => inc.institutionId && (["New", "UnderReview", "InProgress"].includes(inc.status) || inc.messages.length)
     ? `<a href="#messages-${inc.id}" class="btn btn-primary btn-lg"><i class="bi bi-chat-dots-fill me-2"></i>${t("Detail_SendMessage")}</a>` : "";
   /** own page, public incident: jump to its public page */
-  UI.publicBtn = inc => inc.isPublic ? `<a href="#explore-${inc.id}" class="btn btn-soft btn-lg"><i class="bi bi-compass me-2"></i>${t("Detail_ViewPublic")}</a>` : "";
+  UI.publicBtn = inc => inc.isPublic ? `<a href="#explore-${inc.id}" class="line-link"><i class="bi bi-compass"></i>${t("Detail_ViewPublic")}</a>` : "";
+  /** own page: the support count as information (not clickable) */
+  UI.supportInfo = inc => inc.isPublic ? `<span class="btn btn-lg support-btn static" title="${esc(t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}"><i class="bi ${inc.status === "Solved" || inc.status === "Rejected" ? "bi-lock-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span></span>` : "";
   UI.detailTop = (inc, backRoute, actions, reporter, lineEnd) => {
     const c = UI.cat(inc.categoryId);
     return `<div class="detail-top pt-3">
       <div class="detail-line">
         ${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}
         ${reporter ? `<span>${reporter}</span>` : ""}
-        <span><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt)}</span>
         <h1 class="visually-hidden">${esc(UI.catName(c))}</h1>
-        ${lineEnd ? `<span class="ms-auto">${lineEnd}</span>` : ""}
+        ${lineEnd || ""}
       </div>
       <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
       ${actions ? `<div class="detail-actions">${actions}</div>` : ""}
@@ -491,7 +491,7 @@
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
       return `<div class="container container-narrow" style="--narrow-width:1100px">
-        ${UI.detailTop(inc, "issues", UI.publicBtn(inc) + UI.messageBtn(inc))}
+        ${UI.detailTop(inc, "issues", UI.supportInfo(inc) + UI.messageBtn(inc), null, UI.publicBtn(inc))}
         ${celebrate}
         ${UI.detailBody(inc, true)}
       </div>`;

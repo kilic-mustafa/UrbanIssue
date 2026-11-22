@@ -379,9 +379,8 @@
       const isOwner = me && me.id === inc.citizenId;
       const supported = me && inc.supporters.includes(me.id);
       const isClosed = inc.status === "Solved" || inc.status === "Rejected";
-      // up arrow + count + label; the owner sees the same button (it only explains that an own report cannot be supported)
-      const supportLabel = isClosed ? t("Detail_SupportClosedBtn") : supported ? t("Detail_Supported_Btn") : t("Detail_Support");
-      const supportBtn = `<button class="btn btn-outline-dark btn-lg support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""}${isClosed ? ` title="${esc(t("Detail_SupportClosed"))}"` : ""}><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span><span>${supportLabel}</span></button>`;
+      // up arrow + count only; the owner sees the same button (it only explains that an own report cannot be supported)
+      const supportBtn = `<button class="btn btn-lg support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""} title="${esc(isClosed ? t("Detail_SupportClosed") : t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" aria-pressed="${!!supported}"><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span></button>`;
       const mineLink = isOwner ? `<a href="#issue-${inc.id}" class="line-link"><i class="bi bi-person-lines-fill"></i>${t("Detail_OpenMine")}</a>` : "";
       const shareBtn = `<button class="btn btn-primary btn-lg" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button>`;
       const reporter = `<i class="bi bi-person me-1"></i><b class="text-body">${esc(UI.shortName(owner.name))}</b>`;

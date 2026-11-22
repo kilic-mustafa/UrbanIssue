@@ -1,6 +1,6 @@
 @model DetailTopViewModel
 @* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the Before and After photos side by side, one info line above them (status, number, reporter on the public page, date) and the actions below
-   (own page: send message; public page: support and share). *@
+   (own page: support count and send message; public page: support and share). *@
 @{
     var d = Model.Incident;
     var before = d.FirstBefore;
@@ -24,8 +24,11 @@
         {
             <span><i class="bi bi-person" aria-hidden="true"></i><b class="text-body">@d.ReporterName</b></span>
         }
-        <span><i class="bi bi-calendar3" aria-hidden="true"></i>@DateTimeHelper.Format(d.CreatedAt)</span>
         <h1 class="visually-hidden">@d.CategoryName</h1>
+        @if (d.IsPublic && Model.ExtraPartial is null)
+        {
+            <a asp-controller="Explore" asp-action="Details" asp-route-id="@d.Id" class="line-link"><i class="bi bi-compass" aria-hidden="true"></i>@L["Detail_ViewPublic"]</a>
+        }
     </div>
     <div class="detail-photos">
         <div class="ba-header" id="baHeader">
@@ -36,7 +39,7 @@
                 @if (beforeCount > 1)
                 {
                     <partial name="_PhotoArrows" />
-                    <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @beforeCount</span>
+                    <span class="ba-counter" aria-label="@beforeCount"><i class="bi bi-images" aria-hidden="true"></i></span>
                 }
             </div>
             @if (afterBox is not null)
@@ -47,7 +50,7 @@
                     @if (afterCount > 1)
                     {
                         <partial name="_PhotoArrows" />
-                        <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @afterCount</span>
+                        <span class="ba-counter" aria-label="@afterCount"><i class="bi bi-images" aria-hidden="true"></i></span>
                     }
                 </div>
             }
@@ -72,7 +75,8 @@
             {
                 @if (d.IsPublic)
                 {
-                    <a asp-controller="Explore" asp-action="Details" asp-route-id="@d.Id" class="btn btn-soft btn-lg"><i class="bi bi-compass me-2" aria-hidden="true"></i>@L["Detail_ViewPublic"]</a>
+                    var closed = d.Status is IncidentStatus.Solved or IncidentStatus.Rejected;
+                    <span class="btn btn-lg support-btn static" title="@L["Detail_Support"]" aria-label="@L["Detail_Support"]: @d.SupportCount"><i class="bi @(closed ? "bi-lock-fill" : "bi-arrow-up-circle")" aria-hidden="true"></i><span class="support-count">@d.SupportCount</span></span>
                 }
                 @if (d.CanMessage)
                 {

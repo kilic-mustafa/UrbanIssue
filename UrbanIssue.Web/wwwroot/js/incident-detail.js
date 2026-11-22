@@ -108,8 +108,6 @@
       at = (at + Number(button.dataset.step) + size) % size;
       const target = image();
       if (target) target.src = photos[first + at].src;
-      const counter = panel.querySelector(".ba-counter");
-      if (counter) counter.lastChild.textContent = (at + 1) + " / " + size;
       panel.dataset.viewerIndex = String(first + at);
     }));
   });
