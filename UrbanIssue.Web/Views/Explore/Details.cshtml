@@ -53,7 +53,7 @@
                 <div class="small mt-2"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)" aria-hidden="true"></i>@Model.Address</div>
             </div>
             <div class="ov-row"><div class="ov-label">@L["Field_Category"]</div><div class="fw-bold"><i class="bi @Model.CategoryIcon me-2" aria-hidden="true"></i>@Model.CategoryName</div></div>
-            <div class="ov-row"><div class="ov-label">@L["Detail_Owner"]</div><div class="fw-bold d-inline-flex align-items-center gap-2"><partial name="_Avatar" model="new AvatarViewModel(Model.ReporterName ?? string.Empty)" />@Model.ReporterName</div></div>
+            <div class="ov-row"><div class="ov-label">@L["Detail_Owner"]</div><div class="fw-bold d-inline-flex align-items-center gap-2"><partial name="_Avatar" model="new AvatarViewModel(Model.ReporterName ?? string.Empty, null, 26)" />@Model.ReporterName</div></div>
             <div class="ov-row">
                 <div class="ov-label">@L["Wizard_ResponsibleInst"]</div>
                 @if (Model.InstitutionName is not null)

@@ -67,7 +67,7 @@
   UI.shortName = name => { const p = String(name || "").trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0]; };
   UI.initials = name => String(name || "?").split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase();
   const AV_TONES = ["blue", "mint", "violet", "sun", "coral"];
-  UI.avatar = (name, cls = "") => { const h = [...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0); return `<span class="avatar tone-${AV_TONES[h % 5]} ${cls}" aria-hidden="true">${esc(UI.initials(name))}</span>`; };
+  UI.avatar = (name, cls = "", size) => { const h = [...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0); const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.3)}px"` : ""; return `<span class="avatar tone-${AV_TONES[h % 5]} ${cls}"${st} aria-hidden="true">${esc(UI.initials(name))}</span>`; };
   UI.supportCount = inc => inc.supportBase + inc.supporters.length;
 
   // ---------------- Photos (demo images) ----------------
