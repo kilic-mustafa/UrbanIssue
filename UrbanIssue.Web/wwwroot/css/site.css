@@ -609,3 +609,10 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 
 /* the "several photos" icon sits at the bottom corner so it never touches the Before / After label */
 .detail-top .ba-counter, .ba-single .ba-counter { top: auto; bottom: 12px; right: 12px; }
+
+/* supported = solid pink-red with a white filled arrow; hover (not yet supported) = pink frame only, so the two states never look alike */
+.detail-actions .support-btn.on, .detail-actions .support-btn.on:hover:not(.static):not(:disabled), .detail-actions .support-btn.on:focus-visible {
+  --bs-btn-bg: var(--ui-coral); --bs-btn-hover-bg: var(--ui-coral); --bs-btn-active-bg: var(--ui-coral);
+  background: var(--ui-coral); color: #fff; border-color: var(--ui-coral);
+}
+.detail-actions .support-btn.on i, .detail-actions .support-btn.on:hover:not(.static):not(:disabled) i { color: #fff; }
