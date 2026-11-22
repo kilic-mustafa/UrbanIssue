@@ -1009,6 +1009,15 @@
   <data name="Home_Lead" xml:space="preserve">
     <value>Çukuru, yanmayan lambayı, taşan çöpü fotoğrafla, konumunu işaretle, gönder. Hangi kurumun sorumlu olduğunu bilmene gerek yok — UrbanIssue doğru kuruma iletir, sen de süreci adım adım takip edersin.</value>
   </data>
+  <data name="Home_MockCategory" xml:space="preserve">
+    <value>Yol çukuru</value>
+  </data>
+  <data name="Home_MockDesc" xml:space="preserve">
+    <value>Atatürk Bulvarı'nda yolun ortasında derin çukur var.</value>
+  </data>
+  <data name="Home_MockMeta" xml:space="preserve">
+    <value>Yunusemre · 5 gün önce</value>
+  </data>
   <data name="Home_PilotTag" xml:space="preserve">
     <value>Pilot</value>
   </data>

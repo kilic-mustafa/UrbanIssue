@@ -602,6 +602,14 @@ Demo tarayıcıda dosyadan (`file://`) açılır; arka uç yoktur, veriler yenil
   - demodaki rol rehberi metinleri, gösterim senaryosu ve "demo verisini sıfırla" (`Demo_*` anahtarları). Rol değiştirme ihtiyacı gerçek uygulamada, yalnızca Development ortamında görünen "Demo hesaplar" paneliyle (giriş sayfasında) karşılanır; anahtarlar `DevLogin_*` adını taşır (bkz. 12, Faz 0 notları)
 - **Çelişki:** İş kuralı, yetki ve veri konusunda bu doküman, görünüm ve metin konusunda demo esastır. Bir ekran demoda yoksa mevcut bileşenlerle aynı dilde tasarlanır.
 
+**Tasarım güncellemesi v2 (Figma, 2026-11-22):** Demonun paleti, yazı tipi ve bileşen adları korunur; görünüm şu noktalarda yenilenmiştir. Referans: Figma dosyası "UrbanIssue — Redesign" (ana sayfa, sihirbaz 3–4. adım, sorun detayı, Keşfet, kurum panosu). Demo (`docs/ui-demo/`) bu güncellemeyi **içermez**; çelişkide görünüm için `wwwroot/css` dosyaları ve bu bölüm esas alınır.
+- Kartlar `24px`, büyük yüzeyler (adım kartı, CTA bandı, istatistik kutusu) `32px` köşe; hafif gölge `--ui-shadow-lg` yalnızca yüzen kartlarda.
+- Üst navbar beyaz zeminli, altında sürekli ince kenarlık. Hero başlığı daha büyük ve sıkı (`-0.04em`); "tek" kelimesi köşeli (hap değil) Güneş vurgusunda.
+- Hero görseli: mavi → mor degrade zemin üzerinde örnek sorun kartı ve iki yüzen çip (kuruma iletildi, durum güncellendi). Telefon çerçevesi kullanılmaz.
+- "Çek / Gönder / Çöz" kartları beyaz zeminli, yumuşak tonlu kare ikon kutusu ve silik büyük numara.
+- Destek hapı (`.vote`): beyaz zemin + kenarlık; desteklenmişse mavi dolu (önceki mercan yerine).
+- Panel iskeleti: koyu lacivert **kenar çubuğu** (logo, kurum bağlamı, menü); üstte açık renkli ince üst bar (menü düğmesi, dil, zil, hesap). Durum sayaçları (`stat-tile`) yumuşak tonlu, beyaz ikon kutulu ve büyük sayılıdır.
+
 **Demo ekranı → uygulama rotası:**
 
 | Demo (`index.html#…`) | Uygulama |
@@ -651,7 +659,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 ### 8.2 Tipografi ve biçim
 - Yazı tipi: **Plus Jakarta Sans** (Google Fonts; Türkçe karakter desteği var). Başlıklar 700–800, gövde 400–500.
 - Büyük, kendinden emin başlıklar. Başlıkta tek bir kelime "Güneş" zeminli hap biçiminde vurgulanabilir (ör. başlıktaki bir kelime).
-- Köşeler: kartlar `20px`, girişler `14px`, düğmeler ve rozetler hap (`999px`).
+- Köşeler: kartlar `24px`, büyük yüzeyler `32px`, girişler `14px`, düğmeler ve rozetler hap (`999px`).
 - Gölge yerine çoğunlukla ince kenarlık + yumuşak ton; gölge hafif ve tek seviye.
 - Bol boşluk; mobilde dokunma hedefleri en az `48px`.
 - Hareket: yalnızca kısa geçişler (`150–200ms`); `prefers-reduced-motion` desteklenir.
@@ -683,7 +691,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 - **Paylaş:** herkese açık sorunun Keşfet bağlantısını `navigator.share` ile paylaşır; desteklenmeyen tarayıcıda bağlantıyı panoya kopyalar.
 
 ### 8.4 Kurum ve yönetici paneli (masaüstü öncelikli, mobilde kullanılabilir)
-- Ortak `_PanelLayout`: koyu lacivert üst bar, solda açık renkli kenar çubuğu (mobilde offcanvas), açık zeminli içerik alanı. Üst barın bağlam alanında kurumun **logosu** (yoksa baş harfleri) ve adı görünür.
+- Ortak `_PanelLayout`: solda koyu lacivert kenar çubuğu (mobilde offcanvas), sağda açık renkli ince üst bar ve açık zeminli içerik alanı. Kenar çubuğunun üstünde logo, hemen altında bağlam kutusunda kurumun **logosu** (yoksa baş harfleri) ve adı görünür; üst barda menü düğmesi (mobil), dil seçici, zil ve hesap menüsü bulunur.
 - **Liste:** filtre çubuğu + tablo (mobilde kartlara dönüşür) + "Liste / Harita" geçişi.
 - **Talep detayı (iki sütun):**
   - Sol: üstte durum şeridi, bilgi satırları (kategori, durum, tarih, adres, koordinat; kategorinin yol türüne bağlı kuralı varsa **yol türü**), harita, fotoğraf ızgarası, açıklama, vatandaş bilgisi.

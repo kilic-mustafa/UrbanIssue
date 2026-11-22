@@ -1009,6 +1009,15 @@
   <data name="Home_Lead" xml:space="preserve">
     <value>Snap the pothole, the broken street light or the overflowing bin, pin it on the map and send. You don't need to know who's responsible — UrbanIssue routes it to the right institution and you follow every step.</value>
   </data>
+  <data name="Home_MockCategory" xml:space="preserve">
+    <value>Pothole</value>
+  </data>
+  <data name="Home_MockDesc" xml:space="preserve">
+    <value>Deep pothole in the middle of the road on Atatürk Boulevard.</value>
+  </data>
+  <data name="Home_MockMeta" xml:space="preserve">
+    <value>Yunusemre · 5 days ago</value>
+  </data>
   <data name="Home_PilotTag" xml:space="preserve">
     <value>Pilot</value>
   </data>

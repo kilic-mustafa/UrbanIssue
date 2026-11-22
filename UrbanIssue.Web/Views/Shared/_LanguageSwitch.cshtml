@@ -3,7 +3,7 @@
     var current = CultureHelper.CurrentLanguage;
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
-<form asp-controller="Home" asp-action="SetLanguage" method="post" class="lang-switch" role="group" aria-label="@L["Common_Language"]">
+<form asp-area="" asp-controller="Home" asp-action="SetLanguage" method="post" class="lang-switch" role="group" aria-label="@L["Common_Language"]">
     <input type="hidden" name="returnUrl" value="@returnUrl" />
     <button type="submit" name="culture" value="tr" class="@(current == "tr" ? "active" : null)" lang="tr" aria-pressed="@(current == "tr" ? "true" : "false")">TR</button>
     <button type="submit" name="culture" value="en" class="@(current == "en" ? "active" : null)" lang="en" aria-pressed="@(current == "en" ? "true" : "false")">EN</button>

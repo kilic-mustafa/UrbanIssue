@@ -35,9 +35,9 @@
     {
         <div class="col-6 col-md-4 col-xl">
             <a asp-controller="Incidents" asp-action="Index" asp-route-status="@status" class="d-block h-100 text-decoration-none">
-                <div class="stat-box tone-@StatusHelper.Tone(status) ui-card-hover">
-                    <span class="lbl"><i class="bi @StatusHelper.Icon(status)"></i>@L[StatusHelper.ResourceKey(status)]</span>
-                    <span class="val">@count</span>
+                <div class="stat-tile tone-@StatusHelper.Tone(status) ui-card-hover">
+                    <span class="ico"><i class="bi @StatusHelper.Icon(status)"></i></span>
+                    <span><span class="val d-block">@count</span><span class="lbl d-block mt-2">@L[StatusHelper.ResourceKey(status)]</span></span>
                 </div>
             </a>
         </div>
