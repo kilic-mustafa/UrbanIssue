@@ -84,7 +84,7 @@ public class IncidentsController(
     {
         var userId = User.GetUserId()!;
         var incident = await db.Incidents.AsNoTracking().AsSplitQuery()
-            .Include(i => i.Category).Include(i => i.Institution).Include(i => i.Photos)
+            .Include(i => i.Category).Include(i => i.Institution).Include(i => i.Photos).Include(i => i.Citizen)
             .Include(i => i.History).ThenInclude(h => h.User).ThenInclude(u => u.Institution)
             .Include(i => i.History).ThenInclude(h => h.FromInstitution)
             .Include(i => i.History).ThenInclude(h => h.ToInstitution)
@@ -108,6 +108,7 @@ public class IncidentsController(
             Latitude = incident.Latitude,
             Longitude = incident.Longitude,
             CreatedAt = incident.CreatedAt,
+            ReporterName = StatusHelper.ShortName(incident.Citizen.FullName),
             Rating = incident.Rating,
             FeedbackComment = incident.FeedbackComment,
             InstitutionId = incident.InstitutionId,

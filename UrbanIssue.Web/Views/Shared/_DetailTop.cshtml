@@ -1,6 +1,6 @@
 @model DetailTopViewModel
-@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the Before and After photos side by side, one info line above them (status, number, reporter on the public page, date) and the actions below
-   (own page: view in Explore and send message, the support count sits in the info line; public page: support and share). *@
+@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): one info line (reporter, number, status, support count) and the Before and After
+   photos side by side. The actions are in _DetailActions, a sticky bar at the end of the page. *@
 @{
     var d = Model.Incident;
     var before = d.FirstBefore;
@@ -14,22 +14,22 @@
 }
 <div class="detail-top pt-3">
     <div class="detail-line">
-        <partial name="_StatusBadge" model="d.Status" />
-        <span class="track-no">#@d.Id</span>
-        @if (!d.IsPublic)
-        {
-            <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
-        }
         @if (d.ReporterName is not null)
         {
             <span><i class="bi bi-person" aria-hidden="true"></i><b class="text-body">@d.ReporterName</b></span>
         }
-        <h1 class="visually-hidden">@d.CategoryName</h1>
-        @if (d.IsPublic && Model.ExtraPartial is null)
+        <span class="track-no">#@d.Id</span>
+        <partial name="_StatusBadge" model="d.Status" />
+        @if (!d.IsPublic)
+        {
+            <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
+        }
+        @if (d.IsPublic)
         {
             var closed = d.Status is IncidentStatus.Solved or IncidentStatus.Rejected;
             <span class="line-count" title="@L["Detail_Support"]" aria-label="@L["Detail_Support"]: @d.SupportCount"><i class="bi @(closed ? "bi-lock-fill" : "bi-arrow-up-circle")" aria-hidden="true"></i>@d.SupportCount</span>
         }
+        <h1 class="visually-hidden">@d.CategoryName</h1>
     </div>
     <div class="detail-photos">
         <div class="ba-header" id="baHeader">
@@ -64,25 +64,4 @@
             }
         </div>
     </div>
-
-    @if (d.CanMessage || d.IsPublic || Model.ExtraPartial is not null)
-    {
-        <div class="detail-actions">
-            @if (Model.ExtraPartial is not null)
-            {
-                <partial name="@Model.ExtraPartial" model="d" />
-            }
-            else
-            {
-                @if (d.IsPublic)
-                {
-                    <a asp-controller="Explore" asp-action="Details" asp-route-id="@d.Id" class="btn btn-explore btn-lg"><i class="bi bi-compass me-2" aria-hidden="true"></i>@L["Detail_ViewPublic"]</a>
-                }
-                @if (d.CanMessage)
-                {
-                    <a asp-controller="Messages" asp-action="Thread" asp-route-id="@d.Id" class="btn btn-soft btn-lg"><i class="bi bi-chat-dots-fill me-2" aria-hidden="true"></i>@L["Detail_SendMessage"]</a>
-                }
-            }
-        </div>
-    }
 </div>

@@ -66,23 +66,21 @@
   /** "Send message" on the own page (the conversation lives on the Messages page); only while there is somebody to write to or something to read */
   UI.messageBtn = inc => inc.institutionId && (["New", "UnderReview", "InProgress"].includes(inc.status) || inc.messages.length)
     ? `<a href="#messages-${inc.id}" class="btn btn-soft btn-lg"><i class="bi bi-chat-dots-fill me-2"></i>${t("Detail_SendMessage")}</a>` : "";
-  /** own page, public incident: jump to its public page */
-  UI.publicBtn = inc => inc.isPublic ? `<a href="#explore-${inc.id}" class="btn btn-explore btn-lg"><i class="bi bi-compass me-2"></i>${t("Detail_ViewPublic")}</a>` : "";
-  /** own page: the support count as information (not clickable), shown in the info line */
+  /** the support count as information (not clickable), shown in the info line of both detail pages */
   UI.supportInfo = inc => inc.isPublic ? `<span class="line-count" title="${esc(t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}"><i class="bi ${inc.status === "Solved" || inc.status === "Rejected" ? "bi-lock-fill" : "bi-arrow-up-circle"}"></i>${UI.supportCount(inc)}</span>` : "";
-  UI.detailTop = (inc, backRoute, actions, reporter, lineEnd) => {
+  /** info line (reporter, number, status, support count), then the photos; the actions live in the sticky bar at the end of the page (UI.detailBar) */
+  UI.detailTop = (inc, backRoute) => {
     const c = UI.cat(inc.categoryId);
+    const who = UI.user(inc.citizenId);
     return `<div class="detail-top pt-3">
       <div class="detail-line">
-        ${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}
-        ${reporter ? `<span>${reporter}</span>` : ""}
+        <span><i class="bi bi-person me-1"></i><b class="text-body">${esc(UI.shortName(who.name))}</b></span><span class="track-no">${UI.track(inc.id)}</span>${UI.statusBadge(inc.status)}${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}${UI.supportInfo(inc)}
         <h1 class="visually-hidden">${esc(UI.catName(c))}</h1>
-        ${lineEnd || ""}
       </div>
       <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
-      ${actions ? `<div class="detail-actions">${actions}</div>` : ""}
     </div>`;
   };
+  UI.detailBar = actions => actions ? `<div class="detail-bar detail-actions">${actions}</div>` : "";
   UI.commentsPanel = inc => {
     const me = S.user;
     const canInteract = me && me.role === "Citizen";
@@ -491,9 +489,10 @@
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
       return `<div class="container container-narrow" style="--narrow-width:1100px">
-        ${UI.detailTop(inc, "issues", UI.publicBtn(inc) + UI.messageBtn(inc), null, UI.supportInfo(inc))}
+        ${UI.detailTop(inc, "issues")}
         ${celebrate}
         ${UI.detailBody(inc, true)}
+        ${UI.detailBar(UI.messageBtn(inc))}
       </div>`;
     },
     mount(id) {

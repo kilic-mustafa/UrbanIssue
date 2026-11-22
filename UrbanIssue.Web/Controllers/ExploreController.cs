@@ -15,10 +15,6 @@ public class ExploreController(IncidentReportService reports, IncidentCommentSer
     [AllowAnonymous]
     public IActionResult Index() => this.ComingSoon("Nav_Explore");
 
-    /// <summary>Public detail page of an incident; the placeholder is replaced in task M3 (the own page already links here).</summary>
-    [AllowAnonymous]
-    public IActionResult Details(int id) => this.ComingSoon("Nav_Explore");
-
     [AllowAnonymous]
     public IActionResult Map() => this.ComingSoon("Nav_Explore");
 

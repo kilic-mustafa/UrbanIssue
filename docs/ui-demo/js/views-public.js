@@ -380,11 +380,11 @@
       // up arrow + count only; everybody (the owner too) can support
       const supportBtn = `<button class="btn btn-lg support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""} title="${esc(isClosed ? t("Detail_SupportClosed") : t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" aria-pressed="${!!supported}"><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span></button>`;
       const shareBtn = `<button class="btn btn-primary btn-lg" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button>`;
-      const reporter = `<i class="bi bi-person me-1"></i><b class="text-body">${esc(UI.shortName(owner.name))}</b>`;
       return `<div class="container container-narrow" style="--narrow-width:1100px">
-        ${UI.detailTop(inc, "explore", supportBtn + shareBtn, reporter)}
+        ${UI.detailTop(inc, "explore")}
         ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t("Detail_SolvedPublic", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
         ${UI.detailBody(inc, false)}
+        ${UI.detailBar(supportBtn + shareBtn)}
       </div>`;
     },
     mount(id) {

@@ -559,5 +559,21 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 
 @media (max-width: 575.98px) { .detail-line .line-count { padding: .25rem .6rem; font-size: .8rem; } }
 
-/* "view in Explore": filled orange, no frame */
-.btn-explore { --bs-btn-color: var(--ui-ink, #101935); --bs-btn-bg: rgba(255,197,49,.38); --bs-btn-border-color: transparent; --bs-btn-hover-color: var(--ui-ink, #101935); --bs-btn-hover-bg: rgba(255,197,49,.52); --bs-btn-hover-border-color: transparent; --bs-btn-active-color: var(--ui-ink, #101935); --bs-btn-active-bg: rgba(255,197,49,.66); --bs-btn-active-border-color: transparent; font-weight: 700; }
+
+/* ===== Sticky action bar at the end of the detail pages ===== */
+.detail-bar { position: sticky; bottom: 12px; z-index: 20; margin-top: 1.25rem; padding: .6rem; background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--ui-border); border-radius: 22px; box-shadow: 0 8px 24px rgba(16,25,53,.12); }
+@media (max-width: 767.98px) { body.has-bottom-nav .detail-bar { bottom: calc(80px + env(safe-area-inset-bottom)); } }
+
+/* ===== Explore filters on phones: compact, two rows (views | status, then three selects) ===== */
+@media (max-width: 575.98px) {
+  .ex-filters { gap: .4rem !important; margin-bottom: 1rem !important; }
+  .ex-filters .seg { order: 1; flex: 1 1 calc(50% - .2rem); display: flex; padding: 3px; }
+  .ex-filters .seg button { flex: 1; padding: .3rem .4rem; font-size: .78rem; gap: .25rem; white-space: nowrap; }
+  .ex-filters .seg button i { font-size: .85rem; }
+  .ex-filters .form-select { order: 2; flex: 1 1 0; width: auto !important; min-width: 0 !important; padding: .3rem 1.4rem .3rem .55rem; font-size: .78rem; background-position: right .4rem center; background-size: 12px; }
+  .ex-filters #exCity { display: none; }
+}
+@media (max-width: 575.98px) {
+  .ex-filters #exView { order: 1 !important; } .ex-filters #exTab { order: 2 !important; }
+  .ex-filters .form-select { order: 3 !important; flex: 1 1 0 !important; }
+}

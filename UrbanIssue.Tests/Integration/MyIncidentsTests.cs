@@ -201,27 +201,32 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
 
-        // one info line, then the photos side by side (both labels), then the action, then the tabs
+        // one info line, then the photos side by side (both labels), then the tabs, then the sticky action bar at the end
         var line = html.IndexOf("class=\"detail-line\"", StringComparison.Ordinal);
         var photos = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
-        var actions = html.IndexOf("class=\"detail-actions\"", StringComparison.Ordinal);
+        var actions = html.IndexOf("class=\"detail-bar detail-actions\"", StringComparison.Ordinal);
         var tabs = html.IndexOf("class=\"seg detail-tabs\"", StringComparison.Ordinal);
-        Assert.True(line >= 0 && line < photos && photos < actions && actions < tabs, "order of the page");
+        Assert.True(line >= 0 && line < photos && photos < tabs && tabs < actions, "order of the page");
         var info = WebUtility.HtmlDecode(html[line..photos]);
         Assert.Contains("İşlemde", info);                                    // the status name only
         Assert.Contains($"#{incident.Id}", info);
+        // the order of the info line: person, number, status, support count
+        var person = info.IndexOf("Elif Y.", StringComparison.Ordinal);
+        var number = info.IndexOf($"#{incident.Id}", StringComparison.Ordinal);
+        var status = info.IndexOf("İşlemde", StringComparison.Ordinal);
+        var count = info.IndexOf("line-count", StringComparison.Ordinal);
+        Assert.True(person >= 0 && person < number && number < status && status < count, "order of the info line");
         Assert.DoesNotContain(incident.Institution!.Name, info);           // category and institution live in the Details tab
         Assert.DoesNotContain("calendar3", info);                           // no date on top
-        Assert.Contains("class=\"ba-label\">Önce", html[photos..actions]);
-        Assert.Contains("class=\"ba-label\">Sonra", html[photos..actions]);
+        Assert.Contains("class=\"ba-label\">Önce", html[photos..tabs]);
+        Assert.Contains("class=\"ba-label\">Sonra", html[photos..tabs]);
         Assert.DoesNotContain("detail-head", html);
         Assert.DoesNotContain("ba-switch", html);
-        Assert.Contains($"href=\"/Messages/Thread/{incident.Id}\"", html[actions..tabs]);
-        Assert.Contains("Mesaj gönder", html[actions..tabs]);
+        Assert.Contains($"href=\"/Messages/Thread/{incident.Id}\"", html[actions..]);   // the bar holds only "Mesaj gönder"
+        Assert.Contains("Mesaj gönder", html[actions..]);
+        Assert.DoesNotContain("/Explore/Details/", html);
         Assert.Contains("class=\"line-count\"", html[line..photos]);          // the support count is in the info line (information only)
         Assert.DoesNotContain("support-btn", html);
-        var viewPublic = html.IndexOf($"href=\"/Explore/Details/{incident.Id}\"", actions, StringComparison.Ordinal);
-        Assert.True(viewPublic > 0 && viewPublic < html.IndexOf("Mesaj gönder", actions, StringComparison.Ordinal), "view-in-Explore comes before send-message");
         Assert.DoesNotContain("data-vote=", html);   // nothing to click: the count is information only
 
         foreach (var key in new[] { "overview", "comments", "history" })
@@ -240,7 +245,6 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("Durum geçmişi", html[tabs..]);
         Assert.Contains("/js/detail-tabs.js", html);
         Assert.DoesNotContain("id=\"msgForm\"", html);          // messaging lives on its own page
-        Assert.DoesNotContain("class=\"action-bar\"", html);    // no floating button bar
         Assert.DoesNotContain("data-share", html);
         Assert.DoesNotContain("Durum: ", html);
         Assert.Contains("--narrow-width:1100px", html);
@@ -291,7 +295,6 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         Assert.DoesNotContain("data-dtab=\"comments\"", html);
         Assert.DoesNotContain("data-dpanel=\"comments\"", html);
-        Assert.DoesNotContain("/Explore/Details/", html);   // nothing public to look at
         Assert.Contains("data-dtab=\"history\"", html);
     }
 
