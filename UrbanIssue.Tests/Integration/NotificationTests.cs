@@ -32,10 +32,26 @@ public class NotificationTests(AppFactory factory)
     public async Task The_unread_counter_counts_the_unread_sample_notifications_of_the_user()
     {
         using var citizen = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
-        // the seed gives 3 (1031 status, 1042 message, 1042 status); other tests may add more to the shared database
-        var unread = await factory.WithDbAsync(db => db.Notifications.CountAsync(n => n.User.Email == AppFactory.CitizenEmail && !n.IsRead));
-        Assert.True(unread >= 3);
-        Assert.Equal(unread, await ReadCountAsync(citizen));
+        // the seed gives 3 (1031 status, 1042 message, 1042 status), but other tests open some of them and add their own to the shared
+        // database, so make sure there is at least one unread notification and compare with what the database holds
+        var added = await factory.WithDbAsync(async db =>
+        {
+            var user = await db.Users.SingleAsync(u => u.Email == AppFactory.CitizenEmail);
+            var notification = new Notification { UserId = user.Id, Type = NotificationType.StatusChanged };
+            db.Notifications.Add(notification);
+            await db.SaveChangesAsync();
+            return notification.Id;
+        });
+        try
+        {
+            var unread = await factory.WithDbAsync(db => db.Notifications.CountAsync(n => n.User.Email == AppFactory.CitizenEmail && !n.IsRead));
+            Assert.True(unread >= 1);
+            Assert.Equal(unread, await ReadCountAsync(citizen));
+        }
+        finally
+        {
+            await factory.WithDbAsync(db => db.Notifications.Where(n => n.Id == added).ExecuteDeleteAsync());
+        }
     }
 
     [Fact]
@@ -135,11 +151,20 @@ public class NotificationTests(AppFactory factory)
         var created = service.Add([citizenId, clerkId, citizenId], NotificationType.NewMessage, incident, excludeUserId: clerkId);
         await db.SaveChangesAsync();
 
-        var notification = Assert.Single(created);
-        Assert.Equal(citizenId, notification.UserId);
-        Assert.Equal(incident.Id, notification.IncidentId);
-        Assert.False(notification.IsRead);
-        Assert.True(notification.Id > 0);
+        try
+        {
+            var notification = Assert.Single(created);
+            Assert.Equal(citizenId, notification.UserId);
+            Assert.Equal(incident.Id, notification.IncidentId);
+            Assert.False(notification.IsRead);
+            Assert.True(notification.Id > 0);
+        }
+        finally
+        {
+            // the row sits on a seeded incident of a demo user: remove it so the seed counts (SeederTests) stay exact in any test order
+            db.Notifications.RemoveRange(created);
+            await db.SaveChangesAsync();
+        }
     }
 
     [Fact]

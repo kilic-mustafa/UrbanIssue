@@ -24,6 +24,7 @@ public static class NotificationTextBuilder
         var key = notification.Type switch
         {
             NotificationType.IncidentAssigned when recipientIsAdmin => incident?.InstitutionId is not null ? "Notification_AssignedAdmin" : "Notification_Unassigned",
+            NotificationType.IncidentAssigned when recipientIsCitizen => "Notification_AssignedCitizen",
             NotificationType.IncidentAssigned => "Notification_Assigned",
             NotificationType.Transferred => recipientIsCitizen ? "Notification_TransferredCitizen" : "Notification_TransferredInst",
             NotificationType.SupportedIncidentSolved => "Notification_SupportedSolved",

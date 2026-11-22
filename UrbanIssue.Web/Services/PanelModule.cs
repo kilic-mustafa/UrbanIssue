@@ -10,6 +10,12 @@ public static class PanelModule
     {
         services.AddScoped<IncidentManagementService>();
         services.AddScoped<StatsService>();
+        services.AddScoped<InstitutionAdminService>();
+        services.AddScoped<InstitutionUserAdminService>();
+        services.AddScoped<CategoryAdminService>();
+        services.AddScoped<RoutingRuleAdminService>();
+        services.AddScoped<IncidentAdminService>();
+        services.AddScoped<CitizenAdminService>();
         return services;
     }
 }

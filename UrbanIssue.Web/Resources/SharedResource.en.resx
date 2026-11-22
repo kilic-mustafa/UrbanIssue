@@ -79,8 +79,17 @@
   <data name="Admin_Assign" xml:space="preserve">
     <value>Assign to institution</value>
   </data>
+  <data name="Admin_AssignClosedHint" xml:space="preserve">
+    <value>A closed incident cannot be assigned. Reopen it from the Status tab first.</value>
+  </data>
+  <data name="Admin_AssignConfirm" xml:space="preserve">
+    <value>The incident will be assigned to “{inst}”; the current institution will lose access to it.</value>
+  </data>
   <data name="Admin_AssignHint" xml:space="preserve">
     <value>No routing rule matched this issue. Choose an institution to assign it.</value>
+  </data>
+  <data name="Admin_AssignNotPossible" xml:space="preserve">
+    <value>The incident could not be assigned. It may be closed or already belong to this institution; reopen it first if needed.</value>
   </data>
   <data name="Admin_Assigned" xml:space="preserve">
     <value>Issue assigned to “{inst}”.</value>
@@ -90,6 +99,9 @@
   </data>
   <data name="Admin_CitizenIssues" xml:space="preserve">
     <value>Reported issues ({n})</value>
+  </data>
+  <data name="Admin_CitizenNoIssues" xml:space="preserve">
+    <value>This citizen has not reported any incident yet.</value>
   </data>
   <data name="Admin_Contact" xml:space="preserve">
     <value>Contact</value>
@@ -198,6 +210,15 @@
   </data>
   <data name="Admin_NoCitizenMatch" xml:space="preserve">
     <value>No citizens match your search.</value>
+  </data>
+  <data name="Admin_NoCitizens" xml:space="preserve">
+    <value>No citizens yet</value>
+  </data>
+  <data name="Admin_NoCitizensText" xml:space="preserve">
+    <value>Registered citizens are listed here.</value>
+  </data>
+  <data name="Admin_NoComments" xml:space="preserve">
+    <value>There are no comments on this incident yet.</value>
   </data>
   <data name="Admin_NoDefault" xml:space="preserve">
     <value>None (admin queue)</value>
@@ -324,6 +345,9 @@
   </data>
   <data name="Admin_Unread" xml:space="preserve">
     <value>New</value>
+  </data>
+  <data name="Admin_UnreadMessages" xml:space="preserve">
+    <value>{n} unread messages</value>
   </data>
   <data name="Admin_UsedIn" xml:space="preserve">
     <value>Issues</value>
@@ -501,6 +525,9 @@
   </data>
   <data name="Common_Saved" xml:space="preserve">
     <value>Changes saved.</value>
+  </data>
+  <data name="Common_Search" xml:space="preserve">
+    <value>Search</value>
   </data>
   <data name="Common_Select" xml:space="preserve">
     <value>Select</value>
@@ -1273,6 +1300,9 @@
   <data name="Notification_AssignedAdmin" xml:space="preserve">
     <value>An issue was assigned to an institution: {cat} {id}</value>
   </data>
+  <data name="Notification_AssignedCitizen" xml:space="preserve">
+    <value>Your incident {id} was assigned to the responsible institution.</value>
+  </data>
   <data name="Notification_EmptyText" xml:space="preserve">
     <value>Updates about your reports will appear here.</value>
   </data>
@@ -1375,6 +1405,18 @@
   <data name="Panel_General" xml:space="preserve">
     <value>General</value>
   </data>
+  <data name="Panel_GoRequests" xml:space="preserve">
+    <value>Go to requests</value>
+  </data>
+  <data name="Panel_HeatHigh" xml:space="preserve">
+    <value>Dense</value>
+  </data>
+  <data name="Panel_HeatHint" xml:space="preserve">
+    <value>The darker the colour, the more open requests in that area. Solved and rejected requests count for less.</value>
+  </data>
+  <data name="Panel_HeatLow" xml:space="preserve">
+    <value>Few</value>
+  </data>
   <data name="Panel_Hello" xml:space="preserve">
     <value>Hello {name}</value>
   </data>
@@ -1395,6 +1437,15 @@
   </data>
   <data name="Panel_Map" xml:space="preserve">
     <value>Map</value>
+  </data>
+  <data name="Panel_MapModeHeat" xml:space="preserve">
+    <value>Density</value>
+  </data>
+  <data name="Panel_MapModeLabel" xml:space="preserve">
+    <value>Map view</value>
+  </data>
+  <data name="Panel_MapModePins" xml:space="preserve">
+    <value>Pins</value>
   </data>
   <data name="Panel_MapTitle" xml:space="preserve">
     <value>Request map</value>

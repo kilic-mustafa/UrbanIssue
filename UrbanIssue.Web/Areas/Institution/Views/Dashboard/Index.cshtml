@@ -1,6 +1,24 @@
+@model InstitutionDashboardStats
 @{
     ViewData["Title"] = L["Panel_Dashboard"].Value;
     var institutionName = ViewData["InstitutionName"] as string;
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    string ToJson(object value) => System.Text.Json.JsonSerializer.Serialize(value);
+
+    var statusColors = new Dictionary<IncidentStatus, string>
+    {
+        [IncidentStatus.New] = "#2F6BFF", [IncidentStatus.UnderReview] = "#7C5CFF", [IncidentStatus.InProgress] = "#FFC531",
+        [IncidentStatus.Solved] = "#12B886", [IncidentStatus.Rejected] = "#FF5C4D"
+    };
+    var trendChart = ToJson(new { kind = "line", labels = Model.TrendDays.Select(d => d.ToString("d MMM", culture)), values = Model.Trend });
+    var statusChart = ToJson(new
+    {
+        kind = "bar",
+        labels = Model.ByStatus.Keys.Select(s => L[StatusHelper.ResourceKey(s)].Value),
+        values = Model.ByStatus.Values,
+        colors = Model.ByStatus.Keys.Select(s => statusColors[s])
+    });
+    var categoryChart = ToJson(new { kind = "barh", labels = Model.ByCategory.Select(c => c.Name), values = Model.ByCategory.Select(c => c.Count), colors = new[] { "#2F6BFF" } });
 }
 <div class="panel-head">
     <div>
@@ -8,4 +26,93 @@
         <h1>@L.Named("Panel_Hello", new { name = User.GetFullName().Split(' ')[0] })</h1>
     </div>
 </div>
-<div class="ui-card"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-inbox", "Panel_EmptyTitle", "Panel_EmptyText")' /></div>
+
+<div class="row g-3">
+    @foreach (var (status, count) in Model.ByStatus)
+    {
+        <div class="col-6 col-md-4 col-xl">
+            <a asp-controller="Incidents" asp-action="Index" asp-route-status="@status" class="d-block h-100 text-decoration-none">
+                <div class="stat-tile tone-@StatusHelper.Tone(status) ui-card-hover">
+                    <span class="ico"><i class="bi @StatusHelper.Icon(status)"></i></span>
+                    <span><span class="val d-block">@count</span><span class="lbl d-block mt-2">@L[StatusHelper.ResourceKey(status)]</span></span>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-md-4">
+        <div class="stat-box white">
+            <span class="lbl"><i class="bi bi-stopwatch"></i>@L["Stats_AvgSolve"]</span>
+            <span class="val">@(Model.AverageSolveDays is double days ? days.ToString("0.#", culture) : "–")</span>
+            <span class="sub">@L["Stats_Days"]</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-box white">
+            <span class="lbl"><i class="bi bi-star"></i>@L["Stats_AvgRating"]</span>
+            <span class="val">@(Model.AverageRating is double rating ? rating.ToString("0.0", culture) : "–")<span class="fs-6 text-muted"> / 5</span></span>
+            <span class="sub">@L.Named("Stats_RatingCount", new { n = Model.RatingCount })</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-box white">
+            <span class="lbl"><i class="bi bi-calendar-range"></i>@L["Stats_Last30"]</span>
+            <span class="val">@Model.Last30Days</span>
+            <span class="sub">@L["Stats_NewRequests"]</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-xl-7">
+        <div class="ui-card chart-card h-100">
+            <h3>@L["Stats_Trend"]</h3>
+            <div class="hint">@L["Stats_TrendHint"]</div>
+            <div class="chart-wrap"><canvas data-chart="@trendChart" role="img" aria-label="@L["Stats_Trend"]"></canvas></div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="ui-card chart-card h-100">
+            <h3>@L["Stats_ByStatus"]</h3>
+            <div class="hint">@L["Stats_ByStatusHint"]</div>
+            <div class="chart-wrap"><canvas data-chart="@statusChart" role="img" aria-label="@L["Stats_ByStatus"]"></canvas></div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="ui-card chart-card h-100">
+            <h3>@L["Stats_ByCategory"]</h3>
+            <div class="hint">@L["Stats_ByCategoryHint"]</div>
+            <div class="chart-wrap"><canvas data-chart="@categoryChart" role="img" aria-label="@L["Stats_ByCategory"]"></canvas></div>
+        </div>
+    </div>
+    <div class="col-xl-7">
+        <div class="ui-card h-100">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2">
+                <h3 class="h6 fw-bold mb-0">@L["Panel_RecentRequests"]</h3>
+                <a asp-controller="Incidents" asp-action="Index" class="small fw-bold">@L["Home_SeeAll"] →</a>
+            </div>
+            @foreach (var incident in Model.Recent)
+            {
+                <a asp-controller="Incidents" asp-action="Details" asp-route-id="@incident.Id" class="d-flex gap-3 align-items-center px-3 py-2 border-top" style="color:inherit">
+                    <div class="tbl-thumb"><partial name="_PhotoBox" model="new PhotoBoxViewModel(incident.CoverPhotoPath, incident.CategoryIcon, incident.CategoryTone, incident.Description)" /></div>
+                    <div class="flex-grow-1" style="min-width:0">
+                        <div class="fw-semibold text-truncate small">@incident.Description</div>
+                        <div class="small text-muted">#@incident.Id · @DateTimeHelper.Relative(incident.CreatedAt, L)</div>
+                    </div>
+                    <partial name="_StatusBadge" model="incident.Status" />
+                </a>
+            }
+            @if (Model.Recent.Count == 0)
+            {
+                <div class="p-3 text-muted small">@L["Panel_EmptyText"]</div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,65 @@
+@model InstitutionListViewModel
+@{
+    ViewData["Title"] = L["Panel_Institutions"].Value;
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb">@L["Panel_Management"]</div>
+        <h1>@L["Panel_Institutions"]</h1>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i>@L["Admin_NewInstitution"]</a>
+    </div>
+</div>
+
+<div class="ui-card overflow-hidden">
+    <div class="table-responsive-lg">
+        <table class="ui-table responsive">
+            <thead>
+                <tr>
+                    <th>@L["Admin_Institution"]</th>
+                    <th>@L["Admin_Contact"]</th>
+                    <th>@L["Admin_Users"]</th>
+                    <th>@L["Admin_Rules"]</th>
+                    <th>@L["Admin_OpenIssues"]</th>
+                    <th>@L["Panel_Col_Status"]</th>
+                    <th><span class="visually-hidden">@L["Common_Actions"]</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Institutions.Items)
+                {
+                    <tr class="clickable" data-href="@Url.Action("Details", new { id = item.Id })">
+                        <td class="td-main">
+                            <div class="d-flex gap-3 align-items-center">
+                                <partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(item.Name, item.LogoPath, 44, item.Id)" />
+                                <div>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="fw-bold text-reset text-decoration-none">@item.Name</a>
+                                    <div class="small text-muted text-truncate" style="max-width:300px">@item.Description</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="@L["Admin_Contact"]" class="small">
+                            @(item.ContactEmail ?? "–")
+                            <div class="text-muted">@item.ContactPhone</div>
+                        </td>
+                        <td data-label="@L["Admin_Users"]">@item.UserCount</td>
+                        <td data-label="@L["Admin_Rules"]">@item.RuleCount</td>
+                        <td data-label="@L["Admin_OpenIssues"]">@item.OpenIncidentCount</td>
+                        <td data-label="@L["Panel_Col_Status"]"><partial name="_ActiveBadge" model="item.IsActive" /></td>
+                        <td class="text-end"><partial name="_ToggleSwitch" model='new ToggleSwitchViewModel("Toggle", item.Id.ToString(), item.IsActive)' /></td>
+                    </tr>
+                }
+                @if (Model.Institutions.Items.Count == 0)
+                {
+                    <tr><td colspan="7"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-buildings", "Panel_EmptyTitle", "Panel_EmptyText")' /></td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model='Model.Institutions.ToPager("Index")' />
+</div>
+
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

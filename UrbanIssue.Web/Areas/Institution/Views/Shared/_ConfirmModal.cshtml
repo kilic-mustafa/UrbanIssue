@@ -1,0 +1,16 @@
+@* One confirm dialog for the whole page. A form with data-confirm="text" opens it on submit (panel.js); "Confirm" then submits the form. *@
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="confirmModalTitle">@L["Common_AreYouSure"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common_Close"]"></button>
+            </div>
+            <div class="modal-body"><p class="mb-0" id="confirmModalText"></p></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">@L["Common_Cancel"]</button>
+                <button type="button" class="btn btn-primary" id="confirmModalOk">@L["Common_Confirm"]</button>
+            </div>
+        </div>
+    </div>
+</div>

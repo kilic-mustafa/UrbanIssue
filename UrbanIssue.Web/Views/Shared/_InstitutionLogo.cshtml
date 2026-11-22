@@ -9,6 +9,6 @@
     <span class="mono">@StatusHelper.Initials(Model.Name)</span>
     @if (!string.IsNullOrEmpty(Model.LogoPath))
     {
-        <img src="~/@Model.LogoPath" alt="" onerror="this.remove();this.parentNode.classList.remove('has-logo')" />
+        <img src="~/@Model.LogoPath" alt="" onerror="var p=this.parentNode;this.remove();p.classList.remove('has-logo')" />
     }
 </span>

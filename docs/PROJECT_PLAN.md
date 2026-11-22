@@ -107,7 +107,7 @@ Bu doküman projenin **tek doğruluk kaynağıdır**. Proje iki kişiyle (Mustaf
 | Arayüz | Bootstrap 5.3.9 + özel CSS (CSS değişkenleri) + sade JavaScript | Ayrı frontend framework'ü yok. Yerel kopya (`wwwroot/lib/bootstrap`), demodaki dosyalarla aynı |
 | İkonlar | Bootstrap Icons 1.13.2 | Yerel kopya (`wwwroot/lib/bootstrap-icons`) |
 | Yazı tipi | Plus Jakarta Sans | Google Fonts (CSS ile yüklenir) |
-| Harita | Leaflet 1.9.4 + OpenStreetMap karoları | Yerel kopya (`wwwroot/lib/leaflet`, `libman.json`); 2.0 hâlâ alfa/beta, kullanma. Karolar internetten gelir |
+| Harita | Leaflet 1.9.4 + OpenStreetMap karoları | Yerel kopya (`wwwroot/lib/leaflet`, `libman.json`); ısı haritası için `leaflet.heat` 0.2.0 eklentisi de yerel (`wwwroot/lib/leaflet-heat`); 2.0 hâlâ alfa/beta, kullanma. Karolar internetten gelir |
 | Adres çözümleme | Nominatim (OSM) reverse geocoding | Tarayıcıdan `fetch`; düşük hacim için yeterli |
 | Grafikler | Chart.js | Yalnızca istatistik sayfalarında, CDN |
 | Çoklu dil | ASP.NET Core Localization (`.resx`) | TR (varsayılan) + EN |
@@ -564,8 +564,8 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | Yöntem | Rota | Açıklama |
 |---|---|---|
 | GET | `/Institution` | Pano: durum sayıları + istatistikler |
+| GET | `/Institution/Incidents/Map` | Harita görünümü (işaretçiler / yoğunluk (ısı haritası) geçişi) |
 | GET | `/Institution/Incidents` | Liste: kategori, durum, tarih aralığı filtresi, destek sütunu, `?sort=priority\|newest` (varsayılan `priority`), sayfalama |
-| GET | `/Institution/Incidents/Map` | Harita görünümü |
 | GET | `/Institution/Incidents/MapData` | **JSON** |
 | GET | `/Institution/Incidents/Details/{id}` | Detay (ilk açılışta `UnderReview` = "İncelemede") |
 | POST | `/Institution/Incidents/UpdateStatus/{id}` | Durum + not + (çözümde) fotoğraf |
@@ -582,7 +582,7 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | `Citizens` | Liste + arama, detay (sorunları), şifre sıfırlama, aktif/pasif |
 | `Categories` | Liste (koordinatör kurum sütunu), oluştur, düzenle (koordinatör kurum seçimi), sırala, aktif/pasif |
 | `RoutingRules` | Liste (kurum / kategori / il / **yol türü** filtresi; yol türü filtresinde "hepsi" ve "yalnız genel kurallar" seçenekleri), toplu oluştur (isteğe bağlı yol türüyle), sil |
-| `Incidents` | Tüm sorunlar + "Atanmamış" filtresi, detay, kurum ata, durum değiştir, görünürlüğü değiştir, sil, yorum sil |
+| `Incidents` | Tüm sorunlar (liste / harita) + "Atanmamış" filtresi, detay, kurum ata, durum değiştir, görünürlüğü değiştir, sil, yorum sil. Harita: `/Admin/Incidents/Map` + `MapData` (JSON, en çok 500 işaretçi), kurum kullanıcısının haritasıyla aynı altyapı; iki haritada da "İşaretçiler / Yoğunluk" geçişi vardır |
 | `ContactMessages` | İletişim formundan gelenler |
 
 ---
@@ -619,6 +619,14 @@ Demo tarayıcıda dosyadan (`file://`) açılır; arka uç yoktur, veriler yenil
   - demodaki fotoğraf yuvası mantığı (fotoğraflar ise uygulamanın örnek verisinde kullanılır; bkz. 11.2)
   - demodaki rol rehberi metinleri, gösterim senaryosu ve "demo verisini sıfırla" (`Demo_*` anahtarları). Rol değiştirme ihtiyacı gerçek uygulamada, yalnızca Development ortamında görünen "Demo hesaplar" paneliyle (giriş sayfasında) karşılanır; anahtarlar `DevLogin_*` adını taşır (bkz. 12, Faz 0 notları)
 - **Çelişki:** İş kuralı, yetki ve veri konusunda bu doküman, görünüm ve metin konusunda demo esastır. Bir ekran demoda yoksa mevcut bileşenlerle aynı dilde tasarlanır.
+
+**Tasarım güncellemesi v2 (Figma, 2026-11-22):** Demonun paleti, yazı tipi ve bileşen adları korunur; görünüm şu noktalarda yenilenmiştir. Referans: Figma dosyası "UrbanIssue — Redesign" (ana sayfa, sihirbaz 3–4. adım, sorun detayı, Keşfet, kurum panosu). Demo (`docs/ui-demo/`) bu güncellemeyi **içermez**; çelişkide görünüm için `wwwroot/css` dosyaları ve bu bölüm esas alınır.
+- Kartlar `24px`, büyük yüzeyler (adım kartı, CTA bandı, istatistik kutusu) `32px` köşe; hafif gölge `--ui-shadow-lg` yalnızca yüzen kartlarda.
+- Üst navbar beyaz zeminli, altında sürekli ince kenarlık. Hero başlığı daha büyük ve sıkı (`-0.04em`); "tek" kelimesi köşeli (hap değil) Güneş vurgusunda.
+- Hero görseli: mavi → mor degrade zemin üzerinde örnek sorun kartı ve iki yüzen çip (kuruma iletildi, durum güncellendi). Telefon çerçevesi kullanılmaz.
+- "Çek / Gönder / Çöz" kartları beyaz zeminli, yumuşak tonlu kare ikon kutusu ve silik büyük numara.
+- Destek hapı (`.vote`): beyaz zemin + kenarlık; desteklenmişse mavi dolu (önceki mercan yerine).
+- Panel iskeleti: koyu lacivert **kenar çubuğu** (logo, kurum bağlamı, menü); üstte açık renkli ince üst bar (menü düğmesi, dil, zil, hesap). Durum sayaçları (`stat-tile`) yumuşak tonlu, beyaz ikon kutulu ve büyük sayılıdır.
 
 **Demo ekranı → uygulama rotası:**
 
@@ -669,7 +677,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 ### 8.2 Tipografi ve biçim
 - Yazı tipi: **Plus Jakarta Sans** (Google Fonts; Türkçe karakter desteği var). Başlıklar 700–800, gövde 400–500.
 - Büyük, kendinden emin başlıklar. Başlıkta tek bir kelime "Güneş" zeminli hap biçiminde vurgulanabilir (ör. başlıktaki bir kelime).
-- Köşeler: kartlar `20px`, girişler `14px`, düğmeler ve rozetler hap (`999px`).
+- Köşeler: kartlar `24px`, büyük yüzeyler `32px`, girişler `14px`, düğmeler ve rozetler hap (`999px`).
 - Gölge yerine çoğunlukla ince kenarlık + yumuşak ton; gölge hafif ve tek seviye.
 - Bol boşluk; mobilde dokunma hedefleri en az `48px`.
 - Hareket: yalnızca kısa geçişler (`150–200ms`); `prefers-reduced-motion` desteklenir.
@@ -700,7 +708,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 - **Paylaş:** herkese açık sorunun Keşfet bağlantısını `navigator.share` ile paylaşır; desteklenmeyen tarayıcıda bağlantıyı panoya kopyalar.
 
 ### 8.4 Kurum ve yönetici paneli (masaüstü öncelikli, mobilde kullanılabilir)
-- Ortak `_PanelLayout`: koyu lacivert üst bar, solda açık renkli kenar çubuğu (mobilde offcanvas), açık zeminli içerik alanı. Üst barın bağlam alanında kurumun **logosu** (yoksa baş harfleri) ve adı görünür; logo, UrbanIssue logosuyla aynı boyutta (34 px) kare ve yuvarlatılmış köşelidir, gerçek logo beyaz zemin üzerinde durur.
+- Ortak `_PanelLayout`: solda koyu lacivert kenar çubuğu (mobilde offcanvas), sağda açık renkli ince üst bar ve açık zeminli içerik alanı. Kenar çubuğunun üstünde logo, hemen altında bağlam kutusunda kurumun **logosu** (yoksa baş harfleri) ve adı görünür; üst barda menü düğmesi (mobil), dil seçici, zil ve hesap menüsü bulunur.
 - **Liste:** filtre çubuğu + tablo (mobilde kartlara dönüşür) + "Liste / Harita" geçişi. Tabloda **Destek** sütunu (yukarı ok + sayı) bulunur; "Liste / Harita" geçişinin satırında en sağda sıralama seçicisi yer alır: "En öncelikli" (varsayılan) / "En yeni" (6.5.1). Bu iki öğe demoda `#inst-issues` ve `#admin-issues` sayfalarında vardır; mevcut bileşenlerle (`seg` geçişi, destek sayısı hapı) yapılmıştır. Masaüstünde Liste / Harita geçişi, filtreler ve sıralama seçicisi **tek satırda** durur (alta taşmaz). Kurum ve yönetici panellerinde liste aynı adı taşır: **"Sorunlar"** (menü bağlantısı ve sayfa başlığı).
 - **Talep detayı (iki sütun):**
   - Sol: üstte durum şeridi, bilgi satırları (kategori, durum, tarih, adres, koordinat; kategorinin yol türüne bağlı kuralı varsa **yol türü**), harita, fotoğraf ızgarası, açıklama, vatandaş bilgisi.
@@ -794,7 +802,6 @@ dotnet test --project UrbanIssue.Tests
 | Karayolları Manisa Şube Şefliği | Yol ve Çukur, Trafik İşareti → Manisa (tümü) → Devlet yolu |
 | Yunusemre Belediyesi | Çöp ve Atık, Kaldırım, Park, Grafiti → Manisa / Yunusemre · Yol ve Çukur → Manisa / Yunusemre → Ara sokak |
 | Şehzadeler Belediyesi | Çöp ve Atık, Kaldırım, Park, Grafiti → Manisa / Şehzadeler · Yol ve Çukur → Manisa / Şehzadeler → Ara sokak |
-| Diğer 15 ilçe belediyesi: Ahmetli, Akhisar, Alaşehir, Demirci, Gölmarmara, Gördes, Kırkağaç, Köprübaşı, Kula, Salihli, Sarıgöl, Saruhanlı, Selendi, Soma, Turgutlu | Yunusemre ile aynı kural seti, her biri kendi ilçesinde |
 | MASKİ | Su ve Kanalizasyon → Manisa (tümü) |
 | GDZ Elektrik Dağıtım | Sokak Aydınlatması → Manisa (tümü) |
 
@@ -807,7 +814,8 @@ dotnet test --project UrbanIssue.Tests
     - koordinatör kuruma düşüp ilçe belediyesine aktarılan
     - devlet yolu kuralıyla Karayolları'na giden
     - **Gürültü** kategorisinde kural ve koordinatör olmadığı için "Atanmamış" kuyruğunda kalan
-  - Örnek senaryolar `docs/ui-demo/js/data.js` içindekilerle aynıdır. Farklar: (1) Demoda 6 kurum olduğu için Turgutlu ve Salihli'deki iki sorun "atanmamış" görünüyordu; bu planda 15 ilçe belediyesi de kayıtlı olduğundan bu iki sorun kendi ilçe belediyesine atanmıştır, "Atanmamış" kuyruğunda yalnızca Gürültü sorunu kalır. (2) Demodaki "destek sayısı" sabit bir sayıydı; veritabanında destek yalnızca gerçek kullanıcılardan gelir (8 kayıt). (3) 15 ilçe belediyesinin her birine `yetkili@<ilçe>.urbanissue.io` (ör. `yetkili@akhisar.urbanissue.io`) kullanıcısı eklenir.
+  - Örnek senaryolar `docs/ui-demo/js/data.js` içindekilerle aynıdır. Farklar: (1) Demoda Turgutlu ve Salihli'deki iki sorun "atanmamış" görünüyordu; bu planda o iki sorun merkez ilçelere taşınmıştır (Turgutlu'daki çöp sorunu Şehzadeler'e, Salihli'deki kaldırım sorunu Yunusemre'ye) ve kendi ilçe belediyesine atanır, "Atanmamış" kuyruğunda yalnızca Gürültü sorunu kalır. (2) Demodaki "destek sayısı" sabit bir sayıydı; veritabanında destek yalnızca gerçek kullanıcılardan gelir (8 kayıt).
+  - **Karar (belediyeler):** Demo veride yalnızca merkez ilçelerin belediyeleri vardır: Manisa Büyükşehir, Şehzadeler ve Yunusemre. Diğer 15 ilçeye belediye, kural veya kullanıcı eklenmez. İlçeler (`cities.json`) coğrafya olarak kayıtlı kalır; bu ilçelerden gelen bir sorun kategoriye göre koordinatör kuruma (Büyükşehir) ya da "Atanmamış" kuyruğuna düşer. İleride yeni bir belediye yönetici panelinden eklenir.
   - Örnek veri `Data/Seed/demo-data.json` dosyasındadır (anahtarlar İngilizce); yalnızca `ASPNETCORE_ENVIRONMENT=Development` ve `Seed:DemoData=true` iken eklenir ve kurum tablosu boş değilse atlanır.
   - **Fotoğraflar:** Örnek sorunlar tohum dosyasında demodaki numaralarıyla (1031–1053) tanımlanır. Seeder `docs/ui-demo/img/photos/incident-<numara>.jpg` dosyasını "önce", varsa `incident-<numara>-after.jpg` dosyasını "sonra" fotoğrafı olarak `PhotoStorageService` ile `wwwroot/uploads/` altına GUID adla kopyalar ve `IncidentPhoto` kayıtlarını oluşturur. Klasör yolu yapılandırmadan gelir (`Seed:DemoPhotosPath`, varsayılan `../docs/ui-demo/img/photos`). Numara yalnızca dosyayı bulmak içindir; veritabanında saklanmaz. Böylece uygulama ilk açılışta demodaki gibi görünür.
   - **Not:** Bu eşlemeler demo amaçlıdır; gerçek kullanımda hangi işe hangi kurumun baktığı kurumlarla doğrulanıp yönetici panelinden girilmelidir.
@@ -954,11 +962,11 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 #### E1 — Yönetici çekirdeği
 **Amaç:** Yönlendirmenin ihtiyaç duyduğu her şey panelden yönetilebilir.
-- [ ] Kurumlar: liste, oluştur, düzenle, aktif/pasif, logo yükle / kaldır (önizlemeli, 6.8)
-- [ ] Kurum kullanıcıları: oluştur (geçici şifre), düzenle, şifre sıfırla, aktif/pasif
-- [ ] Kategoriler: ad TR/EN, ikon, ton, yukarı/aşağı sıralama, aktif/pasif, koordinatör kurum seçimi
-- [ ] Yönlendirme kuralları: toplu ekleme (isteğe bağlı yol türüyle + açıklama metni), dörtlü çakışma kontrolü, liste (yol türü sütunu ve filtresi), silme
-- [ ] Testler: kural çakışması, logo doğrulaması, pasif kullanıcının oturumunun sonlandırılması
+- [x] Kurumlar: liste, oluştur, düzenle, aktif/pasif, logo yükle / kaldır (önizlemeli, 6.8)
+- [x] Kurum kullanıcıları: oluştur (geçici şifre), düzenle, şifre sıfırla, aktif/pasif
+- [x] Kategoriler: ad TR/EN, ikon, ton, yukarı/aşağı sıralama, aktif/pasif, koordinatör kurum seçimi
+- [x] Yönlendirme kuralları: toplu ekleme (isteğe bağlı yol türüyle + açıklama metni), dörtlü çakışma kontrolü, liste (yol türü sütunu ve filtresi), silme
+- [x] Testler: kural çakışması, logo doğrulaması, pasif kullanıcının oturumunun sonlandırılması
 
 > Notlar: Kurum kullanıcısının geçici şifresini yönetici yazar (e-posta altyapısı yok). Şifre sıfırlama yeni şifreyi önce doğrular, hash'i tek güncellemeyle değiştirir, hesabı kilitten çıkarır ve açık oturumları sonlandırır. Pasif yapılan kullanıcının oturumu da sonlandırılır. Admin işlemlerinde kayıt kimliği yalnızca rotadan okunur (`[FromRoute]`). Kategori listesi el ile sıralandığı için sayfalanmaz; diğer listeler sayfa başına 20 kayıt gösterir.
 
@@ -966,30 +974,44 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 #### E2 — Kurum paneli
 **Amaç:** "Çöz." kurum tarafında çalışır (örnek verideki sorunlarla).
-- [ ] Talep listesi: kategori, durum, tarih filtresi, sayfalama, **Destek** sütunu ve sıralama seçicisi (satırın en sağında: "En öncelikli" varsayılan / "En yeni"; 6.5.1); talep detayında "Destek" satırı (yalnızca sayı hapı)
-- [ ] Harita görünümü (duruma göre renkli işaretçiler)
-- [ ] Talep detayı (8.4); ilk açılışta otomatik `UnderReview` ("İncelemede") — `IncidentManagementService`
-- [ ] Durum güncelleme (+ not, çözümde "sonra" fotoğrafı), başka kuruma aktarma; her işlem `IncidentHistoryService` ile geçmişe yazılır ve vatandaşa `NotificationService` ile bildirim gider; `Solved` olunca destek verenlere de `SupportedIncidentSolved` bildirimi gider (6.5.1)
-- [ ] Testler: veri izolasyonu (başka kurumun talebi `404`), geçerli durum geçişleri, aktarma, "En öncelikli" sıralaması (yalnızca açık talepler, destek sayısı çoktan aza, eşitse en yeni; kapalı talepler listelenmez, "En yeni"de görünür), `Solved` olunca destekleyenlere bildirim (sorun sahibi hariç, kişi başına bir kez)
+- [x] Harita görünümü (duruma göre renkli işaretçiler)
+- [x] Talep detayı (8.4); ilk açılışta otomatik `UnderReview` ("İncelemede") — `IncidentManagementService`
+- [x] Talep listesi: kategori, durum, tarih filtresi, sayfalama, **Destek** sütunu ve sıralama seçicisi (satırın en sağında: "En öncelikli" varsayılan / "En yeni"; 6.5.1); talep detayında "Destek" satırı (yalnızca sayı hapı)
+- [x] Durum güncelleme (+ not, çözümde "sonra" fotoğrafı), başka kuruma aktarma; her işlem `IncidentHistoryService` ile geçmişe yazılır ve vatandaşa `NotificationService` ile bildirim gider; `Solved` olunca destek verenlere de `SupportedIncidentSolved` bildirimi gider (6.5.1)
+- [x] Testler: veri izolasyonu (başka kurumun talebi `404`), geçerli durum geçişleri, aktarma, "En öncelikli" sıralaması (yalnızca açık talepler, destek sayısı çoktan aza, eşitse en yeni; kapalı talepler listelenmez, "En yeni"de görünür), `Solved` olunca destekleyenlere bildirim (sorun sahibi hariç, kişi başına bir kez)
 
 **Kabul:** Kurum A kullanıcısı Kurum B'nin taleplerini listede göremez ve URL ile açamaz (`404`); her durum değişikliği geçmiş kaydı ve vatandaş bildirimi oluşturur; aktarılan talep eski kurumun listesinden çıkar; liste varsayılan olarak "En öncelikli" sırasında açılır (yalnızca açık talepler, en çok desteklenen üstte; çözülmüş ve reddedilmiş talepler burada görünmez) ve sıralama seçicisiyle "En yeni"ye geçer.
 
 #### E3 — Mesajlaşma ve bildirimler (kurum tarafı)
-- [ ] Talep detayında mesajlaşma (kurum tarafı)
-- [ ] Panelde zil, okunmamış sayacı ve bildirim listesi (ortak `notifications.js` ile)
-- [ ] Bölüm 6.6'daki kurum ve yönetici tarafında oluşan olayların bildirimleri
+- [x] Talep detayında mesajlaşma (kurum tarafı)
+- [x] Panelde zil, okunmamış sayacı ve bildirim listesi (ortak `notifications.js` ile)
+- [x] Bölüm 6.6'daki kurum ve yönetici tarafında oluşan olayların bildirimleri: durum değişti, aktarıldı, yönetici kurum atadı / değiştirdi, kurumdan mesaj. Metinler okuyanın rolüne göre kurulur (`NotificationTextBuilder`).
 
 **Kabul:** Mesajlar yalnızca sorun sahibi ve atanmış kurum tarafından görülür; kurum kullanıcısı yalnızca kendi bildirimlerini görür.
 
+> **Mustafa'ya bağlı (M1 / M2 / M3; bu tabloda E3'ün parçası ama kod Mustafa'nın alanında):**
+> - **Sorun oluşturuldu ve kuruma atandı → kurumun tüm aktif kullanıcıları** ve **Sorun atanamadı → tüm SuperAdmin'ler** (M1, `IncidentReportService.CreateAsync`). Hazır parçalar: `NotificationService.GetInstitutionUserIdsAsync` ve `GetAdminUserIdsAsync` ile `NotificationService.Add(..., NotificationType.IncidentAssigned, incident)`; iki tür de aynı kayıtla (`IncidentAssigned`) saklanır, metni okuyanın rolü belirler (kurum: "Kurumunuza yeni bir talep atandı", yönetici: "Kuruma atanamayan yeni sorun"). Bildirim, sorunla aynı `SaveChanges` içinde eklenmelidir.
+> - **Vatandaştan mesaj → kurumun kullanıcıları** (M2, vatandaş tarafı mesaj gönderme): `NotificationType.NewMessage` kurum kullanıcılarına eklenmeli (`GetInstitutionUserIdsAsync`). Kurum panelinde `/Notifications` ve zil bu bildirimi şimdiden gösterir ve talep detayına götürür.
+> - **Yeni yorum → sorun sahibi** (M3, yorum ekleme): `NotificationType.NewComment`, yorumu yazan sorun sahibi değilse. Yönetici yorumu silebilir (E4'te hazır); silinen yorumun bildirimi gerekmez.
+> - **Çözülen sorun için puan ve yorum** (M2): kurum panelindeki "ortalama puan" bu verinin dolmasıyla görünür; şimdilik yalnızca demo verisi var.
+> - **İletişim formu** (M4): `/Admin/ContactMessages` yalnızca `ContactMessage` kayıtlarını listeler; kaydı oluşturan form Mustafa'da.
+> - **Herkese açık sayfalar** (M3): yönetici bir sorunu özel yaparsa Keşfet'te görünmemelidir (`IsPublic == false` → `404`). Yönetici silme / görünürlük değiştirme bu alana dayanır.
+
 #### E4 — Yönetici tamamlayıcıları ve istatistikler
-- [ ] Tüm sorunlar (Destek sütunu ve kurum paneliyle aynı sıralama seçicisi: "En öncelikli" varsayılan / "En yeni"; 6.5.1), "Atanmamış" kuyruğu, kurum atama, durum ve görünürlük değiştirme, silme, yorum silme
-- [ ] Vatandaş yönetimi (arama, detay, şifre sıfırlama, aktif/pasif)
-- [ ] İletişim mesajları listesi
-- [ ] `StatsService` + Chart.js
+- [x] Vatandaş yönetimi (arama, detay, şifre sıfırlama, aktif/pasif)
+- [x] İletişim mesajları listesi
+- [x] `StatsService` + Chart.js
+- [x] Tüm sorunlar (Destek sütunu ve kurum paneliyle aynı sıralama seçicisi: "En öncelikli" varsayılan / "En yeni"; 6.5.1), "Atanmamış" kuyruğu, kurum atama, durum ve görünürlük değiştirme, silme, yorum silme
   - Kurum: duruma ve kategoriye göre dağılım, son 30 gün eğilimi, ortalama çözüm süresi, ortalama puan
   - Yönetici: toplam kullanıcı/kurum/sorun, kuruma / kategoriye / ile göre dağılım, atanmamış sayısı
 
 **Kabul:** Atanmamış bir sorun yönetici tarafından kuruma atanınca kurumun listesine düşer ve bildirim gider; istatistik sayıları listelerle tutarlıdır.
+
+> Notlar: Yönetici her durumu seçebilir (sistem durumları da, düzeltme için); `Rejected` için not zorunlu, `Solved` `SolvedAt` yazar, çözümden çıkınca `SolvedAt` temizlenir. Kuruma atama / yeniden atama, kapalı (`Solved` / `Rejected`) sorunda yapılmaz (önce yeniden açılır); atanan sorun `New` olur, geçmişe `Transferred` yazılır (ilk atamada `FromInstitution` boş), `RoutedVia` boşalır. İlk atamada sorun sahibine ve kurum kullanıcılarına `IncidentAssigned`, yeniden atamada `Transferred` bildirimi gider. Yönetici mesaj içeriğini görmez, yalnızca sayısını görür (6.4). Silme, fotoğraf dosyalarını da siler; yorum silme rotası hem sorun hem yorum kimliğini rotadan alır. Vatandaş sayfaları yalnızca `Citizen` rolündeki kullanıcılara ulaşır (başka kimlik `404`).
+
+> Destek ve sıralama (6.5.1, E2/E4): iki panelin listesi aynı koddan beslenir (`IncidentSort`, `Views/Shared/_SupportCount`). `?sort=priority` (varsayılan) yalnızca açık talepleri gösterir, durum filtresi bu sırada yalnızca açık durumları sunar ve kapalı bir durum gelirse düşürülür; `?sort=newest` her durumu listeler. Harita sıralamayı uygulamaz (tüm durumlar, tüm iğneler) ama seçimi liste ↔ harita geçişinde taşır. `Solved` olunca destekleyenlere bildirim `NotificationService.AddSupportersSolvedAsync` ile kurum ve yönetici servislerinde aynı `SaveChanges` içinde eklenir; **özel (`IsPublic == false`) sorun için eklenmez**, çünkü bildirimin gittiği herkese açık sayfa `404` verirdi; kapalı sorun yeniden açılıp tekrar çözülürse destekleyenler yeniden bilgilendirilir.
+> Isı haritası (plan dışı ek, E3/E1 haritalarının uzantısı): yönetici ve kurum haritasında "İşaretçiler / Yoğunluk" geçişi. Veri aynı `MapData` JSON'udur (filtreler ve veri izolasyonu aynen geçerli, ek endpoint yok); açık talepler tam, çözülen ve reddedilenler 0,35 ağırlıkla sayılır. Yalnızca `Areas/Admin`, `Areas/Institution`, `panel.js`, `panel.css` ve yeni `Views/Shared/_MapModeToggle.cshtml` değişti; Keşfet haritası (M3) ve konum seçici (M1) etkilenmedi. Keşfet'e de istenirse eklenti hazırdır (`wwwroot/lib/leaflet-heat`), ama o M3'ün işidir.
+> İngilizce: tüm yönetici ve kurum sayfaları `PanelEnglishAndHeatMapTests` ile İngilizce modda gezilip Türkçe arayüz metni kalmadığı doğrulanır.
 
 ---
 

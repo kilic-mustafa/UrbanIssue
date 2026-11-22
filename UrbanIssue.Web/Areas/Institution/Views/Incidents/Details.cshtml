@@ -1,0 +1,250 @@
+@model IncidentDetailsViewModel
+@{
+    ViewData["Title"] = "#" + Model.Id;
+    var statusOptions = new[] { (IncidentStatus.InProgress, "bi-hourglass-split"), (IncidentStatus.Solved, "bi-check2-circle"), (IncidentStatus.Rejected, "bi-x-circle") };
+    var picked = Model.StatusForm.Status;
+    var tabs = new[] { ("status", "bi-arrow-repeat", "Manage_TabStatus"), ("transfer", "bi-arrow-left-right", "Manage_TabTransfer"), ("msg", "bi-chat-dots", "Manage_TabMessage") };
+    var statusText = L[StatusHelper.ResourceKey(Model.Status)].Value;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true" />
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb"><a asp-action="Index">@L["Panel_Requests"]</a> / #@Model.Id</div>
+        <h1>@Model.CategoryName</h1>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-dark"><i class="bi bi-arrow-left"></i>@L["Common_Back"]</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="status-strip tone-@Model.StatusTone">
+            <span class="icon-circle sm vivid-@Model.StatusTone"><i class="bi @StatusHelper.Icon(Model.Status)"></i></span>
+            <div class="flex-grow-1">
+                @L.Named("Panel_StatusIs", new { status = statusText })
+                <div class="small fw-semibold" style="opacity:.8">@L["Panel_LastUpdate"]: @DateTimeHelper.Format(Model.UpdatedAt, withTime: true)</div>
+            </div>
+            <span class="track-no">#@Model.Id</span>
+        </div>
+
+        <div class="ui-card ui-card-pad mt-3">
+            <div class="info-grid">
+                <div class="k">@L["Field_Category"]</div>
+                <div class="v"><partial name="_CategoryLine" model="new CategoryLineViewModel(Model.CategoryIcon, Model.CategoryTone, Model.CategoryName)" /></div>
+                <div class="k">@L["Panel_Col_Status"]</div>
+                <div class="v"><partial name="_StatusBadge" model="Model.Status" /></div>
+                <div class="k">@L["Panel_Col_Support"]</div>
+                <div class="v"><partial name="_SupportCount" model="Model.SupportCount" /></div>
+                <div class="k">@L["Panel_Col_Date"]</div>
+                <div class="v">@DateTimeHelper.Format(Model.CreatedAt, withTime: true)</div>
+                <div class="k">@L["Field_Address"]</div>
+                <div class="v">@Model.Address</div>
+                @if (Model.RoadClass is { } road)
+                {
+                    <div class="k">@L["Field_RoadClass"]</div>
+                    <div class="v">@L["RoadClass_" + road.ToString().ToLowerInvariant()]</div>
+                }
+                <div class="k">@L["Panel_Coordinates"]</div>
+                <div class="v font-monospace small">@Model.Latitude, @Model.Longitude</div>
+                <div class="k">@L["Wizard_Visibility"]</div>
+                <div class="v">
+                    @if (Model.IsPublic)
+                    {
+                        @L["Visibility_Public"]
+                    }
+                    else
+                    {
+                        <span style="color:var(--ui-violet-ink)"><i class="bi bi-lock-fill me-1"></i>@L["Visibility_Private"]</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="ui-card overflow-hidden mt-3">
+            <div class="map border-0 rounded-0" style="height:240px" data-detail-map data-lat="@Model.Latitude" data-lng="@Model.Longitude"
+                 data-tone="@Model.CategoryTone" data-icon="@Model.CategoryIcon" role="img" aria-label="@Model.Address"></div>
+        </div>
+
+        <div class="ui-card ui-card-pad mt-3">
+            <div class="d-flex justify-content-between mb-2">
+                <h2 class="h6 fw-bold mb-0">@L["Panel_Photos"]</h2>
+                <span class="small text-muted">@Model.Photos.Count</span>
+            </div>
+            <div class="photo-grid">
+                @for (var i = 0; i < Model.Photos.Count; i++)
+                {
+                    var photo = Model.Photos[i];
+                    var label = L[photo.Type == PhotoType.After ? "Detail_After" : "Detail_Before"].Value;
+                    <div class="cell" data-photo-src="@Url.Content("~/" + photo.Path)" data-photo-label="@label" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+                        <partial name="_PhotoBox" model="new PhotoBoxViewModel(photo.Path, Model.CategoryIcon, Model.CategoryTone, Model.Description, label)" />
+                    </div>
+                }
+            </div>
+            @if (Model.Photos.Count == 0)
+            {
+                <div class="small text-muted">–</div>
+            }
+        </div>
+
+        <div class="ui-card ui-card-pad mt-3">
+            <h2 class="h6 fw-bold mb-2">@L["Detail_Description"]</h2>
+            <p class="mb-0" style="line-height:1.6">@Model.Description</p>
+        </div>
+
+        <div class="ui-card ui-card-pad mt-3">
+            <h2 class="h6 fw-bold mb-3">@L["Panel_Citizen"]</h2>
+            <div class="d-flex gap-3 align-items-center">
+                <partial name="_Avatar" model="new AvatarViewModel(Model.CitizenName)" />
+                <div>
+                    <div class="fw-bold">@Model.CitizenName</div>
+                    <div class="small text-muted">@Model.CitizenEmail@(string.IsNullOrEmpty(Model.CitizenPhone) ? null : " · " + Model.CitizenPhone)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="manage-card">
+            <div class="ui-card ui-card-pad">
+                <h2 class="h5 fw-bold mb-3">@L["Manage_Title"]</h2>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 py-2 small"></div>
+                <div class="manage-tabs" role="tablist">
+                    @foreach (var (key, icon, label) in tabs)
+                    {
+                        <button type="button" role="tab" data-tab="@key" class="@(Model.Tab == key ? "active" : null)" aria-selected="@((Model.Tab == key).ToString().ToLowerInvariant())">
+                            <i class="bi @icon"></i>@L[label]
+                            @if (key == "msg" && Model.Messages.Count > 0)
+                            {
+                                <span class="badge-pill tone-blue" style="padding:0 .4rem">@Model.Messages.Count</span>
+                            }
+                        </button>
+                    }
+                </div>
+
+                @* ---- Status ---- *@
+                <div data-pane="status" role="tabpanel" hidden="@(Model.Tab != "status")">
+                    <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" novalidate
+                          data-status-form data-note-required-msg="@L["Manage_NoteRequiredMsg"]" data-pick-msg="@L["Validation_Required"]"
+                          data-hint-optional="@L["Manage_NoteOptional"]" data-hint-required="@L["Manage_NoteRequired"]">
+                        <div class="small text-muted mb-2">@L[Model.IsClosed ? "Manage_ReopenHint" : "Manage_PickStatus"]</div>
+                        <div class="status-pick">
+                            @foreach (var (option, icon) in statusOptions)
+                            {
+                                var allowed = IncidentManagementService.CanChange(Model.Status, option);
+                                <button type="button" data-pick="@option" class="@(picked == option ? "sel-" + option : null)" disabled="@(!allowed)">
+                                    <i class="bi @icon"></i>@(Model.IsClosed && option == IncidentStatus.InProgress ? L["Manage_Reopen"] : L[StatusHelper.ResourceKey(option)])
+                                </button>
+                            }
+                        </div>
+                        <input type="hidden" name="statusForm.Status" value="@picked" data-status-value />
+                        @Html.ValidationMessage("statusForm.Status", new { @class = "field-error", data_pick_error = "" })
+
+                        <label class="form-label mt-3" for="statusNote">
+                            @L["Manage_Note"]
+                            <span class="fw-normal small text-muted" data-note-hint>· @L[picked == IncidentStatus.Rejected ? "Manage_NoteRequired" : "Manage_NoteOptional"]</span>
+                        </label>
+                        <textarea id="statusNote" name="statusForm.Note" class="form-control" rows="3" maxlength="500" placeholder="@L["Manage_NotePh"]">@Model.StatusForm.Note</textarea>
+                        @Html.ValidationMessage("statusForm.Note", new { @class = "field-error", data_note_error = "" })
+
+                        <div class="mt-3" data-after-block hidden="@(picked != IncidentStatus.Solved)">
+                            <div class="form-label">@L["Manage_AfterPhoto"] <span class="fw-normal small text-muted">· @L["Manage_NoteOptional"]</span></div>
+                            <label class="mini-drop d-block" for="statusAfter"><i class="bi bi-camera me-1"></i><span data-after-name>@L["Manage_AddAfter"]</span></label>
+                            <input type="file" id="statusAfter" name="statusForm.AfterPhoto" class="visually-hidden" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                   data-after-input data-err-type="@L["Photo_InvalidType"]" data-err-size="@L["Photo_TooLarge"]" />
+                            @Html.ValidationMessage("statusForm.AfterPhoto", new { @class = "field-error", data_after_error = "" })
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mt-3" data-status-submit disabled="@(picked is null)"><i class="bi bi-check2"></i>@L["Manage_Update"]</button>
+                        <div class="small text-muted mt-2"><i class="bi bi-bell me-1"></i>@L["Manage_NotifyHint"]</div>
+                    </form>
+                </div>
+
+                @* ---- Transfer ---- *@
+                <div data-pane="transfer" role="tabpanel" hidden="@(Model.Tab != "transfer")">
+                    @if (Model.IsClosed)
+                    {
+                        <div class="small text-muted">@L["Manage_ReopenHint"]</div>
+                    }
+                    else
+                    {
+                        <form asp-action="Transfer" asp-route-id="@Model.Id" method="post" novalidate
+                              data-confirm="@L["Manage_TransferConfirm"]" data-confirm-select="transferForm.TargetInstitutionId" data-transfer-form
+                              data-required-msg="@L["Validation_Required"]" data-note-required-msg="@L["Manage_NoteRequiredMsg"]">
+                            <div class="small text-muted mb-3">@L["Manage_TransferHint"]</div>
+                            <label class="form-label" for="transferTarget">@L["Manage_TargetInst"]</label>
+                            <select id="transferTarget" name="transferForm.TargetInstitutionId" class="form-select">
+                                <option value="">@L["Common_Select"]</option>
+                                @foreach (var target in Model.TransferTargets)
+                                {
+                                    <option value="@target.Value" selected="@(Model.TransferForm.TargetInstitutionId?.ToString() == target.Value)">@target.Text</option>
+                                }
+                            </select>
+                            @Html.ValidationMessage("transferForm.TargetInstitutionId", new { @class = "field-error", data_target_error = "" })
+                            <label class="form-label mt-3" for="transferNote">@L["Manage_Note"] <span class="small fw-bold" style="color:var(--ui-coral-ink)">· @L["Manage_NoteRequired"]</span></label>
+                            <textarea id="transferNote" name="transferForm.Note" class="form-control" rows="3" maxlength="500" placeholder="@L["Manage_TransferNotePh"]">@Model.TransferForm.Note</textarea>
+                            @Html.ValidationMessage("transferForm.Note", new { @class = "field-error", data_note_error = "" })
+                            <button type="submit" class="btn btn-dark w-100 mt-3"><i class="bi bi-arrow-left-right"></i>@L["Manage_Transfer"]</button>
+                        </form>
+                    }
+                </div>
+
+                @* ---- Messages ---- *@
+                <div data-pane="msg" role="tabpanel" hidden="@(Model.Tab != "msg")">
+                    <div class="chat" data-chat style="max-height:340px">
+                        @foreach (var message in Model.Messages)
+                        {
+                            <div class="bubble @(message.IsFromInstitution ? "me" : "them")">
+                                <div class="who">@(message.IsMine ? L["Chat_You"].Value : message.SenderName)</div>
+                                @message.Body
+                                <div class="at">@DateTimeHelper.Format(message.CreatedAt, withTime: true)</div>
+                            </div>
+                        }
+                        @if (Model.Messages.Count == 0)
+                        {
+                            <div class="chat-empty"><i class="bi bi-chat-dots d-block fs-3 mb-1"></i>@L["Chat_Empty"]</div>
+                        }
+                    </div>
+                    <form asp-action="Message" asp-route-id="@Model.Id" method="post" novalidate class="mt-3" data-message-form data-required-msg="@L["Validation_Required"]">
+                        <div class="d-flex gap-2">
+                            <label class="visually-hidden" for="messageBody">@L["Detail_WriteMessage"]</label>
+                            <input id="messageBody" name="messageForm.Body" class="form-control" maxlength="1000" autocomplete="off" placeholder="@L["Chat_PlaceholderInst"]" value="@Model.MessageForm.Body" />
+                            <button class="btn btn-primary btn-icon" type="submit" aria-label="@L["Common_Send"]"><i class="bi bi-send-fill"></i></button>
+                        </div>
+                        @Html.ValidationMessage("messageForm.Body", new { @class = "field-error", data_body_error = "" })
+                    </form>
+                    <div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>@L["Chat_PrivateNote"]</div>
+                </div>
+            </div>
+
+            <div class="ui-card ui-card-pad mt-3">
+                <h2 class="h6 fw-bold mb-3">@L["Detail_Timeline"]</h2>
+                <partial name="_Timeline" model="Model.Timeline" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true" aria-label="@L["Panel_Photos"]">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark text-white border-0">
+            <div class="modal-header border-0">
+                <span class="badge-pill tone-blue" data-photo-label></span>
+                <span class="ms-2 small" data-photo-counter></span>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="@L["Common_Close"]"></button>
+            </div>
+            <div class="modal-body p-0 text-center position-relative">
+                <img data-photo-image src="" alt="" class="img-fluid" style="max-height:70vh" />
+                <button type="button" class="btn btn-light btn-icon position-absolute top-50 start-0 ms-2" data-photo-prev aria-label="@L["Common_Back"]"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" class="btn btn-light btn-icon position-absolute top-50 end-0 me-2" data-photo-next aria-label="@L["Common_Next"]"><i class="bi bi-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_ConfirmModal" />
+
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js" asp-append-version="true"></script>
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

@@ -23,7 +23,6 @@ public class DbSeeder(
     TimeProvider time,
     ILogger<DbSeeder> logger)
 {
-    private const string DemoDescription = "Temizlik işleri, park-bahçeler, kaldırım ve çevre düzeni.";
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
@@ -141,7 +140,7 @@ public class DbSeeder(
         var districts = city.Districts.ToDictionary(d => d.Name);
         var categories = await db.Categories.ToDictionaryAsync(c => c.SortOrder, ct);
 
-        // --- Institutions (the 6 from the demo + one municipality for every other district) ---
+        // --- Institutions (the 6 of the demo: the metropolitan municipality, the two central district municipalities and three agencies) ---
         var institutions = new Dictionary<string, Institution>();
         foreach (var d in data.Institutions)
         {
@@ -158,20 +157,6 @@ public class DbSeeder(
             };
         }
 
-        var coveredByDemo = new[] { "Şehzadeler", "Yunusemre" };
-        var otherDistricts = districts.Keys.Where(n => !coveredByDemo.Contains(n)).OrderBy(n => n, StringComparer.Create(new System.Globalization.CultureInfo("tr-TR"), false)).ToList();
-        foreach (var name in otherDistricts)
-        {
-            var slug = Slug(name);
-            institutions[slug] = new Institution
-            {
-                Name = $"{name} Belediyesi",
-                Description = DemoDescription,
-                ContactEmail = $"iletisim@{slug}.urbanissue.io",
-                IsActive = true,
-                CreatedAt = Ago(118)
-            };
-        }
         db.Institutions.AddRange(institutions.Values);
         await db.SaveChangesAsync(ct);
 
@@ -182,8 +167,6 @@ public class DbSeeder(
         }
 
         // --- Routing rules ---
-        int[] districtCategories = [1, 4, 7, 2];
-        const int roadCategory = 3;
         foreach (var r in data.Rules)
         {
             db.RoutingRules.Add(new RoutingRule
@@ -196,15 +179,6 @@ public class DbSeeder(
                 CreatedAt = Ago(r.CreatedDaysAgo)
             });
         }
-        foreach (var name in otherDistricts)
-        {
-            var institutionId = institutions[Slug(name)].Id;
-            foreach (var sortOrder in districtCategories)
-            {
-                db.RoutingRules.Add(new RoutingRule { CategoryId = categories[sortOrder].Id, CityId = city.Id, DistrictId = districts[name].Id, InstitutionId = institutionId, CreatedAt = Ago(112) });
-            }
-            db.RoutingRules.Add(new RoutingRule { CategoryId = categories[roadCategory].Id, CityId = city.Id, DistrictId = districts[name].Id, RoadClass = RoadClass.Local, InstitutionId = institutionId, CreatedAt = Ago(57) });
-        }
         await db.SaveChangesAsync(ct);
 
         // --- Users ---
@@ -216,12 +190,6 @@ public class DbSeeder(
             var user = await CreateUserAsync(u.FullName, u.Email, u.Phone, u.Language, u.Role,
                 u.Institution is null ? null : institutions[u.Institution].Id, Ago(u.CreatedDaysAgo), demoPassword);
             people[u.Key] = user;
-        }
-        foreach (var name in otherDistricts)
-        {
-            var slug = Slug(name);
-            people["u-" + slug] = await CreateUserAsync($"{name} Belediyesi Yetkilisi", $"yetkili@{slug}.urbanissue.io", null, "tr",
-                AppRoles.InstitutionUser, institutions[slug].Id, Ago(112), demoPassword);
         }
 
         // --- Incidents ---
@@ -291,14 +259,14 @@ public class DbSeeder(
         };
 
         // Photos: before (and after) from the demo photo folder; a missing file only means no photo.
-        await AddPhotoAsync(incident, Path.Combine(photosDir, $"incident-{d.PhotoNumber}.jpg"), PhotoType.Before, created, ct);
+        await AddPhotoAsync(incident, Path.Combine(photosDir, d.PhotoFile ?? $"incident-{d.PhotoNumber}.jpg"), PhotoType.Before, created, ct);
         foreach (var extra in d.ExtraBeforePhotos)
         {
             await AddPhotoAsync(incident, Path.Combine(photosDir, extra), PhotoType.Before, created, ct);
         }
         if (d.HasAfterPhoto)
         {
-            await AddPhotoAsync(incident, Path.Combine(photosDir, $"incident-{d.PhotoNumber}-after.jpg"), PhotoType.After, incident.SolvedAt ?? created, ct);
+            await AddPhotoAsync(incident, Path.Combine(photosDir, d.AfterPhotoFile ?? $"incident-{d.PhotoNumber}-after.jpg"), PhotoType.After, incident.SolvedAt ?? created, ct);
         }
 
         foreach (var h in d.History)

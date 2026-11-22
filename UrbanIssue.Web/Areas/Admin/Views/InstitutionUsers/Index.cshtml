@@ -1,0 +1,66 @@
+@model InstitutionUserListViewModel
+@{
+    ViewData["Title"] = L["Panel_InstitutionUsers"].Value;
+}
+<div class="panel-head">
+    <div>
+        <div class="crumb">@L["Panel_Management"]</div>
+        <h1>@L["Panel_InstitutionUsers"]</h1>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-person-plus"></i>@L["Admin_NewUser"]</a>
+    </div>
+</div>
+
+<div class="p-3 rounded-4 tone-blue small mb-3"><i class="bi bi-info-circle me-1"></i>@L["Admin_UsersInfo"]</div>
+
+<div class="ui-card overflow-hidden">
+    <div class="table-responsive-lg">
+        <table class="ui-table responsive">
+            <thead>
+                <tr>
+                    <th>@L["Field_FullName"]</th>
+                    <th>@L["Admin_Institution"]</th>
+                    <th>@L["Admin_CreatedAt"]</th>
+                    <th>@L["Panel_Col_Status"]</th>
+                    <th class="text-end">@L["Common_Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users.Items)
+                {
+                    <tr>
+                        <td class="td-main">
+                            <div class="d-flex gap-2 align-items-center">
+                                <partial name="_Avatar" model="new AvatarViewModel(user.FullName)" />
+                                <div>
+                                    <div class="fw-bold">@user.FullName</div>
+                                    <div class="small text-muted">@user.Email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="@L["Admin_Institution"]" class="small fw-semibold">@user.InstitutionName</td>
+                        <td data-label="@L["Admin_CreatedAt"]" class="small text-muted">@DateTimeHelper.Format(user.CreatedAt)</td>
+                        <td data-label="@L["Panel_Col_Status"]"><partial name="_ActiveBadge" model="user.IsActive" /></td>
+                        <td>
+                            <div class="d-flex gap-1 justify-content-end align-items-center">
+                                <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-outline-dark" aria-label="@L["Common_Edit"]"><i class="bi bi-pencil"></i></a>
+                                <a asp-action="ResetPassword" asp-route-id="@user.Id" class="btn btn-sm btn-outline-dark" title="@L["Admin_ResetPassword"]" aria-label="@L["Admin_ResetPassword"]"><i class="bi bi-key"></i></a>
+                                <span class="ms-1"><partial name="_ToggleSwitch" model='new ToggleSwitchViewModel("Toggle", user.Id, user.IsActive)' /></span>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Users.Items.Count == 0)
+                {
+                    <tr><td colspan="5"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-person-badge", "Admin_NoUsers", "Admin_UsersInfo")' /></td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model='Model.Users.ToPager("Index")' />
+</div>
+
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

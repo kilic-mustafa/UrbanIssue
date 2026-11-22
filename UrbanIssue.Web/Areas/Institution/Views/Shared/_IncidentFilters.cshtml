@@ -1,0 +1,44 @@
+@model IncidentFilterViewModel
+@* Filter bar of the request list and the map: category, status, date range. Changing a field submits the form (panel.js). *@
+@{
+    var routeValues = Model.ToRouteValues().Where(p => !string.IsNullOrEmpty(p.Value)).ToDictionary(p => p.Key, p => (object?)p.Value);
+    var listUrl = Url.Action("Index", new RouteValueDictionary(routeValues))!;
+    var mapUrl = Url.Action("Map", new RouteValueDictionary(routeValues))!;
+}
+<form method="get" asp-action="@(Model.Mode == "map" ? "Map" : "Index")" class="ui-card filter-bar">
+    <div class="seg">
+        <a href="@listUrl" class="@(Model.Mode == "list" ? "active" : null)" aria-current="@(Model.Mode == "list" ? "page" : null)"><i class="bi bi-list-ul"></i>@L["Panel_List"]</a>
+        <a href="@mapUrl" class="@(Model.Mode == "map" ? "active" : null)" aria-current="@(Model.Mode == "map" ? "page" : null)"><i class="bi bi-map"></i>@L["Panel_Map"]</a>
+    </div>
+    <select name="categoryId" class="form-select" data-autosubmit aria-label="@L["Field_Category"]">
+        <option value="">@L["Explore_AllCategories"]</option>
+        @foreach (var item in Model.Categories)
+        {
+            <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+        }
+    </select>
+    <select name="status" class="form-select" data-autosubmit aria-label="@L["Panel_Col_Status"]">
+        <option value="">@L["Panel_AllStatuses"]</option>
+        @foreach (var status in Model.StatusChoices)
+        {
+            <option value="@status" selected="@(Model.Status == status)">@L[StatusHelper.ResourceKey(status)]</option>
+        }
+    </select>
+    <div class="d-flex align-items-center gap-1">
+        <input type="date" name="from" value="@Model.From" class="form-control" data-autosubmit aria-label="@L["Panel_DateFrom"]" style="min-width:140px" />
+        <span class="text-muted">–</span>
+        <input type="date" name="to" value="@Model.To" class="form-control" data-autosubmit aria-label="@L["Panel_DateTo"]" style="min-width:140px" />
+    </div>
+    @if (Model.IsActive)
+    {
+        <a asp-action="@(Model.Mode == "map" ? "Map" : "Index")" class="btn btn-sm btn-link">@L["Common_ClearFilters"]</a>
+    }
+    @if (Model.Mode == "list")
+    {
+        <select name="sort" class="form-select ms-auto" data-autosubmit aria-label="@L["Panel_Sort"]" style="width:auto;min-width:170px">
+            <option value="@IncidentSort.Priority" selected="@(Model.Sort == IncidentSort.Priority)">@L["Panel_SortPriority"]</option>
+            <option value="@IncidentSort.Newest" selected="@(Model.Sort == IncidentSort.Newest)">@L["Panel_SortNewest"]</option>
+        </select>
+    }
+    <noscript><button type="submit" class="btn btn-sm btn-primary">@L["Common_Confirm"]</button></noscript>
+</form>

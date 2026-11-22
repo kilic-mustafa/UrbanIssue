@@ -1,0 +1,11 @@
+@model RoadClass?
+@* Road type of a rule; "all road types" when the rule is general. *@
+@if (Model is { } road)
+{
+    var tone = road == RoadClass.State ? "coral" : road == RoadClass.Main ? "sun" : "mint";
+    <span class="badge-pill tone-@tone" style="padding:.1rem .55rem">@L["RoadClass_" + road.ToString().ToLowerInvariant()]</span>
+}
+else
+{
+    <span class="small text-muted">@L["RoadClass_any"]</span>
+}

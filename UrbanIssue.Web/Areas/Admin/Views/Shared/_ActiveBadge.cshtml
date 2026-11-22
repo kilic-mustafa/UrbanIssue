@@ -1,0 +1,10 @@
+@model bool
+@* Active / passive badge of institutions, users and categories. *@
+@if (Model)
+{
+    <span class="badge-pill tone-mint"><i class="bi bi-check-circle"></i>@L["Common_Active"]</span>
+}
+else
+{
+    <span class="badge-pill" style="background:#EEECE6;color:#667085"><i class="bi bi-pause-circle"></i>@L["Common_Passive"]</span>
+}
