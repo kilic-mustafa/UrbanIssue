@@ -204,7 +204,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         // one info line, then the photos side by side (both labels), then the tabs, then the sticky action bar at the end
         var line = html.IndexOf("class=\"detail-line\"", StringComparison.Ordinal);
         var photos = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
-        var actions = html.IndexOf("class=\"detail-bar detail-actions\"", StringComparison.Ordinal);
+        var actions = html.IndexOf("class=\"detail-stack\"", StringComparison.Ordinal);
         var tabs = html.IndexOf("class=\"seg detail-tabs\"", StringComparison.Ordinal);
         Assert.True(line >= 0 && line < photos && photos < tabs && tabs < actions, "order of the page");
         var info = WebUtility.HtmlDecode(html[line..photos]);
@@ -222,9 +222,12 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("class=\"ba-label\">Sonra", html[photos..tabs]);
         Assert.DoesNotContain("detail-head", html);
         Assert.DoesNotContain("ba-switch", html);
-        Assert.Contains($"href=\"/Messages/Thread/{incident.Id}\"", html[actions..]);   // the bar holds only "Mesaj gönder"
-        Assert.Contains("Mesaj gönder", html[actions..]);
-        Assert.DoesNotContain("/Explore/Details/", html);
+        // plain buttons at the end of the body (not sticky): message the institution, then view in Explore under it
+        Assert.DoesNotContain("detail-bar", html);
+        var message = html.IndexOf($"href=\"/Messages/Thread/{incident.Id}\"", actions, StringComparison.Ordinal);
+        var explore = html.IndexOf($"href=\"/Explore/Details/{incident.Id}\"", actions, StringComparison.Ordinal);
+        Assert.True(message > 0 && message < explore, "message button first, view-in-Explore under it");
+        Assert.Contains("Kuruma mesaj gönder", html[actions..]);
         Assert.Contains("class=\"line-count\"", html[line..photos]);          // the support count is in the info line (information only)
         Assert.DoesNotContain("support-btn", html);
         Assert.DoesNotContain("data-vote=", html);   // nothing to click: the count is information only
@@ -282,8 +285,8 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         });
         var client = await CitizenAsync();
 
-        Assert.DoesNotContain("Mesaj gönder", await BodyAsync(await client.GetAsync($"/Incidents/Details/{noInstitution}")));
-        Assert.DoesNotContain("Mesaj gönder", await BodyAsync(await client.GetAsync($"/Incidents/Details/{solved}")));   // closed, nothing to read
+        Assert.DoesNotContain("Kuruma mesaj gönder", await BodyAsync(await client.GetAsync($"/Incidents/Details/{noInstitution}")));
+        Assert.DoesNotContain("Kuruma mesaj gönder", await BodyAsync(await client.GetAsync($"/Incidents/Details/{solved}")));   // closed, nothing to read
     }
 
     [Fact]

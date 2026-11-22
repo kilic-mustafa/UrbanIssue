@@ -80,7 +80,12 @@
       <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
     </div>`;
   };
-  UI.detailBar = actions => actions ? `<div class="detail-bar detail-actions">${actions}</div>` : "";
+  /** own page: "view in Explore" under the message button */
+  UI.publicBtn = inc => inc.isPublic ? `<a href="#explore-${inc.id}" class="btn btn-explore btn-lg"><i class="bi bi-compass me-2"></i>${t("Detail_ViewPublic")}</a>` : "";
+  /** own page: plain buttons at the end of the body, stacked, not sticky */
+  UI.detailStack = buttons => buttons ? `<div class="detail-stack">${buttons}</div>` : "";
+  /** public page: sticky bar with the main row (support, share) and, for the owner, "go to my report" under it */
+  UI.detailBar = (actions, below) => actions ? `<div class="detail-bar"><div class="detail-actions">${actions}</div>${below || ""}</div>` : "";
   UI.commentsPanel = inc => {
     const me = S.user;
     const canInteract = me && me.role === "Citizen";
@@ -492,7 +497,7 @@
         ${UI.detailTop(inc, "issues")}
         ${celebrate}
         ${UI.detailBody(inc, true)}
-        ${UI.detailBar(UI.messageBtn(inc))}
+        ${UI.detailStack(UI.messageBtn(inc) + UI.publicBtn(inc))}
       </div>`;
     },
     mount(id) {

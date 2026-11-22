@@ -1,19 +1,24 @@
 @model DetailTopViewModel
-@* Sticky action bar at the end of the detail pages (PROJECT_PLAN 8.3): it follows the scroll and rests at the end of the body. Own page: "Send message"
-   (only while there is somebody to write to or a conversation to read). The public page passes its own partial (support and share). *@
+@* Actions at the end of the detail pages (PROJECT_PLAN 8.3).
+   Own page (no ExtraPartial): plain stacked buttons, not sticky: "Message the institution" and, for a public incident, "View in Explore" under it.
+   Public page: the caller passes a partial (support, share and "go to my report" for the owner), shown in the sticky bar. *@
 @{
     var d = Model.Incident;
 }
-@if (d.CanMessage || Model.ExtraPartial is not null)
+@if (Model.ExtraPartial is not null)
 {
-    <div class="detail-bar detail-actions">
-        @if (Model.ExtraPartial is not null)
-        {
-            <partial name="@Model.ExtraPartial" model="d" />
-        }
-        else
+    <div class="detail-bar"><partial name="@Model.ExtraPartial" model="d" /></div>
+}
+else if (d.CanMessage || d.IsPublic)
+{
+    <div class="detail-stack">
+        @if (d.CanMessage)
         {
             <a asp-controller="Messages" asp-action="Thread" asp-route-id="@d.Id" class="btn btn-soft btn-lg"><i class="bi bi-chat-dots-fill me-2" aria-hidden="true"></i>@L["Detail_SendMessage"]</a>
+        }
+        @if (d.IsPublic)
+        {
+            <a asp-controller="Explore" asp-action="Details" asp-route-id="@d.Id" class="btn btn-explore btn-lg"><i class="bi bi-compass me-2" aria-hidden="true"></i>@L["Detail_ViewPublic"]</a>
         }
     </div>
 }
