@@ -453,3 +453,13 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .ba-counter { top: 14px; right: 14px; bottom: auto; }
 .detail-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: .9rem; }
 @media (max-width: 575.98px) { .detail-top .ba-header { height: 300px; } .detail-actions { justify-content: stretch; } .detail-actions .btn { flex: 1; } .ba-info { padding: 2rem .8rem .7rem; } }
+
+/* Detail pages, final layout: the information is a strip above the photos; the actions are on the photos */
+.detail-top .detail-info { margin: 0 0 1rem; }
+.detail-top .ba-info { display: none; }
+.detail-top .ba-counter { top: 14px; right: 14px; bottom: auto; }
+.ba-actions { position: absolute; right: 14px; bottom: 14px; z-index: 6; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.ba-actions .btn { box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.ba-actions .btn-outline-dark { background: #fff; }
+.ba-actions .vote { background: #fff; }
+@media (max-width: 575.98px) { .ba-actions { left: 10px; right: 10px; bottom: 10px; } .ba-actions .btn { flex: 1; } }

@@ -213,7 +213,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.DoesNotContain("data-vote-button", html);
 
         // the information panel: category, then responsible institution
-        var panel = html[html.IndexOf("class=\"ba-info\"", StringComparison.Ordinal)..];
+        var panel = html[html.IndexOf("class=\"ui-card ui-card-pad detail-info\"", StringComparison.Ordinal)..];
         var category = panel.IndexOf(incident.Category.NameTr, StringComparison.Ordinal);
         var institution = panel.IndexOf(incident.Institution!.Name, StringComparison.Ordinal);
         Assert.True(category >= 0 && category < institution, "category, then institution");
@@ -305,7 +305,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         // the header up to the end of the photo panels; the "after" panel starts at its label
         var start = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
-        var header = html[start..html.IndexOf("ba-info", start, StringComparison.Ordinal)];
+        var header = html[start..html.IndexOf("detail-tabs", start, StringComparison.Ordinal)];
         var split = header.IndexOf(">Sonra<", StringComparison.Ordinal);
         Assert.True(split > 0, "the 'after' panel was not found");
         var beforePanel = header[..split];

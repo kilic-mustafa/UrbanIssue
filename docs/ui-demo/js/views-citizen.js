@@ -69,17 +69,18 @@
   /** photos on the left, information on the right (below on a phone): status, then category, location and responsible institution, top to bottom */
   UI.detailTop = (inc, backRoute, extra, reporter) => {
     const c = UI.cat(inc.categoryId);
-    // the information sits on the photos; only the actions (support, share) are below them
-    const overlay = `<div class="ba-info">
-      <div class="ba-info-main">${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}<span class="ba-item"><i class="bi bi-calendar3"></i>${UI.fmtDate(inc.createdAt, true)}</span></div>
-      <div class="ba-info-items">
-        ${reporter || ""}
-        <span class="ba-item"><i class="bi ${c.icon}"></i>${esc(UI.catName(c))}</span>
-        <span class="ba-item">${inc.institutionId ? UI.instLogo(UI.inst(inc.institutionId), 26) : `<i class="bi bi-hourglass-split"></i>`}${inc.institutionId ? esc(UI.instName(inc.institutionId)) : t("Wizard_NoRule")}</span>
-      </div></div>`;
+    // the information is one strip ABOVE the photos; the actions (support, share, "my issue") sit ON the photos
     return `<div class="detail-top pt-3">
-      <div class="detail-photos">${UI.baHeader(inc, backRoute, overlay)}</div>
-      ${extra ? `<div class="detail-actions">${extra}</div>` : ""}
+      <div class="ui-card ui-card-pad detail-info">
+        <div class="info-main"><div class="status-line">${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</div>
+        <div class="small text-muted mt-1"><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt, true)}</div></div>
+        <div class="info-list">
+          ${reporter || ""}
+          ${UI.infoRow(`<span class="icon-circle tone-${c.tone}"><i class="bi ${c.icon}"></i></span>`, t("Field_Category"), esc(UI.catName(c)))}
+          ${UI.infoRow(inc.institutionId ? UI.instLogo(UI.inst(inc.institutionId), 40) : `<span class="icon-circle tone-sun"><i class="bi bi-hourglass-split"></i></span>`, t("Wizard_ResponsibleInst"), inc.institutionId ? esc(UI.instName(inc.institutionId)) : t("Wizard_NoRule"))}
+        </div>
+      </div>
+      <div class="detail-photos">${UI.baHeader(inc, backRoute, extra ? `<div class="ba-actions">${extra}</div>` : "")}</div>
     </div>`;
   };
   UI.commentsPanel = inc => {
