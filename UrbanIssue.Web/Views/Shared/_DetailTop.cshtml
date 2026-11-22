@@ -76,7 +76,7 @@
             {
                 @if (d.IsPublic)
                 {
-                    <a asp-controller="Explore" asp-action="Details" asp-route-id="@d.Id" class="btn btn-dark btn-lg"><i class="bi bi-compass me-2" aria-hidden="true"></i>@L["Detail_ViewPublic"]</a>
+                    <a asp-controller="Explore" asp-action="Details" asp-route-id="@d.Id" class="btn btn-explore btn-lg"><i class="bi bi-compass me-2" aria-hidden="true"></i>@L["Detail_ViewPublic"]</a>
                 }
                 @if (d.CanMessage)
                 {
