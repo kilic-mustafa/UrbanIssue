@@ -131,6 +131,10 @@ public class SeederTests(AppFactory factory)
 
             // 5 solved incidents have an "after" photo
             Assert.Equal(5, incidents.Count(i => i.Photos.Any(p => p.Type == PhotoType.After)));
+
+            // like the demo, eleven incidents have a second "before" photo (arrows and the photos icon on the detail pages)
+            Assert.Equal(11, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 2));
+            Assert.Equal(12, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 1));
             Assert.Equal(5, incidents.Count(i => i.Status == IncidentStatus.Solved));
 
             // rule routed, coordinator routed, transferred, state road, unassigned
@@ -151,7 +155,7 @@ public class SeederTests(AppFactory factory)
     {
         var paths = await factory.WithDbAsync(db => db.IncidentPhotos.Select(p => p.FilePath).ToListAsync());
 
-        Assert.Equal(28, paths.Count); // 23 before + 5 after
+        Assert.Equal(39, paths.Count); // 23 main + 11 second "before" photos + 5 "after"
         Assert.All(paths, path =>
         {
             Assert.Matches(@"^uploads/incidents/\d{4}/\d{2}/[0-9a-f]{32}\.jpg$", path);
@@ -167,7 +171,7 @@ public class SeederTests(AppFactory factory)
             Assert.Equal(3, await db.Messages.CountAsync());
             Assert.Equal(8, await db.Comments.CountAsync());
             Assert.Equal(8, await db.Supports.CountAsync());
-            Assert.Equal(18, await db.Notifications.CountAsync());
+            Assert.Equal(20, await db.Notifications.CountAsync());
             Assert.Equal(3, await db.ContactMessages.CountAsync());
 
             // messages: institution side and citizen side

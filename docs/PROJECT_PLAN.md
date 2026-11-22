@@ -798,6 +798,7 @@ dotnet test --project UrbanIssue.Tests
 | GDZ Elektrik Dağıtım | Sokak Aydınlatması → Manisa (tümü) |
 
   - Kategorilerin koordinatör kurumu: Terk Edilmiş Araç ve Diğer → Manisa Büyükşehir. Diğer kategorilerde boş.
+  - **Örnek sorunlar demoyla birebir aynıdır** (`demo-data.json`, `docs/ui-demo/js/data.js` ile aynı içerik): 23 sorun (11 vatandaş/kurum/yönetici kullanıcısı), 39 fotoğraf (23 ana "önce", 11 ikinci "önce" — `extraBeforePhotos`, böylece bazı sorunlarda birden çok fotoğraf, ok ve "birden çok fotoğraf" simgesi görülür — ve 5 "sonra"), 58 geçmiş kaydı, 3 mesaj, 8 yorum, 8 destek, 20 bildirim (yöneticiye giden iki okunmuş "atanacak sorun" bildirimi dahil) ve 3 iletişim mesajı. Demo verisi değişirse JSON da aynı değişiklikle güncellenir. Seed yalnızca boş veritabanında çalışır; mevcut bir geliştirme veritabanına yeni örnek veriyi yüklemek için veritabanı silinip yeniden oluşturulur.
   - Ayrıca her kuruma birer kullanıcı, 4 vatandaş ve farklı durumlarda ~20 örnek sorun eklenir (Manisa içi koordinatlarla).
   - Örnek e-posta adresleri: vatandaşlar `@example.com` (ör. `elif@example.com`), kurum kullanıcıları `@<kurum-kısaltması>.urbanissue.io` (ör. `ahmet@mbb.urbanissue.io`). Yönetici e-postası yapılandırmadan gelir.
   - Örnek sorunlar şu yolları kapsar:

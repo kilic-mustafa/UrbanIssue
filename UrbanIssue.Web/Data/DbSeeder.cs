@@ -292,6 +292,10 @@ public class DbSeeder(
 
         // Photos: before (and after) from the demo photo folder; a missing file only means no photo.
         await AddPhotoAsync(incident, Path.Combine(photosDir, $"incident-{d.PhotoNumber}.jpg"), PhotoType.Before, created, ct);
+        foreach (var extra in d.ExtraBeforePhotos)
+        {
+            await AddPhotoAsync(incident, Path.Combine(photosDir, extra), PhotoType.Before, created, ct);
+        }
         if (d.HasAfterPhoto)
         {
             await AddPhotoAsync(incident, Path.Combine(photosDir, $"incident-{d.PhotoNumber}-after.jpg"), PhotoType.After, incident.SolvedAt ?? created, ct);
