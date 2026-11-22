@@ -562,4 +562,4 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 @media (max-width: 575.98px) { .detail-line .line-count { padding: .25rem .6rem; font-size: .8rem; } }
 
 /* "view in Explore": filled orange, no frame */
-.btn-explore { --bs-btn-color: var(--ui-ink, #101935); --bs-btn-bg: #FFF4D1; --bs-btn-border-color: transparent; --bs-btn-hover-color: var(--ui-ink, #101935); --bs-btn-hover-bg: #FFEBB0; --bs-btn-hover-border-color: transparent; --bs-btn-active-color: var(--ui-ink, #101935); --bs-btn-active-bg: #FFE29A; --bs-btn-active-border-color: transparent; font-weight: 700; }
+.btn-explore { --bs-btn-color: var(--ui-ink, #101935); --bs-btn-bg: rgba(255,197,49,.38); --bs-btn-border-color: transparent; --bs-btn-hover-color: var(--ui-ink, #101935); --bs-btn-hover-bg: rgba(255,197,49,.52); --bs-btn-hover-border-color: transparent; --bs-btn-active-color: var(--ui-ink, #101935); --bs-btn-active-bg: rgba(255,197,49,.66); --bs-btn-active-border-color: transparent; font-weight: 700; }
