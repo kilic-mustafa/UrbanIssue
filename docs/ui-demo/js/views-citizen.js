@@ -12,7 +12,6 @@
     const arrows = n => n > 1 ? `<button type="button" class="ba-nav prev" data-ba-step="-1" aria-label="${t("Common_Back")}"><i class="bi bi-chevron-left"></i></button><button type="button" class="ba-nav next" data-ba-step="1" aria-label="${t("Common_Next")}"><i class="bi bi-chevron-right"></i></button>` : "";
     const counter = n => n > 1 ? `<span class="ba-counter" aria-label="${n}"><i class="bi bi-images"></i></span>` : "";
     return `<div class="ba-header" id="baHeader">
-      ${backRoute ? `<a href="#${backRoute}" class="ba-back" aria-label="${t("Common_Back")}"><i class="bi bi-arrow-left"></i></a>` : ""}
       <div class="ba-panel" data-ba="0" data-ba-group="before" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_Before")}</span><div class="ba-photo">${UI.photo(before[0], { alt: t("Detail_Before") })}</div>${arrows(before.length)}${counter(before.length)}</div>
       ${after.length ? `<div class="ba-panel" data-ba="${before.length}" data-ba-group="after" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_After")}</span><div class="ba-photo">${UI.photo(after[0], { alt: t("Detail_After") })}</div>${arrows(after.length)}${counter(after.length)}</div>`
         : `<div class="ba-panel" style="cursor:default"><span class="ba-label">${t("Detail_After")}</span><div class="ba-wait"><i class="bi bi-camera"></i>${t("Detail_AfterWaiting")}</div></div>`}
