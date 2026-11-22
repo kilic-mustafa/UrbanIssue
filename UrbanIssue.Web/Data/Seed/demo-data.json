@@ -2082,7 +2082,7 @@
     {
       "photoNumber": 1065,
       "photoFile": "lighting-1.jpg",
-      "citizen": "c1",
+      "citizen": "c3",
       "categorySortOrder": 6,
       "institution": "gdz",
       "description": "Sokaktaki üç direğin lambası da yanmıyor, gece sokak tamamen karanlık.",
@@ -2879,7 +2879,7 @@
       "isRead": true
     },
     {
-      "user": "c1",
+      "user": "c3",
       "type": "StatusChanged",
       "photoNumber": 1065,
       "daysAgo": 6.2,

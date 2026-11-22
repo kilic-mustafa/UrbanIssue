@@ -16,7 +16,8 @@ public class PageTests(AppFactory factory)
         Assert.Contains("Şehrindeki sorunlar artık", html);
         Assert.Contains("Keşfet", html);
         Assert.Contains("layout-site", html);
-        Assert.Contains("bottom-nav", html); // mobile bottom bar
+        Assert.DoesNotContain("bottom-nav", html); // the mobile bottom bar is for signed-in citizens only
+        foreach (var href in new[] { "/Incidents\"", "/Messages\"", "/Profile\"" }) Assert.DoesNotContain($"href=\"{href}", html); // no citizen buttons for visitors
     }
 
     [Fact]
@@ -75,7 +76,7 @@ public class PageTests(AppFactory factory)
     {
         using var client = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
 
-        foreach (var url in new[] { "/Home/Faq", "/Home/Contact", "/Explore", "/Incidents", "/Incidents/Create" })
+        foreach (var url in new[] { "/Home/Faq", "/Home/Contact" })
         {
             var response = await client.GetAsync(url);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -125,6 +126,10 @@ public class PageTests(AppFactory factory)
         Assert.Contains("badge-pill st-Solved", html);
         Assert.Contains("issue-card", html);
         Assert.Contains("class=\"vote", html);
+        // a closed (solved / rejected) incident shows a lock and a "closed" hint instead of the arrow
+        Assert.Matches("class=\"vote[^\"]*\\bclosed\\b", html);
+        Assert.Contains("bi-lock-fill", html);
+        Assert.Contains("title=\"Bu sorun kapandı; artık destek verilemez.\"", html);
         Assert.Contains("class=\"timeline\"", html);
         Assert.Contains("inst-logo", html);
         Assert.Contains("uploads/incidents/", html);   // real sample photos

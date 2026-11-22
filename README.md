@@ -67,6 +67,17 @@ docs/               project plan and the static UI demo
 
 See section 4.4 of the plan for the folder details and section 12.0 for who owns which files.
 
+## Troubleshooting
+
+- **Build or test fails with "file is locked" / MSB3026** while the app is running from Visual Studio (debug): stop debugging, or build into another folder inside the repository (the tests look for `UrbanIssue.slnx` above the output folder):
+
+  ```powershell
+  dotnet test --project UrbanIssue.Tests "-p:BaseOutputPath=C:\Codes\Projects\UrbanIssue\UrbanIssue.Tests\bin\alt\"
+  ```
+
+  `bin` folders are ignored by git; delete the `alt` folder afterwards.
+- **A page prints a raw tag such as `<vc:panel-context>`:** the view component tag helper is not registered; `Views/_ViewImports.cshtml` needs `@addTagHelper *, UrbanIssue.Web`.
+
 ## Team workflow
 
 Two developers, one long-lived branch each: `mustafa` and `ertugrul`. `main` is protected; work is merged with pull requests (approval is not required, so nobody waits for a review; ask the other developer to look at risky changes). Force pushes and branch deletion are blocked. Before starting work, pull the latest `main` into your branch.

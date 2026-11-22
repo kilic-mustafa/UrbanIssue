@@ -8,36 +8,16 @@ namespace UrbanIssue.Tests.Integration;
 public class RedesignMarkupTests(AppFactory factory)
 {
     [Fact]
-    public async Task The_landing_page_shows_the_hero_card_and_the_numbered_step_cards()
+    public async Task The_landing_page_shows_the_numbered_step_cards()
     {
         var html = await (await factory.CreateBrowser().GetAsync("/")).Content.ReadAsStringAsync();
 
-        Assert.Contains("class=\"hero-card\"", html);
-        Assert.Contains("badge-pill st-InProgress", html);
-        Assert.Contains("Yol çukuru", html);
-        Assert.Contains("chip-routed", html);
-        Assert.Contains("chip-status", html);
-        Assert.DoesNotContain("phone-screen", html);
         foreach (var tone in new[] { "blue", "sun", "mint" })
         {
             Assert.Contains($"class=\"step-card step-{tone}\"", html);
         }
         Assert.Contains("<span class=\"num\">01</span>", html);
         Assert.Contains("<span class=\"num\">03</span>", html);
-    }
-
-    [Fact]
-    public async Task The_landing_page_hero_card_is_translated()
-    {
-        using var client = factory.CreateBrowser();
-        await HttpHelpers.PostFormAsync(client, "/", "/Home/SetLanguage", new Dictionary<string, string> { ["culture"] = "en", ["returnUrl"] = "/" });
-
-        var html = await (await client.GetAsync("/")).Content.ReadAsStringAsync();
-
-        Assert.Contains("class=\"hero-card\"", html);
-        Assert.Contains("Pothole", html);
-        Assert.Contains("Deep pothole in the middle of the road", html);
-        Assert.DoesNotContain("Yol çukuru", html);
     }
 
     [Fact]

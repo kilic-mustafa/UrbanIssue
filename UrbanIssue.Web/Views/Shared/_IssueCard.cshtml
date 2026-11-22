@@ -15,7 +15,7 @@
         <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>@Model.DistrictName, @Model.CityName</div>
         <div class="meta">
             <span><i class="bi bi-clock me-1"></i>@DateTimeHelper.Relative(Model.CreatedAt, L)</span>
-            <partial name="_SupportButton" model="new SupportButtonViewModel(Model.Id, Model.SupportCount, Model.IsSupported, Model.IsOwn)" />
+            <partial name="_SupportButton" model="new SupportButtonViewModel(Model.Id, Model.SupportCount, Model.IsSupported, false, Model.Status is IncidentStatus.Solved or IncidentStatus.Rejected)" />
         </div>
     </div>
 </a>

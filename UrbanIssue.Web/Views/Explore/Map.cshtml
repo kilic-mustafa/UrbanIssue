@@ -1,0 +1,44 @@
+@using System.Text.Json
+@model ExploreViewModel
+@* Explore map (demo #explore-map): the filtered public incidents as pins; a pin opens a small card with a link to the public page. *@
+@{
+    ViewData["Title"] = L["Explore_Map"].Value;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var statuses = new[] { IncidentStatus.New, IncidentStatus.UnderReview, IncidentStatus.InProgress, IncidentStatus.Solved, IncidentStatus.Rejected };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+}
+
+<div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="small-caps">@L["Explore_Eyebrow"]</span>
+            <h1 class="mt-2">@L["Explore_Title"]</h1>
+            <p class="text-muted mb-0 mt-1">@L["Explore_Lead"]</p>
+        </div>
+    </div>
+
+    <partial name="_ExploreFilters" model="Model" />
+
+    <div class="position-relative">
+        <div class="map tall" id="exMap" role="application" aria-label="@L["Explore_Map"]"
+             data-lat="@Model.Map.Lat.ToString(inv)" data-lng="@Model.Map.Lng.ToString(inv)" data-zoom="@Model.Map.Zoom"
+             data-details="@L["Common_Details"]"></div>
+    </div>
+    <div class="legend-row mt-3">
+        @foreach (var status in statuses)
+        {
+            <span><span class="d dot-@status"></span>@L[StatusHelper.ResourceKey(status)]</span>
+        }
+    </div>
+</div>
+
+<script type="application/json" id="map-pins">@Html.Raw(JsonSerializer.Serialize(Model.Pins, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/explore.js" asp-append-version="true"></script>
+    <script src="~/js/explore-map.js" asp-append-version="true"></script>
+}

@@ -77,9 +77,47 @@ public class AreaAccessTests(AppFactory factory)
         Assert.Contains("Manisa Büyükşehir Belediyesi", html);
         Assert.Contains("layout-panel", html);
 
+        // the list is called "Sorunlar" in both panels; the dashboard has no extra "go to requests" button
+        Assert.Contains("Sorunlar", html);
+        Assert.DoesNotContain("Taleplere git", html);
+        Assert.DoesNotContain("btn btn-primary\"><i class=\"bi bi-inboxes", html);
+
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Institution/Incidents")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Institution/Incidents/Map")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Profile")).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_panel_top_bar_shows_the_institution_logo_and_name_or_the_admin_title()
+    {
+        // the context area is a view component: its tag must be rendered, not printed as "<vc:panel-context>"
+        using var institution = await HttpHelpers.SignedInClientAsync(factory, AppFactory.InstitutionEmail, AppFactory.DemoPassword);
+        var institutionHtml = await (await institution.GetAsync("/Institution")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("<vc:", institutionHtml);
+        // since the design update the context sits at the top of the side menu
+        var start = institutionHtml.IndexOf("class=\"side-ctx\"", StringComparison.Ordinal);
+        var top = institutionHtml.Substring(start, Math.Min(900, institutionHtml.Length - start));
+        Assert.Contains("inst-logo", top);
+        Assert.Contains("Manisa Büyükşehir Belediyesi", top);
+
+        using var admin = await HttpHelpers.SignedInClientAsync(factory, AppFactory.AdminEmail, AppFactory.AdminPassword);
+        var adminHtml = await (await admin.GetAsync("/Admin")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("<vc:", adminHtml);
+        Assert.Contains("Yönetici paneli", adminHtml[adminHtml.IndexOf("class=\"side-ctx\"", StringComparison.Ordinal)..]);
+    }
+
+    [Fact]
+    public async Task The_issue_list_has_the_same_name_in_the_admin_and_institution_panels()
+    {
+        using var admin = await HttpHelpers.SignedInClientAsync(factory, AppFactory.AdminEmail, AppFactory.AdminPassword);
+        var adminHtml = await (await admin.GetAsync("/Admin/Incidents")).Content.ReadAsStringAsync();
+        Assert.Contains("Sorunlar", adminHtml);
+        Assert.DoesNotContain("Talepler", adminHtml);
+
+        using var institution = await HttpHelpers.SignedInClientAsync(factory, AppFactory.InstitutionEmail, AppFactory.DemoPassword);
+        var institutionHtml = await (await institution.GetAsync("/Institution/Incidents")).Content.ReadAsStringAsync();
+        Assert.Contains("Sorunlar", institutionHtml);
+        Assert.DoesNotContain("Talepler", institutionHtml);
     }
 
     [Theory]

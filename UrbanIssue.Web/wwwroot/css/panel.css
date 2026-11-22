@@ -128,3 +128,14 @@ body.layout-panel { background: var(--ui-bg); }
 .heat-bar { width: 120px; height: 10px; border-radius: var(--ui-radius-pill); background: linear-gradient(90deg, #2F6BFF, #12B886, #FFC531, #FF5C4D); }
 .heat-hint { font-weight: 500; flex-basis: 100%; }
 @media (min-width: 992px) { .heat-hint { flex-basis: auto; } }
+
+/* Support count in request lists and details (PROJECT_PLAN 6.5.1) */
+.sup-count { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .55rem .18rem .4rem; border-radius: 999px; background: #F1F0EC; color: var(--ui-muted); font-weight: 800; font-size: .85rem; white-space: nowrap; }
+.sup-count i { font-size: 1.05rem; }
+
+/* Request list filter bar: on wide screens every control stays on one row and the sort selector sits at the far right.
+   Narrower screens wrap (the sort selector then ends the last row) instead of squeezing the selects. */
+.filter-bar > .ms-auto { flex-shrink: 0; }
+@media (min-width: 1480px) {
+  .filter-bar { flex-wrap: nowrap; }
+}

@@ -508,6 +508,12 @@
   <data name="Common_PageInfo" xml:space="preserve">
     <value>{total} kayıttan {from}–{to} arası gösteriliyor</value>
   </data>
+  <data name="Common_PageNext" xml:space="preserve">
+    <value>Sonraki</value>
+  </data>
+  <data name="Common_PagePrevious" xml:space="preserve">
+    <value>Önceki</value>
+  </data>
   <data name="Common_Passive" xml:space="preserve">
     <value>Pasif</value>
   </data>
@@ -532,6 +538,12 @@
   <data name="Common_Unassigned" xml:space="preserve">
     <value>Atanmamış</value>
   </data>
+  <data name="Contact_AreaText" xml:space="preserve">
+    <value>Şu anda yalnızca Manisa ve ilçelerinde hizmet veriyoruz.</value>
+  </data>
+  <data name="Contact_AreaTitle" xml:space="preserve">
+    <value>Hizmet bölgesi</value>
+  </data>
   <data name="Contact_EmailText" xml:space="preserve">
     <value>Her türlü soru ve öneriniz için e-posta adresimizden bize ulaşabilirsiniz.</value>
   </data>
@@ -555,12 +567,6 @@
   </data>
   <data name="Contact_Lead" xml:space="preserve">
     <value>Görüş, öneri ve sorularınızı iletin. Mesajınız yönetici paneline düşer.</value>
-  </data>
-  <data name="Contact_PilotText" xml:space="preserve">
-    <value>Şu anda yalnızca Manisa ve ilçelerinde hizmet veriyoruz.</value>
-  </data>
-  <data name="Contact_PilotTitle" xml:space="preserve">
-    <value>Pilot bölge</value>
   </data>
   <data name="Contact_SendAnother" xml:space="preserve">
     <value>Yeni mesaj yaz</value>
@@ -595,9 +601,6 @@
   <data name="Created_TrackNo" xml:space="preserve">
     <value>Takip numarası</value>
   </data>
-  <data name="Detail_AffectsMe" xml:space="preserve">
-    <value>Ben de etkileniyorum</value>
-  </data>
   <data name="Detail_After" xml:space="preserve">
     <value>Sonra</value>
   </data>
@@ -606,9 +609,6 @@
   </data>
   <data name="Detail_Before" xml:space="preserve">
     <value>Önce</value>
-  </data>
-  <data name="Detail_CannotSupportOwn" xml:space="preserve">
-    <value>Kendi sorununuzu destekleyemezsiniz.</value>
   </data>
   <data name="Detail_CitizensOnly" xml:space="preserve">
     <value>Destek ve yorum yalnızca vatandaş hesaplarına açıktır.</value>
@@ -649,6 +649,9 @@
   <data name="Detail_ReportedBy" xml:space="preserve">
     <value>Bildiren:</value>
   </data>
+  <data name="Detail_SendMessage" xml:space="preserve">
+    <value>Kuruma mesaj gönder</value>
+  </data>
   <data name="Detail_Share" xml:space="preserve">
     <value>Paylaş</value>
   </data>
@@ -664,6 +667,12 @@
   <data name="Detail_Support" xml:space="preserve">
     <value>Destekle</value>
   </data>
+  <data name="Detail_SupportClosed" xml:space="preserve">
+    <value>Bu sorun kapandı; artık destek verilemez.</value>
+  </data>
+  <data name="Detail_SupportClosedBtn" xml:space="preserve">
+    <value>Destek kapandı</value>
+  </data>
   <data name="Detail_SupportCount" xml:space="preserve">
     <value>kişi destekledi</value>
   </data>
@@ -673,8 +682,11 @@
   <data name="Detail_Supported_Btn" xml:space="preserve">
     <value>Desteklendi</value>
   </data>
+  <data name="Detail_TabOverview" xml:space="preserve">
+    <value>Detaylı bakış</value>
+  </data>
   <data name="Detail_Timeline" xml:space="preserve">
-    <value>Zaman çizelgesi</value>
+    <value>Durum geçmişi</value>
   </data>
   <data name="Detail_Unsupported" xml:space="preserve">
     <value>Desteğiniz geri alındı.</value>
@@ -690,6 +702,33 @@
   </data>
   <data name="DevLogin_Title" xml:space="preserve">
     <value>Örnek hesaplarla hızlı giriş (yalnızca geliştirme)</value>
+  </data>
+  <data name="Duplicate_Affected" xml:space="preserve">
+    <value>{n} kişi etkileniyor</value>
+  </data>
+  <data name="Duplicate_Away" xml:space="preserve">
+    <value>{n} m uzakta</value>
+  </data>
+  <data name="Duplicate_Lead" xml:space="preserve">
+    <value>Yakınında, aynı kategoride açık bir sorun var. Yeni kayıt açmak yerine destekleyebilirsin.</value>
+  </data>
+  <data name="Duplicate_NotSame" xml:space="preserve">
+    <value>Hayır, farklı bir sorun</value>
+  </data>
+  <data name="Duplicate_SavedDifferent" xml:space="preserve">
+    <value>Başka bir sorun bildir</value>
+  </data>
+  <data name="Duplicate_SavedLead" xml:space="preserve">
+    <value>Yeni bir kayıt açmadık; bu sorun artık {n} kişi tarafından destekleniyor.</value>
+  </data>
+  <data name="Duplicate_SavedTitle" xml:space="preserve">
+    <value>Desteğin kaydedildi</value>
+  </data>
+  <data name="Duplicate_SavedView" xml:space="preserve">
+    <value>Keşfet'te gör</value>
+  </data>
+  <data name="Duplicate_Title" xml:space="preserve">
+    <value>Bu sorun zaten bildirilmiş olabilir</value>
   </data>
   <data name="Error_403_Text" xml:space="preserve">
     <value>Bu sayfayı görüntülemek için yetkiniz yok. Farklı bir hesapla giriş yapmayı deneyin.</value>
@@ -745,6 +784,12 @@
   <data name="Explore_Map" xml:space="preserve">
     <value>Harita</value>
   </data>
+  <data name="Explore_OpenHint" xml:space="preserve">
+    <value>Yalnızca açık sorunlar</value>
+  </data>
+  <data name="Explore_SolvedHint" xml:space="preserve">
+    <value>Yalnızca çözülen sorunlar</value>
+  </data>
   <data name="Explore_Sort" xml:space="preserve">
     <value>Sıralama</value>
   </data>
@@ -754,14 +799,11 @@
   <data name="Explore_SortTop" xml:space="preserve">
     <value>En çok desteklenen</value>
   </data>
-  <data name="Explore_Status_all" xml:space="preserve">
-    <value>Tümü</value>
+  <data name="Explore_Tab_open" xml:space="preserve">
+    <value>Aktif</value>
   </data>
-  <data name="Explore_Status_open" xml:space="preserve">
-    <value>Açık</value>
-  </data>
-  <data name="Explore_Status_solved" xml:space="preserve">
-    <value>Çözüldü</value>
+  <data name="Explore_Tab_solved" xml:space="preserve">
+    <value>Çözülenler</value>
   </data>
   <data name="Explore_Title" xml:space="preserve">
     <value>Keşfet</value>
@@ -770,7 +812,7 @@
     <value>Hayır. Sorunun kategorisini seçmeniz yeterli; sistem konumdan il/ilçeyi çıkarır ve yönlendirme kurallarına göre sorumlu kurumu bulur. Kural yoksa sorun yönetici kuyruğuna düşer ve yönetici uygun kuruma atar.</value>
   </data>
   <data name="Faq_A2" xml:space="preserve">
-    <value>UrbanIssue şu anda pilot olarak yalnızca Manisa ve 17 ilçesinde hizmet veriyor. Pilot bölge dışından bildirim kabul edilmez.</value>
+    <value>UrbanIssue şu anda yalnızca Manisa ve 17 ilçesinde hizmet veriyor. Manisa dışından bildirim kabul edilmez.</value>
   </data>
   <data name="Faq_A3" xml:space="preserve">
     <value>Her sorun için en az 1, en fazla 4 fotoğraf ekleyebilirsiniz. Her biri en çok 5 MB olmalı; JPG, PNG ve WEBP desteklenir.</value>
@@ -907,9 +949,6 @@
   <data name="Field_Subject" xml:space="preserve">
     <value>Konu</value>
   </data>
-  <data name="Footer_Pilot" xml:space="preserve">
-    <value>Pilot bölge: Manisa</value>
-  </data>
   <data name="Footer_Slogan" xml:space="preserve">
     <value>Şehrindeki sorunlar artık tek yerde.</value>
   </data>
@@ -926,7 +965,7 @@
     <value>{inst} kurumuna iletildi</value>
   </data>
   <data name="History_StatusTo" xml:space="preserve">
-    <value>Durum: {status}</value>
+    <value>{status}</value>
   </data>
   <data name="History_Transferred" xml:space="preserve">
     <value>Başka kuruma aktarıldı</value>
@@ -940,9 +979,6 @@
   <data name="History_ViaDefault" xml:space="preserve">
     <value>koordinatör kurum olarak</value>
   </data>
-  <data name="Home_ChipRating" xml:space="preserve">
-    <value>Çözümü 5 yıldızla puanla</value>
-  </data>
   <data name="Home_ChipRouted" xml:space="preserve">
     <value>Otomatik iletildi</value>
   </data>
@@ -955,14 +991,11 @@
   <data name="Home_CtaReport" xml:space="preserve">
     <value>Sorun bildir</value>
   </data>
-  <data name="Home_Eyebrow" xml:space="preserve">
-    <value>Manisa'da hizmetinizde</value>
-  </data>
   <data name="Home_FeatCommunity" xml:space="preserve">
     <value>Topluluk desteği</value>
   </data>
   <data name="Home_FeatCommunityText" xml:space="preserve">
-    <value>Herkese açık sorunları Keşfet'te gör, “Ben de etkileniyorum” diyerek destekle.</value>
+    <value>Herkese açık sorunları Keşfet'te gör, etkilendiklerini destekle.</value>
   </data>
   <data name="Home_FeatMessage" xml:space="preserve">
     <value>Kurumla doğrudan yazışma</value>
@@ -994,32 +1027,17 @@
   <data name="Home_HowTitle" xml:space="preserve">
     <value>Üç adımda çözüme</value>
   </data>
-  <data name="Home_InstEyebrow" xml:space="preserve">
-    <value>Kurumlar için</value>
+  <data name="Home_JoinEyebrow" xml:space="preserve">
+    <value>Sıra sende</value>
   </data>
-  <data name="Home_InstLogin" xml:space="preserve">
-    <value>Kurum girişi</value>
+  <data name="Home_JoinText" xml:space="preserve">
+    <value>Fotoğrafını çek, konumunu işaretle ve gönder. Doğru kuruma biz iletelim; süreci buradan adım adım takip et.</value>
   </data>
-  <data name="Home_InstText" xml:space="preserve">
-    <value>Kurum paneliyle talepleri listeleyin, haritada görün, durum güncelleyin, yanlış gelenleri aktarın ve vatandaşla yazışın. Kurum hesapları yönetici tarafından açılır.</value>
-  </data>
-  <data name="Home_InstTitle" xml:space="preserve">
-    <value>Gelen talepleri tek panelden yönetin</value>
+  <data name="Home_JoinTitle" xml:space="preserve">
+    <value>Gördüğün sorunu şimdi bildir</value>
   </data>
   <data name="Home_Lead" xml:space="preserve">
     <value>Çukuru, yanmayan lambayı, taşan çöpü fotoğrafla, konumunu işaretle, gönder. Hangi kurumun sorumlu olduğunu bilmene gerek yok — UrbanIssue doğru kuruma iletir, sen de süreci adım adım takip edersin.</value>
-  </data>
-  <data name="Home_MockCategory" xml:space="preserve">
-    <value>Yol çukuru</value>
-  </data>
-  <data name="Home_MockDesc" xml:space="preserve">
-    <value>Atatürk Bulvarı'nda yolun ortasında derin çukur var.</value>
-  </data>
-  <data name="Home_MockMeta" xml:space="preserve">
-    <value>Yunusemre · 5 gün önce</value>
-  </data>
-  <data name="Home_PilotTag" xml:space="preserve">
-    <value>Pilot</value>
   </data>
   <data name="Home_RecentEyebrow" xml:space="preserve">
     <value>Keşfet'ten</value>
@@ -1162,6 +1180,33 @@
   <data name="Map_StylizedNote" xml:space="preserve">
     <value>Stilize demo haritası · gerçek uygulamada OpenStreetMap</value>
   </data>
+  <data name="Messages_ActiveHeading" xml:space="preserve">
+    <value>Aktif sorunlar</value>
+  </data>
+  <data name="Messages_ClosedHeading" xml:space="preserve">
+    <value>Kapanan sorunlar</value>
+  </data>
+  <data name="Messages_ClosedNote" xml:space="preserve">
+    <value>Bu sorun kapandı; yazışma yalnızca okunabilir.</value>
+  </data>
+  <data name="Messages_EmptyText" xml:space="preserve">
+    <value>Bir sorun bildirdiğinde ve kuruma atandığında burada yazışabilirsin.</value>
+  </data>
+  <data name="Messages_EmptyTitle" xml:space="preserve">
+    <value>Aktif sorunun yok</value>
+  </data>
+  <data name="Messages_Lead" xml:space="preserve">
+    <value>Aktif sorunların için sorumlu kurumla buradan yazışabilirsin.</value>
+  </data>
+  <data name="Messages_OpenIssue" xml:space="preserve">
+    <value>Sorun detayı</value>
+  </data>
+  <data name="Messages_PickText" xml:space="preserve">
+    <value>Soldaki listeden bir sorun seç; o sorunun sorumlu kurumuyla yazışırsın.</value>
+  </data>
+  <data name="Messages_PickTitle" xml:space="preserve">
+    <value>Bir sorun seç</value>
+  </data>
   <data name="Meta_Description" xml:space="preserve">
     <value>UrbanIssue: kentsel sorunları fotoğraf ve konumla bildirin, sorumlu kuruma iletilsin ve süreci tek yerden takip edin.</value>
   </data>
@@ -1213,11 +1258,14 @@
   <data name="Nav_Menu" xml:space="preserve">
     <value>Menü</value>
   </data>
+  <data name="Nav_Messages" xml:space="preserve">
+    <value>Mesajlar</value>
+  </data>
   <data name="Nav_Mobile" xml:space="preserve">
     <value>Mobil gezinme</value>
   </data>
   <data name="Nav_MyIssues" xml:space="preserve">
-    <value>Sorunlarım</value>
+    <value>Sorunlar</value>
   </data>
   <data name="Nav_Notifications" xml:space="preserve">
     <value>Bildirimler</value>
@@ -1240,52 +1288,55 @@
   <data name="Nav_SkipToContent" xml:space="preserve">
     <value>İçeriğe geç</value>
   </data>
-  <data name="Notif_AllRead" xml:space="preserve">
+  <data name="Notification_AllRead" xml:space="preserve">
     <value>Tüm bildirimler okundu olarak işaretlendi.</value>
   </data>
-  <data name="Notif_Assigned" xml:space="preserve">
+  <data name="Notification_Assigned" xml:space="preserve">
     <value>Kurumunuza yeni bir talep atandı: {cat} {id}</value>
   </data>
-  <data name="Notif_AssignedAdmin" xml:space="preserve">
+  <data name="Notification_AssignedAdmin" xml:space="preserve">
     <value>Bir sorun kuruma atandı: {cat} {id}</value>
   </data>
-  <data name="Notif_AssignedCitizen" xml:space="preserve">
+  <data name="Notification_AssignedCitizen" xml:space="preserve">
     <value>{id} numaralı sorununuz sorumlu kuruma atandı.</value>
   </data>
-  <data name="Notif_EmptyText" xml:space="preserve">
+  <data name="Notification_EmptyText" xml:space="preserve">
     <value>Sorunlarınızla ilgili gelişmeler burada görünecek.</value>
   </data>
-  <data name="Notif_EmptyTitle" xml:space="preserve">
+  <data name="Notification_EmptyTitle" xml:space="preserve">
     <value>Bildirim yok</value>
   </data>
-  <data name="Notif_Lead" xml:space="preserve">
+  <data name="Notification_Lead" xml:space="preserve">
     <value>{n} okunmamış bildiriminiz var.</value>
   </data>
-  <data name="Notif_MarkAll" xml:space="preserve">
+  <data name="Notification_MarkAll" xml:space="preserve">
     <value>Tümünü okundu işaretle</value>
   </data>
-  <data name="Notif_NewComment" xml:space="preserve">
+  <data name="Notification_NewComment" xml:space="preserve">
     <value>{id} numaralı sorununuza yeni bir yorum yapıldı.</value>
   </data>
-  <data name="Notif_NewMessage" xml:space="preserve">
+  <data name="Notification_NewMessage" xml:space="preserve">
     <value>{id} numaralı sorun için yeni mesajınız var.</value>
   </data>
-  <data name="Notif_NoAccess" xml:space="preserve">
+  <data name="Notification_NoAccess" xml:space="preserve">
     <value>Bu kayda artık erişiminiz yok.</value>
   </data>
-  <data name="Notif_StatusChanged" xml:space="preserve">
+  <data name="Notification_StatusChanged" xml:space="preserve">
     <value>{id} numaralı {cat} sorununuzun durumu güncellendi: {status}</value>
   </data>
-  <data name="Notif_TransferredCitizen" xml:space="preserve">
+  <data name="Notification_SupportedSolved" xml:space="preserve">
+    <value>Desteklediğiniz {id} numaralı {cat} sorunu çözüldü.</value>
+  </data>
+  <data name="Notification_TransferredCitizen" xml:space="preserve">
     <value>{id} numaralı sorununuz başka bir kuruma aktarıldı.</value>
   </data>
-  <data name="Notif_TransferredInst" xml:space="preserve">
+  <data name="Notification_TransferredInst" xml:space="preserve">
     <value>Kurumunuza aktarılan bir talep var: {cat} {id}</value>
   </data>
-  <data name="Notif_Unassigned" xml:space="preserve">
+  <data name="Notification_Unassigned" xml:space="preserve">
     <value>Kuruma atanamayan yeni sorun: {cat} {id}</value>
   </data>
-  <data name="Notif_Unread" xml:space="preserve">
+  <data name="Notification_Unread" xml:space="preserve">
     <value>Okunmamış</value>
   </data>
   <data name="Panel_Account" xml:space="preserve">
@@ -1320,6 +1371,9 @@
   </data>
   <data name="Panel_Col_Status" xml:space="preserve">
     <value>Durum</value>
+  </data>
+  <data name="Panel_Col_Support" xml:space="preserve">
+    <value>Destek</value>
   </data>
   <data name="Panel_Communication" xml:space="preserve">
     <value>İletişim</value>
@@ -1406,10 +1460,19 @@
     <value>Son gelen talepler</value>
   </data>
   <data name="Panel_Requests" xml:space="preserve">
-    <value>Talepler</value>
+    <value>Sorunlar</value>
   </data>
   <data name="Panel_Rules" xml:space="preserve">
     <value>Yönlendirme kuralları</value>
+  </data>
+  <data name="Panel_Sort" xml:space="preserve">
+    <value>Sıralama</value>
+  </data>
+  <data name="Panel_SortNewest" xml:space="preserve">
+    <value>En yeni</value>
+  </data>
+  <data name="Panel_SortPriority" xml:space="preserve">
+    <value>En öncelikli</value>
   </data>
   <data name="Panel_StatusIs" xml:space="preserve">
     <value>Durum: {status}</value>
@@ -1603,6 +1666,9 @@
   <data name="Wizard_AddPhoto" xml:space="preserve">
     <value>Fotoğraf ekle</value>
   </data>
+  <data name="Wizard_AddrFailed" xml:space="preserve">
+    <value>Adres bulunamadı. Lütfen adresi elle yazın.</value>
+  </data>
   <data name="Wizard_AddrHint" xml:space="preserve">
     <value>otomatik bulundu, düzenleyebilirsiniz</value>
   </data>
@@ -1636,6 +1702,24 @@
   <data name="Wizard_DragPin" xml:space="preserve">
     <value>Sürükleyerek konumu değiştirin</value>
   </data>
+  <data name="Wizard_ErrorAddress" xml:space="preserve">
+    <value>Adres boş olamaz ve en fazla 300 karakter olabilir.</value>
+  </data>
+  <data name="Wizard_ErrorCategory" xml:space="preserve">
+    <value>Seçtiğiniz kategori artık kullanılamıyor. Lütfen başka bir kategori seçin.</value>
+  </data>
+  <data name="Wizard_ErrorDescription" xml:space="preserve">
+    <value>Açıklama boş olamaz ve en fazla 500 karakter olabilir.</value>
+  </data>
+  <data name="Wizard_ErrorPhotoCount" xml:space="preserve">
+    <value>Bir ile dört arasında fotoğraf eklemelisiniz.</value>
+  </data>
+  <data name="Wizard_ErrorPlace" xml:space="preserve">
+    <value>Seçtiğiniz il ve ilçe geçerli değil. Lütfen konumu yeniden seçin.</value>
+  </data>
+  <data name="Wizard_ErrorRetry" xml:space="preserve">
+    <value>Bildiriminiz gönderilemedi. Alanları kontrol edip tekrar deneyin.</value>
+  </data>
   <data name="Wizard_GeoDenied" xml:space="preserve">
     <value>Tarayıcı konum iznini vermedi; örnek bir konum seçildi.</value>
   </data>
@@ -1657,8 +1741,8 @@
   <data name="Wizard_NoRuleText" xml:space="preserve">
     <value>Bu bölge ve kategori için kural yok; sorun yöneticiye iletilecek ve uygun kuruma atanacak.</value>
   </data>
-  <data name="Wizard_OutOfPilot" xml:space="preserve">
-    <value>UrbanIssue şu anda yalnızca {cities} ilinde hizmet veriyor. Lütfen pilot bölge içinde bir konum seçin.</value>
+  <data name="Wizard_OutOfArea" xml:space="preserve">
+    <value>UrbanIssue şu anda yalnızca {cities} ilinde hizmet veriyor. Lütfen {cities} içinde bir konum seçin.</value>
   </data>
   <data name="Wizard_PhotoLead" xml:space="preserve">
     <value>Sorunu net gösteren 1–4 fotoğraf ekleyin.</value>
@@ -1675,8 +1759,8 @@
   <data name="Wizard_PhotosRemaining" xml:space="preserve">
     <value>Kalan fotoğraf: {n}</value>
   </data>
-  <data name="Wizard_PilotNote" xml:space="preserve">
-    <value>Pilot bölge: Manisa.</value>
+  <data name="Wizard_ReAddPhotos" xml:space="preserve">
+    <value>Güvenlik nedeniyle fotoğrafları yeniden eklemeniz gerekiyor; yazdıklarınız korundu.</value>
   </data>
   <data name="Wizard_ResponsibleInst" xml:space="preserve">
     <value>Sorumlu kurum</value>
@@ -1689,6 +1773,9 @@
   </data>
   <data name="Wizard_RuleText" xml:space="preserve">
     <value>Kategori ve konuma göre otomatik belirlendi.</value>
+  </data>
+  <data name="Wizard_Sending" xml:space="preserve">
+    <value>Gönderiliyor…</value>
   </data>
   <data name="Wizard_StepOf" xml:space="preserve">
     <value>Adım {n} / {total}</value>
@@ -1713,9 +1800,6 @@
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>Sorun bildir</value>
-  </data>
-  <data name="Wizard_TryOutside" xml:space="preserve">
-    <value>Pilot bölge dışını dene (İzmir)</value>
   </data>
   <data name="Wizard_UseMyLocation" xml:space="preserve">
     <value>Konumumu kullan</value>

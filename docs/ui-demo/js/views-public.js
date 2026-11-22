@@ -5,14 +5,16 @@
 
   // ---------- Support (upvote) button ----------
   UI.voteBtn = (inc, big) => {
-    const me = S.user, on = !!(me && inc.supporters.includes(me.id)), own = !!(me && me.id === inc.citizenId);
-    return `<span class="vote ${big ? "vote-lg" : ""} ${on ? "on" : ""} ${own ? "own" : ""}" role="button" tabindex="0" data-vote="${inc.id}" aria-pressed="${on}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" title="${own ? esc(t("Detail_CannotSupportOwn")) : esc(t("Detail_Support"))}"><i class="bi ${on ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="n">${UI.supportCount(inc)}</span></span>`;
+    const me = S.user, on = !!(me && inc.supporters.includes(me.id));
+    const closed = inc.status === "Solved" || inc.status === "Rejected";
+    const tip = closed ? t("Detail_SupportClosed") : t("Detail_Support");
+    return `<span class="vote ${big ? "vote-lg" : ""} ${on ? "on" : ""} ${closed ? "closed" : ""}" role="button" tabindex="0" data-vote="${inc.id}" aria-pressed="${on}" aria-disabled="${closed}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" title="${esc(tip)}"><i class="bi ${closed ? "bi-lock-fill" : on ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="n">${UI.supportCount(inc)}</span></span>`;
   };
   const doVote = id => {
     const inc = UI.inc(id);
+    if (inc.status === "Solved" || inc.status === "Rejected") return UI.toast(t("Detail_SupportClosed"), "info");
     if (!S.user) { S.returnTo = location.hash.slice(1); UI.toast(t("Auth_LoginRequired"), "info"); return UI.go("login"); }
     if (S.user.role !== "Citizen") return UI.toast(t("Detail_CitizensOnly"), "warn");
-    if (S.user.id === inc.citizenId) return UI.toast(t("Detail_CannotSupportOwn"), "warn");
     const on = UI.toggleSupport(inc);
     UI.toast(on ? t("Detail_Supported") : t("Detail_Unsupported"), on ? "ok" : "info");
     UI.rerender();
@@ -48,7 +50,6 @@
       return `
       <section class="hero"><div class="container"><div class="row align-items-center g-5">
         <div class="col-lg-6">
-          <span class="eyebrow"><span class="tag">${t("Home_PilotTag")}</span>${t("Home_Eyebrow")}</span>
           <h1 class="mt-3 mb-3">${h1}</h1>
           <p class="lead mb-4">${t("Home_Lead")}</p>
           <div class="d-flex flex-wrap gap-2">
@@ -61,7 +62,7 @@
             <div class="col-4"><div class="val">${S.db.institutions.filter(i => i.active).length}</div><div class="small text-muted fw-semibold">${t("Home_StatInstitutions")}</div></div>
           </div>
         </div>
-        <div class="col-lg-6 d-none d-md-block"><div class="hero-visual">
+        <div class="col-lg-6"><div class="hero-visual">
           <div class="blob" style="width:340px;height:340px;background:var(--ui-blue-soft);left:12%;top:40px"></div>
           <div class="blob" style="width:160px;height:160px;background:var(--ui-sun-soft);right:6%;top:10px"></div>
           <div class="blob" style="width:120px;height:120px;background:var(--ui-mint-soft);left:4%;bottom:10px"></div>
@@ -82,9 +83,8 @@
               </div>
             </div>
           </div>
-          <div class="float-chip" style="left:0;bottom:40px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipRouted")}</div><div>${esc(UI.instName(1).replace("Büyükşehir Belediyesi", "BB"))}</div></div></div>
-          <div class="float-chip" style="right:0;top:300px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipStatus")}</div><div>${t("Status_Solved")}</div></div></div>
-          <div class="float-chip" style="right:2%;top:40px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>${t("Home_ChipRating")}</div></div>
+          <div class="float-chip chip-routed" style="left:0;bottom:40px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipRouted")}</div><div>${esc(UI.instName(1).replace("Büyükşehir Belediyesi", "BB"))}</div></div></div>
+          <div class="float-chip chip-status" style="right:0;top:300px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipStatus")}</div><div>${t("Status_Solved")}</div></div></div>
         </div></div>
       </div></div></section>
 
@@ -118,8 +118,8 @@
         <div class="blob" style="width:260px;height:260px;background:rgba(47,107,255,.35);right:-60px;top:-80px"></div>
         <div class="blob" style="width:140px;height:140px;background:rgba(255,197,49,.25);right:180px;bottom:-60px"></div>
         <div class="row align-items-center g-4 position-relative">
-          <div class="col-lg-8"><span class="badge-pill tone-sun mb-3"><i class="bi bi-buildings"></i>${t("Home_InstEyebrow")}</span><h2 class="mb-2">${t("Home_InstTitle")}</h2><p class="mb-0" style="color:#aab3d1">${t("Home_InstText")}</p></div>
-          <div class="col-lg-4 text-lg-end d-flex gap-2 justify-content-lg-end flex-wrap"><a href="#register" class="btn btn-primary btn-lg">${t("Nav_Register")}</a><a href="#login" class="btn btn-lg" style="background:rgba(255,255,255,.1);color:#fff">${t("Home_InstLogin")}</a></div>
+          <div class="col-lg-8"><span class="badge-pill tone-sun mb-3"><i class="bi bi-megaphone-fill"></i>${t("Home_JoinEyebrow")}</span><h2 class="mb-2">${t("Home_JoinTitle")}</h2><p class="mb-0" style="color:#aab3d1">${t("Home_JoinText")}</p></div>
+          <div class="col-lg-4 text-lg-end d-flex gap-2 justify-content-lg-end flex-wrap"><a href="#report" class="btn btn-primary btn-lg"><i class="bi bi-camera-fill"></i>${t("Home_CtaReport")}</a><a href="#explore" class="btn btn-lg" style="background:rgba(255,255,255,.1);color:#fff"><i class="bi bi-compass"></i>${t("Home_CtaExplore")}</a></div>
         </div>
       </div></div></section>`;
     }
@@ -130,7 +130,7 @@
     title: () => t("Nav_Faq"),
     render() {
       const qs = [1, 2, 3, 4, 5, 6, 7, 8];
-      return `<div class="container" style="max-width:860px">
+      return `<div class="container container-narrow" style="--narrow-width:860px">
         <div class="page-head text-center"><span class="small-caps">${t("Faq_Eyebrow")}</span><h1 class="mt-2">${t("Faq_Title")}</h1><p class="text-muted mt-2">${t("Faq_Lead")}</p></div>
         <div class="accordion faq" id="faqAcc">${qs.map(i => `
           <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button ${i === 1 ? "" : "collapsed"}" type="button" data-bs-toggle="collapse" data-bs-target="#fq${i}" aria-expanded="${i === 1}">${t("Faq_Q" + i)}</button></h2>
@@ -146,7 +146,7 @@
     title: () => t("Nav_Contact"),
     render() {
       const u = S.user;
-      return `<div class="container" style="max-width:1040px">
+      return `<div class="container container-narrow" style="--narrow-width:1040px">
         <div class="page-head"><span class="small-caps">${t("Contact_Eyebrow")}</span><h1 class="mt-2">${t("Contact_Title")}</h1><p class="text-muted mt-2 mb-0">${t("Contact_Lead")}</p></div>
         <div class="row g-4">
           <div class="col-lg-7 d-flex"><div class="ui-card ui-card-pad contact-box" id="contactBox">
@@ -161,7 +161,7 @@
             </form></div></div>
           <div class="col-lg-5 d-flex flex-column gap-3 contact-side">
             <div class="ui-card ui-card-pad d-flex gap-3"><span class="icon-circle vivid-blue"><i class="bi bi-envelope-fill"></i></span><div style="min-width:0"><div class="fw-bold">${t("Contact_EmailTitle")}</div><div class="text-muted small">${t("Contact_EmailText")}</div><a href="mailto:urbanissue.io@gmail.com" class="small fw-bold d-inline-block mt-1 text-break">urbanissue.io@gmail.com</a></div></div>
-            ${[["blue", "bi-question-circle", "Contact_FaqTitle", "Contact_FaqText", "#faq", "Nav_Faq"], ["mint", "bi-buildings", "Contact_InstTitle", "Contact_InstText"], ["sun", "bi-geo-alt", "Contact_PilotTitle", "Contact_PilotText"]].map(([tone, ic, h, p, href, l]) => `
+            ${[["blue", "bi-question-circle", "Contact_FaqTitle", "Contact_FaqText", "#faq", "Nav_Faq"], ["mint", "bi-buildings", "Contact_InstTitle", "Contact_InstText"], ["sun", "bi-geo-alt", "Contact_AreaTitle", "Contact_AreaText"]].map(([tone, ic, h, p, href, l]) => `
             <div class="ui-card ui-card-pad d-flex gap-3"><span class="icon-circle tone-${tone}"><i class="bi ${ic}"></i></span><div><div class="fw-bold">${t(h)}</div><div class="text-muted small">${t(p)}</div>${href ? `<a href="${href}" class="small fw-bold d-inline-block mt-1">${t(l)} →</a>` : ""}</div></div>`).join("")}
           </div>
         </div></div>`;
@@ -302,43 +302,44 @@
   });
 
   // ---------- Explore ----------
-  const EX = S.view.explore = { district: "", cat: "", status: "all", sort: "top", shown: 12 };
+  // tab: "open" = Aktif (open issues), "solved" = Çözülenler (most recently solved first, no selector). Rejected issues are in neither tab.
+  // sort (Aktif tab only): "new" = newest (default), "top" = most supported.
+  const EX = S.view.explore = { district: "", cat: "", tab: "open", sort: "new", shown: 12 };
   const filterBar = (mode) => `
-    <div class="d-flex flex-wrap gap-2 align-items-center mb-4">
-      <div class="seg" role="tablist">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-4 ex-filters">
+      <div class="seg" id="exView" role="tablist">
         <button class="${mode === "feed" ? "active" : ""}" data-go="explore"><i class="bi bi-grid"></i>${t("Explore_Feed")}</button>
         <button class="${mode === "map" ? "active" : ""}" data-go="explore-map"><i class="bi bi-map"></i>${t("Explore_Map")}</button>
       </div>
       <select class="form-select" id="exCity" style="width:auto;min-width:130px" aria-label="${t("Field_City")}" disabled><option>Manisa</option></select>
       <select class="form-select" id="exDist" style="width:auto;min-width:150px" aria-label="${t("Field_District")}"><option value="">${t("Explore_AllDistricts")}</option>${S.db.districts.map(d => `<option value="${d.id}" ${String(EX.district) === String(d.id) ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
       <select class="form-select" id="exCat" style="width:auto" aria-label="${t("Field_Category")}"><option value="">${t("Explore_AllCategories")}</option>${S.db.categories.filter(c => c.active).map(c => `<option value="${c.id}" ${String(EX.cat) === String(c.id) ? "selected" : ""}>${esc(UI.catName(c))}</option>`).join("")}</select>
-      <div class="seg" id="exStatus">${["all", "open", "solved"].map(k => `<button data-st="${k}" class="${EX.status === k ? "active" : ""}">${t("Explore_Status_" + k)}</button>`).join("")}</div>
-      ${mode === "feed" ? `<select class="form-select ms-lg-auto" id="exSort" style="width:auto;min-width:220px" aria-label="${t("Explore_Sort")}"><option value="top" ${EX.sort === "top" ? "selected" : ""}>${t("Explore_SortTop")}</option><option value="new" ${EX.sort === "new" ? "selected" : ""}>${t("Explore_SortNew")}</option></select>` : ""}
+      <div class="seg" id="exTab" role="tablist">${[["open", "bi-arrow-up-circle"], ["solved", "bi-check2-circle"]].map(([k, ic]) => `<button data-tab="${k}" role="tab" aria-selected="${EX.tab === k}" class="${EX.tab === k ? "active" : ""}"><i class="bi ${ic}"></i>${t("Explore_Tab_" + k)}</button>`).join("")}</div>
+      ${mode === "feed" && EX.tab === "open" ? `<select class="form-select ms-lg-auto" id="exSort" style="width:auto;min-width:220px" aria-label="${t("Explore_Sort")}"><option value="new" ${EX.sort === "new" ? "selected" : ""}>${t("Explore_SortNew")}</option><option value="top" ${EX.sort === "top" ? "selected" : ""}>${t("Explore_SortTop")}</option></select>` : ""}
     </div>`;
   const filtered = () => {
     let l = pub();
     if (EX.district) l = l.filter(i => i.districtId === Number(EX.district));
     if (EX.cat) l = l.filter(i => i.categoryId === Number(EX.cat));
-    if (EX.status === "open") l = l.filter(i => UI.isOpen(i.status));
-    if (EX.status === "solved") l = l.filter(i => i.status === "Solved");
-    l = l.slice().sort(EX.sort === "top" ? (a, b) => UI.supportCount(b) - UI.supportCount(a) || b.createdAt.localeCompare(a.createdAt) : (a, b) => b.createdAt.localeCompare(a.createdAt));
-    return l;
+    if (EX.tab === "solved") return l.filter(i => i.status === "Solved").sort((a, b) => b.solvedAt.localeCompare(a.solvedAt));
+    l = l.filter(i => UI.isOpen(i.status));
+    return l.sort(EX.sort === "top" ? (a, b) => UI.supportCount(b) - UI.supportCount(a) || b.createdAt.localeCompare(a.createdAt) : (a, b) => b.createdAt.localeCompare(a.createdAt));
   };
   const bindFilters = () => {
     document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => UI.go(b.dataset.go));
     const ch = () => { EX.shown = 12; UI.rerender(); };
     document.getElementById("exDist").onchange = e => { EX.district = e.target.value; ch(); };
     document.getElementById("exCat").onchange = e => { EX.cat = e.target.value; ch(); };
-    document.querySelectorAll("#exStatus [data-st]").forEach(b => b.onclick = () => { EX.status = b.dataset.st; ch(); });
+    document.querySelectorAll("#exTab [data-tab]").forEach(b => b.onclick = () => { EX.tab = b.dataset.tab; ch(); });
     const so = document.getElementById("exSort"); if (so) so.onchange = e => { EX.sort = e.target.value; ch(); };
   };
-  const exploreHead = () => `<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3"><div><span class="small-caps">${t("Explore_Eyebrow")}</span><h1 class="mt-2">${t("Explore_Title")}</h1><p class="text-muted mb-0 mt-1">${t("Explore_Lead")}</p></div>${!S.user ? `<a href="#login" class="btn btn-soft"><i class="bi bi-box-arrow-in-right"></i>${t("Explore_LoginToSupport")}</a>` : ""}</div>`;
+  const exploreHead = () => `<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3"><div><span class="small-caps">${t("Explore_Eyebrow")}</span><h1 class="mt-2">${t("Explore_Title")}</h1><p class="text-muted mb-0 mt-1">${t("Explore_Lead")}</p></div></div>`;
   UI.route("explore", {
     title: () => t("Explore_Title"),
     render() {
       const l = filtered();
       return `<div class="container">${exploreHead()}${filterBar("feed")}
-        <div class="small text-muted fw-semibold mb-3">${t("Explore_Count", { n: l.length })}</div>
+        <div class="small text-muted fw-semibold mb-3">${t("Explore_Count", { n: l.length })} · ${t(EX.tab === "solved" ? "Explore_SolvedHint" : "Explore_OpenHint")}</div>
         ${l.length ? `<div class="row g-4">${l.slice(0, EX.shown).map(i => `<div class="col-sm-6 col-lg-4 col-xl-3">${UI.issueCard(i)}</div>`).join("")}</div>
           ${l.length > EX.shown ? `<div class="text-center mt-4"><button class="btn btn-outline-dark btn-lg" id="exMore"><i class="bi bi-arrow-down-circle"></i>${t("Explore_LoadMore")}</button></div>` : ""}`
           : `<div class="ui-card">${UI.empty("bi-search", t("Explore_EmptyTitle"), t("Explore_EmptyText"))}</div>`}
@@ -375,59 +376,30 @@
       const me = S.user;
       const isOwner = me && me.id === inc.citizenId;
       const supported = me && inc.supporters.includes(me.id);
-      const canInteract = me && me.role === "Citizen";
-      return `<div class="container" style="max-width:1100px">
-        <div class="pt-3">${UI.baHeader(inc, "explore")}</div>
+      const isClosed = inc.status === "Solved" || inc.status === "Rejected";
+      // up arrow + count only; everybody (the owner too) can support
+      const supportBtn = `<button class="btn support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""} title="${esc(isClosed ? t("Detail_SupportClosed") : t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" aria-pressed="${!!supported}"><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span></button>`;
+      const shareBtn = `<button class="btn btn-primary" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button>`;
+      return `<div class="container">
+        ${UI.detailTop(inc, "explore")}
+        ${UI.detailBar(supportBtn + shareBtn)}
         ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t("Detail_SolvedPublic", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
-        <div class="row g-4 mt-1">
-          <div class="col-lg-7">
-            ${UI.summaryLine(inc)}
-            <div class="ui-card ui-card-pad mt-3"><div class="small-caps mb-2">${t("Detail_Description")}</div><p class="mb-3" style="font-size:1.05rem;line-height:1.6">${esc(inc.description)}</p>
-              <div class="d-flex align-items-center gap-2 small text-muted">${UI.avatar(owner.name, "")}<span>${t("Detail_ReportedBy")} <b class="text-body">${esc(UI.shortName(owner.name))}</b> · ${UI.relTime(inc.createdAt)}</span></div></div>
-            <div class="ui-card ui-card-pad mt-3">
-              <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">${t("Detail_Comments")} <span class="text-muted fw-semibold">(${inc.comments.length})</span></h2></div>
-              ${inc.comments.length ? inc.comments.map(cm => { const cu = UI.user(cm.userId); const mine = me && me.id === cm.userId; return `<div class="comment">${UI.avatar(cu.name)}<div class="flex-grow-1"><div class="d-flex justify-content-between gap-2"><span class="fw-bold small">${esc(UI.shortName(cu.name))}${cm.userId === inc.citizenId ? ` <span class="badge-pill tone-blue ms-1" style="font-size:10px;padding:.1rem .45rem">${t("Detail_Owner")}</span>` : ""}</span><span class="small text-muted">${UI.relTime(cm.at)}</span></div><div class="mt-1">${esc(cm.body)}</div>${mine ? `<button class="btn btn-link p-0 small text-danger mt-1" data-del-comment="${cm.id}"><i class="bi bi-trash3 me-1"></i>${t("Common_Delete")}</button>` : ""}</div></div>`; }).join("") : `<div class="chat-empty">${t("Detail_NoComments")}</div>`}
-              ${canInteract ? `<form id="cmForm" class="mt-3 d-flex gap-2"><label class="visually-hidden" for="cmBody">${t("Detail_WriteComment")}</label><input class="form-control" id="cmBody" maxlength="500" placeholder="${t("Detail_WriteComment")}"><button class="btn btn-primary"><i class="bi bi-send-fill"></i></button></form>`
-                : `<div class="mt-3 p-3 rounded-4 tone-blue small d-flex justify-content-between align-items-center gap-2 flex-wrap"><span><i class="bi bi-lock me-1"></i>${me ? t("Detail_CitizensOnly") : t("Detail_LoginToComment")}</span>${!me ? `<a href="#login" class="fw-bold">${t("Nav_Login")} →</a>` : ""}</div>`}
-            </div>
-          </div>
-          <div class="col-lg-5">
-            <div class="ui-card ui-card-pad">
-              <div class="d-flex align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-3">${UI.voteBtn(inc, true)}<div class="small text-muted fw-semibold">${t("Detail_SupportCount")}</div></div>
-                <button class="btn btn-outline-dark support-btn ${supported ? "on" : ""}" id="supBtn" ${isOwner ? "disabled" : ""}><i class="bi ${supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i>${supported ? t("Detail_Supported_Btn") : t("Detail_AffectsMe")}</button>
-              </div>
-              ${isOwner ? `<div class="small text-muted mt-2">${t("Detail_CannotSupportOwn")}</div>` : ""}
-            </div>
-            <div class="ui-card overflow-hidden mt-3"><div class="map mini border-0 rounded-0" id="dMap"></div><div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div>
-            <div class="ui-card ui-card-pad mt-3"><h2 class="h6 fw-bold mb-3">${t("Detail_Timeline")}</h2>${UI.timeline(inc, false)}</div>
-          </div>
-        </div>
-        <div class="action-bar"><div class="d-flex gap-2" style="max-width:520px;margin-left:auto">
-          ${isOwner ? `<a href="#issue-${inc.id}" class="btn btn-outline-dark"><i class="bi bi-chat-dots"></i>${t("Detail_OpenMine")}</a>` : `<button class="btn btn-outline-dark support-btn ${supported ? "on" : ""}" id="supBtn2" ${isOwner ? "disabled" : ""}><i class="bi ${supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i>${supported ? t("Detail_Supported_Btn") : t("Detail_Support")}</button>`}
-          <button class="btn btn-primary" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button></div></div>
+        ${UI.detailBody(inc, false)}
+        ${isOwner ? UI.detailStack(`<a href="#issue-${inc.id}" class="btn btn-mine btn-lg"><i class="bi bi-person-lines-fill me-2"></i>${t("Detail_OpenMine")}</a>`) : ""}
       </div>`;
     },
     mount(id) {
       const inc = UI.inc(id);
-      UI.mountBA(inc);
-      const map = UI.makeMap(document.getElementById("dMap"), { static: true, lat: inc.lat, lng: inc.lng, zoom: 15 });
-      L.marker([inc.lat, inc.lng], { icon: UI.pinIcon(UI.STATUS_TONE[inc.status], UI.cat(inc.categoryId).icon, true), interactive: false }).addTo(map);
-      document.querySelectorAll("[data-share]").forEach(b => b.onclick = () => UI.share(inc));
+      UI.mountDetail(inc);
       const sup = () => {
+        if (inc.status === "Solved" || inc.status === "Rejected") return UI.toast(t("Detail_SupportClosed"), "info");
         if (!S.user) { S.returnTo = "explore-" + id; UI.toast(t("Auth_LoginRequired"), "info"); return UI.go("login"); }
         if (S.user.role !== "Citizen") return UI.toast(t("Detail_CitizensOnly"), "warn");
         const on = UI.toggleSupport(inc);
         UI.toast(on ? t("Detail_Supported") : t("Detail_Unsupported"), on ? "ok" : "info");
         UI.rerender();
       };
-      ["supBtn", "supBtn2"].forEach(b => { const el = document.getElementById(b); if (el) el.onclick = sup; });
-      const f = document.getElementById("cmForm");
-      if (f) f.onsubmit = e => { e.preventDefault(); const v = document.getElementById("cmBody").value.trim(); if (!v) return; UI.addComment(inc, v); UI.toast(t("Detail_CommentAdded")); UI.rerender(); };
-      document.querySelectorAll("[data-del-comment]").forEach(b => b.onclick = async () => {
-        if (!(await UI.confirm(t("Detail_DeleteCommentQ"), t("Common_Delete"), true))) return;
-        inc.comments = inc.comments.filter(c => String(c.id) !== b.dataset.delComment); UI.toast(t("Detail_CommentDeleted"), "info"); UI.rerender();
-      });
+      const sb = document.getElementById("supBtn"); if (sb) sb.onclick = sup;
     }
   });
 

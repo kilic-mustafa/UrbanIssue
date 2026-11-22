@@ -183,7 +183,7 @@ public class InstitutionPanelTests(AppFactory factory)
 
         var solve = await AdminHttp.PostMultipartAsync(clientA, url, $"/Institution/Incidents/UpdateStatus/{incident.Id}",
             new Dictionary<string, string> { ["statusForm.Status"] = "Solved", ["statusForm.Note"] = "Yol onarıldı" },
-            ("statusForm.AfterPhoto", "after.png", "image/png", TestFiles.Png));
+            ("statusForm.AfterPhoto", "after.png", "image/png", LogoFiles.Png));
 
         Assert.Equal(HttpStatusCode.Redirect, solve.StatusCode);
         Assert.Equal($"/Institution/Incidents/Details/{incident.Id}?tab=status", HttpHelpers.RedirectPath(solve));
@@ -538,7 +538,7 @@ public class InstitutionPanelTests(AppFactory factory)
         using var client = await HttpHelpers.SignedInClientAsync(factory, AppFactory.InstitutionEmail, AppFactory.DemoPassword);
 
         var list = await AdminHttp.TextAsync(await client.GetAsync("/Institution/Incidents"));
-        Assert.Contains("Talepler", list);
+        Assert.Contains("Sorunlar", list);
         Assert.Contains("kayıttan", list);
 
         var map = await client.GetStringAsync("/Institution/Incidents/MapData");

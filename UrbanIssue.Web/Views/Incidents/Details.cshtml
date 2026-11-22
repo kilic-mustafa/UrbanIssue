@@ -1,0 +1,114 @@
+@using System.Text.Json
+@model UrbanIssue.Web.ViewModels.Incidents.IncidentDetailsViewModel
+@* Details of the citizen's own incident (PROJECT_PLAN 8.3). Same layout as the public page: photos + information panel, then the tabs
+   Description · Comments · Status tracking. The buttons "Support" and "Share" exist only on the public page; messaging is on /Messages. *@
+@{
+    ViewData["Title"] = "#" + Model.Id;
+    var tone = StatusHelper.Tone(Model.Status);
+    var beforeLabel = L["Detail_Before"].Value;
+    var afterLabel = L["Detail_After"].Value;
+    var viewerPhotos = Model.Photos.Select(p => new { src = Url.Content("~/" + p.Path), label = p.IsAfter ? afterLabel : beforeLabel });
+    var top = new DetailTopViewModel(Model, Url.Action("Index", "Incidents")!);
+    var comments = new CommentsPanelViewModel(Model.Id, Model.Comments, true, Url.Action("Details", "Incidents", new { id = Model.Id })!);
+    var tabs = new List<DetailTabViewModel> { new("overview", "bi-card-text", L["Detail_TabOverview"].Value) };
+    if (Model.IsPublic) tabs.Add(new("comments", "bi-chat-quote", L["Detail_Comments"].Value, Model.Comments.Count));
+    tabs.Add(new("history", "bi-clock-history", L["Detail_Timeline"].Value));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+}
+
+<div class="container">
+    <partial name="_DetailTop" model="top" />
+
+    @if (Model.Status == IncidentStatus.Solved)
+    {
+        <div class="celebrate mt-4">
+            <partial name="_Celebrate" model="96" />
+            <div class="flex-grow-1" style="min-width:240px">
+                <h2 class="h3 mb-1">@L["Detail_SolvedTitle"]</h2>
+                @if (Model.Rating is int rating)
+                {
+                    <div class="text-muted mb-2">@L["Feedback_Thanks"]</div>
+                    <partial name="_Stars" model="new StarsViewModel(rating, true)" />
+                    @if (!string.IsNullOrEmpty(Model.FeedbackComment))
+                    {
+                        <div class="small mt-2 fst-italic">“@Model.FeedbackComment”</div>
+                    }
+                }
+                else
+                {
+                    <div class="text-muted mb-2">@L["Feedback_Ask"]</div>
+                    <form asp-action="Feedback" asp-route-id="@Model.Id" method="post" id="fbForm" novalidate>
+                        <input type="hidden" name="rating" id="fbRating" value="" />
+                        <partial name="_Stars" model="new StarsViewModel(0, false)" />
+                        <div class="mt-2 d-flex gap-2 flex-wrap">
+                            <label class="visually-hidden" for="fbText">@L["Feedback_Comment"]</label>
+                            <input class="form-control" id="fbText" name="comment" maxlength="@UrbanIssue.Web.Services.IncidentReportService.MaxFeedbackCommentLength" placeholder="@L["Feedback_CommentPh"]" autocomplete="off" style="max-width:360px;background:rgba(255,255,255,.8)" />
+                            <button type="submit" class="btn btn-success">@L["Feedback_Submit"]</button>
+                        </div>
+                        <div class="small mt-1 d-none" id="fbErr" role="alert" style="color:var(--ui-coral-ink)">@L["Feedback_RatingRequired"]</div>
+                    </form>
+                }
+            </div>
+            @if (Model.IsPublic)
+            {
+                <button type="button" class="btn btn-success" data-share data-share-url="@Url.Action("Details", "Explore", new { id = Model.Id }, Context.Request.Scheme)" data-share-title="@Model.CategoryName #@Model.Id"><i class="bi bi-share-fill" aria-hidden="true"></i>@L["Detail_ShareSolution"]</button>
+            }
+        </div>
+    }
+
+    <div class="mt-3"><partial name="_DetailTabs" model="tabs" /></div>
+
+    <div class="mt-3" data-dpanel="overview">
+        <div class="ui-card overflow-hidden">
+            <div class="ov-row"><div class="ov-label">@L["Field_Description"]</div><p class="mb-0" style="font-size:1.05rem;line-height:1.6">@Model.Description</p></div>
+            <div class="ov-row">
+                <div class="ov-label">@L["Field_Location"]</div>
+                <div class="map border-0 rounded-3" id="dMap" data-lat="@Model.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@Model.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                     data-tone="@tone" data-icon="@Model.CategoryIcon" role="img" aria-label="@Model.Address"></div>
+                <div class="small mt-2"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)" aria-hidden="true"></i>@Model.Address</div>
+            </div>
+            <div class="ov-row"><div class="ov-label">@L["Field_Category"]</div><div class="fw-bold"><i class="bi @Model.CategoryIcon me-2" aria-hidden="true"></i>@Model.CategoryName</div></div>
+            <div class="ov-row"><div class="ov-label">@L["Detail_Owner"]</div><div class="fw-bold d-inline-flex align-items-center gap-2"><partial name="_Avatar" model="new AvatarViewModel(Model.ReporterName ?? string.Empty, null, 26)" />@Model.ReporterName</div></div>
+            <div class="ov-row">
+                <div class="ov-label">@L["Wizard_ResponsibleInst"]</div>
+                @if (Model.InstitutionName is not null)
+                {
+                    <div class="fw-bold d-inline-flex align-items-center gap-2"><partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(Model.InstitutionName, Model.InstitutionLogoPath, 26, Model.InstitutionId)" />@Model.InstitutionName</div>
+                }
+                else
+                {
+                    <div class="text-muted"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>@L["Wizard_NoRule"]</div>
+                }
+            </div>
+            @if (!Model.IsPublic)
+            {
+                <div class="ov-row small text-muted"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i><b class="text-body">@L["Visibility_Private"]</b> · @L["Visibility_PrivateText"]</div>
+            }
+        </div>
+    </div>
+
+    @if (Model.IsPublic)
+    {
+        <div class="mt-3" data-dpanel="comments"><partial name="_CommentsPanel" model="comments" /></div>
+    }
+
+    <div class="mt-3" data-dpanel="history">
+        <div class="ui-card ui-card-pad"><partial name="_Timeline" model="Model.Timeline" /></div>
+    </div>
+
+    <partial name="_DetailActions" model="top" />
+</div>
+
+<partial name="_PhotoViewer" />
+<partial name="_ExploreConfig" />
+<script type="application/json" id="viewer-data">@Html.Raw(JsonSerializer.Serialize(viewerPhotos, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/detail-tabs.js" asp-append-version="true"></script>
+    <script src="~/js/incident-detail.js" asp-append-version="true"></script>
+    <script src="~/js/explore.js" asp-append-version="true"></script>
+}

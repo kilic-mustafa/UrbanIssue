@@ -108,7 +108,7 @@ public class InstitutionManagementTests(AppFactory factory)
         await using var scope = await AdminTestScope.CreateAsync(factory);
         var (a, userA, _, _, incident) = await SetupAsync(scope, IncidentStatus.InProgress);
 
-        var result = await WithServiceAsync(s => s.ChangeStatusAsync(incident.Id, a.Id, userA.Id, IncidentStatus.Solved, null, TestFiles.Image("after.png")));
+        var result = await WithServiceAsync(s => s.ChangeStatusAsync(incident.Id, a.Id, userA.Id, IncidentStatus.Solved, null, LogoFiles.Image("after.png")));
 
         Assert.True(result.Succeeded);
         var saved = await LoadAsync(incident.Id);
@@ -129,7 +129,7 @@ public class InstitutionManagementTests(AppFactory factory)
         Assert.True((await WithServiceAsync(s => s.ChangeStatusAsync(incident.Id, a.Id, userA.Id, IncidentStatus.Solved, null, null))).Succeeded);
         Assert.Empty((await LoadAsync(incident.Id)).Photos);
 
-        Assert.True((await WithServiceAsync(s => s.ChangeStatusAsync(other.Id, a.Id, userA.Id, IncidentStatus.InProgress, null, TestFiles.Image()))).Succeeded);
+        Assert.True((await WithServiceAsync(s => s.ChangeStatusAsync(other.Id, a.Id, userA.Id, IncidentStatus.InProgress, null, LogoFiles.Image()))).Succeeded);
         Assert.Empty((await LoadAsync(other.Id)).Photos);
     }
 
@@ -142,7 +142,7 @@ public class InstitutionManagementTests(AppFactory factory)
         var (a, userA, _, _, incident) = await SetupAsync(scope, IncidentStatus.InProgress);
 
         var result = await WithServiceAsync(s => s.ChangeStatusAsync(
-            incident.Id, a.Id, userA.Id, IncidentStatus.Solved, "ok", kind == "text" ? TestFiles.Text() : TestFiles.TooLarge()));
+            incident.Id, a.Id, userA.Id, IncidentStatus.Solved, "ok", kind == "text" ? LogoFiles.Text() : LogoFiles.TooLarge()));
 
         Assert.Equal(kind == "text" ? ManageStatus.PhotoInvalidType : ManageStatus.PhotoTooLarge, result.Status);
         var saved = await LoadAsync(incident.Id);

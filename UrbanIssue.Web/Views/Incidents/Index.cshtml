@@ -1,0 +1,83 @@
+@model UrbanIssue.Web.ViewModels.Incidents.MyIncidentsViewModel
+@* "Sorunlar": status filter (links, so it works without JS), one page of rows, paging, empty states (PROJECT_PLAN 8.3). *@
+@{
+    ViewData["Title"] = L["Nav_MyIssues"].Value;
+    var filters = new IncidentStatus?[] { null, IncidentStatus.New, IncidentStatus.UnderReview, IncidentStatus.InProgress, IncidentStatus.Solved, IncidentStatus.Rejected };
+}
+<div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="small-caps">@L.Named("My_Eyebrow", new { name = Model.FirstName })</span>
+            <h1 class="mt-2">@L["Nav_MyIssues"]</h1>
+            <p class="text-muted mb-0 mt-1">@L.Named("My_Lead", new { open = Model.OpenCount, total = Model.TotalCount })</p>
+        </div>
+    </div>
+
+    <div class="seg mb-3" role="navigation" aria-label="@L["Nav_MyIssues"]">
+        @foreach (var filter in filters)
+        {
+            var active = filter == Model.Status;
+            var count = filter is null ? Model.TotalCount : Model.StatusCounts[filter.Value];
+            <a asp-action="Index" asp-route-status="@filter?.ToString()" class="@(active ? "active" : null)" aria-current="@(active ? "page" : null)">
+                @(filter is null ? L["Common_All"].Value : L[StatusHelper.ResourceKey(filter.Value)].Value)<span class="n">@count</span>
+            </a>
+        }
+    </div>
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="ui-card">
+            @for (var i = 0; i < Model.Items.Count; i++)
+            {
+                var item = Model.Items[i];
+                <a asp-action="Details" asp-route-id="@item.Id" class="issue-row @(i > 0 ? "border-top" : null)">
+                    <div class="thumb"><partial name="_PhotoBox" model="new PhotoBoxViewModel(item.CoverPhotoPath, item.CategoryIcon, item.CategoryTone, item.CategoryName)" /></div>
+                    <div class="grow">
+                        <div class="d-flex gap-2 align-items-center mb-1 flex-wrap">
+                            <partial name="_StatusBadge" model="item.Status" />
+                            <span class="track-no small">#@item.Id</span>
+                            @if (!item.IsPublic)
+                            {
+                                <i class="bi bi-lock-fill small" style="color:var(--ui-violet-ink)" title="@L["Visibility_Private"]" aria-label="@L["Visibility_Private"]"></i>
+                            }
+                        </div>
+                        <div class="title">@item.Description</div>
+                        <div class="small text-muted d-flex flex-wrap gap-2 mt-1">
+                            <span><i class="bi @item.CategoryIcon me-1" aria-hidden="true"></i>@item.CategoryName</span>
+                            <span><i class="bi bi-buildings me-1" aria-hidden="true"></i>@(item.InstitutionName ?? L["Common_Unassigned"].Value)</span>
+                            <span><i class="bi bi-clock me-1" aria-hidden="true"></i>@DateTimeHelper.Relative(item.UpdatedAt, L)</span>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted d-none d-sm-block" aria-hidden="true"></i>
+                </a>
+            }
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <div class="small text-muted">@L.Named("Common_PageInfo", new { from = Model.From, to = Model.To, total = Model.FilteredCount })</div>
+            @if (Model.PageCount > 1)
+            {
+                <nav class="d-flex gap-2" aria-label="@L["Common_PageInfo"]">
+                    @if (Model.Page > 1)
+                    {
+                        <a asp-action="Index" asp-route-status="@Model.Status?.ToString()" asp-route-page="@(Model.Page - 1)" class="btn btn-sm btn-outline-dark" rel="prev"><i class="bi bi-chevron-left" aria-hidden="true"></i>@L["Common_PagePrevious"]</a>
+                    }
+                    @if (Model.Page < Model.PageCount)
+                    {
+                        <a asp-action="Index" asp-route-status="@Model.Status?.ToString()" asp-route-page="@(Model.Page + 1)" class="btn btn-sm btn-outline-dark" rel="next">@L["Common_PageNext"]<i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                    }
+                </nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="ui-card">
+            <partial name="_EmptyState" model='new EmptyStateViewModel("bi-inbox", Model.Status is null ? "My_EmptyTitle" : "My_EmptyFilterTitle", Model.Status is null ? "My_EmptyText" : "My_EmptyFilterText")' />
+            @if (Model.Status is null)
+            {
+                <div class="text-center pb-5"><a asp-action="Create" class="btn btn-primary"><i class="bi bi-camera-fill" aria-hidden="true"></i>@L["Home_CtaReport"]</a></div>
+            }
+        </div>
+    }
+</div>

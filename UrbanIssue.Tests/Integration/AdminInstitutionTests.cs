@@ -29,7 +29,7 @@ public class AdminInstitutionTests(AppFactory factory)
 
         var result = await WithServiceAsync(s => s.SaveAsync(
             null, new InstitutionInput($"  {scope.Name("Trim")}  ", "  Açıklama  ", " ", " 0236 111 ").WithEmail("  info@example.com "),
-            TestFiles.Image(), removeLogo: false));
+            LogoFiles.Image(), removeLogo: false));
 
         Assert.True(result.Succeeded);
         var saved = await factory.WithDbAsync(db => db.Institutions.SingleAsync(i => i.Id == result.Id));
@@ -61,10 +61,10 @@ public class AdminInstitutionTests(AppFactory factory)
     public async Task A_new_logo_replaces_the_old_one_and_the_old_file_is_deleted()
     {
         await using var scope = await AdminTestScope.CreateAsync(factory);
-        var created = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Logo")), TestFiles.Image(), false));
+        var created = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Logo")), LogoFiles.Image(), false));
         var first = (await factory.WithDbAsync(db => db.Institutions.SingleAsync(i => i.Id == created.Id))).LogoPath!;
 
-        var replaced = await WithServiceAsync(s => s.SaveAsync(created.Id, Input(scope.Name("Logo")), TestFiles.Image("other.png"), false));
+        var replaced = await WithServiceAsync(s => s.SaveAsync(created.Id, Input(scope.Name("Logo")), LogoFiles.Image("other.png"), false));
 
         Assert.True(replaced.Succeeded);
         var second = (await factory.WithDbAsync(db => db.Institutions.SingleAsync(i => i.Id == created.Id))).LogoPath!;
@@ -79,11 +79,11 @@ public class AdminInstitutionTests(AppFactory factory)
     public async Task A_rejected_logo_keeps_the_current_logo_and_changes_nothing(string kind)
     {
         await using var scope = await AdminTestScope.CreateAsync(factory);
-        var created = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Keep")), TestFiles.Image(), false));
+        var created = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Keep")), LogoFiles.Image(), false));
         var logo = (await factory.WithDbAsync(db => db.Institutions.SingleAsync(i => i.Id == created.Id))).LogoPath!;
 
         var result = await WithServiceAsync(s => s.SaveAsync(
-            created.Id, Input(scope.Name("Renamed")), kind == "text" ? TestFiles.Text() : TestFiles.TooLarge(), false));
+            created.Id, Input(scope.Name("Renamed")), kind == "text" ? LogoFiles.Text() : LogoFiles.TooLarge(), false));
 
         Assert.Equal(kind == "text" ? InstitutionSaveStatus.LogoInvalidType : InstitutionSaveStatus.LogoTooLarge, result.Status);
         var after = await factory.WithDbAsync(db => db.Institutions.SingleAsync(i => i.Id == created.Id));
@@ -97,7 +97,7 @@ public class AdminInstitutionTests(AppFactory factory)
     {
         await using var scope = await AdminTestScope.CreateAsync(factory);
 
-        var result = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Never")), TestFiles.Text(), false));
+        var result = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Never")), LogoFiles.Text(), false));
 
         Assert.Equal(InstitutionSaveStatus.LogoInvalidType, result.Status);
         Assert.False(await factory.WithDbAsync(db => db.Institutions.AnyAsync(i => i.Name == scope.Name("Never"))));
@@ -107,7 +107,7 @@ public class AdminInstitutionTests(AppFactory factory)
     public async Task The_logo_can_be_removed_and_its_file_is_deleted()
     {
         await using var scope = await AdminTestScope.CreateAsync(factory);
-        var created = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Remove")), TestFiles.Image(), false));
+        var created = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Remove")), LogoFiles.Image(), false));
         var logo = (await factory.WithDbAsync(db => db.Institutions.SingleAsync(i => i.Id == created.Id))).LogoPath!;
 
         var result = await WithServiceAsync(s => s.SaveAsync(created.Id, Input(scope.Name("Remove")), null, removeLogo: true));
@@ -121,7 +121,7 @@ public class AdminInstitutionTests(AppFactory factory)
     public async Task Saving_without_a_file_keeps_the_logo()
     {
         await using var scope = await AdminTestScope.CreateAsync(factory);
-        var created = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Stay")), TestFiles.Image(), false));
+        var created = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Stay")), LogoFiles.Image(), false));
         var logo = (await factory.WithDbAsync(db => db.Institutions.SingleAsync(i => i.Id == created.Id))).LogoPath;
 
         await WithServiceAsync(s => s.SaveAsync(created.Id, Input(scope.Name("Stay"), "changed"), null, removeLogo: false));
@@ -191,7 +191,7 @@ public class AdminInstitutionTests(AppFactory factory)
                 ["Name"] = name, ["Description"] = "Test kurumu", ["ContactEmail"] = "info@example.com",
                 ["ContactPhone"] = "0236 111 22 33", ["RemoveLogo"] = "false"
             },
-            ("Logo", "logo.png", "image/png", TestFiles.Png));
+            ("Logo", "logo.png", "image/png", LogoFiles.Png));
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var institution = await factory.WithDbAsync(db => db.Institutions.SingleAsync(i => i.Name == name));
@@ -258,7 +258,7 @@ public class AdminInstitutionTests(AppFactory factory)
     public async Task An_admin_edits_an_institution_and_removes_its_logo()
     {
         await using var scope = await AdminTestScope.CreateAsync(factory);
-        var created = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Edit")), TestFiles.Image(), false));
+        var created = await WithServiceAsync(s => s.SaveAsync(null, Input(scope.Name("Edit")), LogoFiles.Image(), false));
         var logo = (await factory.WithDbAsync(db => db.Institutions.SingleAsync(i => i.Id == created.Id))).LogoPath!;
         using var client = await AdminHttp.AdminAsync(factory);
 
@@ -284,7 +284,7 @@ public class AdminInstitutionTests(AppFactory factory)
         using var admin = await AdminHttp.AdminAsync(factory);
         var create = await AdminHttp.PostMultipartAsync(admin, "/Admin/Institutions/Create", "/Admin/Institutions/Create",
             new Dictionary<string, string> { ["Name"] = scope.Name("Bar"), ["RemoveLogo"] = "false" },
-            ("Logo", "logo.png", "image/png", TestFiles.Png));
+            ("Logo", "logo.png", "image/png", LogoFiles.Png));
         Assert.Equal(HttpStatusCode.Redirect, create.StatusCode);
         var institution = await factory.WithDbAsync(db => db.Institutions.SingleAsync(i => i.Name == scope.Name("Bar")));
         await scope.AddInstitutionUserAsync(institution.Id);

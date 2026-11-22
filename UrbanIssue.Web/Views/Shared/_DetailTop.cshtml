@@ -1,0 +1,49 @@
+@model DetailTopViewModel
+@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the Before and After photos side by side, nothing above them.
+   The actions are in _DetailActions. *@
+@{
+    var d = Model.Incident;
+    var before = d.FirstBefore;
+    var after = d.FirstAfter;
+    var beforeCount = d.Photos.Count(p => !p.IsAfter);
+    var afterCount = d.Photos.Count(p => p.IsAfter);
+    var beforeLabel = L["Detail_Before"].Value;
+    var afterLabel = L["Detail_After"].Value;
+    var beforeBox = new PhotoBoxViewModel(before?.Path, d.CategoryIcon, d.CategoryTone, beforeLabel);
+    var afterBox = after is null ? null : new PhotoBoxViewModel(after.Path, "bi-check-lg", "mint", afterLabel);
+}
+<div class="detail-top pt-3">
+    <h1 class="visually-hidden">@d.CategoryName</h1>
+    <div class="detail-photos">
+        <div class="ba-header" id="baHeader">
+            <div class="ba-panel" data-viewer-index="0" data-group="before" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+                <span class="ba-label">@beforeLabel</span>
+                <div class="ba-photo"><partial name="_PhotoBox" model="beforeBox" /></div>
+                @if (beforeCount > 1)
+                {
+                    <partial name="_PhotoArrows" />
+                    <span class="ba-counter" aria-label="@beforeCount"><i class="bi bi-images" aria-hidden="true"></i></span>
+                }
+            </div>
+            @if (afterBox is not null)
+            {
+                <div class="ba-panel" data-viewer-index="@beforeCount" data-group="after" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+                    <span class="ba-label">@afterLabel</span>
+                    <div class="ba-photo"><partial name="_PhotoBox" model="afterBox" /></div>
+                    @if (afterCount > 1)
+                    {
+                        <partial name="_PhotoArrows" />
+                        <span class="ba-counter" aria-label="@afterCount"><i class="bi bi-images" aria-hidden="true"></i></span>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="ba-panel" style="cursor:default">
+                    <span class="ba-label">@afterLabel</span>
+                    <div class="ba-wait"><i class="bi bi-camera" aria-hidden="true"></i>@L["Detail_AfterWaiting"]</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

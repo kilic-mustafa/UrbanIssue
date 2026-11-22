@@ -1,0 +1,11 @@
+@model IReadOnlyList<DetailTabViewModel>
+@* Tab strip of the detail pages. The panels are elements with data-dpanel="{key}" next to it; wwwroot/js/detail-tabs.js shows one at a time
+   (the URL hash remembers the tab) and shows every panel when scripts are off. *@
+<div class="seg detail-tabs" role="tablist">
+    @foreach (var tab in Model)
+    {
+        <button type="button" role="tab" data-dtab="@tab.Key" aria-selected="false">
+            <i class="bi @tab.Icon" aria-hidden="true"></i>@tab.Label@if (tab.Count > 0) {<span class="n">@tab.Count</span>}
+        </button>
+    }
+</div>

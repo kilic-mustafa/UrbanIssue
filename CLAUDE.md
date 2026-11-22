@@ -27,3 +27,4 @@ Personal long-lived branches: `mustafa` and `ertugrul`. Never commit to `main` d
 - Write unit or integration tests for all new code as you write it (a feature is not done without them); `dotnet test` must pass.
 - Besides `dotnet build` and `dotnet test`, verify every new flow in the browser as a real user (form submits, validation messages, redirects, interactions, error paths, phone width). Integration tests alone are not enough. Fix what you find, add a test for it and rerun the tests.
 - Details: section 0, rule 5 of the plan.
+- The static demo in `docs/ui-demo/` is the approved interface. When it changes, carry the texts (same keys in both `.resx` files) and styles over to the app; `ResourceTests.Every_demo_text_exists_in_both_resource_files` checks the texts. Order: demo, plan, resx / CSS / shared partials, tests.

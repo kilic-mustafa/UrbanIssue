@@ -67,7 +67,7 @@
   UI.shortName = name => { const p = String(name || "").trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0]; };
   UI.initials = name => String(name || "?").split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase();
   const AV_TONES = ["blue", "mint", "violet", "sun", "coral"];
-  UI.avatar = (name, cls = "") => { const h = [...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0); return `<span class="avatar tone-${AV_TONES[h % 5]} ${cls}" aria-hidden="true">${esc(UI.initials(name))}</span>`; };
+  UI.avatar = (name, cls = "", size) => { const h = [...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0); const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.3)}px"` : ""; return `<span class="avatar tone-${AV_TONES[h % 5]} ${cls}"${st} aria-hidden="true">${esc(UI.initials(name))}</span>`; };
   UI.supportCount = inc => inc.supportBase + inc.supporters.length;
 
   // ---------------- Photos (demo images) ----------------
@@ -200,8 +200,10 @@
     inc.status = status; inc.updatedAt = at;
     if (status === "Solved") { inc.solvedAt = at; if (afterPhoto) inc.photos.push(Object.assign({ type: "After" }, afterPhoto)); }
     UI.notify([inc.citizenId], "StatusChanged", inc.id);
+    // PROJECT_PLAN 6.5.1: supporters are told when the issue is solved (the owner already got the status notification)
+    if (status === "Solved") UI.notify(inc.supporters.filter(uid => uid !== inc.citizenId), "SupportedIncidentSolved", inc.id);
   };
-  UI.transfer = (inc, toId, note, isAdmin) => {
+  UI.transfer =(inc, toId, note, isAdmin) => {
     const at = nowIso();
     inc.history.push({ type: "Transferred", at, from: inc.institutionId, to: toId, note, userId: S.user.id, oldStatus: inc.status, newStatus: "New" });
     inc.institutionId = toId; inc.status = "New"; inc.updatedAt = at;
@@ -223,21 +225,38 @@
     inc.supporters.push(S.user.id); return true;
   };
 
+  // Duplicate hint (PROJECT_PLAN 6.5.1): public, open, same category, within 150 m, not the citizen's own; nearest 3
+  const distMeters = (aLat, aLng, bLat, bLng) => {
+    const R = 6371000, rad = x => x * Math.PI / 180, dLat = rad(bLat - aLat), dLng = rad(bLng - aLng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+  UI.NEARBY_RADIUS = 150;
+  UI.findNearby = (lat, lng, categoryId) => DB.incidents
+    .filter(i => i.isPublic && UI.isOpen(i.status) && i.categoryId === categoryId && i.citizenId !== S.user.id)
+    .map(i => ({ inc: i, meters: Math.round(distMeters(lat, lng, i.lat, i.lng)) }))
+    .filter(x => x.meters <= UI.NEARBY_RADIUS)
+    .sort((a, b) => a.meters - b.meters)
+    .slice(0, 3);
+
   // Notification text: built from type + incident category in the current language at display time
   UI.notifText = nt => {
     const inc = UI.inc(nt.incidentId);
     const vars = { id: UI.track(nt.incidentId), cat: inc ? UI.catName(UI.cat(inc.categoryId)) : "", status: inc ? t("Status_" + inc.status) : "" };
     const role = S.user?.role;
-    if (nt.type === "IncidentAssigned") return t(role === "SuperAdmin" ? (inc && inc.institutionId ? "Notif_AssignedAdmin" : "Notif_Unassigned") : "Notif_Assigned", vars);
-    if (nt.type === "Transferred") return t(role === "Citizen" ? "Notif_TransferredCitizen" : "Notif_TransferredInst", vars);
-    return t("Notif_" + nt.type, vars);
+    if (nt.type === "IncidentAssigned") return t(role === "SuperAdmin" ? (inc && inc.institutionId ? "Notification_AssignedAdmin" : "Notification_Unassigned") : "Notification_Assigned", vars);
+    if (nt.type === "Transferred") return t(role === "Citizen" ? "Notification_TransferredCitizen" : "Notification_TransferredInst", vars);
+    if (nt.type === "SupportedIncidentSolved") return t("Notification_SupportedSolved", vars);
+    return t("Notification_" + nt.type, vars);
   };
-  UI.NOTIF_ICON = { IncidentAssigned: ["bi-inbox-fill", "blue"], StatusChanged: ["bi-arrow-repeat", "violet"], Transferred: ["bi-arrow-left-right", "sun"], NewMessage: ["bi-chat-dots-fill", "mint"], NewComment: ["bi-chat-quote-fill", "coral"] };
+  UI.NOTIF_ICON = { IncidentAssigned: ["bi-inbox-fill", "blue"], StatusChanged: ["bi-arrow-repeat", "violet"], Transferred: ["bi-arrow-left-right", "sun"], NewMessage: ["bi-chat-dots-fill", "mint"], NewComment: ["bi-chat-quote-fill", "coral"], SupportedIncidentSolved: ["bi-arrow-up-circle-fill", "mint"] };
   UI.myNotifs = () => S.user ? DB.notifications.filter(n => n.userId === S.user.id).sort((a, b) => b.at.localeCompare(a.at)) : [];
   UI.unread = () => UI.myNotifs().filter(n => !n.isRead).length;
   UI.refreshBell = () => {
     const c = UI.unread();
     document.querySelectorAll("[data-bell-count]").forEach(el => { el.textContent = c > 9 ? "9+" : c; el.style.display = c ? "" : "none"; });
+    const m = UI.myNotifs().filter(n => !n.isRead && n.type === "NewMessage").length; // unread messages: badge of the "Messages" button
+    document.querySelectorAll("[data-msg-count]").forEach(el => { el.textContent = m > 9 ? "9+" : m; el.style.display = m ? "" : "none"; });
   };
   UI.detailRouteFor = id => S.user?.role === "InstitutionUser" ? "inst-issue-" + id : S.user?.role === "SuperAdmin" ? "admin-issue-" + id : "issue-" + id;
 
@@ -339,7 +358,7 @@
   const bell = () => `<a href="#notifications" class="bell" aria-label="${t("Nav_Notifications")}"><i class="bi bi-bell"></i><span class="count" data-bell-count style="display:none"></span></a>`;
 
   UI.renderLayout = layout => {
-    document.body.className = "layout-" + layout;
+    document.body.className = "layout-" + layout + (layout === "site" && S.user && S.user.role === "Citizen" ? " has-bottom-nav" : "");
     const app = document.getElementById("app");
     const fab = `<button class="demo-tab" data-action="demo" aria-label="${t("Demo_SwitchRole")}"><i class="bi bi-person-badge"></i><span class="lbl">${t("Demo_TabLabel")}</span><span class="role">${S.user ? esc(t("Role_" + S.user.role)) : t("Role_Guest")}</span></button>`;
     const footer = `<footer class="site-footer"><div class="container d-flex flex-wrap gap-3 justify-content-between align-items-center">
@@ -356,7 +375,7 @@
       else if (u.role === "Citizen") right += `<a href="#report" class="btn btn-primary btn-sm d-none d-lg-inline-flex"><i class="bi bi-plus-lg"></i>${t("Nav_Report")}</a>${bell()}${userMenu()}`;
       else right += `<a href="#${UI.homeFor(u)}" class="btn btn-dark btn-sm d-none d-sm-inline-flex"><i class="bi bi-grid-1x2"></i>${t("Nav_Panel")}</a>${bell()}${userMenu()}`;
       const links = [["explore", "Nav_Explore"]];
-      if (!u || u.role === "Citizen") links.push(["issues", "Nav_MyIssues"]);
+      if (u && u.role === "Citizen") links.push(["issues", "Nav_MyIssues"], ["messages", "Nav_Messages"]);
       links.push(["faq", "Nav_Faq"], ["contact", "Nav_Contact"]);
       app.innerHTML = `
         <header class="site-nav" id="siteNav"><div class="container inner">
@@ -366,13 +385,13 @@
         </div></header>
         <main id="view"></main>
         ${footer}
-        <nav class="bottom-nav" aria-label="${t("Nav_Mobile")}"><div class="row-items">
+        ${u && u.role === "Citizen" ? `<nav class="bottom-nav" aria-label="${t("Nav_Mobile")}"><div class="row-items">
           <a href="#explore" class="bn-item" data-nav="explore"><i class="bi bi-compass"></i>${t("Nav_Explore")}</a>
           <a href="#issues" class="bn-item" data-nav="issues"><i class="bi bi-inboxes"></i>${t("Nav_MyIssues")}</a>
           <a href="#report" class="bn-item bn-report" data-nav="report"><span class="plus"><i class="bi bi-plus-lg"></i></span><span>${t("Nav_ReportShort")}</span></a>
-          <a href="#notifications" class="bn-item" data-nav="notifications"><i class="bi bi-bell"></i>${t("Nav_Notifications")}<span class="count" data-bell-count style="display:none"></span></a>
+          <a href="#messages" class="bn-item" data-nav="messages"><i class="bi bi-chat-dots"></i>${t("Nav_Messages")}<span class="count" data-msg-count style="display:none"></span></a>
           <a href="#profile" class="bn-item" data-nav="profile"><i class="bi bi-person-circle"></i>${t("Nav_Profile")}</a>
-        </div></nav>${fab}`;
+        </div></nav>` : ""}${fab}`;
     } else {
       const u = S.user;
       const isAdmin = u.role === "SuperAdmin";
@@ -391,7 +410,7 @@
       }
       side += `<div class="grp">${t("Panel_Account")}</div>${link("notifications", "bi-bell", "Nav_Notifications")}${link("profile", "bi-person", "Nav_Profile")}
         <div class="mt-4 p-3 rounded-4 tone-blue small"><div class="fw-bold mb-1"><i class="bi bi-globe2 me-1"></i>${t("Panel_PublicSite")}</div><div class="mb-2" style="opacity:.85">${t("Panel_PublicSiteText")}</div><a href="#explore" class="fw-bold">${t("Nav_Explore")} →</a></div>`;
-      const ctx = isAdmin ? t("Panel_AdminCtx") : `${UI.instLogo(UI.inst(u.institutionId), 40)}<span>${esc(UI.instName(u.institutionId))}</span>`;
+      const ctx = isAdmin ? t("Panel_AdminCtx") : `${UI.instLogo(UI.inst(u.institutionId), 34)}<span>${esc(UI.instName(u.institutionId))}</span>`;
       app.innerHTML = `
         <header class="panel-top">
           <button class="menu-btn" data-action="side" aria-label="${t("Nav_Menu")}"><i class="bi bi-list"></i></button>

@@ -25,7 +25,8 @@ public record CategoryLineViewModel(string Icon, string Tone, string Name);
 public record PhotoBoxViewModel(string? Path, string CategoryIcon, string CategoryTone, string Alt, string? Tag = null);
 
 /// <summary>Upvote pill: up arrow + count (partial _SupportButton).</summary>
-public record SupportButtonViewModel(int IncidentId, int Count, bool IsSupported, bool IsOwn, bool Large = false);
+/// <param name="IsClosed">The incident is solved or rejected: the pill stays visible but cannot be clicked (PROJECT_PLAN 6.5).</param>
+public record SupportButtonViewModel(int IncidentId, int Count, bool IsSupported, bool Large = false, bool IsClosed = false);
 
 /// <summary>Round avatar with initials (partial _Avatar).</summary>
 public record AvatarViewModel(string Name, string? ExtraClass = null, int? Size = null);
@@ -52,7 +53,6 @@ public class IssueCardViewModel
     public DateTime CreatedAt { get; set; }
     public int SupportCount { get; set; }
     public bool IsSupported { get; set; }
-    public bool IsOwn { get; set; }
 }
 
 /// <summary>Timeline entry (partial _Timeline). Texts are already localized.</summary>
@@ -88,3 +88,16 @@ public class ComponentGalleryViewModel
 
 /// <summary>One link of the panel side menu (partial _SideLink). TitleKey is a resource key.</summary>
 public record SideLinkViewModel(string Area, string Controller, string Action, string Icon, string TitleKey);
+
+/// <summary>Five stars (partial _Stars): the rating to show and whether it can be changed.</summary>
+public record StarsViewModel(int Value, bool ReadOnly);
+
+
+/// <summary>Top of the detail pages (partial _DetailTop): photos and the information panel. <see cref="ExtraPartial"/> is rendered at the end of the panel (the public page puts the reporter and the buttons there).</summary>
+public record DetailTopViewModel(UrbanIssue.Web.ViewModels.Incidents.IncidentDetailsViewModel Incident, string BackUrl, string? ExtraPartial = null);
+
+/// <summary>Comments tab (partial _CommentsPanel). <see cref="ReturnUrl"/> is the page the forms come back to.</summary>
+public record CommentsPanelViewModel(int IncidentId, IReadOnlyList<UrbanIssue.Web.ViewModels.Incidents.CommentItem> Items, bool CanComment, string ReturnUrl, bool SignedIn = false);
+
+/// <summary>One tab of the detail pages (partial _DetailTabs). <see cref="Count"/> 0 shows no number.</summary>
+public record DetailTabViewModel(string Key, string Icon, string Label, int Count = 0);

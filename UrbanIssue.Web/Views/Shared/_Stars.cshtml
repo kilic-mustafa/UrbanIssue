@@ -1,0 +1,8 @@
+@model StarsViewModel
+@* Five stars. Read-only for a given rating, or the input of the feedback form (incident-detail.js fills the hidden "rating" field). *@
+<div class="stars @(Model.ReadOnly ? "readonly" : null)" role="@(Model.ReadOnly ? "img" : "radiogroup")" aria-label="@L["Feedback_Rating"]: @Model.Value/5">
+    @for (var i = 1; i <= 5; i++)
+    {
+        <button type="button" data-star="@i" class="@(i <= Model.Value ? "on" : null)" aria-label="@i" @(Model.ReadOnly ? "tabindex=-1" : null)><i class="bi bi-star-fill" aria-hidden="true"></i></button>
+    }
+</div>

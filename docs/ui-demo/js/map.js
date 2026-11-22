@@ -148,9 +148,9 @@
 
   // Fake reverse geocoding (Nominatim in the real app). Location → district + address
   const PROV = { s: 38.15, n: 39.40, w: 27.15, e: 29.10 };
-  UI.inPilot = (lat, lng) => lat >= PROV.s && lat <= PROV.n && lng >= PROV.w && lng <= PROV.e;
+  UI.inArea = (lat, lng) => lat >= PROV.s && lat <= PROV.n && lng >= PROV.w && lng <= PROV.e;
   UI.resolveDistrict = (lat, lng) => {
-    if (!UI.inPilot(lat, lng)) return null;
+    if (!UI.inArea(lat, lng)) return null;
     if (lat > 38.55 && lat < 38.70 && lng > 27.30 && lng < 27.56) return UI.S.db.districts.find(d => d.name === (lng < 27.418 ? "Yunusemre" : "Şehzadeler"));
     let best = null, bd = 1e9;
     UI.S.db.districts.forEach(d => { const dd = (d.lat - lat) ** 2 + (d.lng - lng) ** 2; if (dd < bd) { bd = dd; best = d; } });

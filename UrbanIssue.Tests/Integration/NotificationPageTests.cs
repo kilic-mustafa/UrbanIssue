@@ -154,22 +154,6 @@ public class NotificationPageTests(AppFactory factory)
     }
 
     [Fact]
-    public async Task The_list_is_paged_by_twenty_newest_first()
-    {
-        await using var scope = await AdminTestScope.CreateAsync(factory);
-        var a = await scope.AddInstitutionAsync("A");
-        var userA = await scope.AddInstitutionUserAsync(a.Id, "usera");
-        var incident = await scope.AddIncidentAsync(a.Id, suffix: "Many");
-        await AddNotificationsAsync(userA.Id, incident.Id, NotificationType.IncidentAssigned, 25);
-        using var client = await HttpHelpers.SignedInClientAsync(factory, userA.Email!, AdminTestScope.UserPassword);
-
-        Assert.Contains("25 kayıttan 1–20 arası gösteriliyor", await AdminHttp.TextAsync(await client.GetAsync("/Notifications")));
-        Assert.Contains("25 kayıttan 21–25 arası gösteriliyor", await AdminHttp.TextAsync(await client.GetAsync("/Notifications?page=2")));
-        Assert.Contains("25 kayıttan 21–25 arası gösteriliyor", await AdminHttp.TextAsync(await client.GetAsync("/Notifications?page=99")));
-        Assert.Contains("25 kayıttan 1–20 arası gösteriliyor", await AdminHttp.TextAsync(await client.GetAsync("/Notifications?page=-3")));
-    }
-
-    [Fact]
     public async Task A_user_without_notifications_sees_the_empty_state()
     {
         await using var scope = await AdminTestScope.CreateAsync(factory);

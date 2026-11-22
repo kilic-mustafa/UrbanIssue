@@ -155,7 +155,7 @@ public sealed class AdminTestScope : IAsyncDisposable
         var relative = $"uploads/incidents/test/{Guid.NewGuid():N}.jpg";
         var full = Path.Combine(_factory.UploadsRoot, relative);
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-        await File.WriteAllBytesAsync(full, TestFiles.Png);
+        await File.WriteAllBytesAsync(full, LogoFiles.Png);
         await _factory.WithDbAsync(async db =>
         {
             db.IncidentPhotos.Add(new IncidentPhoto { IncidentId = incidentId, FilePath = relative, Type = type, CreatedAt = DateTime.UtcNow });
@@ -194,8 +194,8 @@ public sealed class AdminTestScope : IAsyncDisposable
     }
 }
 
-/// <summary>Small upload files for the logo tests.</summary>
-public static class TestFiles
+/// <summary>Small upload files for the logo and "after" photo tests (the photo uploads of the citizen side use <see cref="TestFiles"/>).</summary>
+public static class LogoFiles
 {
     public static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0, 1, 2, 3, 4];
 

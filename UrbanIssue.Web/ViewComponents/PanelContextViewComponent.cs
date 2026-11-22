@@ -18,7 +18,7 @@ public class PanelContextViewComponent(AppDbContext db) : ViewComponent
         var institution = institutionId is null
             ? null
             : await db.Institutions.AsNoTracking().Where(i => i.Id == institutionId)
-                .Select(i => new InstitutionLogoViewModel(i.Name, i.LogoPath, 40, i.Id)).FirstOrDefaultAsync();
+                .Select(i => new InstitutionLogoViewModel(i.Name, i.LogoPath, 34, i.Id)).FirstOrDefaultAsync();
         return View(new PanelContextViewModel(institution, false));
     }
 }

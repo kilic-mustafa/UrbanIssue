@@ -44,7 +44,7 @@
   const incTable = (list, hrefFor, cols) => {
     if (!list.length) return `<div class="ui-card">${UI.empty("bi-inbox", t("Panel_EmptyTitle"), t("Panel_EmptyText"))}</div>`;
     return `<div class="ui-card overflow-hidden"><div class="table-responsive-lg"><table class="ui-table responsive"><thead><tr>
-      <th>${t("Panel_Col_Request")}</th><th>${t("Field_Category")}</th><th>${t("Field_District")}</th>${cols.inst ? `<th>${t("Panel_Col_Institution")}</th>` : ""}<th>${t("Panel_Col_Status")}</th>${cols.vis ? `<th>${t("Wizard_Visibility")}</th>` : ""}<th>${t("Panel_Col_Date")}</th></tr></thead><tbody>
+      <th>${t("Panel_Col_Request")}</th><th>${t("Field_Category")}</th><th>${t("Field_District")}</th>${cols.inst ? `<th>${t("Panel_Col_Institution")}</th>` : ""}<th>${t("Panel_Col_Status")}</th>${cols.vis ? `<th>${t("Wizard_Visibility")}</th>` : ""}<th>${t("Panel_Col_Support")}</th><th>${t("Panel_Col_Date")}</th></tr></thead><tbody>
       ${list.map(inc => { const c = UI.cat(inc.categoryId); return `<tr class="clickable ${inc.status === "New" && !cols.inst ? "unread" : ""}" data-href="${hrefFor(inc)}" tabindex="0">
         <td class="td-main"><div class="d-flex gap-3 align-items-center"><div class="tbl-thumb">${UI.cover(inc)}</div><div style="min-width:0;max-width:340px"><div class="track-no small">${UI.track(inc.id)}</div><div class="${inc.status === "New" ? "fw-bold" : "fw-semibold"} text-truncate">${esc(inc.description)}</div></div></div></td>
         <td data-label="${t("Field_Category")}">${UI.catLine(c)}</td>
@@ -52,6 +52,7 @@
         ${cols.inst ? `<td data-label="${t("Panel_Col_Institution")}">${inc.institutionId ? `<span class="small fw-semibold">${esc(UI.instName(inc.institutionId))}</span>` : `<span class="badge-pill tone-coral"><i class="bi bi-exclamation-circle"></i>${t("Common_Unassigned")}</span>`}</td>` : ""}
         <td data-label="${t("Panel_Col_Status")}">${UI.statusBadge(inc.status)}</td>
         ${cols.vis ? `<td data-label="${t("Wizard_Visibility")}">${inc.isPublic ? `<i class="bi bi-globe2 text-muted"></i>` : `<i class="bi bi-lock-fill" style="color:var(--ui-violet-ink)"></i>`}<span class="small ms-1">${inc.isPublic ? t("Visibility_Public") : t("Visibility_Private")}</span></td>` : ""}
+        <td data-label="${t("Panel_Col_Support")}"><span class="sup-count" title="${t("Duplicate_Affected", { n: UI.supportCount(inc) })}"><i class="bi bi-arrow-up-circle"></i>${UI.supportCount(inc)}</span></td>
         <td data-label="${t("Panel_Col_Date")}" class="small text-muted text-nowrap">${UI.fmtDate(inc.createdAt)}<div style="font-size:11px">${UI.relTime(inc.createdAt)}</div></td></tr>`; }).join("")}
       </tbody></table></div><div class="pager"><span>${t("Common_PageInfo", { from: 1, to: list.length, total: list.length })}</span><span class="d-flex gap-1"><button class="btn btn-sm btn-outline-dark" disabled><i class="bi bi-chevron-left"></i></button><button class="btn btn-sm btn-dark">1</button><button class="btn btn-sm btn-outline-dark" disabled><i class="bi bi-chevron-right"></i></button></span></div></div>`;
   };
@@ -65,6 +66,7 @@
         <div class="k">${t("Field_Category")}</div><div class="v">${UI.catLine(c)}</div>
         <div class="k">${t("Panel_Col_Status")}</div><div class="v">${UI.statusBadge(inc.status)}</div>
         <div class="k">${t("Panel_Col_Date")}</div><div class="v">${UI.fmtDate(inc.createdAt, true)}</div>
+        <div class="k">${t("Panel_Col_Support")}</div><div class="v"><span class="sup-count"><i class="bi bi-arrow-up-circle"></i>${UI.supportCount(inc)}</span></div>
         <div class="k">${t("Field_Address")}</div><div class="v">${esc(inc.address)}</div>
         ${UI.catUsesRoad(inc.categoryId) ? `<div class="k">${t("Field_RoadClass")}</div><div class="v">${esc(UI.roadLabel(inc.roadClass))}</div>` : ""}
         <div class="k">${t("Panel_Coordinates")}</div><div class="v font-monospace small">${inc.lat.toFixed(5)}, ${inc.lng.toFixed(5)}</div>
@@ -94,7 +96,7 @@
       const cnt = s => l.filter(i => i.status === s).length;
       const last30 = l.filter(i => Date.now() - new Date(i.createdAt) < 30 * DAY).length;
       const recent = l.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
-      return head(esc(UI.instName(S.user.institutionId)), t("Panel_Hello", { name: esc(S.user.name.split(" ")[0]) }), `<a href="#inst-issues" class="btn btn-primary"><i class="bi bi-inboxes"></i>${t("Panel_GoRequests")}</a>`) + `
+      return head(esc(UI.instName(S.user.institutionId)), t("Panel_Hello", { name: esc(S.user.name.split(" ")[0]) })) + `
         <div class="row g-3">${UI.STATUS.map(s => `<div class="col-6 col-md-4 col-xl"><a href="#inst-issues" data-stfilter="${s}" class="d-block h-100">${statBox(UI.STATUS_TONE[s], UI.STATUS_ICON[s], t("Status_" + s), cnt(s))}</a></div>`).join("")}</div>
         <div class="row g-3 mt-1">
           <div class="col-md-4">${statBox("white", "bi-stopwatch", t("Stats_AvgSolve"), avgSolveDays(l), t("Stats_Days"))}</div>
@@ -121,25 +123,35 @@
     }
   });
 
-  const IF = S.view.instFilter = { cat: "", status: "", from: "", to: "" };
-  const applyIF = l => {
+  // Sorting of request lists (PROJECT_PLAN 6.5.1). "priority" (default): open requests only, most supported first, newest on ties; closed ones are not listed. "newest": every status.
+  const sortIncidents = (l, sort) => sort === "priority"
+    ? l.filter(i => UI.isOpen(i.status)).sort((a, b) => UI.supportCount(b) - UI.supportCount(a) || b.createdAt.localeCompare(a.createdAt))
+    : l.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const sortSelect = (id, value) => `<select class="form-select ms-auto" id="${id}" style="width:auto;min-width:170px" aria-label="${t("Panel_Sort")}"><option value="priority" ${value === "priority" ? "selected" : ""}>${t("Panel_SortPriority")}</option><option value="newest" ${value === "newest" ? "selected" : ""}>${t("Panel_SortNewest")}</option></select>`;
+  const statusChoices = sort => sort === "priority" ? UI.STATUS.filter(UI.isOpen) : UI.STATUS;
+
+  const IF = S.view.instFilter = { cat: "", status: "", from: "", to: "", sort: "priority" };
+  const applyIF = (l, mode = "list") => {
     if (IF.cat) l = l.filter(i => i.categoryId === Number(IF.cat));
     if (IF.status) l = l.filter(i => i.status === IF.status);
     if (IF.from) l = l.filter(i => i.createdAt.slice(0, 10) >= IF.from);
     if (IF.to) l = l.filter(i => i.createdAt.slice(0, 10) <= IF.to);
-    return l.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return sortIncidents(l, mode === "list" ? IF.sort : "newest"); // the map always shows every status
   };
   const instFilterBar = mode => `<div class="ui-card filter-bar">
       <div class="seg"><button data-go="inst-issues" class="${mode === "list" ? "active" : ""}"><i class="bi bi-list-ul"></i>${t("Panel_List")}</button><button data-go="inst-map" class="${mode === "map" ? "active" : ""}"><i class="bi bi-map"></i>${t("Panel_Map")}</button></div>
       <select class="form-select" id="fCat" aria-label="${t("Field_Category")}"><option value="">${t("Explore_AllCategories")}</option>${S.db.categories.map(c => `<option value="${c.id}" ${IF.cat == c.id ? "selected" : ""}>${esc(UI.catName(c))}</option>`).join("")}</select>
-      <select class="form-select" id="fSt" aria-label="${t("Panel_Col_Status")}"><option value="">${t("Panel_AllStatuses")}</option>${UI.STATUS.map(s => `<option value="${s}" ${IF.status === s ? "selected" : ""}>${t("Status_" + s)}</option>`).join("")}</select>
+      <select class="form-select" id="fSt" aria-label="${t("Panel_Col_Status")}"><option value="">${t("Panel_AllStatuses")}</option>${statusChoices(mode === "list" ? IF.sort : "newest").map(s => `<option value="${s}" ${IF.status === s ? "selected" : ""}>${t("Status_" + s)}</option>`).join("")}</select>
       <div class="d-flex align-items-center gap-1"><input type="date" class="form-control" id="fFrom" value="${IF.from}" aria-label="${t("Panel_DateFrom")}" style="min-width:140px"><span class="text-muted">–</span><input type="date" class="form-control" id="fTo" value="${IF.to}" aria-label="${t("Panel_DateTo")}" style="min-width:140px"></div>
       ${IF.cat || IF.status || IF.from || IF.to ? `<button class="btn btn-sm btn-link" id="fClear">${t("Common_ClearFilters")}</button>` : ""}
+      ${mode === "list" ? sortSelect("fSort", IF.sort) : ""}
     </div>`;
   const bindIF = () => {
     document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => UI.go(b.dataset.go));
     const set = (id, k) => document.getElementById(id).onchange = e => { IF[k] = e.target.value; UI.rerender(); };
     set("fCat", "cat"); set("fSt", "status"); set("fFrom", "from"); set("fTo", "to");
+    const so = document.getElementById("fSort");
+    if (so) so.onchange = e => { IF.sort = e.target.value; if (IF.sort === "priority" && IF.status && !UI.isOpen(IF.status)) IF.status = ""; UI.rerender(); };
     const c = document.getElementById("fClear"); if (c) c.onclick = () => { Object.assign(IF, { cat: "", status: "", from: "", to: "" }); UI.rerender(); };
   };
   UI.route("inst-issues", {
@@ -155,7 +167,7 @@
     render() {
       return head(esc(UI.instName(S.user.institutionId)), t("Panel_MapTitle")) + instFilterBar("map") + `<div class="map tall" id="iMap"></div><div class="legend-row mt-3">${UI.STATUS.map(s => `<span><span class="d dot-${s}"></span>${t("Status_" + s)}</span>`).join("")}</div>`;
     },
-    mount() { bindIF(); const map = UI.makeMap(document.getElementById("iMap"), { scroll: true }); UI.addIncidentMarkers(map, applyIF(myInc()).slice(0, 500), i => "inst-issue-" + i.id); }
+    mount() { bindIF(); const map = UI.makeMap(document.getElementById("iMap"), { scroll: true }); UI.addIncidentMarkers(map, applyIF(myInc(), "map").slice(0, 500), i => "inst-issue-" + i.id); }
   });
 
   // Institution request details
@@ -269,7 +281,7 @@
     }
   });
 
-  const AF = S.view.adminFilter = { tab: "all", inst: "", cat: "", status: "" };
+  const AF = S.view.adminFilter = { tab: "all", inst: "", cat: "", status: "", sort: "priority" };
   UI.route("admin-issues", {
     roles: ADMIN, layout: "panel", title: () => t("Panel_AllIssues"),
     render() {
@@ -279,17 +291,19 @@
       if (AF.inst) l = l.filter(i => i.institutionId === Number(AF.inst));
       if (AF.cat) l = l.filter(i => i.categoryId === Number(AF.cat));
       if (AF.status) l = l.filter(i => i.status === AF.status);
-      l.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      l = sortIncidents(l, AF.sort);
       return head(t("Panel_AdminCtx"), t("Panel_AllIssues")) + `<div class="ui-card filter-bar">
         <div class="seg"><button data-tab="all" class="${AF.tab === "all" ? "active" : ""}">${t("Common_All")}</button><button data-tab="unassigned" class="${AF.tab === "unassigned" ? "active" : ""}"><i class="bi bi-exclamation-circle"></i>${t("Common_Unassigned")}<span class="n">${un}</span></button></div>
         <select class="form-select" id="aI" aria-label="${t("Panel_Col_Institution")}"><option value="">${t("Admin_AllInstitutions")}</option>${D().institutions.map(i => `<option value="${i.id}" ${AF.inst == i.id ? "selected" : ""}>${esc(i.name)}</option>`).join("")}</select>
         <select class="form-select" id="aC" aria-label="${t("Field_Category")}"><option value="">${t("Explore_AllCategories")}</option>${D().categories.map(c => `<option value="${c.id}" ${AF.cat == c.id ? "selected" : ""}>${esc(UI.catName(c))}</option>`).join("")}</select>
-        <select class="form-select" id="aS" aria-label="${t("Panel_Col_Status")}"><option value="">${t("Panel_AllStatuses")}</option>${UI.STATUS.map(s => `<option value="${s}" ${AF.status === s ? "selected" : ""}>${t("Status_" + s)}</option>`).join("")}</select>
+        <select class="form-select" id="aS" aria-label="${t("Panel_Col_Status")}"><option value="">${t("Panel_AllStatuses")}</option>${statusChoices(AF.sort).map(s => `<option value="${s}" ${AF.status === s ? "selected" : ""}>${t("Status_" + s)}</option>`).join("")}</select>
+        ${sortSelect("aSort", AF.sort)}
       </div>` + incTable(l, i => "admin-issue-" + i.id, { inst: true, vis: true });
     },
     mount() {
       document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { AF.tab = b.dataset.tab; UI.rerender(); });
       [["aI", "inst"], ["aC", "cat"], ["aS", "status"]].forEach(([id, k]) => document.getElementById(id).onchange = e => { AF[k] = e.target.value; UI.rerender(); });
+      document.getElementById("aSort").onchange = e => { AF.sort = e.target.value; if (AF.sort === "priority" && AF.status && !UI.isOpen(AF.status)) AF.status = ""; UI.rerender(); };
     }
   });
 
