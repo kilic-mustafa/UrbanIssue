@@ -601,9 +601,6 @@
   <data name="Detail_Description" xml:space="preserve">
     <value>Açıklama</value>
   </data>
-  <data name="Detail_LabelNumber" xml:space="preserve">
-    <value>Sorun no</value>
-  </data>
   <data name="Detail_LoginToComment" xml:space="preserve">
     <value>Yorum yapmak ve desteklemek için giriş yapın.</value>
   </data>

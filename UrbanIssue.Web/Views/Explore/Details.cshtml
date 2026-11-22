@@ -1,7 +1,7 @@
 @using System.Text.Json
 @model IncidentDetailsViewModel
 @* Public detail page of a public incident (PROJECT_PLAN 6.4 / 8.3): the same layout as the owner's page. Differences: the reporter is shown by short name,
-   the status history has no institution notes, "Support" and "Share" sit right under the photos, and the owner gets "Go to my report" below them. *@
+   the status history has no institution notes, "Support" and "Share" sit right under the photos, and the owner gets "Go to my report" at the end of the body. *@
 @{
     ViewData["Title"] = "#" + Model.Id;
     var tone = StatusHelper.Tone(Model.Status);
@@ -28,14 +28,6 @@
     <partial name="_DetailTop" model="top" />
 
     <partial name="_DetailActions" model="top" />
-
-    @if (Model.IsOwner)
-    {
-        <div class="detail-stack">
-            <a asp-controller="Incidents" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-mine btn-lg"><i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>@L["Detail_OpenMine"]</a>
-        </div>
-    }
-
 
     @if (Model.Status == IncidentStatus.Solved)
     {
@@ -81,6 +73,13 @@
     <div class="mt-3" data-dpanel="history">
         <div class="ui-card ui-card-pad"><partial name="_Timeline" model="Model.Timeline" /></div>
     </div>
+
+    @if (Model.IsOwner)
+    {
+        <div class="detail-stack">
+            <a asp-controller="Incidents" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-mine btn-lg"><i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>@L["Detail_OpenMine"]</a>
+        </div>
+    }
 
 </div>
 

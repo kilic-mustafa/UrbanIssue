@@ -65,19 +65,11 @@
   /** "Send message" on the own page (the conversation lives on the Messages page); only while there is somebody to write to or something to read */
   UI.messageBtn = inc => inc.institutionId && (["New", "UnderReview", "InProgress"].includes(inc.status) || inc.messages.length)
     ? `<a href="#messages-${inc.id}" class="btn btn-primary btn-lg"><i class="bi bi-chat-dots-fill me-2"></i>${t("Detail_SendMessage")}</a>` : "";
-  /** the support count as information (not clickable), shown in the info line of both detail pages */
-  UI.supportInfo = inc => inc.isPublic ? `<span class="line-count" title="${esc(t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}"><i class="bi ${inc.status === "Solved" || inc.status === "Rejected" ? "bi-lock-fill" : "bi-arrow-up-circle"}"></i>${UI.supportCount(inc)}</span>` : "";
-  /** info line (number | status | support count), then the photos; the public page puts its actions right under the photos (UI.detailBar) */
+  /** the photos (nothing above them); the public page puts its actions right under the photos (UI.detailBar) */
   UI.detailTop = (inc, backRoute) => {
     const c = UI.cat(inc.categoryId);
     return `<div class="detail-top pt-3">
-      <div class="detail-line">
-        <span class="dl"><span class="dl-k">${t("Detail_LabelNumber")}:</span><span class="track-no">${UI.track(inc.id)}</span></span>
-        <span class="dl-sep" aria-hidden="true">|</span>
-        <span class="dl">${UI.statusBadge(inc.status)}${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</span>
-        ${inc.isPublic ? `<span class="dl-sep" aria-hidden="true">|</span>${UI.supportInfo(inc)}` : ""}
-        <h1 class="visually-hidden">${esc(UI.catName(c))}</h1>
-      </div>
+      <h1 class="visually-hidden">${esc(UI.catName(c))}</h1>
       <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
     </div>`;
   };
@@ -85,7 +77,7 @@
   UI.publicBtn = inc => inc.isPublic ? `<a href="#explore-${inc.id}" class="btn btn-explore btn-lg"><i class="bi bi-compass me-2"></i>${t("Detail_ViewPublic")}</a>` : "";
   /** own page: plain buttons at the end of the body, stacked, not sticky */
   UI.detailStack = buttons => buttons ? `<div class="detail-stack">${buttons}</div>` : "";
-  /** public page: the main row (support, share) right under the photos; the owner's "go to my report" is a plain button after it (UI.detailStack) */
+  /** public page: the main row (support, share) right under the photos; the owner's "go to my report" is a plain button at the end of the body (UI.detailStack) */
   UI.detailBar = actions => actions ? `<div class="detail-bar"><div class="detail-actions">${actions}</div></div>` : "";
   UI.commentsPanel = inc => {
     const me = S.user;

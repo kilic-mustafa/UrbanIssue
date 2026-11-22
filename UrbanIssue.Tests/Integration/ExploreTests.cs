@@ -265,6 +265,7 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
         }
         Assert.Contains($"href=\"/Incidents/Details/{incident.Id}\"", ownerHtml);
         Assert.Contains("btn-mine", ownerHtml);
+        Assert.True(ownerHtml.IndexOf("btn-mine", StringComparison.Ordinal) > ownerHtml.IndexOf("data-dpanel=\"history\"", StringComparison.Ordinal), "go to my report is at the end of the body");
         Assert.DoesNotContain("btn-mine", otherHtml);
         Assert.DoesNotContain("class=\"detail-stack\"", otherHtml);
     }
@@ -329,17 +330,14 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_support_count_is_the_same_on_the_card_the_detail_page_and_the_own_page()
+    public async Task The_support_count_on_the_public_page_is_the_real_number()
     {
         var incident = await factory.WithDbAsync(db => db.Incidents.Where(i => i.IsPublic && OpenStatuses.Contains(i.Status) && i.Citizen.Email == AppFactory.CitizenEmail && i.Supports.Count > 0).OrderBy(i => i.Id).FirstAsync());
         var count = await factory.WithDbAsync(db => db.Supports.CountAsync(s => s.IncidentId == incident.Id));
-        using var owner = await CitizenAsync();
 
         var detail = await BodyAsync(await factory.CreateBrowser().GetAsync($"/Explore/Details/{incident.Id}"));
-        var own = await BodyAsync(await owner.GetAsync($"/Incidents/Details/{incident.Id}"));
 
         Assert.Contains($"<span class=\"support-count\">{count}</span>", detail);
-        Assert.Contains($"</i>{count}</span>", own);                 // the info line
         Assert.Contains($"aria-label=\"Destekle: {count}\"", detail);
     }
 

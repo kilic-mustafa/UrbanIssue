@@ -201,24 +201,13 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
 
-        // one info line, then the photos side by side (both labels), then the tabs, then the sticky action bar at the end
-        var line = html.IndexOf("class=\"detail-line\"", StringComparison.Ordinal);
+        // the photos side by side (both labels) come first, nothing above them; then the tabs, then the buttons at the end
         var photos = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
         var actions = html.IndexOf("class=\"detail-stack\"", StringComparison.Ordinal);
         var tabs = html.IndexOf("class=\"seg detail-tabs\"", StringComparison.Ordinal);
-        Assert.True(line >= 0 && line < photos && photos < tabs && tabs < actions, "order of the page");
-        var info = WebUtility.HtmlDecode(html[line..photos]);
-        Assert.Contains("İşlemde", info);                                    // the status name only
-        Assert.Contains($"#{incident.Id}", info);
-        // the order of the info line: number | status | support count (the reporter is in the details tab)
-        var number = info.IndexOf($"#{incident.Id}", StringComparison.Ordinal);
-        var status = info.IndexOf("İşlemde", StringComparison.Ordinal);
-        var count = info.IndexOf("line-count", StringComparison.Ordinal);
-        Assert.True(number >= 0 && number < status && status < count, "order of the info line");
-        Assert.DoesNotContain("Elif", info);
-        Assert.Equal(2, Regex.Matches(info, "class=\"dl-sep\"").Count);
-        Assert.DoesNotContain(incident.Institution!.Name, info);           // category and institution live in the Details tab
-        Assert.DoesNotContain("calendar3", info);                           // no date on top
+        Assert.True(photos >= 0 && photos < tabs && tabs < actions, "order of the page");
+        Assert.DoesNotContain("detail-line", html);                          // no info line above the photos any more
+        Assert.DoesNotContain("Sorun no:", html);
         Assert.Contains("class=\"ba-label\">Önce", html[photos..tabs]);
         Assert.Contains("class=\"ba-label\">Sonra", html[photos..tabs]);
         Assert.DoesNotContain("detail-head", html);
@@ -229,7 +218,6 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         var explore = html.IndexOf($"href=\"/Explore/Details/{incident.Id}\"", actions, StringComparison.Ordinal);
         Assert.True(message > 0 && message < explore, "message button first, view-in-Explore under it");
         Assert.Contains("Kuruma mesaj gönder", html[actions..]);
-        Assert.Contains("class=\"line-count\"", html[line..photos]);          // the support count is in the info line (information only)
         Assert.DoesNotContain("support-btn", html);
         Assert.DoesNotContain("data-vote=", html);   // nothing to click: the count is information only
 
@@ -251,14 +239,11 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("/js/detail-tabs.js", html);
         Assert.DoesNotContain("id=\"msgForm\"", html);          // messaging lives on its own page
         Assert.DoesNotContain("data-share", html);
-        Assert.Contains("Sorun no:", info);                                  // only the number is labelled
-        Assert.DoesNotContain("Durum:", info);
-        Assert.DoesNotContain("Destek:", info);
         Assert.DoesNotContain("container-narrow", html);   // the same width as the navbar
     }
 
     [Fact]
-    public async Task A_solved_incident_shows_the_after_photo_and_a_rejected_one_its_badge()
+    public async Task A_solved_incident_shows_the_after_photo_and_a_rejected_one_the_placeholder()
     {
         var solved = await AddIncidentWithPhotosAsync(1, 1);
         await factory.WithDbAsync(async db => { var i = await db.Incidents.FindAsync(solved); i!.Status = IncidentStatus.Solved; await db.SaveChangesAsync(); });
@@ -270,8 +255,8 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         var rejectedHtml = await BodyAsync(await client.GetAsync($"/Incidents/Details/{rejected}"));
 
         Assert.DoesNotContain("Çözüm fotoğrafı bekleniyor", solvedHtml);
-        Assert.Contains("st-Solved", solvedHtml);
-        Assert.Contains("st-Rejected", rejectedHtml);
+        Assert.Contains("data-share", solvedHtml);   // the celebration block of a solved incident
+        Assert.DoesNotContain("data-share", rejectedHtml);
         Assert.Contains("Çözüm fotoğrafı bekleniyor", rejectedHtml);
     }
 
@@ -381,13 +366,13 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_private_incident_is_visible_to_its_owner_and_marked()
+    public async Task A_private_incident_is_visible_to_its_owner_without_public_parts()
     {
         var incident = await factory.WithDbAsync(db => db.Incidents.Where(i => i.Citizen.Email == AppFactory.CitizenEmail && !i.IsPublic).FirstAsync());
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
 
-        Assert.Contains("badge-pill tone-violet", html);
-        Assert.Contains("Özel", html);
+        Assert.DoesNotContain("/Explore/Details/", html);   // no link to a public page
+        Assert.DoesNotContain("data-share", html);
     }
 
     [Fact]
