@@ -16,18 +16,21 @@
     <div class="detail-line">
         @if (d.ReporterName is not null)
         {
-            <span><i class="bi bi-person" aria-hidden="true"></i><b class="text-body">@d.ReporterName</b></span>
+            <span class="dl"><i class="bi bi-person" aria-hidden="true"></i><b class="text-body">@d.ReporterName</b></span>
         }
-        <span class="track-no">#@d.Id</span>
-        <partial name="_StatusBadge" model="d.Status" />
-        @if (!d.IsPublic)
-        {
-            <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
-        }
+        <span class="dl"><span class="dl-k">@L["Detail_LabelNumber"]:</span><span class="track-no">#@d.Id</span></span>
+        <span class="dl">
+            <span class="dl-k">@L["Detail_LabelStatus"]:</span>
+            <partial name="_StatusBadge" model="d.Status" />
+            @if (!d.IsPublic)
+            {
+                <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
+            }
+        </span>
         @if (d.IsPublic)
         {
             var closed = d.Status is IncidentStatus.Solved or IncidentStatus.Rejected;
-            <span class="line-count" title="@L["Detail_Support"]" aria-label="@L["Detail_Support"]: @d.SupportCount"><i class="bi @(closed ? "bi-lock-fill" : "bi-arrow-up-circle")" aria-hidden="true"></i>@d.SupportCount</span>
+            <span class="dl"><span class="dl-k">@L["Detail_LabelSupport"]:</span><span class="line-count" title="@L["Detail_Support"]" aria-label="@L["Detail_Support"]: @d.SupportCount"><i class="bi @(closed ? "bi-lock-fill" : "bi-arrow-up-circle")" aria-hidden="true"></i>@d.SupportCount</span></span>
         }
         <h1 class="visually-hidden">@d.CategoryName</h1>
     </div>

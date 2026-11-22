@@ -601,6 +601,15 @@
   <data name="Detail_Description" xml:space="preserve">
     <value>Açıklama</value>
   </data>
+  <data name="Detail_LabelNumber" xml:space="preserve">
+    <value>Sorun no</value>
+  </data>
+  <data name="Detail_LabelStatus" xml:space="preserve">
+    <value>Durum</value>
+  </data>
+  <data name="Detail_LabelSupport" xml:space="preserve">
+    <value>Destek</value>
+  </data>
   <data name="Detail_LoginToComment" xml:space="preserve">
     <value>Yorum yapmak ve desteklemek için giriş yapın.</value>
   </data>
@@ -951,9 +960,6 @@
   </data>
   <data name="History_ViaDefault" xml:space="preserve">
     <value>koordinatör kurum olarak</value>
-  </data>
-  <data name="Home_ChipRating" xml:space="preserve">
-    <value>Çözümü 5 yıldızla puanla</value>
   </data>
   <data name="Home_ChipRouted" xml:space="preserve">
     <value>Otomatik iletildi</value>

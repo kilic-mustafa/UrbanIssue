@@ -85,7 +85,6 @@
           </div>
           <div class="float-chip chip-routed" style="left:0;bottom:40px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipRouted")}</div><div>${esc(UI.instName(1).replace("Büyükşehir Belediyesi", "BB"))}</div></div></div>
           <div class="float-chip chip-status" style="right:0;top:300px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipStatus")}</div><div>${t("Status_Solved")}</div></div></div>
-          <div class="float-chip chip-rating" style="right:2%;top:40px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>${t("Home_ChipRating")}</div></div>
         </div></div>
       </div></div></section>
 

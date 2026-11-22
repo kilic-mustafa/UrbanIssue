@@ -66,14 +66,17 @@
   UI.messageBtn = inc => inc.institutionId && (["New", "UnderReview", "InProgress"].includes(inc.status) || inc.messages.length)
     ? `<a href="#messages-${inc.id}" class="btn btn-primary btn-lg"><i class="bi bi-chat-dots-fill me-2"></i>${t("Detail_SendMessage")}</a>` : "";
   /** the support count as information (not clickable), shown in the info line of both detail pages */
-  UI.supportInfo = inc => inc.isPublic ? `<span class="line-count" title="${esc(t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}"><i class="bi ${inc.status === "Solved" || inc.status === "Rejected" ? "bi-lock-fill" : "bi-arrow-up-circle"}"></i>${UI.supportCount(inc)}</span>` : "";
+  UI.supportInfo = inc => inc.isPublic ? `<span class="dl"><span class="dl-k">${t("Detail_LabelSupport")}:</span><span class="line-count" title="${esc(t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}"><i class="bi ${inc.status === "Solved" || inc.status === "Rejected" ? "bi-lock-fill" : "bi-arrow-up-circle"}"></i>${UI.supportCount(inc)}</span></span>` : "";
   /** info line (reporter, number, status, support count), then the photos; the actions live in the sticky bar at the end of the page (UI.detailBar) */
   UI.detailTop = (inc, backRoute) => {
     const c = UI.cat(inc.categoryId);
     const who = UI.user(inc.citizenId);
     return `<div class="detail-top pt-3">
       <div class="detail-line">
-        <span><i class="bi bi-person me-1"></i><b class="text-body">${esc(UI.shortName(who.name))}</b></span><span class="track-no">${UI.track(inc.id)}</span>${UI.statusBadge(inc.status)}${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}${UI.supportInfo(inc)}
+        <span class="dl"><i class="bi bi-person"></i><b class="text-body">${esc(UI.shortName(who.name))}</b></span>
+        <span class="dl"><span class="dl-k">${t("Detail_LabelNumber")}:</span><span class="track-no">${UI.track(inc.id)}</span></span>
+        <span class="dl"><span class="dl-k">${t("Detail_LabelStatus")}:</span>${UI.statusBadge(inc.status)}${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</span>
+        ${UI.supportInfo(inc)}
         <h1 class="visually-hidden">${esc(UI.catName(c))}</h1>
       </div>
       <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
