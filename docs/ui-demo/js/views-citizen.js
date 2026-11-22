@@ -96,11 +96,12 @@
     tabs.push(["history", "bi-clock-history", t("Detail_Timeline")]);
     return `<div class="mt-3">${UI.detailTabs(tabs, tab)}</div>
       <div class="mt-3" data-dpanel="overview"><div class="ui-card overflow-hidden">
-        <div class="ov-row"><div class="ov-label">${t("Detail_Owner")}</div><div class="fw-bold d-inline-flex align-items-center gap-2">${UI.avatar(UI.user(inc.citizenId).name)}${esc(UI.shortName(UI.user(inc.citizenId).name))}</div></div>
         <div class="ov-row"><div class="ov-label">${t("Field_Description")}</div><p class="mb-0" style="font-size:1.05rem;line-height:1.6">${esc(inc.description)}</p></div>
         <div class="ov-row"><div class="ov-label">${t("Field_Location")}</div><div class="map border-0 rounded-3" id="dMap"></div><div class="small mt-2"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div>
         <div class="ov-row"><div class="ov-label">${t("Field_Category")}</div><div class="fw-bold"><i class="bi ${UI.cat(inc.categoryId).icon} me-2"></i>${esc(UI.catName(UI.cat(inc.categoryId)))}</div></div>
+        <div class="ov-row"><div class="ov-label">${t("Detail_Owner")}</div><div class="fw-bold d-inline-flex align-items-center gap-2">${UI.avatar(UI.user(inc.citizenId).name)}${esc(UI.shortName(UI.user(inc.citizenId).name))}</div></div>
         <div class="ov-row"><div class="ov-label">${t("Wizard_ResponsibleInst")}</div><div class="fw-bold">${inc.institutionId ? `<span class="d-inline-flex align-items-center gap-2">${UI.instLogo(UI.inst(inc.institutionId), 26)}${esc(UI.instName(inc.institutionId))}</span>` : `<span class="text-muted"><i class="bi bi-hourglass-split me-1"></i>${t("Wizard_NoRule")}</span>`}</div></div>
+        ${!inc.isPublic ? `<div class="ov-row small text-muted"><i class="bi bi-lock-fill me-1"></i><b class="text-body">${t("Visibility_Private")}</b> · ${t("Visibility_PrivateText")}</div>` : ""}
       </div></div>
       ${inc.isPublic ? `<div class="mt-3" data-dpanel="comments" hidden>${UI.commentsPanel(inc)}</div>` : ""}
       <div class="mt-3" data-dpanel="history" hidden><div class="ui-card ui-card-pad">${UI.timeline(inc, showNotes)}</div></div>`;

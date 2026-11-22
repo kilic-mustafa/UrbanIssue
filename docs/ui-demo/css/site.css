@@ -595,3 +595,7 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 /* the action row of the public page sits right under the photos (not sticky) */
 .detail-bar { margin-top: .9rem; }
 .detail-line .dl-sep { color: var(--ui-border); font-weight: 400; user-select: none; }
+
+/* ===== smaller support and share buttons ===== */
+.detail-actions .support-btn i { font-size: 1.35rem; }
+.detail-actions .support-btn .support-count { font-size: 1.05rem; }

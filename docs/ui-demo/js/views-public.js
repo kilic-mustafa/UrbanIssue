@@ -378,8 +378,8 @@
       const supported = me && inc.supporters.includes(me.id);
       const isClosed = inc.status === "Solved" || inc.status === "Rejected";
       // up arrow + count only; everybody (the owner too) can support
-      const supportBtn = `<button class="btn btn-lg support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""} title="${esc(isClosed ? t("Detail_SupportClosed") : t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" aria-pressed="${!!supported}"><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span></button>`;
-      const shareBtn = `<button class="btn btn-primary btn-lg" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button>`;
+      const supportBtn = `<button class="btn support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""} title="${esc(isClosed ? t("Detail_SupportClosed") : t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" aria-pressed="${!!supported}"><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span></button>`;
+      const shareBtn = `<button class="btn btn-primary" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button>`;
       return `<div class="container">
         ${UI.detailTop(inc, "explore")}
         ${UI.detailBar(supportBtn + shareBtn)}

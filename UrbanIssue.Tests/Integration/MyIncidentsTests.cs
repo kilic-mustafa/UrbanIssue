@@ -234,7 +234,10 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains(incident.Category.NameTr, overview);
         Assert.Contains(incident.Institution!.Name, overview);
         Assert.True(overview.IndexOf(incident.Description, StringComparison.Ordinal) < overview.IndexOf("id=\"dMap\"", StringComparison.Ordinal), "description before the map");
-        Assert.True(overview.IndexOf("Elif Y.", StringComparison.Ordinal) is > 0 and var reporter && reporter < overview.IndexOf(incident.Description, StringComparison.Ordinal), "the reporter is the first row of the details tab");
+        var reporterAt = overview.IndexOf("Elif Y.", StringComparison.Ordinal);
+        Assert.True(reporterAt < overview.IndexOf(incident.Institution!.Name, StringComparison.Ordinal), "the reporter is above the responsible institution");
+        Assert.True(overview.IndexOf(incident.Category.NameTr, StringComparison.Ordinal) < reporterAt, "category, then reporter, then institution");
+        Assert.DoesNotContain("Yalnızca siz, atanan kurum", overview);   // a public incident has no private note
         Assert.Contains("Durum geçmişi", html[tabs..]);
         Assert.Contains("/js/detail-tabs.js", html);
         Assert.DoesNotContain("id=\"msgForm\"", html);          // messaging lives on its own page
@@ -372,6 +375,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
 
         Assert.DoesNotContain("/Explore/Details/", html);   // no link to a public page
+        Assert.Contains("Yalnızca siz, atanan kurum ve yönetici görebilir.", WebUtility.HtmlDecode(html));   // the private note at the end of the details tab
         Assert.DoesNotContain("data-share", html);
     }
 
