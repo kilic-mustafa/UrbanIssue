@@ -583,9 +583,6 @@
   <data name="Detail_Before" xml:space="preserve">
     <value>Before</value>
   </data>
-  <data name="Detail_CannotSupportOwn" xml:space="preserve">
-    <value>You can't support your own report.</value>
-  </data>
   <data name="Detail_CitizensOnly" xml:space="preserve">
     <value>Support and comments are available to citizen accounts only.</value>
   </data>
@@ -625,6 +622,9 @@
   <data name="Detail_ReportedBy" xml:space="preserve">
     <value>Reported by</value>
   </data>
+  <data name="Detail_SendMessage" xml:space="preserve">
+    <value>Message the institution</value>
+  </data>
   <data name="Detail_Share" xml:space="preserve">
     <value>Share</value>
   </data>
@@ -655,8 +655,11 @@
   <data name="Detail_Supported_Btn" xml:space="preserve">
     <value>Upvoted</value>
   </data>
+  <data name="Detail_TabOverview" xml:space="preserve">
+    <value>Details</value>
+  </data>
   <data name="Detail_Timeline" xml:space="preserve">
-    <value>Timeline</value>
+    <value>Status history</value>
   </data>
   <data name="Detail_Unsupported" xml:space="preserve">
     <value>Support removed.</value>
@@ -935,7 +938,7 @@
     <value>Sent to {inst}</value>
   </data>
   <data name="History_StatusTo" xml:space="preserve">
-    <value>Status: {status}</value>
+    <value>{status}</value>
   </data>
   <data name="History_Transferred" xml:space="preserve">
     <value>Transferred to another institution</value>
@@ -1153,6 +1156,33 @@
   <data name="Map_StylizedNote" xml:space="preserve">
     <value>Stylised demo map · OpenStreetMap in the real app</value>
   </data>
+  <data name="Messages_ActiveHeading" xml:space="preserve">
+    <value>Active reports</value>
+  </data>
+  <data name="Messages_ClosedHeading" xml:space="preserve">
+    <value>Closed reports</value>
+  </data>
+  <data name="Messages_ClosedNote" xml:space="preserve">
+    <value>This report is closed; the conversation is read-only.</value>
+  </data>
+  <data name="Messages_EmptyText" xml:space="preserve">
+    <value>Once you report an issue and it is assigned to an institution, you can write here.</value>
+  </data>
+  <data name="Messages_EmptyTitle" xml:space="preserve">
+    <value>No active reports</value>
+  </data>
+  <data name="Messages_Lead" xml:space="preserve">
+    <value>Write to the responsible institution about your active reports.</value>
+  </data>
+  <data name="Messages_OpenIssue" xml:space="preserve">
+    <value>Report details</value>
+  </data>
+  <data name="Messages_PickText" xml:space="preserve">
+    <value>Choose a report from the list to write to its responsible institution.</value>
+  </data>
+  <data name="Messages_PickTitle" xml:space="preserve">
+    <value>Pick a report</value>
+  </data>
   <data name="Meta_Description" xml:space="preserve">
     <value>UrbanIssue: report urban problems with a photo and a location, get them sent to the responsible institution and follow everything in one place.</value>
   </data>
@@ -1203,6 +1233,9 @@
   </data>
   <data name="Nav_Menu" xml:space="preserve">
     <value>Menu</value>
+  </data>
+  <data name="Nav_Messages" xml:space="preserve">
+    <value>Messages</value>
   </data>
   <data name="Nav_Mobile" xml:space="preserve">
     <value>Mobile navigation</value>

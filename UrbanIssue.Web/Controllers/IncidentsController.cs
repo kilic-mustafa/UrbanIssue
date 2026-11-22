@@ -28,7 +28,7 @@ public class IncidentsController(
 
     // ---------------- my incidents ----------------
 
-    /// <summary>"Sorunlarım": the citizen's own incidents, newest first, with a status filter and paging.</summary>
+    /// <summary>"Sorunlar": the citizen's own incidents, newest first, with a status filter and paging.</summary>
     [HttpGet]
     public async Task<IActionResult> Index(string? status, int page = 1, CancellationToken ct = default)
     {
@@ -84,14 +84,17 @@ public class IncidentsController(
     {
         var userId = User.GetUserId()!;
         var incident = await db.Incidents.AsNoTracking().AsSplitQuery()
-            .Include(i => i.Category).Include(i => i.Institution).Include(i => i.Photos)
+            .Include(i => i.Category).Include(i => i.Institution).Include(i => i.Photos).Include(i => i.Citizen)
             .Include(i => i.History).ThenInclude(h => h.User).ThenInclude(u => u.Institution)
             .Include(i => i.History).ThenInclude(h => h.FromInstitution)
             .Include(i => i.History).ThenInclude(h => h.ToInstitution)
+            .Include(i => i.Comments).ThenInclude(c => c.User)
             .FirstOrDefaultAsync(i => i.Id == id && i.CitizenId == userId, ct);
         if (incident is null) return NotFound();
 
         var photos = incident.Photos.OrderBy(p => p.Id).ToList();
+        var canMessage = incident.InstitutionId != null
+            && (incident.Status is IncidentStatus.New or IncidentStatus.UnderReview or IncidentStatus.InProgress || await db.Messages.AnyAsync(m => m.IncidentId == incident.Id, ct));
         return View(new IncidentDetailsViewModel
         {
             Id = incident.Id,
@@ -105,13 +108,44 @@ public class IncidentsController(
             Latitude = incident.Latitude,
             Longitude = incident.Longitude,
             CreatedAt = incident.CreatedAt,
+            ReporterName = StatusHelper.ShortName(incident.Citizen.FullName),
+            Rating = incident.Rating,
+            FeedbackComment = incident.FeedbackComment,
             InstitutionId = incident.InstitutionId,
             InstitutionName = incident.Institution?.Name,
             InstitutionLogoPath = incident.Institution?.LogoPath,
             Photos = photos.Where(p => p.Type == PhotoType.Before).Concat(photos.Where(p => p.Type == PhotoType.After))
                 .Select(p => new DetailPhoto(p.FilePath, p.Type == PhotoType.After)).ToList(),
-            Timeline = TimelineBuilder.Build(incident, localizer, showNotes: true)
+            Timeline = TimelineBuilder.Build(incident, localizer, showNotes: true),
+            CanMessage = canMessage,
+            SupportCount = incident.IsPublic ? await db.Supports.CountAsync(x => x.IncidentId == incident.Id, ct) : 0,
+            Comments = !incident.IsPublic ? [] : incident.Comments.OrderBy(c => c.CreatedAt).ThenBy(c => c.Id)
+                .Select(c => new CommentItem(c.Id, StatusHelper.ShortName(c.User.FullName), c.UserId == incident.CitizenId, c.UserId == userId, c.Body, c.CreatedAt)).ToList()
         });
+    }
+
+    /// <summary>Rating and comment for the citizen's own solved incident; once only.</summary>
+    [HttpPost]
+    public async Task<IActionResult> Feedback(int id, int rating, string? comment, CancellationToken ct)
+    {
+        switch (await reports.GiveFeedbackAsync(User.GetUserId()!, id, rating, comment, ct))
+        {
+            case FeedbackOutcome.NotFound:
+                return NotFound();
+            case FeedbackOutcome.Saved:
+                this.SetToast("Feedback_Saved");
+                break;
+            case FeedbackOutcome.AlreadyGiven:
+                this.SetToast("Feedback_Thanks", "info");
+                break;
+            case FeedbackOutcome.Invalid:
+                this.SetToast("Feedback_RatingRequired", "warn");
+                break;
+            default:
+                this.SetToast("Validation_Invalid", "warn");
+                break;
+        }
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     // ---------------- report wizard ----------------

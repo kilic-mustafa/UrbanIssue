@@ -9,7 +9,7 @@ using UrbanIssue.Web.Models.Enums;
 
 namespace UrbanIssue.Tests.Integration;
 
-/// <summary>"Sorunlarım" and the incident details of the owner (PROJECT_PLAN 7.1, 8.3, 6.7). Incidents added by a test are removed again.</summary>
+/// <summary>"Sorunlar" and the incident details of the owner (PROJECT_PLAN 7.1, 8.3, 6.7). Incidents added by a test are removed again.</summary>
 [Collection(IntegrationCollection.Name)]
 public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 {
@@ -194,6 +194,114 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_details_show_the_info_line_above_the_photos_then_the_message_button_and_four_tabs()
+    {
+        var incident = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Institution).Include(i => i.Category)
+            .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.IsPublic && i.InstitutionId != null && i.Status == IncidentStatus.InProgress).OrderBy(i => i.Id).FirstAsync());
+
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
+
+        // one info line, then the photos side by side (both labels), then the tabs, then the sticky action bar at the end
+        var line = html.IndexOf("class=\"detail-line\"", StringComparison.Ordinal);
+        var photos = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
+        var actions = html.IndexOf("class=\"detail-stack\"", StringComparison.Ordinal);
+        var tabs = html.IndexOf("class=\"seg detail-tabs\"", StringComparison.Ordinal);
+        Assert.True(line >= 0 && line < photos && photos < tabs && tabs < actions, "order of the page");
+        var info = WebUtility.HtmlDecode(html[line..photos]);
+        Assert.Contains("İşlemde", info);                                    // the status name only
+        Assert.Contains($"#{incident.Id}", info);
+        // the order of the info line: person, number, status, support count
+        var person = info.IndexOf("Elif Y.", StringComparison.Ordinal);
+        var number = info.IndexOf($"#{incident.Id}", StringComparison.Ordinal);
+        var status = info.IndexOf("İşlemde", StringComparison.Ordinal);
+        var count = info.IndexOf("line-count", StringComparison.Ordinal);
+        Assert.True(person >= 0 && person < number && number < status && status < count, "order of the info line");
+        Assert.DoesNotContain(incident.Institution!.Name, info);           // category and institution live in the Details tab
+        Assert.DoesNotContain("calendar3", info);                           // no date on top
+        Assert.Contains("class=\"ba-label\">Önce", html[photos..tabs]);
+        Assert.Contains("class=\"ba-label\">Sonra", html[photos..tabs]);
+        Assert.DoesNotContain("detail-head", html);
+        Assert.DoesNotContain("ba-switch", html);
+        // plain buttons at the end of the body (not sticky): message the institution, then view in Explore under it
+        Assert.DoesNotContain("detail-bar", html);
+        var message = html.IndexOf($"href=\"/Messages/Thread/{incident.Id}\"", actions, StringComparison.Ordinal);
+        var explore = html.IndexOf($"href=\"/Explore/Details/{incident.Id}\"", actions, StringComparison.Ordinal);
+        Assert.True(message > 0 && message < explore, "message button first, view-in-Explore under it");
+        Assert.Contains("Kuruma mesaj gönder", html[actions..]);
+        Assert.Contains("class=\"line-count\"", html[line..photos]);          // the support count is in the info line (information only)
+        Assert.DoesNotContain("support-btn", html);
+        Assert.DoesNotContain("data-vote=", html);   // nothing to click: the count is information only
+
+        foreach (var key in new[] { "overview", "comments", "history" })
+        {
+            Assert.Contains($"data-dtab=\"{key}\"", html);
+            Assert.Contains($"data-dpanel=\"{key}\"", html);
+        }
+        Assert.DoesNotContain("data-dtab=\"location\"", html);
+        var overview = WebUtility.HtmlDecode(html[html.IndexOf("data-dpanel=\"overview\"", StringComparison.Ordinal)..html.IndexOf("data-dpanel=\"comments\"", StringComparison.Ordinal)]);
+        Assert.Contains("Detaylı bakış", html[tabs..]);
+        Assert.Contains("id=\"dMap\"", overview);
+        Assert.Contains(incident.Address, overview);
+        Assert.Contains(incident.Category.NameTr, overview);
+        Assert.Contains(incident.Institution!.Name, overview);
+        Assert.True(overview.IndexOf(incident.Description, StringComparison.Ordinal) < overview.IndexOf("id=\"dMap\"", StringComparison.Ordinal), "description before the map");
+        Assert.Contains("Durum geçmişi", html[tabs..]);
+        Assert.Contains("/js/detail-tabs.js", html);
+        Assert.DoesNotContain("id=\"msgForm\"", html);          // messaging lives on its own page
+        Assert.DoesNotContain("data-share", html);
+        Assert.DoesNotContain("Durum: ", html);
+        Assert.DoesNotContain("container-narrow", html);   // the same width as the navbar
+    }
+
+    [Fact]
+    public async Task A_solved_incident_shows_the_after_photo_and_a_rejected_one_its_badge()
+    {
+        var solved = await AddIncidentWithPhotosAsync(1, 1);
+        await factory.WithDbAsync(async db => { var i = await db.Incidents.FindAsync(solved); i!.Status = IncidentStatus.Solved; await db.SaveChangesAsync(); });
+        var rejected = await AddIncidentWithPhotosAsync(1, 0);
+        await factory.WithDbAsync(async db => { var i = await db.Incidents.FindAsync(rejected); i!.Status = IncidentStatus.Rejected; await db.SaveChangesAsync(); });
+        var client = await CitizenAsync();
+
+        var solvedHtml = await BodyAsync(await client.GetAsync($"/Incidents/Details/{solved}"));
+        var rejectedHtml = await BodyAsync(await client.GetAsync($"/Incidents/Details/{rejected}"));
+
+        Assert.DoesNotContain("Çözüm fotoğrafı bekleniyor", solvedHtml);
+        Assert.Contains("st-Solved", solvedHtml);
+        Assert.Contains("st-Rejected", rejectedHtml);
+        Assert.Contains("Çözüm fotoğrafı bekleniyor", rejectedHtml);
+    }
+
+    [Fact]
+    public async Task The_message_button_needs_an_institution_and_an_open_incident_or_a_conversation()
+    {
+        var noInstitution = await AddIncidentWithPhotosAsync(1, 0);   // still in the admin queue
+        var solved = await AddIncidentWithPhotosAsync(1, 1);
+        await factory.WithDbAsync(async db =>
+        {
+            var i = await db.Incidents.FindAsync(solved);
+            i!.Status = IncidentStatus.Solved;
+            i.InstitutionId = (await db.Institutions.OrderBy(x => x.Id).FirstAsync()).Id;
+            await db.SaveChangesAsync();
+        });
+        var client = await CitizenAsync();
+
+        Assert.DoesNotContain("Kuruma mesaj gönder", await BodyAsync(await client.GetAsync($"/Incidents/Details/{noInstitution}")));
+        Assert.DoesNotContain("Kuruma mesaj gönder", await BodyAsync(await client.GetAsync($"/Incidents/Details/{solved}")));   // closed, nothing to read
+    }
+
+    [Fact]
+    public async Task A_private_incident_has_no_comments_section()
+    {
+        var incident = await factory.WithDbAsync(db => db.Incidents.Where(i => i.Citizen.Email == AppFactory.CitizenEmail && !i.IsPublic).OrderBy(i => i.Id).FirstAsync());
+
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
+
+        Assert.DoesNotContain("data-dtab=\"comments\"", html);
+        Assert.DoesNotContain("data-dpanel=\"comments\"", html);
+        Assert.Contains("data-dtab=\"history\"", html);
+    }
+
+    [Fact]
     public async Task The_details_never_show_the_road_class()
     {
         var incident = await factory.WithDbAsync(db => db.Incidents.Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.RoadClass != null).FirstAsync());
@@ -219,6 +327,53 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Equal("Önce", labels[0]);
         Assert.Equal(labels.Count(l => l == "Önce"), incident.Photos.Count(p => p.Type == PhotoType.Before));
         Assert.Contains($"data-viewer-index=\"{labels.Count(l => l == "Önce")}\"", html); // the "after" panel opens the first after photo
+    }
+
+    private async Task<int> AddIncidentWithPhotosAsync(int before, int after)
+    {
+        var id = await factory.WithDbAsync(async db =>
+        {
+            var owner = await db.Users.SingleAsync(u => u.Email == AppFactory.CitizenEmail);
+            var category = await db.Categories.OrderBy(c => c.SortOrder).FirstAsync();
+            var district = await db.Districts.SingleAsync(d => d.Name == "Yunusemre");
+            var photos = Enumerable.Range(1, before).Select(i => new IncidentPhoto { FilePath = $"uploads/test/b{i}.jpg", Type = PhotoType.Before })
+                .Concat(Enumerable.Range(1, after).Select(i => new IncidentPhoto { FilePath = $"uploads/test/a{i}.jpg", Type = PhotoType.After })).ToList();
+            var incident = new Incident
+            {
+                CitizenId = owner.Id, CategoryId = category.Id, CityId = district.CityId, DistrictId = district.Id, Description = "photo counter test", Address = "x",
+                Latitude = 38.45, Longitude = 27.95, Photos = photos
+            };
+            db.Incidents.Add(incident);
+            await db.SaveChangesAsync();
+            return incident.Id;
+        });
+        _created.Add(id);
+        return id;
+    }
+
+    [Theory]
+    [InlineData(1, 0, 0, 0)]  // one photo, nothing to count
+    [InlineData(2, 0, 1, 0)]  // the counter belongs to the "before" panel, not to the empty "after" placeholder
+    [InlineData(3, 1, 1, 0)]
+    [InlineData(1, 2, 0, 1)]
+    [InlineData(2, 3, 1, 1)]
+    public async Task Each_photo_panel_counts_only_its_own_photos(int before, int after, int expectedBeforeCounters, int expectedAfterCounters)
+    {
+        var id = await AddIncidentWithPhotosAsync(before, after);
+
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{id}"));
+
+        // the header up to the end of the photo panels; the "after" panel starts at its label ("Sonra")
+        var start = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
+        var header = html[start..html.IndexOf("class=\"seg detail-tabs\"", start, StringComparison.Ordinal)];
+        var split = header.IndexOf("class=\"ba-label\">Sonra", StringComparison.Ordinal);
+        Assert.True(split > 0, "the 'after' panel was not found");
+        var beforePanel = header[..split];
+        var afterPanel = header[split..];
+
+        Assert.Equal(expectedBeforeCounters, Regex.Matches(beforePanel, "class=\"ba-counter\"").Count);
+        Assert.Equal(expectedAfterCounters, Regex.Matches(afterPanel, "class=\"ba-counter\"").Count);
+        Assert.DoesNotContain("1 / ", header);   // the counter is the icon only
     }
 
     [Fact]
@@ -274,6 +429,5 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{id}"));
 
         Assert.Contains("Henüz atanmadı", html);
-        Assert.Contains("hourglass-split", html);
     }
 }

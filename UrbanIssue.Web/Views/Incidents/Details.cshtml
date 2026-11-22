@@ -1,103 +1,96 @@
 @using System.Text.Json
 @model UrbanIssue.Web.ViewModels.Incidents.IncidentDetailsViewModel
-@* Details of the citizen's own incident (PROJECT_PLAN 8.3). Messages and the bottom action bar come with task M2, sharing with M3. *@
+@* Details of the citizen's own incident (PROJECT_PLAN 8.3). Same layout as the public page: photos + information panel, then the tabs
+   Description · Comments · Status tracking. The buttons "Support" and "Share" exist only on the public page; messaging is on /Messages. *@
 @{
     ViewData["Title"] = "#" + Model.Id;
     var tone = StatusHelper.Tone(Model.Status);
-    var before = Model.FirstBefore;
-    var after = Model.FirstAfter;
-    var beforeCount = Model.Photos.Count(p => !p.IsAfter);
     var beforeLabel = L["Detail_Before"].Value;
     var afterLabel = L["Detail_After"].Value;
     var viewerPhotos = Model.Photos.Select(p => new { src = Url.Content("~/" + p.Path), label = p.IsAfter ? afterLabel : beforeLabel });
-    var beforeBox = new PhotoBoxViewModel(before?.Path, Model.CategoryIcon, Model.CategoryTone, beforeLabel);
-    var afterBox = after is null ? null : new PhotoBoxViewModel(after.Path, "bi-check-lg", "mint", afterLabel);
+    var top = new DetailTopViewModel(Model, Url.Action("Index", "Incidents")!);
+    var comments = new CommentsPanelViewModel(Model.Id, Model.Comments, true, Url.Action("Details", "Incidents", new { id = Model.Id })!);
+    var tabs = new List<DetailTabViewModel> { new("overview", "bi-card-text", L["Detail_TabOverview"].Value) };
+    if (Model.IsPublic) tabs.Add(new("comments", "bi-chat-quote", L["Detail_Comments"].Value, Model.Comments.Count));
+    tabs.Add(new("history", "bi-clock-history", L["Detail_Timeline"].Value));
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
 }
 
-<div class="container container-narrow" style="--narrow-width:1100px">
-    <div class="pt-3">
-        <div class="ba-header" id="baHeader">
-            <a asp-action="Index" class="ba-back" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
-            <div class="ba-panel" data-viewer-index="0" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
-                <span class="ba-label">@L["Detail_Before"]</span>
-                <partial name="_PhotoBox" model="beforeBox" />
-            </div>
-            @if (afterBox is not null)
-            {
-                <div class="ba-panel" data-viewer-index="@beforeCount" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
-                    <span class="ba-label">@L["Detail_After"]</span>
-                    <partial name="_PhotoBox" model="afterBox" />
-                </div>
-            }
-            else
-            {
-                <div class="ba-panel" style="cursor:default">
-                    <span class="ba-label">@L["Detail_After"]</span>
-                    <div class="ba-wait"><i class="bi bi-camera" aria-hidden="true"></i>@L["Detail_AfterWaiting"]</div>
-                </div>
-            }
-            <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @Model.Photos.Count</span>
-        </div>
-    </div>
+<div class="container">
+    <partial name="_DetailTop" model="top" />
 
-    <div class="row g-4 mt-1">
-        <div class="col-lg-6">
-            <div class="ui-card ui-card-pad">
-                <div class="summary-line">
-                    <span class="icon-circle lg vivid-@tone"><i class="bi @Model.CategoryIcon" aria-hidden="true"></i></span>
-                    <div class="flex-grow-1 min-w-0">
-                        <div class="d-flex gap-2 align-items-center flex-wrap">
-                            <partial name="_StatusBadge" model="Model.Status" />
-                            <span class="track-no">#@Model.Id</span>
-                            @if (!Model.IsPublic)
-                            {
-                                <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
-                            }
-                        </div>
-                        <h1 class="h5 fw-bold mb-0 mt-1">@Model.CategoryName</h1>
-                        <div class="small text-muted"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@DateTimeHelper.Format(Model.CreatedAt, withTime: true)</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="ui-card overflow-hidden mt-3">
-                <div class="map mini border-0 rounded-0" id="dMap" data-lat="@Model.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@Model.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-                     data-tone="@tone" data-icon="@Model.CategoryIcon" role="img" aria-label="@Model.Address"></div>
-                <div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)" aria-hidden="true"></i>@Model.Address</div>
-            </div>
-
-            <div class="ui-card ui-card-pad mt-3">
-                <div class="small-caps mb-2">@L["Detail_Description"]</div>
-                <p class="mb-0" style="line-height:1.6">@Model.Description</p>
-            </div>
-
-            <div class="ui-card ui-card-pad mt-3 d-flex gap-3 align-items-center">
-                @if (Model.InstitutionName is not null)
+    @if (Model.Status == IncidentStatus.Solved)
+    {
+        <div class="celebrate mt-4">
+            <partial name="_Celebrate" model="96" />
+            <div class="flex-grow-1" style="min-width:240px">
+                <h2 class="h3 mb-1">@L["Detail_SolvedTitle"]</h2>
+                @if (Model.Rating is int rating)
                 {
-                    <partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(Model.InstitutionName, Model.InstitutionLogoPath, 44, Model.InstitutionId)" />
+                    <div class="text-muted mb-2">@L["Feedback_Thanks"]</div>
+                    <partial name="_Stars" model="new StarsViewModel(rating, true)" />
+                    @if (!string.IsNullOrEmpty(Model.FeedbackComment))
+                    {
+                        <div class="small mt-2 fst-italic">“@Model.FeedbackComment”</div>
+                    }
                 }
                 else
                 {
-                    <span class="icon-circle tone-sun"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+                    <div class="text-muted mb-2">@L["Feedback_Ask"]</div>
+                    <form asp-action="Feedback" asp-route-id="@Model.Id" method="post" id="fbForm" novalidate>
+                        <input type="hidden" name="rating" id="fbRating" value="" />
+                        <partial name="_Stars" model="new StarsViewModel(0, false)" />
+                        <div class="mt-2 d-flex gap-2 flex-wrap">
+                            <label class="visually-hidden" for="fbText">@L["Feedback_Comment"]</label>
+                            <input class="form-control" id="fbText" name="comment" maxlength="@UrbanIssue.Web.Services.IncidentReportService.MaxFeedbackCommentLength" placeholder="@L["Feedback_CommentPh"]" autocomplete="off" style="max-width:360px;background:rgba(255,255,255,.8)" />
+                            <button type="submit" class="btn btn-success">@L["Feedback_Submit"]</button>
+                        </div>
+                        <div class="small mt-1 d-none" id="fbErr" role="alert" style="color:var(--ui-coral-ink)">@L["Feedback_RatingRequired"]</div>
+                    </form>
                 }
-                <div>
-                    <div class="small text-muted fw-semibold">@L["Wizard_ResponsibleInst"]</div>
-                    <div class="fw-bold">@(Model.InstitutionName ?? L["Wizard_NoRule"].Value)</div>
-                </div>
             </div>
         </div>
+    }
 
-        <div class="col-lg-6">
-            <div class="ui-card ui-card-pad">
-                <h2 class="h6 fw-bold mb-3">@L["Detail_Timeline"]</h2>
-                <partial name="_Timeline" model="Model.Timeline" />
+    <div class="mt-3"><partial name="_DetailTabs" model="tabs" /></div>
+
+    <div class="mt-3" data-dpanel="overview">
+        <div class="ui-card overflow-hidden">
+            <div class="ov-row"><div class="ov-label">@L["Field_Description"]</div><p class="mb-0" style="font-size:1.05rem;line-height:1.6">@Model.Description</p></div>
+            <div class="ov-row">
+                <div class="ov-label">@L["Field_Location"]</div>
+                <div class="map border-0 rounded-3" id="dMap" data-lat="@Model.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@Model.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                     data-tone="@tone" data-icon="@Model.CategoryIcon" role="img" aria-label="@Model.Address"></div>
+                <div class="small mt-2"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)" aria-hidden="true"></i>@Model.Address</div>
+            </div>
+            <div class="ov-row"><div class="ov-label">@L["Field_Category"]</div><div class="fw-bold"><i class="bi @Model.CategoryIcon me-2" aria-hidden="true"></i>@Model.CategoryName</div></div>
+            <div class="ov-row">
+                <div class="ov-label">@L["Wizard_ResponsibleInst"]</div>
+                @if (Model.InstitutionName is not null)
+                {
+                    <div class="fw-bold d-inline-flex align-items-center gap-2"><partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(Model.InstitutionName, Model.InstitutionLogoPath, 26, Model.InstitutionId)" />@Model.InstitutionName</div>
+                }
+                else
+                {
+                    <div class="text-muted"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>@L["Wizard_NoRule"]</div>
+                }
             </div>
         </div>
     </div>
+
+    @if (Model.IsPublic)
+    {
+        <div class="mt-3" data-dpanel="comments"><partial name="_CommentsPanel" model="comments" /></div>
+    }
+
+    <div class="mt-3" data-dpanel="history">
+        <div class="ui-card ui-card-pad"><partial name="_Timeline" model="Model.Timeline" /></div>
+    </div>
+
+    <partial name="_DetailActions" model="top" />
 </div>
 
 <partial name="_PhotoViewer" />
@@ -105,5 +98,6 @@
 
 @section Scripts {
     <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/detail-tabs.js" asp-append-version="true"></script>
     <script src="~/js/incident-detail.js" asp-append-version="true"></script>
 }

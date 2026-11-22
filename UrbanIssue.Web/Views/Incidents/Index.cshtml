@@ -1,10 +1,10 @@
 @model UrbanIssue.Web.ViewModels.Incidents.MyIncidentsViewModel
-@* "Sorunlarım": status filter (links, so it works without JS), one page of rows, paging, empty states (PROJECT_PLAN 8.3). *@
+@* "Sorunlar": status filter (links, so it works without JS), one page of rows, paging, empty states (PROJECT_PLAN 8.3). *@
 @{
     ViewData["Title"] = L["Nav_MyIssues"].Value;
     var filters = new IncidentStatus?[] { null, IncidentStatus.New, IncidentStatus.UnderReview, IncidentStatus.InProgress, IncidentStatus.Solved, IncidentStatus.Rejected };
 }
-<div class="container container-narrow" style="--narrow-width:980px">
+<div class="container">
     <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
             <span class="small-caps">@L.Named("My_Eyebrow", new { name = Model.FirstName })</span>

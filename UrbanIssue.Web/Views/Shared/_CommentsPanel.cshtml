@@ -1,0 +1,45 @@
+@model CommentsPanelViewModel
+@* Public comments of an incident (the "Yorumlar" section of the own and the public detail page). The forms post to /Explore/Comment and
+   /Explore/DeleteComment and come back to Model.ReturnUrl. *@
+<div class="ui-card ui-card-pad" id="commentsCard">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="chat-empty">@L["Detail_NoComments"]</div>
+    }
+    @foreach (var comment in Model.Items)
+    {
+        <div class="comment">
+            <partial name="_Avatar" model="new AvatarViewModel(comment.Author)" />
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between gap-2">
+                    <span class="fw-bold small">@comment.Author@if (comment.IsByOwner) {<span class="badge-pill tone-blue ms-1" style="font-size:10px;padding:.1rem .45rem">@L["Detail_Owner"]</span>}</span>
+                    <span class="small text-muted">@DateTimeHelper.Relative(comment.At, L)</span>
+                </div>
+                <div class="mt-1">@comment.Body</div>
+                @if (comment.IsMine)
+                {
+                    <form asp-controller="Explore" asp-action="DeleteComment" asp-route-id="@comment.Id" method="post" data-confirm="@L["Detail_DeleteCommentQ"]">
+                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                        <button type="submit" class="btn btn-link p-0 small text-danger mt-1"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>@L["Common_Delete"]</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+    @if (Model.CanComment)
+    {
+        <form asp-controller="Explore" asp-action="Comment" asp-route-id="@Model.IncidentId" method="post" class="mt-3 d-flex gap-2" id="cmForm" novalidate>
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <label class="visually-hidden" for="cmBody">@L["Detail_WriteComment"]</label>
+            <input class="form-control" id="cmBody" name="body" maxlength="@UrbanIssue.Web.Services.IncidentCommentService.MaxLength" placeholder="@L["Detail_WriteComment"]" autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-icon" aria-label="@L["Common_Send"]"><i class="bi bi-send-fill" aria-hidden="true"></i></button>
+        </form>
+    }
+    else
+    {
+        <div class="mt-3 p-3 rounded-4 tone-blue small d-flex justify-content-between align-items-center gap-2 flex-wrap">
+            <span><i class="bi bi-lock me-1" aria-hidden="true"></i>@L["Detail_LoginToComment"]</span>
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-bold">@L["Nav_Login"] →</a>
+        </div>
+    }
+</div>
