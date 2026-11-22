@@ -415,7 +415,10 @@
           "user": "u2"
         }
       ],
-      "messages": []
+      "messages": [],
+      "extraBeforePhotos": [
+        "trash-2.jpg"
+      ]
     },
     {
       "photoNumber": 1033,
@@ -493,7 +496,10 @@
           "user": "c1"
         }
       ],
-      "messages": []
+      "messages": [],
+      "extraBeforePhotos": [
+        "water-1.jpg"
+      ]
     },
     {
       "photoNumber": 1035,
@@ -611,7 +617,10 @@
           "user": "u2"
         }
       ],
-      "messages": []
+      "messages": [],
+      "extraBeforePhotos": [
+        "graffiti-1.jpg"
+      ]
     },
     {
       "photoNumber": 1037,
@@ -719,7 +728,10 @@
           "user": "c2"
         }
       ],
-      "messages": []
+      "messages": [],
+      "extraBeforePhotos": [
+        "vehicle-2.jpg"
+      ]
     },
     {
       "photoNumber": 1039,
@@ -807,7 +819,10 @@
           "user": "u1"
         }
       ],
-      "messages": []
+      "messages": [],
+      "extraBeforePhotos": [
+        "traffic-1.jpg"
+      ]
     },
     {
       "photoNumber": 1041,
@@ -914,6 +929,9 @@
           "body": "Teşekkürler. Bölgeye uyarı dubası konuldu, asfalt yaması bu hafta yapılacak.",
           "daysAgo": 3.2
         }
+      ],
+      "extraBeforePhotos": [
+        "road-3.jpg"
       ]
     },
     {
@@ -1032,7 +1050,10 @@
           "user": "u5"
         }
       ],
-      "messages": []
+      "messages": [],
+      "extraBeforePhotos": [
+        "lighting-2.jpg"
+      ]
     },
     {
       "photoNumber": 1045,
@@ -1110,7 +1131,10 @@
           "user": "u2"
         }
       ],
-      "messages": []
+      "messages": [],
+      "extraBeforePhotos": [
+        "park-1.jpg"
+      ]
     },
     {
       "photoNumber": 1047,
@@ -1218,7 +1242,10 @@
           "user": "c4"
         }
       ],
-      "messages": []
+      "messages": [],
+      "extraBeforePhotos": [
+        "sidewalk-1.jpg"
+      ]
     },
     {
       "photoNumber": 1049,
@@ -1286,7 +1313,10 @@
           "user": "c2"
         }
       ],
-      "messages": []
+      "messages": [],
+      "extraBeforePhotos": [
+        "road-2.jpg"
+      ]
     },
     {
       "photoNumber": 1051,
@@ -1394,7 +1424,10 @@
           "user": "u1"
         }
       ],
-      "messages": []
+      "messages": [],
+      "extraBeforePhotos": [
+        "road-1.jpg"
+      ]
     },
     {
       "photoNumber": 1053,
@@ -2890,6 +2923,20 @@
       "type": "StatusChanged",
       "photoNumber": 1070,
       "daysAgo": 8,
+      "isRead": true
+    },
+    {
+      "user": "a1",
+      "type": "IncidentAssigned",
+      "photoNumber": 1045,
+      "daysAgo": 2.9,
+      "isRead": true
+    },
+    {
+      "user": "a1",
+      "type": "IncidentAssigned",
+      "photoNumber": 1048,
+      "daysAgo": 3.8,
       "isRead": true
     }
   ],

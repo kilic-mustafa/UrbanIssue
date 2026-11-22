@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +14,7 @@ using UrbanIssue.Web.ViewModels.Shared;
 
 namespace UrbanIssue.Web.Controllers;
 
-public class HomeController(UserManager<ApplicationUser> userManager, AppDbContext db, ExploreService explore) : Controller
+public class HomeController(UserManager<ApplicationUser> userManager, AppDbContext db, ExploreService explore, IConfiguration configuration) : Controller
 {
     /// <summary>Landing page: counters and the most recently solved public incident for the phone mock-up.</summary>
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -44,11 +45,52 @@ public class HomeController(UserManager<ApplicationUser> userManager, AppDbConte
         });
     }
 
-    // Built in task M4
-    public IActionResult Faq() => this.ComingSoon("Nav_Faq");
+    /// <summary>FAQ: eight questions in an accordion (texts from the resource files).</summary>
+    public IActionResult Faq() => View();
 
-    // Built in task M4
-    public IActionResult Contact() => this.ComingSoon("Nav_Contact");
+    /// <summary>Contact page: the form and the e-mail card. After a sent message the page shows the thank-you card.</summary>
+    [HttpGet]
+    public IActionResult Contact()
+    {
+        var model = new ContactViewModel { Sent = TempData["ContactSent"] is true };
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            // a signed-in citizen does not have to type the name and the address again
+            model.FullName = User.GetFullName();
+            model.Email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
+        }
+        return View(WithPageData(model));
+    }
+
+    /// <summary>Stores the message for the administrator (PROJECT_PLAN 7.1). A filled honeypot field means a bot: it sees "sent" and nothing is stored.</summary>
+    [HttpPost, AllowAnonymous]
+    public async Task<IActionResult> Contact(ContactViewModel model, CancellationToken ct)
+    {
+        if (!string.IsNullOrEmpty(model.Website))
+        {
+            TempData["ContactSent"] = true;
+            return RedirectToAction(nameof(Contact));
+        }
+        if (!ModelState.IsValid) return View(WithPageData(model));
+
+        db.ContactMessages.Add(new ContactMessage
+        {
+            Name = model.FullName.Trim(),
+            Email = model.Email.Trim(),
+            Subject = model.Subject.Trim(),
+            Body = model.Body.Trim()
+        });
+        await db.SaveChangesAsync(ct);
+
+        TempData["ContactSent"] = true; // post / redirect / get: a reload does not send the message again
+        return RedirectToAction(nameof(Contact));
+    }
+
+    private ContactViewModel WithPageData(ContactViewModel model)
+    {
+        model.ContactEmail = configuration["Contact:Email"];
+        return model;
+    }
 
     /// <summary>Sets the language cookie. A signed-in user's preferred language is saved too.</summary>
     [HttpPost]

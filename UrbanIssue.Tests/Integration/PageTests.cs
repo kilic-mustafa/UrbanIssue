@@ -72,19 +72,6 @@ public class PageTests(AppFactory factory)
     }
 
     [Fact]
-    public async Task Pages_that_are_built_later_show_the_coming_soon_page()
-    {
-        using var client = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
-
-        foreach (var url in new[] { "/Home/Faq", "/Home/Contact" })
-        {
-            var response = await client.GetAsync(url);
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.Contains("Yakında", await response.Content.ReadAsStringAsync());
-        }
-    }
-
-    [Fact]
     public async Task The_navigation_contains_every_link_of_the_citizen_menu()
     {
         using var client = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);

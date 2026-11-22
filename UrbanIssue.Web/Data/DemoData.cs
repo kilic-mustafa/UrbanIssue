@@ -99,6 +99,9 @@ public class DemoIncident
     public double CreatedDaysAgo { get; set; }
     public double? SolvedDaysAgo { get; set; }
     public bool HasAfterPhoto { get; set; }
+
+    /// <summary>File names (in the demo photo folder) of further "before" photos, in order, so some incidents have several photos like in the demo.</summary>
+    public List<string> ExtraBeforePhotos { get; set; } = [];
     public int? Rating { get; set; }
     public string? FeedbackComment { get; set; }
     public double? FeedbackDaysAgo { get; set; }

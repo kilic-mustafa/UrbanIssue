@@ -1,0 +1,95 @@
+@using UrbanIssue.Web.ViewModels.Home
+@model UrbanIssue.Web.ViewModels.Home.ContactViewModel
+@* Contact page (demo #contact): the form on the left, the e-mail card and three hint cards on the right (the e-mail card is as high as the form
+   on a wide screen). A sent message replaces the form with a thank-you card (the post redirects here, so a reload does not send it twice). *@
+@{
+    ViewData["Title"] = L["Nav_Contact"].Value;
+    var side = new[]
+    {
+        (Tone: "blue", Icon: "bi-question-circle", Title: "Contact_FaqTitle", Text: "Contact_FaqText", Link: "Faq", LinkText: "Nav_Faq"),
+        (Tone: "mint", Icon: "bi-buildings", Title: "Contact_InstTitle", Text: "Contact_InstText", Link: (string?)null, LinkText: (string?)null),
+        (Tone: "sun", Icon: "bi-geo-alt", Title: "Contact_AreaTitle", Text: "Contact_AreaText", Link: (string?)null, LinkText: (string?)null)
+    };
+}
+
+<div class="container container-narrow" style="--narrow-width:1040px">
+    <div class="page-head">
+        <span class="small-caps">@L["Contact_Eyebrow"]</span>
+        <h1 class="mt-2">@L["Contact_Title"]</h1>
+        <p class="text-muted mt-2 mb-0">@L["Contact_Lead"]</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7 d-flex">
+            <div class="ui-card ui-card-pad contact-box" id="contactBox">
+                @if (Model.Sent)
+                {
+                    <div class="empty">
+                        <span class="icon-circle tone-mint"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+                        <h2 class="h5">@L["Contact_SentTitle"]</h2>
+                        <p class="text-muted">@L["Contact_SentText"]</p>
+                        <a asp-action="Contact" class="btn btn-outline-dark">@L["Contact_SendAnother"]</a>
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="Contact" method="post" novalidate class="contact-form">
+                        <div class="row g-3 contact-fields">
+                            <div class="col-sm-6">
+                                <label asp-for="FullName" class="form-label"></label>
+                                <input asp-for="FullName" class="form-control" maxlength="@ContactViewModel.NameMax" autocomplete="name" />
+                                <span asp-validation-for="FullName" class="field-error"></span>
+                            </div>
+                            <div class="col-sm-6">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" type="email" maxlength="@ContactViewModel.EmailMax" autocomplete="email" />
+                                <span asp-validation-for="Email" class="field-error"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Subject" class="form-label"></label>
+                                <input asp-for="Subject" class="form-control" maxlength="@ContactViewModel.SubjectMax" />
+                                <span asp-validation-for="Subject" class="field-error"></span>
+                            </div>
+                        </div>
+                        <div class="contact-msg mt-3">
+                            <label asp-for="Body" class="form-label"></label>
+                            <textarea asp-for="Body" class="form-control" rows="5" maxlength="@ContactViewModel.BodyMax"></textarea>
+                            <span asp-validation-for="Body" class="field-error"></span>
+                        </div>
+                        @* honeypot: invisible to people and to screen readers, skipped by the keyboard *@
+                        <div class="visually-hidden" aria-hidden="true"><input asp-for="Website" tabindex="-1" autocomplete="off" /></div>
+                        <button class="btn btn-primary btn-lg mt-4 w-100" type="submit"><i class="bi bi-send-fill" aria-hidden="true"></i>@L["Common_Send"]</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5 d-flex flex-column gap-3 contact-side">
+            <div class="ui-card ui-card-pad d-flex gap-3">
+                <span class="icon-circle vivid-blue"><i class="bi bi-envelope-fill" aria-hidden="true"></i></span>
+                <div style="min-width:0">
+                    <div class="fw-bold">@L["Contact_EmailTitle"]</div>
+                    <div class="text-muted small">@L["Contact_EmailText"]</div>
+                    @if (!string.IsNullOrEmpty(Model.ContactEmail))
+                    {
+                        <a href="mailto:@Model.ContactEmail" class="small fw-bold d-inline-block mt-1 text-break">@Model.ContactEmail</a>
+                    }
+                </div>
+            </div>
+            @foreach (var card in side)
+            {
+                <div class="ui-card ui-card-pad d-flex gap-3">
+                    <span class="icon-circle tone-@card.Tone"><i class="bi @card.Icon" aria-hidden="true"></i></span>
+                    <div>
+                        <div class="fw-bold">@L[card.Title]</div>
+                        <div class="text-muted small">@L[card.Text]</div>
+                        @if (card.Link is not null)
+                        {
+                            <a asp-action="@card.Link" class="small fw-bold d-inline-block mt-1">@L[card.LinkText!] →</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

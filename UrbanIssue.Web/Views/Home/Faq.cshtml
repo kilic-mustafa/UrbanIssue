@@ -1,0 +1,36 @@
+@* FAQ page (demo #faq): eight questions from the resource files in an accordion; the first one is open. *@
+@{
+    ViewData["Title"] = L["Nav_Faq"].Value;
+    var questions = Enumerable.Range(1, 8).ToList();
+}
+
+<div class="container container-narrow" style="--narrow-width:860px">
+    <div class="page-head text-center">
+        <span class="small-caps">@L["Faq_Eyebrow"]</span>
+        <h1 class="mt-2">@L["Faq_Title"]</h1>
+        <p class="text-muted mt-2">@L["Faq_Lead"]</p>
+    </div>
+
+    <div class="accordion faq" id="faqAcc">
+        @foreach (var i in questions)
+        {
+            var open = i == 1;
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button @(open ? null : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#fq@(i)" aria-expanded="@(open ? "true" : "false")" aria-controls="fq@(i)">@L["Faq_Q" + i]</button>
+                </h2>
+                <div id="fq@(i)" class="accordion-collapse collapse @(open ? "show" : null)" data-bs-parent="#faqAcc">
+                    <div class="accordion-body">@L["Faq_A" + i]</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="ui-card ui-card-pad mt-4 d-flex flex-wrap gap-3 align-items-center justify-content-between">
+        <div>
+            <div class="fw-bold">@L["Faq_More"]</div>
+            <div class="text-muted small">@L["Faq_MoreText"]</div>
+        </div>
+        <a asp-action="Contact" class="btn btn-primary">@L["Nav_Contact"]</a>
+    </div>
+</div>
