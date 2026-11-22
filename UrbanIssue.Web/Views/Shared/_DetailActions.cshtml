@@ -14,7 +14,7 @@ else if (d.CanMessage || d.IsPublic)
     <div class="detail-stack">
         @if (d.CanMessage)
         {
-            <a asp-controller="Messages" asp-action="Thread" asp-route-id="@d.Id" class="btn btn-soft btn-lg"><i class="bi bi-chat-dots-fill me-2" aria-hidden="true"></i>@L["Detail_SendMessage"]</a>
+            <a asp-controller="Messages" asp-action="Thread" asp-route-id="@d.Id" class="btn btn-primary btn-lg"><i class="bi bi-chat-dots-fill me-2" aria-hidden="true"></i>@L["Detail_SendMessage"]</a>
         }
         @if (d.IsPublic)
         {

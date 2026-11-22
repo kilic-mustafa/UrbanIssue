@@ -64,7 +64,7 @@
   UI.supportLine = inc => inc.isPublic ? UI.voteBtn(inc, true) : "";
   /** "Send message" on the own page (the conversation lives on the Messages page); only while there is somebody to write to or something to read */
   UI.messageBtn = inc => inc.institutionId && (["New", "UnderReview", "InProgress"].includes(inc.status) || inc.messages.length)
-    ? `<a href="#messages-${inc.id}" class="btn btn-soft btn-lg"><i class="bi bi-chat-dots-fill me-2"></i>${t("Detail_SendMessage")}</a>` : "";
+    ? `<a href="#messages-${inc.id}" class="btn btn-primary btn-lg"><i class="bi bi-chat-dots-fill me-2"></i>${t("Detail_SendMessage")}</a>` : "";
   /** the support count as information (not clickable), shown in the info line of both detail pages */
   UI.supportInfo = inc => inc.isPublic ? `<span class="line-count" title="${esc(t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}"><i class="bi ${inc.status === "Solved" || inc.status === "Rejected" ? "bi-lock-fill" : "bi-arrow-up-circle"}"></i>${UI.supportCount(inc)}</span>` : "";
   /** info line (reporter, number, status, support count), then the photos; the actions live in the sticky bar at the end of the page (UI.detailBar) */
