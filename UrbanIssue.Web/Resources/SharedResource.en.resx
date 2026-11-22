@@ -604,12 +604,6 @@
   <data name="Detail_LabelNumber" xml:space="preserve">
     <value>Report no</value>
   </data>
-  <data name="Detail_LabelStatus" xml:space="preserve">
-    <value>Status</value>
-  </data>
-  <data name="Detail_LabelSupport" xml:space="preserve">
-    <value>Support</value>
-  </data>
   <data name="Detail_LoginToComment" xml:space="preserve">
     <value>Log in to comment and support.</value>
   </data>

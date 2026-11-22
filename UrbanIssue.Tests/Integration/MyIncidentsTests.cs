@@ -210,12 +210,13 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         var info = WebUtility.HtmlDecode(html[line..photos]);
         Assert.Contains("İşlemde", info);                                    // the status name only
         Assert.Contains($"#{incident.Id}", info);
-        // the order of the info line: person, number, status, support count
-        var person = info.IndexOf("Elif Y.", StringComparison.Ordinal);
+        // the order of the info line: number | status | support count (the reporter is in the details tab)
         var number = info.IndexOf($"#{incident.Id}", StringComparison.Ordinal);
         var status = info.IndexOf("İşlemde", StringComparison.Ordinal);
         var count = info.IndexOf("line-count", StringComparison.Ordinal);
-        Assert.True(person >= 0 && person < number && number < status && status < count, "order of the info line");
+        Assert.True(number >= 0 && number < status && status < count, "order of the info line");
+        Assert.DoesNotContain("Elif", info);
+        Assert.Equal(2, Regex.Matches(info, "class=\"dl-sep\"").Count);
         Assert.DoesNotContain(incident.Institution!.Name, info);           // category and institution live in the Details tab
         Assert.DoesNotContain("calendar3", info);                           // no date on top
         Assert.Contains("class=\"ba-label\">Önce", html[photos..tabs]);
@@ -245,13 +246,14 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains(incident.Category.NameTr, overview);
         Assert.Contains(incident.Institution!.Name, overview);
         Assert.True(overview.IndexOf(incident.Description, StringComparison.Ordinal) < overview.IndexOf("id=\"dMap\"", StringComparison.Ordinal), "description before the map");
+        Assert.True(overview.IndexOf("Elif Y.", StringComparison.Ordinal) is > 0 and var reporter && reporter < overview.IndexOf(incident.Description, StringComparison.Ordinal), "the reporter is the first row of the details tab");
         Assert.Contains("Durum geçmişi", html[tabs..]);
         Assert.Contains("/js/detail-tabs.js", html);
         Assert.DoesNotContain("id=\"msgForm\"", html);          // messaging lives on its own page
         Assert.DoesNotContain("data-share", html);
-        Assert.Contains("Sorun no:", info);                                  // the info line is labelled
-        Assert.Contains("Durum:", info);
-        Assert.Contains("Destek:", info);
+        Assert.Contains("Sorun no:", info);                                  // only the number is labelled
+        Assert.DoesNotContain("Durum:", info);
+        Assert.DoesNotContain("Destek:", info);
         Assert.DoesNotContain("container-narrow", html);   // the same width as the navbar
     }
 

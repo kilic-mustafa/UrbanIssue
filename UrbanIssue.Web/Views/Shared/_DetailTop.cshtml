@@ -1,6 +1,6 @@
 @model DetailTopViewModel
-@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): one info line (reporter, number, status, support count) and the Before and After
-   photos side by side. The actions are in _DetailActions, a sticky bar at the end of the page. *@
+@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): one info line (number | status | support count) and the Before and After
+   photos side by side. The actions are in _DetailActions. *@
 @{
     var d = Model.Incident;
     var before = d.FirstBefore;
@@ -14,13 +14,9 @@
 }
 <div class="detail-top pt-3">
     <div class="detail-line">
-        @if (d.ReporterName is not null)
-        {
-            <span class="dl"><i class="bi bi-person" aria-hidden="true"></i><b class="text-body">@d.ReporterName</b></span>
-        }
         <span class="dl"><span class="dl-k">@L["Detail_LabelNumber"]:</span><span class="track-no">#@d.Id</span></span>
+        <span class="dl-sep" aria-hidden="true">|</span>
         <span class="dl">
-            <span class="dl-k">@L["Detail_LabelStatus"]:</span>
             <partial name="_StatusBadge" model="d.Status" />
             @if (!d.IsPublic)
             {
@@ -30,7 +26,8 @@
         @if (d.IsPublic)
         {
             var closed = d.Status is IncidentStatus.Solved or IncidentStatus.Rejected;
-            <span class="dl"><span class="dl-k">@L["Detail_LabelSupport"]:</span><span class="line-count" title="@L["Detail_Support"]" aria-label="@L["Detail_Support"]: @d.SupportCount"><i class="bi @(closed ? "bi-lock-fill" : "bi-arrow-up-circle")" aria-hidden="true"></i>@d.SupportCount</span></span>
+            <span class="dl-sep" aria-hidden="true">|</span>
+            <span class="line-count" title="@L["Detail_Support"]" aria-label="@L["Detail_Support"]: @d.SupportCount"><i class="bi @(closed ? "bi-lock-fill" : "bi-arrow-up-circle")" aria-hidden="true"></i>@d.SupportCount</span>
         }
         <h1 class="visually-hidden">@d.CategoryName</h1>
     </div>

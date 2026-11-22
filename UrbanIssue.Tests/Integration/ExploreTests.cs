@@ -233,7 +233,9 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("Elif Y.", html);
         Assert.DoesNotContain(incident.Citizen.Email!, html);   // neither e-mail nor phone is ever shown
         Assert.DoesNotContain("Elif Yılmaz", html);
-        Assert.Contains("class=\"detail-bar\"", html);          // the sticky bar: support and share
+        // support and share sit right under the photos (before the tabs), not in a sticky bar at the end
+        Assert.True(html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal) < html.IndexOf("class=\"detail-bar\"", StringComparison.Ordinal)
+                    && html.IndexOf("class=\"detail-bar\"", StringComparison.Ordinal) < html.IndexOf("class=\"seg detail-tabs\"", StringComparison.Ordinal), "the action row is between the photos and the tabs");
         Assert.Contains($"id=\"supBtn\" data-vote=\"{incident.Id}\"", html);
         Assert.Contains("data-share", html);
         Assert.Contains("Paylaş", html);

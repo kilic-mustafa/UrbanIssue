@@ -562,8 +562,6 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 
 
 /* ===== Sticky action bar at the end of the detail pages ===== */
-.detail-bar { position: sticky; bottom: 12px; z-index: 20; margin-top: 1.25rem; padding: .6rem; background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--ui-border); border-radius: 22px; box-shadow: 0 8px 24px rgba(16,25,53,.12); }
-@media (max-width: 767.98px) { body.has-bottom-nav .detail-bar { bottom: calc(80px + env(safe-area-inset-bottom)); } }
 
 /* ===== Explore filters on phones: compact, two rows (views | status, then three selects) ===== */
 @media (max-width: 575.98px) {
@@ -595,3 +593,7 @@ body.layout-auth footer.site-footer { margin-top: 0; }
   .detail-line .dl-k { font-size: .72rem; }
   .detail-line .dl { gap: .3rem; flex-shrink: 0; white-space: nowrap; }
 }
+
+/* the action row of the public page sits right under the photos (not sticky) */
+.detail-bar { margin-top: .9rem; }
+.detail-line .dl-sep { color: var(--ui-border); font-weight: 400; user-select: none; }
