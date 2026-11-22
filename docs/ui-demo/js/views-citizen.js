@@ -63,20 +63,20 @@
   };
   // ---- the detail pages (own and public) share one layout: photos + info panel, then tabs (description, comments, status tracking) ----
   UI.infoRow = (iconHtml, label, valueHtml) => `<div class="info-row">${iconHtml}<div class="min-w-0"><div class="small text-muted fw-semibold">${label}</div><div class="fw-bold">${valueHtml}</div></div></div>`;
-  UI.supportLine = inc => inc.isPublic
-    ? `<div class="d-flex align-items-center gap-2 mt-3 pt-3 border-top" style="border-color:var(--ui-border)!important">${UI.voteBtn(inc, true)}<span class="small text-muted fw-semibold">${t("Detail_SupportCount")}</span></div>` : "";
+  // the support count pill; on the public page the "Support" button sits to its right
+  UI.supportLine = (inc, button) => inc.isPublic
+    ? `<div class="d-flex align-items-center gap-2 mt-3 pt-3 border-top" style="border-color:var(--ui-border)!important">${UI.voteBtn(inc, true)}${button ? `<div class="flex-grow-1 d-grid">${button}</div>` : ""}</div>` : "";
   /** photos on the left, information on the right (below on a phone): status, then category, location and responsible institution, top to bottom */
   UI.detailTop = (inc, backRoute, extra, reporter) => {
     const c = UI.cat(inc.categoryId);
     return `<div class="detail-top pt-3">
       <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
       <div class="ui-card ui-card-pad detail-info">
-        ${reporter || ""}
         <div class="status-line">${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</div>
         <div class="small text-muted mt-1"><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt, true)}</div>
+        ${reporter || ""}
         <div class="info-list">
           ${UI.infoRow(`<span class="icon-circle tone-${c.tone}"><i class="bi ${c.icon}"></i></span>`, t("Field_Category"), esc(UI.catName(c)))}
-          ${UI.infoRow(`<span class="icon-circle tone-coral"><i class="bi bi-geo-alt-fill"></i></span>`, t("Field_Location"), esc(inc.address))}
           ${UI.infoRow(inc.institutionId ? UI.instLogo(UI.inst(inc.institutionId), 40) : `<span class="icon-circle tone-sun"><i class="bi bi-hourglass-split"></i></span>`, t("Wizard_ResponsibleInst"), inc.institutionId ? esc(UI.instName(inc.institutionId)) : t("Wizard_NoRule"))}
         </div>
         ${extra || ""}

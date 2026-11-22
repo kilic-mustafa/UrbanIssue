@@ -212,12 +212,13 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.DoesNotContain("data-share", html);
         Assert.DoesNotContain("data-vote-button", html);
 
-        // the information panel: category, location, responsible institution, in this order
+        // the information panel: category, then responsible institution
         var panel = html[html.IndexOf("class=\"info-list\"", StringComparison.Ordinal)..];
         var category = panel.IndexOf("Kategori", StringComparison.Ordinal);
-        var location = panel.IndexOf("Konum", StringComparison.Ordinal);
         var institution = panel.IndexOf("Sorumlu kurum", StringComparison.Ordinal);
-        Assert.True(category >= 0 && category < location && location < institution, "category, location, institution");
+        Assert.True(category >= 0 && category < institution, "category, then institution");
+        Assert.DoesNotContain("Konum", panel[..panel.IndexOf("detail-tabs", StringComparison.Ordinal)]); // the address is on the location tab
+        Assert.DoesNotContain("kişi destekledi", html);
         Assert.Contains(incident.Institution!.Name, panel);
 
         Assert.Contains("Durum geçmişi", html);
