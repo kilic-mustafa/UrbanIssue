@@ -1,0 +1,15 @@
+@model IncidentDetailsViewModel
+@* Main row of the sticky bar on the public page: "Support" (arrow + count, no text) and "Share", two equal buttons. explore.js handles both clicks.
+   A closed incident (solved / rejected) keeps its count but cannot be supported any more (PROJECT_PLAN 6.5). *@
+@{
+    var closed = Model.Status is IncidentStatus.Solved or IncidentStatus.Rejected;
+    var icon = closed ? "bi-lock-fill" : Model.IsSupported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle";
+    var title = closed ? L["Detail_SupportClosed"].Value : L["Detail_Support"].Value;
+}
+<div class="detail-actions">
+    <button type="button" class="btn btn-lg support-btn @(Model.IsSupported ? "on" : null)" id="supBtn" data-vote="@Model.Id" disabled="@closed"
+            aria-pressed="@(Model.IsSupported ? "true" : "false")" aria-label="@L["Detail_Support"]: @Model.SupportCount" title="@title">
+        <i class="bi @icon" aria-hidden="true"></i><span class="support-count">@Model.SupportCount</span>
+    </button>
+    <button type="button" class="btn btn-primary btn-lg" data-share data-share-title="@Model.CategoryName #@Model.Id"><i class="bi bi-share-fill" aria-hidden="true"></i>@L["Detail_Share"]</button>
+</div>

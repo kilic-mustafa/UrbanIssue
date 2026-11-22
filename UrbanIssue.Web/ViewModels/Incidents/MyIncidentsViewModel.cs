@@ -75,6 +75,12 @@ public class IncidentDetailsViewModel
     /// <summary>The own page offers "Send message": an institution is assigned and the incident is open or already has a conversation.</summary>
     public bool CanMessage { get; set; }
 
+    /// <summary>The signed-in viewer is the citizen who reported it.</summary>
+    public bool IsOwner { get; set; }
+
+    /// <summary>The signed-in viewer has supported it.</summary>
+    public bool IsSupported { get; set; }
+
     /// <summary>How many citizens support the incident (public incidents only).</summary>
     public int SupportCount { get; set; }
 

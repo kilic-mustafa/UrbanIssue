@@ -368,8 +368,8 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 @media (max-width: 575.98px) {
   .ex-filters { gap: .4rem !important; margin-bottom: 1rem !important; }
   .ex-filters .seg { padding: 3px; }
-  .ex-filters .seg button { padding: .3rem .6rem; font-size: .78rem; }
-  .ex-filters .seg button i { display: none; }
+  .ex-filters .seg :is(button, a) { padding: .3rem .6rem; font-size: .78rem; }
+  .ex-filters .seg :is(button, a) i { display: none; }
   #exView { order: 1; } #exTab { order: 2; }
   #exCity { display: none; }
   #exDist { order: 3; } #exCat { order: 4; } #exSort { order: 5; }
@@ -568,8 +568,8 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 @media (max-width: 575.98px) {
   .ex-filters { gap: .4rem !important; margin-bottom: 1rem !important; }
   .ex-filters .seg { order: 1; flex: 1 1 calc(50% - .2rem); display: flex; padding: 3px; }
-  .ex-filters .seg button { flex: 1; padding: .3rem .4rem; font-size: .78rem; gap: .25rem; white-space: nowrap; }
-  .ex-filters .seg button i { font-size: .85rem; }
+  .ex-filters .seg :is(button, a) { flex: 1; padding: .3rem .4rem; font-size: .78rem; gap: .25rem; white-space: nowrap; }
+  .ex-filters .seg :is(button, a) i { font-size: .85rem; }
   .ex-filters .form-select { order: 2; flex: 1 1 0; width: auto !important; min-width: 0 !important; padding: .3rem 1.4rem .3rem .55rem; font-size: .78rem; background-position: right .4rem center; background-size: 12px; }
   .ex-filters #exCity { display: none; }
 }

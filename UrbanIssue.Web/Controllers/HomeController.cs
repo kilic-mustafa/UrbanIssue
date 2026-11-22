@@ -7,12 +7,13 @@ using UrbanIssue.Web.Data;
 using UrbanIssue.Web.Helpers;
 using UrbanIssue.Web.Models;
 using UrbanIssue.Web.Models.Enums;
+using UrbanIssue.Web.Services;
 using UrbanIssue.Web.ViewModels.Home;
 using UrbanIssue.Web.ViewModels.Shared;
 
 namespace UrbanIssue.Web.Controllers;
 
-public class HomeController(UserManager<ApplicationUser> userManager, AppDbContext db) : Controller
+public class HomeController(UserManager<ApplicationUser> userManager, AppDbContext db, ExploreService explore) : Controller
 {
     /// <summary>Landing page: counters and the most recently solved public incident for the phone mock-up.</summary>
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -31,8 +32,10 @@ public class HomeController(UserManager<ApplicationUser> userManager, AppDbConte
             })
             .FirstOrDefaultAsync(ct);
 
+        var recent = await explore.GetRecentSolvedAsync(3, User.GetUserId(), ct);
         return View(new HomeViewModel
         {
+            Recent = recent.Select(c => c.ToViewModel(Url.Action("Details", "Explore", new { id = c.Id })!)).ToList(),
             TotalReports = await db.Incidents.CountAsync(ct),
             SolvedReports = await db.Incidents.CountAsync(i => i.Status == IncidentStatus.Solved, ct),
             ActiveInstitutions = await db.Institutions.CountAsync(i => i.IsActive, ct),

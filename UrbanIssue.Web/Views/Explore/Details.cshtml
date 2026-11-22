@@ -1,0 +1,93 @@
+@using System.Text.Json
+@model IncidentDetailsViewModel
+@* Public detail page of a public incident (PROJECT_PLAN 6.4 / 8.3): the same layout as the owner's page. Differences: the reporter is shown by short name,
+   the status history has no institution notes, "Support" and "Share" are in the sticky bar, and the owner gets "Go to my report" below it. *@
+@{
+    ViewData["Title"] = "#" + Model.Id;
+    var tone = StatusHelper.Tone(Model.Status);
+    var beforeLabel = L["Detail_Before"].Value;
+    var afterLabel = L["Detail_After"].Value;
+    var viewerPhotos = Model.Photos.Select(p => new { src = Url.Content("~/" + p.Path), label = p.IsAfter ? afterLabel : beforeLabel });
+    var top = new DetailTopViewModel(Model, Url.Action("Index", "Explore")!, "_PublicActions");
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var comments = new CommentsPanelViewModel(Model.Id, Model.Comments, signedIn && User.IsInRole(AppRoles.Citizen),
+        Url.Action("Details", "Explore", new { id = Model.Id })!, signedIn);
+    var tabs = new List<DetailTabViewModel>
+    {
+        new("overview", "bi-card-text", L["Detail_TabOverview"].Value),
+        new("comments", "bi-chat-quote", L["Detail_Comments"].Value, Model.Comments.Count),
+        new("history", "bi-clock-history", L["Detail_Timeline"].Value)
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+}
+
+<div class="container">
+    <partial name="_DetailTop" model="top" />
+
+    @if (Model.Status == IncidentStatus.Solved)
+    {
+        <div class="celebrate mt-4">
+            <partial name="_Celebrate" model="84" />
+            <div class="flex-grow-1">
+                <h2 class="h4 mb-1">@L["Detail_SolvedTitle"]</h2>
+                <div class="text-muted">@L.Named("Detail_SolvedPublic", new { inst = Model.InstitutionName })</div>
+            </div>
+            <button type="button" class="btn btn-success" data-share><i class="bi bi-share-fill" aria-hidden="true"></i>@L["Detail_ShareSolution"]</button>
+        </div>
+    }
+
+    <div class="mt-3"><partial name="_DetailTabs" model="tabs" /></div>
+
+    <div class="mt-3" data-dpanel="overview">
+        <div class="ui-card overflow-hidden">
+            <div class="ov-row"><div class="ov-label">@L["Field_Description"]</div><p class="mb-0" style="font-size:1.05rem;line-height:1.6">@Model.Description</p></div>
+            <div class="ov-row">
+                <div class="ov-label">@L["Field_Location"]</div>
+                <div class="map border-0 rounded-3" id="dMap" data-lat="@Model.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@Model.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                     data-tone="@tone" data-icon="@Model.CategoryIcon" role="img" aria-label="@Model.Address"></div>
+                <div class="small mt-2"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)" aria-hidden="true"></i>@Model.Address</div>
+            </div>
+            <div class="ov-row"><div class="ov-label">@L["Field_Category"]</div><div class="fw-bold"><i class="bi @Model.CategoryIcon me-2" aria-hidden="true"></i>@Model.CategoryName</div></div>
+            <div class="ov-row">
+                <div class="ov-label">@L["Wizard_ResponsibleInst"]</div>
+                @if (Model.InstitutionName is not null)
+                {
+                    <div class="fw-bold d-inline-flex align-items-center gap-2"><partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(Model.InstitutionName, Model.InstitutionLogoPath, 26, Model.InstitutionId)" />@Model.InstitutionName</div>
+                }
+                else
+                {
+                    <div class="text-muted"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>@L["Wizard_NoRule"]</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3" data-dpanel="comments"><partial name="_CommentsPanel" model="comments" /></div>
+
+    <div class="mt-3" data-dpanel="history">
+        <div class="ui-card ui-card-pad"><partial name="_Timeline" model="Model.Timeline" /></div>
+    </div>
+
+    <partial name="_DetailActions" model="top" />
+
+    @if (Model.IsOwner)
+    {
+        <div class="detail-stack">
+            <a asp-controller="Incidents" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-mine btn-lg"><i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>@L["Detail_OpenMine"]</a>
+        </div>
+    }
+</div>
+
+<partial name="_PhotoViewer" />
+<script type="application/json" id="viewer-data">@Html.Raw(JsonSerializer.Serialize(viewerPhotos, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+<partial name="_ExploreConfig" />
+
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/detail-tabs.js" asp-append-version="true"></script>
+    <script src="~/js/incident-detail.js" asp-append-version="true"></script>
+    <script src="~/js/explore.js" asp-append-version="true"></script>
+}

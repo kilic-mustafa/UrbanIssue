@@ -10,6 +10,9 @@ public class HomeViewModel
     public int SolvedReports { get; set; }
     public int ActiveInstitutions { get; set; }
 
+    /// <summary>The most recently solved public incidents (cards of the "Recently solved" section).</summary>
+    public List<UrbanIssue.Web.ViewModels.Shared.IssueCardViewModel> Recent { get; set; } = [];
+
     /// <summary>Null while no public incident has been solved with an "after" photo.</summary>
     public HomeShowcase? Showcase { get; set; }
 }

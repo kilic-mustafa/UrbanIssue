@@ -111,6 +111,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<PhotoStorageService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<IncidentHistoryService>();
+builder.Services.AddScoped<IncidentDetailsService>();
+builder.Services.AddScoped<ExploreService>();
 builder.Services.AddScoped<DbSeeder>();
 
 // ---------------- Modules (each owner registers their own services there) ----------------

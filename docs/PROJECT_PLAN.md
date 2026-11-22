@@ -544,11 +544,9 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | GET | `/Messages/Thread/{id}` | Seçilen sorunun sohbeti; kapanmış sorunda salt okunur (sahibi değilse, kurum yoksa veya kapanmış sorunda hiç mesaj yoksa 404) | Citizen (sahibi) |
 | POST | `/Messages/Send/{id}` | Sorumlu kuruma mesaj | Citizen (sahibi) |
 | POST | `/Incidents/Feedback/{id}` | Puan + yorum | Citizen (sahibi) |
-| GET | `/Explore` | Akış (filtreli; `?tab=open\|solved`, `?sort=new\|support`, yalnızca `open` sekmesinde; varsayılan `open` + `new`) | Herkes |
-| GET | `/Explore/Feed?page=` | Sonraki sayfa (partial HTML) | Herkes |
-| GET | `/Explore/Map` | Harita görünümü | Herkes |
-| GET | `/Explore/MapData` | **JSON** işaretçiler (en çok 500) | Herkes |
-| GET | `/Explore/Details/{id}` | Herkese açık detay | Herkes |
+| GET | `/Explore` | Akış (filtreli, sunucuda çizilir): `?tab=solved` (varsayılan: açık), `?district=`, `?category=`, `?sort=top` (yalnızca açık sekmede; varsayılan: en yeni), `?take=` (12'nin katı, en çok 240; "Daha fazla yükle" bağlantısı 12 artırır) | Herkes |
+| GET | `/Explore/Map` | Harita görünümü, aynı filtreler; işaretçiler sayfaya JSON olarak gömülür (en çok 500, ayrı uç nokta yok) | Herkes |
+| GET | `/Explore/Details/{id}` | Herkese açık detay (herkese açık sorunun her durumu; özel veya olmayan sorun 404) | Herkes |
 | POST | `/Explore/Support/{id}` | **JSON** destek ver/geri al | Citizen |
 | POST | `/Explore/Comment/{id}` | Yorum ekle | Citizen |
 | POST | `/Explore/DeleteComment/{id}` | Kendi yorumunu sil | Citizen |
@@ -934,11 +932,11 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 
 #### M3 — Keşfet
-- [ ] Akış: "Aktif" (yalnızca açık sorunlar; varsayılan) ve "Çözülenler" (başarı hikâyeleri) sekmeleri, il/ilçe ve kategori filtreleri, yalnızca Aktif sekmesinde "En yeni (varsayılan) / En çok desteklenen" sıralaması (Çözülenler sabit: en son çözülen üstte), sayfa başına 12 kart ile "Daha fazla yükle" (6.5)
-- [ ] Harita görünümü, herkese açık detay sayfası (özel bilgiler hariç): kendi sayfasıyla aynı `_DetailTop`, sekmeler ve `_CommentsPanel` kullanılır; eylemler `_DetailActions`'a `ExtraPartial` olarak verilir: yapışkan çubukta Destekle + Paylaş, sahibine çubuğun altında yapışkan olmayan koyu "Sorunuma git" (8.3). `/Explore/Details/{id}` şimdilik "yakında" yer tutucusudur; kendi sayfadaki "Keşfet'te gör" düğmesi buraya gider. Telefonda Keşfet filtreleri küçük ve iki satırdadır (6.5)
-- [ ] Destekle / geri al (servis ve `POST /Explore/Support/{id}` M1'de yazıldı; burada Keşfet kartları ve detayı): yukarı ok + sayı düğmesi, sayfa yenilenmeden; kapanmış sorunlarda kapalı (6.5; `Detail_SupportClosed` ve `Detail_SupportClosedBtn` anahtarları resx'te hazırdır; `_SupportButton` kapalı durumu (`IsClosed`) destekler); yorum ekleme ve silme
-- [ ] "Paylaş" / "Çözümü paylaş" düğmesi (`navigator.share`, yedek: bağlantıyı kopyala)
-- [ ] Açılış sayfasında son çözülenlerden örnekler
+- [x] Akış: "Aktif" (yalnızca açık sorunlar; varsayılan) ve "Çözülenler" (başarı hikâyeleri) sekmeleri, il/ilçe ve kategori filtreleri, yalnızca Aktif sekmesinde "En yeni (varsayılan) / En çok desteklenen" sıralaması (Çözülenler sabit: en son çözülen üstte), sayfa başına 12 kart ile "Daha fazla yükle" (6.5) — `ExploreService` (sorgular), `ExploreController.Index`, `Views/Explore/Index` + `_ExploreFilters`; süzgeçler GET formudur (seçiciler `explore.js` ile değişince gönderir, sekme ve görünüm anahtarları süzgeçleri koruyan bağlantılardır), "Daha fazla yükle" `?take=` bağlantısıdır (betiksiz de çalışır)
+- [x] Harita görünümü, herkese açık detay sayfası (özel bilgiler hariç): kendi sayfasıyla aynı `_DetailTop`, sekmeler ve `_CommentsPanel` kullanılır; eylemler `_DetailActions`'a `ExtraPartial` olarak verilir: yapışkan çubukta Destekle + Paylaş, sahibine çubuğun altında yapışkan olmayan koyu "Sorunuma git" (8.3). `/Explore/Details/{id}` şimdilik "yakında" yer tutucusudur; kendi sayfadaki "Keşfet'te gör" düğmesi buraya gider. Telefonda Keşfet filtreleri küçük ve iki satırdadır (6.5). Yapıldı: `ExploreController.Map` (+ `explore-map.js`, işaretçi balonu `textContent` ile kurulur), `ExploreController.Details` ve `Views/Explore/Details` (`IncidentDetailsService.GetPublicAsync`: bildiren "Ad S.", durum geçmişinde kurum notu yok, e-posta/telefon yok), `_PublicActions` (Destekle + Paylaş), sahibine "Sorunuma git"; yorumlarda kurum/yönetici hesabına "yalnızca vatandaşlar" notu
+- [x] Destekle / geri al (servis ve `POST /Explore/Support/{id}` M1'de yazıldı; burada Keşfet kartları ve detayı): yukarı ok + sayı düğmesi, sayfa yenilenmeden; kapanmış sorunlarda kapalı (6.5; `Detail_SupportClosed` ve `Detail_SupportClosedBtn` anahtarları resx'te hazırdır; `_SupportButton` kapalı durumu (`IsClosed`) destekler); yorum ekleme ve silme — `explore.js`: kart hapı (`.vote`) ve detay düğmesi (`.support-btn`) aynı `data-vote` ile çalışır, `fetch` + `RequestVerificationToken`; ziyaretçi girişe yönlenir, kurum/yönetici uyarı alır, kapalı sorunda uyarı gösterilir; sayı bilgi şeridinde ve kartlarda anında güncellenir. Ayarlar ve metinler `_ExploreConfig` ile JSON olarak verilir
+- [x] "Paylaş" / "Çözümü paylaş" düğmesi (`navigator.share`, yedek: bağlantıyı kopyala) — `explore.js` (`data-share`, `data-share-url`, `data-share-title`): sistem paylaşım penceresi, yoksa bağlantı kopyalanır; "Çözümü paylaş" hem herkese açık sayfadaki kutlama bloğunda hem vatandaşın kendi çözülmüş (herkese açık) sorununda vardır ve her zaman herkese açık sayfanın bağlantısını paylaşır
+- [x] Açılış sayfasında son çözülenlerden örnekler — `ExploreService.GetRecentSolvedAsync(3)`; "Tümünü gör" `?tab=solved` ile açılır
 
 **Kabul:** Özel sorunlar akışta, haritada ve doğrudan URL ile görünmez; ziyaretçi görüntüleyebilir ama destek/yorum için girişe yönlendirilir; kullanıcı çözülmüş/reddedilmiş bir sorunu destekleyemez (sunucu da reddeder); kendi sorununu destekleyebilir. Keşfet varsayılan olarak "Aktif" sekmesinde yalnızca açık sorunları, en yenisi üstte gösterir (sıralama seçicisinden "En çok desteklenen" seçilebilir); "Çözülenler" sekmesi yalnızca çözülmüşleri en son çözülen üstte listeler ve sıralama seçicisi yoktur. Bir yerde verilen destek (sihirbaz, Keşfet, detay) her yerde aynı sayıyı gösterir.
 

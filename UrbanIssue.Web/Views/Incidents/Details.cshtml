@@ -52,6 +52,10 @@
                     </form>
                 }
             </div>
+            @if (Model.IsPublic)
+            {
+                <button type="button" class="btn btn-success" data-share data-share-url="@Url.Action("Details", "Explore", new { id = Model.Id }, Context.Request.Scheme)" data-share-title="@Model.CategoryName #@Model.Id"><i class="bi bi-share-fill" aria-hidden="true"></i>@L["Detail_ShareSolution"]</button>
+            }
         </div>
     }
 
@@ -94,10 +98,12 @@
 </div>
 
 <partial name="_PhotoViewer" />
+<partial name="_ExploreConfig" />
 <script type="application/json" id="viewer-data">@Html.Raw(JsonSerializer.Serialize(viewerPhotos, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
 
 @section Scripts {
     <script src="~/lib/leaflet/leaflet.js"></script>
     <script src="~/js/detail-tabs.js" asp-append-version="true"></script>
     <script src="~/js/incident-detail.js" asp-append-version="true"></script>
+    <script src="~/js/explore.js" asp-append-version="true"></script>
 }
