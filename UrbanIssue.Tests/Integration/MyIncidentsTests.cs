@@ -194,24 +194,31 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_details_show_photos_summary_and_actions_above_four_tabs()
+    public async Task The_details_show_the_info_line_above_the_photos_then_the_message_button_and_four_tabs()
     {
         var incident = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Institution).Include(i => i.Category)
             .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.IsPublic && i.InstitutionId != null && i.Status == IncidentStatus.InProgress).OrderBy(i => i.Id).FirstAsync());
 
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
 
-        // photos side by side (both labels), then the summary, then the tabs
+        // one info line, then the photos side by side (both labels), then the action, then the tabs
+        var line = html.IndexOf("class=\"detail-line\"", StringComparison.Ordinal);
         var photos = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
-        var head = html.IndexOf("class=\"detail-head\"", StringComparison.Ordinal);
+        var actions = html.IndexOf("class=\"detail-actions\"", StringComparison.Ordinal);
         var tabs = html.IndexOf("class=\"seg detail-tabs\"", StringComparison.Ordinal);
-        Assert.True(photos >= 0 && photos < head && head < tabs, "order of the page");
-        Assert.Contains("class=\"ba-label\">Önce", html[photos..head]);
-        Assert.Contains("class=\"ba-label\">Sonra", html[photos..head]);
+        Assert.True(line >= 0 && line < photos && photos < actions && actions < tabs, "order of the page");
+        var info = WebUtility.HtmlDecode(html[line..photos]);
+        Assert.Contains("İşlemde", info);                                    // the status name only
+        Assert.Contains($"#{incident.Id}", info);
+        Assert.Contains(incident.Category.NameTr, info);
+        Assert.Contains(incident.Institution!.Name, info);
+        Assert.Contains("class=\"ba-label\">Önce", html[photos..actions]);
+        Assert.Contains("class=\"ba-label\">Sonra", html[photos..actions]);
+        Assert.DoesNotContain("detail-head", html);
         Assert.DoesNotContain("ba-switch", html);
-        Assert.Contains(incident.Category.NameTr, html[head..tabs]);
-        Assert.Contains("İşlemde", html[head..tabs]);                       // the status name only
-        Assert.Contains(incident.Institution!.Name, html[head..tabs]);
+        Assert.Contains($"href=\"/Messages/Thread/{incident.Id}\"", html[actions..tabs]);   // "Mesaj gönder" instead of the support button
+        Assert.Contains("Mesaj gönder", html[actions..tabs]);
+        Assert.DoesNotContain("Destekle", html);
 
         foreach (var key in new[] { "overview", "location", "comments", "history" })
         {
@@ -244,6 +251,24 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("st-Solved", solvedHtml);
         Assert.Contains("st-Rejected", rejectedHtml);
         Assert.Contains("Çözüm fotoğrafı bekleniyor", rejectedHtml);
+    }
+
+    [Fact]
+    public async Task The_message_button_needs_an_institution_and_an_open_incident_or_a_conversation()
+    {
+        var noInstitution = await AddIncidentWithPhotosAsync(1, 0);   // still in the admin queue
+        var solved = await AddIncidentWithPhotosAsync(1, 1);
+        await factory.WithDbAsync(async db =>
+        {
+            var i = await db.Incidents.FindAsync(solved);
+            i!.Status = IncidentStatus.Solved;
+            i.InstitutionId = (await db.Institutions.OrderBy(x => x.Id).FirstAsync()).Id;
+            await db.SaveChangesAsync();
+        });
+        var client = await CitizenAsync();
+
+        Assert.DoesNotContain("Mesaj gönder", await BodyAsync(await client.GetAsync($"/Incidents/Details/{noInstitution}")));
+        Assert.DoesNotContain("Mesaj gönder", await BodyAsync(await client.GetAsync($"/Incidents/Details/{solved}")));   // closed, nothing to read
     }
 
     [Fact]
@@ -322,7 +347,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         // the header up to the end of the photo panels; the "after" panel starts at its label ("Sonra")
         var start = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
-        var header = html[start..html.IndexOf("detail-head", start, StringComparison.Ordinal)];
+        var header = html[start..html.IndexOf("class=\"seg detail-tabs\"", start, StringComparison.Ordinal)];
         var split = header.IndexOf("class=\"ba-label\">Sonra", StringComparison.Ordinal);
         Assert.True(split > 0, "the 'after' panel was not found");
         var beforePanel = header[..split];

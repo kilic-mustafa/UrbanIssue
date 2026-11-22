@@ -93,6 +93,8 @@ public class IncidentsController(
         if (incident is null) return NotFound();
 
         var photos = incident.Photos.OrderBy(p => p.Id).ToList();
+        var canMessage = incident.InstitutionId != null
+            && (incident.Status is IncidentStatus.New or IncidentStatus.UnderReview or IncidentStatus.InProgress || await db.Messages.AnyAsync(m => m.IncidentId == incident.Id, ct));
         return View(new IncidentDetailsViewModel
         {
             Id = incident.Id,
@@ -114,6 +116,7 @@ public class IncidentsController(
             Photos = photos.Where(p => p.Type == PhotoType.Before).Concat(photos.Where(p => p.Type == PhotoType.After))
                 .Select(p => new DetailPhoto(p.FilePath, p.Type == PhotoType.After)).ToList(),
             Timeline = TimelineBuilder.Build(incident, localizer, showNotes: true),
+            CanMessage = canMessage,
             SupportCount = incident.IsPublic ? await db.Supports.CountAsync(x => x.IncidentId == incident.Id, ct) : 0,
             Comments = !incident.IsPublic ? [] : incident.Comments.OrderBy(c => c.CreatedAt).ThenBy(c => c.Id)
                 .Select(c => new CommentItem(c.Id, StatusHelper.ShortName(c.User.FullName), c.UserId == incident.CitizenId, c.UserId == userId, c.Body, c.CreatedAt)).ToList()

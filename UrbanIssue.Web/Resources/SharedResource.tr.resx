@@ -625,6 +625,9 @@
   <data name="Detail_ReportedBy" xml:space="preserve">
     <value>Bildiren:</value>
   </data>
+  <data name="Detail_SendMessage" xml:space="preserve">
+    <value>Mesaj gönder</value>
+  </data>
   <data name="Detail_Share" xml:space="preserve">
     <value>Paylaş</value>
   </data>

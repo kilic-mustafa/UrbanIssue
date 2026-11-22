@@ -72,6 +72,9 @@ public class IncidentDetailsViewModel
     /// <summary>Public comments, oldest first. Only public incidents have a comments tab.</summary>
     public List<CommentItem> Comments { get; set; } = [];
 
+    /// <summary>The own page offers "Send message": an institution is assigned and the incident is open or already has a conversation.</summary>
+    public bool CanMessage { get; set; }
+
     /// <summary>How many citizens support the incident (public incidents only).</summary>
     public int SupportCount { get; set; }
 

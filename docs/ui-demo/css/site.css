@@ -505,3 +505,11 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .detail-sub > span { display: inline-flex; align-items: center; }
 .detail-actions { display: flex; gap: .6rem; margin-top: 1rem; }
 .detail-actions > * { flex: 1; }
+
+/* ===== Detail pages: one info line above the photos ===== */
+.detail-line { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-bottom: .9rem; font-size: .9rem; font-weight: 600; color: var(--ui-muted); }
+.detail-line > span { display: inline-flex; align-items: center; gap: .35rem; }
+.detail-line h1 { display: inline-flex; align-items: center; margin: 0; font-size: .9rem; font-weight: 700; color: var(--ui-ink, inherit); }
+.detail-line .track-no { font-size: .9rem; }
+.detail-photos { margin-top: 0; }
+.detail-actions { margin-top: .9rem; }

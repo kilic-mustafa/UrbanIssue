@@ -64,15 +64,21 @@
   };
   // ---- the detail pages (own and public share one layout): the photos as before, a short summary, the actions, then the tabs ----
   UI.supportLine = inc => inc.isPublic ? UI.voteBtn(inc, true) : "";
+  /** "Send message" on the own page (the conversation lives on the Messages page); only while there is somebody to write to or something to read */
+  UI.messageBtn = inc => inc.institutionId && (["New", "UnderReview", "InProgress"].includes(inc.status) || inc.messages.length)
+    ? `<a href="#messages-${inc.id}" class="btn btn-primary btn-lg"><i class="bi bi-chat-dots-fill me-2"></i>${t("Detail_SendMessage")}</a>` : "";
   UI.detailTop = (inc, backRoute, actions, reporter) => {
     const c = UI.cat(inc.categoryId);
     const inst = inc.institutionId ? `<span class="d-inline-flex align-items-center gap-2">${UI.instLogo(UI.inst(inc.institutionId), 22)}${esc(UI.instName(inc.institutionId))}</span>` : `<span><i class="bi bi-hourglass-split me-1"></i>${t("Wizard_NoRule")}</span>`;
     return `<div class="detail-top pt-3">
-      <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
-      <div class="detail-head">
-        <div class="d-flex flex-wrap align-items-center gap-2"><h1 class="h3 fw-bold mb-0">${esc(UI.catName(c))}</h1>${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</div>
-        <div class="detail-sub">${inst}${reporter ? `<span>${reporter}</span>` : ""}<span><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt, true)}</span></div>
+      <div class="detail-line">
+        ${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}
+        ${reporter ? `<span>${reporter}</span>` : ""}
+        <span><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt, true)}</span>
+        <h1><i class="bi ${c.icon} me-1"></i>${esc(UI.catName(c))}</h1>
+        ${inst}
       </div>
+      <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
       ${actions ? `<div class="detail-actions">${actions}</div>` : ""}
     </div>`;
   };
@@ -480,7 +486,7 @@
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
       return `<div class="container container-narrow" style="--narrow-width:1100px">
-        ${UI.detailTop(inc, "issues", UI.supportLine(inc))}
+        ${UI.detailTop(inc, "issues", UI.messageBtn(inc))}
         ${celebrate}
         ${UI.detailBody(inc, true)}
       </div>`;

@@ -1,6 +1,6 @@
 @model DetailTopViewModel
-@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the Before and After photos side by side, a short summary (category,
-   status, number, responsible institution, reporter on the public page, date) and the actions (support, share). *@
+@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the Before and After photos side by side, one info line above them (status, number, reporter on the public page, date, category, responsible institution) and the actions below
+   (own page: send message; public page: support and share). *@
 @{
     var d = Model.Incident;
     var before = d.FirstBefore;
@@ -11,10 +11,30 @@
     var afterLabel = L["Detail_After"].Value;
     var beforeBox = new PhotoBoxViewModel(before?.Path, d.CategoryIcon, d.CategoryTone, beforeLabel);
     var afterBox = after is null ? null : new PhotoBoxViewModel(after.Path, "bi-check-lg", "mint", afterLabel);
-    var startAfter = afterBox is not null; // a solved incident opens on the result
-    var support = new SupportButtonViewModel(d.Id, d.SupportCount, false, true, true, d.Status is IncidentStatus.Solved or IncidentStatus.Rejected);
 }
 <div class="detail-top pt-3">
+    <div class="detail-line">
+        <partial name="_StatusBadge" model="d.Status" />
+        <span class="track-no">#@d.Id</span>
+        @if (!d.IsPublic)
+        {
+            <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
+        }
+        @if (d.ReporterName is not null)
+        {
+            <span><i class="bi bi-person" aria-hidden="true"></i><b class="text-body">@d.ReporterName</b></span>
+        }
+        <span><i class="bi bi-calendar3" aria-hidden="true"></i>@DateTimeHelper.Format(d.CreatedAt, withTime: true)</span>
+        <h1><i class="bi @d.CategoryIcon" aria-hidden="true"></i>@d.CategoryName</h1>
+        @if (d.InstitutionName is not null)
+        {
+            <span class="d-inline-flex align-items-center gap-2"><partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(d.InstitutionName, d.InstitutionLogoPath, 22, d.InstitutionId)" />@d.InstitutionName</span>
+        }
+        else
+        {
+            <span><i class="bi bi-hourglass-split" aria-hidden="true"></i>@L["Wizard_NoRule"]</span>
+        }
+    </div>
     <div class="detail-photos">
         <div class="ba-header" id="baHeader">
             <a href="@Model.BackUrl" class="ba-back" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
@@ -49,36 +69,7 @@
         </div>
     </div>
 
-    <div class="detail-head">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <h1 class="h3 fw-bold mb-0">@d.CategoryName</h1>
-            <partial name="_StatusBadge" model="d.Status" />
-            <span class="track-no">#@d.Id</span>
-            @if (!d.IsPublic)
-            {
-                <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
-            }
-        </div>
-        <div class="detail-sub">
-            <span>
-                @if (d.InstitutionName is not null)
-                {
-                    <span class="d-inline-flex align-items-center gap-2"><partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(d.InstitutionName, d.InstitutionLogoPath, 22, d.InstitutionId)" />@d.InstitutionName</span>
-                }
-                else
-                {
-                    <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>@L["Wizard_NoRule"]
-                }
-            </span>
-            @if (d.ReporterName is not null)
-            {
-                <span><i class="bi bi-person me-1" aria-hidden="true"></i>@L["Detail_ReportedBy"] <b class="text-body">@d.ReporterName</b> · @DateTimeHelper.Relative(d.CreatedAt, L)</span>
-            }
-            <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@DateTimeHelper.Format(d.CreatedAt, withTime: true)</span>
-        </div>
-    </div>
-
-    @if (d.IsPublic || Model.ExtraPartial is not null)
+    @if (d.CanMessage || Model.ExtraPartial is not null)
     {
         <div class="detail-actions">
             @if (Model.ExtraPartial is not null)
@@ -87,7 +78,7 @@
             }
             else
             {
-                <partial name="_SupportButton" model="support" />
+                <a asp-controller="Messages" asp-action="Thread" asp-route-id="@d.Id" class="btn btn-primary btn-lg"><i class="bi bi-chat-dots-fill me-2" aria-hidden="true"></i>@L["Detail_SendMessage"]</a>
             }
         </div>
     }
