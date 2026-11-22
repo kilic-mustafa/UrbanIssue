@@ -250,7 +250,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.DoesNotContain("id=\"msgForm\"", html);          // messaging lives on its own page
         Assert.DoesNotContain("data-share", html);
         Assert.DoesNotContain("Durum: ", html);
-        Assert.Contains("--narrow-width:1100px", html);
+        Assert.DoesNotContain("container-narrow", html);   // the same width as the navbar
     }
 
     [Fact]

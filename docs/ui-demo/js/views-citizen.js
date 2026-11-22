@@ -182,7 +182,7 @@
       const cnt = k => k === "all" ? mine.length : mine.filter(i => i.status === k).length;
       const list = MY.status === "all" ? mine : mine.filter(i => i.status === MY.status);
       const open = mine.filter(i => UI.isOpen(i.status)).length;
-      return `<div class="container container-narrow" style="--narrow-width:980px">
+      return `<div class="container">
         <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
           <div><span class="small-caps">${t("My_Eyebrow", { name: esc(S.user.name.split(" ")[0]) })}</span><h1 class="mt-2">${t("Nav_MyIssues")}</h1><p class="text-muted mb-0 mt-1">${t("My_Lead", { open, total: mine.length })}</p></div></div>
         <div class="seg mb-3">${keys.map(k => `<button data-f="${k}" class="${MY.status === k ? "active" : ""}">${k === "all" ? t("Common_All") : t("Status_" + k)}<span class="n">${cnt(k)}</span></button>`).join("")}</div>
@@ -492,7 +492,7 @@
             <form id="fbForm">${UI.starsHTML(0, false)}<div class="mt-2 d-flex gap-2 flex-wrap"><label class="visually-hidden" for="fbText">${t("Feedback_Comment")}</label><input class="form-control" id="fbText" maxlength="500" placeholder="${t("Feedback_CommentPh")}" style="max-width:360px;background:rgba(255,255,255,.8)"><button class="btn btn-success">${t("Feedback_Submit")}</button></div><div class="small mt-1 d-none" id="fbErr" style="color:var(--ui-coral-ink)">${t("Feedback_RatingRequired")}</div></form>`}
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
-      return `<div class="container container-narrow" style="--narrow-width:1100px">
+      return `<div class="container">
         ${UI.detailTop(inc, "issues")}
         ${celebrate}
         ${UI.detailBody(inc, true)}
@@ -548,7 +548,7 @@
       ${UI.isOpen(sel.status) ? `<form id="msgForm" class="d-flex gap-2 mt-3"><label class="visually-hidden" for="msgBody">${t("Detail_WriteMessage")}</label><input class="form-control" id="msgBody" maxlength="1000" placeholder="${t("Chat_Placeholder")}" autocomplete="off"><button class="btn btn-primary btn-icon" aria-label="${t("Common_Send")}"><i class="bi bi-send-fill"></i></button></form>
       <div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>${t("Chat_PrivateNote")}</div>` : `<div class="small p-3 rounded-4 tone-sun mt-3"><i class="bi bi-lock-fill me-1"></i>${t("Messages_ClosedNote")}</div>`}`
       : `<div class="empty"><span class="icon-circle tone-blue"><i class="bi bi-chat-dots"></i></span><h3 class="h5">${t("Messages_PickTitle")}</h3><p class="text-muted mx-auto" style="max-width:340px">${t("Messages_PickText")}</p></div>`;
-    return `<div class="container container-narrow" style="--narrow-width:1040px">
+    return `<div class="container">
       <div class="page-head ${sel ? "d-none d-md-block" : ""}"><h1>${t("Nav_Messages")}</h1><p class="text-muted mb-0 mt-1">${t("Messages_Lead")}</p></div>
       <div class="msg-layout ${sel ? "has-thread" : ""}"><div class="msg-list ui-card overflow-hidden">${list}</div><div class="msg-thread ui-card ui-card-pad">${thread}</div></div></div>`;
   };
