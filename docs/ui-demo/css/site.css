@@ -518,3 +518,10 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .ov-row { padding: 1rem 1.25rem; }
 .ov-row + .ov-row { border-top: 1px solid var(--ui-line, rgba(0,0,0,.08)); }
 .ov-label { font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ui-muted); margin-bottom: .4rem; }
+
+/* ===== Detail actions: equal-width buttons; "go to my report" link at the end of the info line ===== */
+.detail-actions > * { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; }
+.support-btn { gap: .5rem; }
+.support-btn .support-count { font-weight: 800; }
+.detail-line .line-link { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem; border-radius: var(--ui-radius-pill); background: var(--ui-blue-soft); color: var(--ui-blue-ink); font-size: .9rem; font-weight: 700; text-decoration: none; line-height: 1.2; }
+.detail-line .line-link:hover { background: #d6e2ff; color: var(--ui-blue-ink); }

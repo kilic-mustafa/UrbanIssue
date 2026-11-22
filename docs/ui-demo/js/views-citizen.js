@@ -69,7 +69,7 @@
     ? `<a href="#messages-${inc.id}" class="btn btn-primary btn-lg"><i class="bi bi-chat-dots-fill me-2"></i>${t("Detail_SendMessage")}</a>` : "";
   /** own page, public incident: jump to its public page */
   UI.publicBtn = inc => inc.isPublic ? `<a href="#explore-${inc.id}" class="btn btn-soft btn-lg"><i class="bi bi-compass me-2"></i>${t("Detail_ViewPublic")}</a>` : "";
-  UI.detailTop = (inc, backRoute, actions, reporter) => {
+  UI.detailTop = (inc, backRoute, actions, reporter, lineEnd) => {
     const c = UI.cat(inc.categoryId);
     return `<div class="detail-top pt-3">
       <div class="detail-line">
@@ -77,6 +77,7 @@
         ${reporter ? `<span>${reporter}</span>` : ""}
         <span><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt)}</span>
         <h1 class="visually-hidden">${esc(UI.catName(c))}</h1>
+        ${lineEnd ? `<span class="ms-auto">${lineEnd}</span>` : ""}
       </div>
       <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
       ${actions ? `<div class="detail-actions">${actions}</div>` : ""}
@@ -490,7 +491,7 @@
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
       return `<div class="container container-narrow" style="--narrow-width:1100px">
-        ${UI.detailTop(inc, "issues", UI.messageBtn(inc) + UI.publicBtn(inc))}
+        ${UI.detailTop(inc, "issues", UI.publicBtn(inc) + UI.messageBtn(inc))}
         ${celebrate}
         ${UI.detailBody(inc, true)}
       </div>`;

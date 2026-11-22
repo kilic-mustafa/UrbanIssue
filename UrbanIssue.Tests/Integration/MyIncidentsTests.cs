@@ -220,6 +220,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("Mesaj gönder", html[actions..tabs]);
         Assert.DoesNotContain("Destekle", html);
         Assert.Contains($"href=\"/Explore/Details/{incident.Id}\"", html[actions..tabs]);   // a public incident links to its public page
+        Assert.True(html.IndexOf("/Explore/Details/", actions, StringComparison.Ordinal) < html.IndexOf("Mesaj gönder", actions, StringComparison.Ordinal), "view-in-Explore comes first");
 
         foreach (var key in new[] { "overview", "comments", "history" })
         {
