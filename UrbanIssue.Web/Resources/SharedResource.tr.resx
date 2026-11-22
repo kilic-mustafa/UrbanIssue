@@ -655,17 +655,11 @@
   <data name="Detail_Supported_Btn" xml:space="preserve">
     <value>Desteklendi</value>
   </data>
-  <data name="Detail_TabHistory" xml:space="preserve">
-    <value>Geçmiş</value>
-  </data>
-  <data name="Detail_TabMessages" xml:space="preserve">
-    <value>Mesajlar</value>
-  </data>
   <data name="Detail_TabOverview" xml:space="preserve">
-    <value>Genel bakış</value>
+    <value>Açıklama</value>
   </data>
   <data name="Detail_Timeline" xml:space="preserve">
-    <value>Zaman çizelgesi</value>
+    <value>Durum takibi</value>
   </data>
   <data name="Detail_Unsupported" xml:space="preserve">
     <value>Desteğiniz geri alındı.</value>
@@ -944,7 +938,7 @@
     <value>{inst} kurumuna iletildi</value>
   </data>
   <data name="History_StatusTo" xml:space="preserve">
-    <value>Durum: {status}</value>
+    <value>{status}</value>
   </data>
   <data name="History_Transferred" xml:space="preserve">
     <value>Başka kuruma aktarıldı</value>
@@ -1162,6 +1156,24 @@
   <data name="Map_StylizedNote" xml:space="preserve">
     <value>Stilize demo haritası · gerçek uygulamada OpenStreetMap</value>
   </data>
+  <data name="Messages_EmptyText" xml:space="preserve">
+    <value>Bir sorun bildirdiğinde ve kuruma atandığında burada yazışabilirsin.</value>
+  </data>
+  <data name="Messages_EmptyTitle" xml:space="preserve">
+    <value>Aktif sorunun yok</value>
+  </data>
+  <data name="Messages_Lead" xml:space="preserve">
+    <value>Aktif sorunların için sorumlu kurumla buradan yazışabilirsin.</value>
+  </data>
+  <data name="Messages_OpenIssue" xml:space="preserve">
+    <value>Sorun detayı</value>
+  </data>
+  <data name="Messages_PickText" xml:space="preserve">
+    <value>Soldaki listeden bir sorun seç; o sorunun sorumlu kurumuyla yazışırsın.</value>
+  </data>
+  <data name="Messages_PickTitle" xml:space="preserve">
+    <value>Bir sorun seç</value>
+  </data>
   <data name="Meta_Description" xml:space="preserve">
     <value>UrbanIssue: kentsel sorunları fotoğraf ve konumla bildirin, sorumlu kuruma iletilsin ve süreci tek yerden takip edin.</value>
   </data>
@@ -1212,6 +1224,9 @@
   </data>
   <data name="Nav_Menu" xml:space="preserve">
     <value>Menü</value>
+  </data>
+  <data name="Nav_Messages" xml:space="preserve">
+    <value>Mesajlar</value>
   </data>
   <data name="Nav_Mobile" xml:space="preserve">
     <value>Mobil gezinme</value>

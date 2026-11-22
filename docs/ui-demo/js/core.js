@@ -255,6 +255,8 @@
   UI.refreshBell = () => {
     const c = UI.unread();
     document.querySelectorAll("[data-bell-count]").forEach(el => { el.textContent = c > 9 ? "9+" : c; el.style.display = c ? "" : "none"; });
+    const m = UI.myNotifs().filter(n => !n.isRead && n.type === "NewMessage").length; // unread messages: badge of the "Messages" button
+    document.querySelectorAll("[data-msg-count]").forEach(el => { el.textContent = m > 9 ? "9+" : m; el.style.display = m ? "" : "none"; });
   };
   UI.detailRouteFor = id => S.user?.role === "InstitutionUser" ? "inst-issue-" + id : S.user?.role === "SuperAdmin" ? "admin-issue-" + id : "issue-" + id;
 
@@ -374,6 +376,7 @@
       else right += `<a href="#${UI.homeFor(u)}" class="btn btn-dark btn-sm d-none d-sm-inline-flex"><i class="bi bi-grid-1x2"></i>${t("Nav_Panel")}</a>${bell()}${userMenu()}`;
       const links = [["explore", "Nav_Explore"]];
       if (!u || u.role === "Citizen") links.push(["issues", "Nav_MyIssues"]);
+      if (u && u.role === "Citizen") links.push(["messages", "Nav_Messages"]);
       links.push(["faq", "Nav_Faq"], ["contact", "Nav_Contact"]);
       app.innerHTML = `
         <header class="site-nav" id="siteNav"><div class="container inner">
@@ -387,7 +390,7 @@
           <a href="#explore" class="bn-item" data-nav="explore"><i class="bi bi-compass"></i>${t("Nav_Explore")}</a>
           <a href="#issues" class="bn-item" data-nav="issues"><i class="bi bi-inboxes"></i>${t("Nav_MyIssues")}</a>
           <a href="#report" class="bn-item bn-report" data-nav="report"><span class="plus"><i class="bi bi-plus-lg"></i></span><span>${t("Nav_ReportShort")}</span></a>
-          <a href="#notifications" class="bn-item" data-nav="notifications"><i class="bi bi-bell"></i>${t("Nav_Notifications")}<span class="count" data-bell-count style="display:none"></span></a>
+          <a href="#messages" class="bn-item" data-nav="messages"><i class="bi bi-chat-dots"></i>${t("Nav_Messages")}<span class="count" data-msg-count style="display:none"></span></a>
           <a href="#profile" class="bn-item" data-nav="profile"><i class="bi bi-person-circle"></i>${t("Nav_Profile")}</a>
         </div></nav>${fab}`;
     } else {

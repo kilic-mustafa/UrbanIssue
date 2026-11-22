@@ -194,23 +194,49 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_details_group_the_content_into_overview_messages_and_history_tabs_under_one_summary_card()
+    public async Task The_details_show_the_information_panel_and_the_description_comments_and_status_tracking_tabs()
     {
-        var incident = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Messages).Include(i => i.Institution)
-            .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.Messages.Count > 0).OrderBy(i => i.Id).FirstAsync());
+        var incident = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Institution).Include(i => i.Category)
+            .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.IsPublic && i.InstitutionId != null).OrderBy(i => i.Id).FirstAsync());
 
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
 
-        foreach (var key in new[] { "overview", "messages", "history" })
+        foreach (var key in new[] { "overview", "comments", "history" })
         {
             Assert.Contains($"data-dtab=\"{key}\"", html);     // the tab button
             Assert.Contains($"data-dpanel=\"{key}\"", html);   // its panel
         }
-        Assert.Contains($"<span class=\"n\">{incident.Messages.Count}</span>", html);   // the message count on the tab
-        Assert.Equal(1, Regex.Matches(html, "class=\"summary-line\"").Count);            // one summary card, not several
-        Assert.True(html.IndexOf("summary-line", StringComparison.Ordinal) < html.IndexOf(incident.Institution!.Name, html.IndexOf("summary-line", StringComparison.Ordinal), StringComparison.Ordinal)); // the institution sits inside it
+        Assert.DoesNotContain("data-dtab=\"messages\"", html);  // messaging lives on its own page
+        Assert.DoesNotContain("id=\"msgForm\"", html);
+        Assert.DoesNotContain("class=\"action-bar\"", html);    // no floating button bar
+        Assert.DoesNotContain("data-share", html);
+        Assert.DoesNotContain("data-vote-button", html);
+
+        // the information panel: category, location, responsible institution, in this order
+        var panel = html[html.IndexOf("class=\"info-list\"", StringComparison.Ordinal)..];
+        var category = panel.IndexOf("Kategori", StringComparison.Ordinal);
+        var location = panel.IndexOf("Konum", StringComparison.Ordinal);
+        var institution = panel.IndexOf("Sorumlu kurum", StringComparison.Ordinal);
+        Assert.True(category >= 0 && category < location && location < institution, "category, location, institution");
+        Assert.Contains(incident.Institution!.Name, panel);
+
+        Assert.Contains("Durum takibi", html);
+        Assert.DoesNotContain("Zaman çizelgesi", html);
+        Assert.DoesNotContain("Durum: ", html);                   // status names only
         Assert.Contains("/js/detail-tabs.js", html);
-        Assert.Contains("--narrow-width:760px", html);
+        Assert.Contains("--narrow-width:1040px", html);
+    }
+
+    [Fact]
+    public async Task A_private_incident_has_no_comments_tab()
+    {
+        var incident = await factory.WithDbAsync(db => db.Incidents.Where(i => i.Citizen.Email == AppFactory.CitizenEmail && !i.IsPublic).OrderBy(i => i.Id).FirstAsync());
+
+        var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
+
+        Assert.DoesNotContain("data-dtab=\"comments\"", html);
+        Assert.DoesNotContain("data-dpanel=\"comments\"", html);
+        Assert.Contains("data-dtab=\"history\"", html);
     }
 
     [Fact]
@@ -277,7 +303,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         // the header up to the end of the photo panels; the "after" panel starts at its label
         var start = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
-        var header = html[start..html.IndexOf("summary-line", start, StringComparison.Ordinal)];
+        var header = html[start..html.IndexOf("detail-info", start, StringComparison.Ordinal)];
         var split = header.IndexOf(">Sonra<", StringComparison.Ordinal);
         Assert.True(split > 0, "the 'after' panel was not found");
         var beforePanel = header[..split];

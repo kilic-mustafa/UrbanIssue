@@ -44,7 +44,7 @@ public class NotificationsController(NotificationService notifications, IStringL
     /// <summary>JSON for the bell in the navbar (polled every 60 seconds by notifications.js).</summary>
     [HttpGet]
     public async Task<IActionResult> UnreadCount(CancellationToken ct)
-        => Json(new { count = await notifications.GetUnreadCountAsync(User.GetUserId()!, ct) });
+        => Json(new { count = await notifications.GetUnreadCountAsync(User.GetUserId()!, ct), messages = await notifications.GetUnreadMessageCountAsync(User.GetUserId()!, ct) });
 
     /// <summary>Marks a notification read and goes to the incident page of the user's role.</summary>
     [HttpGet]
@@ -56,6 +56,7 @@ public class NotificationsController(NotificationService notifications, IStringL
 
         // A supporter is not the owner of the incident, so the owner's page would be a 404: use the public page.
         var target = notification.Type == NotificationType.SupportedIncidentSolved ? $"/Explore/Details/{incidentId}"
+            : notification.Type == NotificationType.NewMessage && User.IsInRole(AppRoles.Citizen) ? $"/Messages/Thread/{incidentId}" // the conversation lives on its own page
             : User.IsInRole(AppRoles.SuperAdmin) ? $"/Admin/Incidents/Details/{incidentId}"
             : User.IsInRole(AppRoles.InstitutionUser) ? $"/Institution/Incidents/Details/{incidentId}"
             : $"/Incidents/Details/{incidentId}";

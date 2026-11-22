@@ -43,11 +43,11 @@ public class MessageTests(AppFactory factory) : IAsyncLifetime
 
     private Task<HttpClient> CitizenAsync(string email = AppFactory.CitizenEmail) => HttpHelpers.SignedInClientAsync(factory, email, AppFactory.DemoPassword);
 
-    private async Task<HttpResponseMessage> PostMessageAsync(HttpClient client, int incidentId, string body)
+    private async Task<HttpResponseMessage> PostSendAsync(HttpClient client, int incidentId, string body, string? pageUrl = null)
     {
-        var page = await client.GetAsync($"/Incidents/Details/{incidentId}");
+        var page = await client.GetAsync(pageUrl ?? $"/Messages/Thread/{incidentId}");
         var token = HttpHelpers.ExtractToken(await page.Content.ReadAsStringAsync());
-        return await client.PostAsync($"/Incidents/Message/{incidentId}",
+        return await client.PostAsync($"/Messages/Send/{incidentId}",
             new FormUrlEncodedContent(new Dictionary<string, string> { ["body"] = body, ["__RequestVerificationToken"] = token }));
     }
 
@@ -56,7 +56,7 @@ public class MessageTests(AppFactory factory) : IAsyncLifetime
     [Fact]
     public async Task A_message_is_saved_and_every_active_user_of_the_institution_is_told()
     {
-        var incident = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null));
+        var incident = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null && (i.Status == IncidentStatus.New || i.Status == IncidentStatus.UnderReview || i.Status == IncidentStatus.InProgress)));
         var recipients = await factory.WithDbAsync(db => db.Users.Where(u => u.InstitutionId == incident.InstitutionId && u.IsActive).Select(u => u.Id).ToListAsync());
         Assert.NotEmpty(recipients);
         var unreadBefore = await factory.WithDbAsync(db => db.Notifications.CountAsync(n => recipients.Contains(n.UserId) && n.Type == NotificationType.NewMessage && n.IncidentId == incident.Id));
@@ -80,7 +80,7 @@ public class MessageTests(AppFactory factory) : IAsyncLifetime
     [Fact]
     public async Task Another_citizens_incident_is_not_found_and_nothing_is_saved()
     {
-        var elifs = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null));
+        var elifs = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null && (i.Status == IncidentStatus.New || i.Status == IncidentStatus.UnderReview || i.Status == IncidentStatus.InProgress)));
         var mert = await factory.WithDbAsync(db => db.Users.SingleAsync(u => u.Email == MertEmail));
         var before = await factory.WithDbAsync(db => db.Messages.CountAsync());
 
@@ -103,7 +103,7 @@ public class MessageTests(AppFactory factory) : IAsyncLifetime
     [InlineData("    ")]
     public async Task An_empty_message_is_invalid(string? body)
     {
-        var incident = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null));
+        var incident = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null && (i.Status == IncidentStatus.New || i.Status == IncidentStatus.UnderReview || i.Status == IncidentStatus.InProgress)));
         var before = await factory.WithDbAsync(db => db.Messages.CountAsync());
 
         Assert.Equal(SendMessageOutcome.Invalid, await SendAsync(incident.CitizenId, incident.Id, body));
@@ -113,64 +113,126 @@ public class MessageTests(AppFactory factory) : IAsyncLifetime
     [Fact]
     public async Task The_length_limit_is_one_thousand_characters()
     {
-        var incident = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null));
+        var incident = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null && (i.Status == IncidentStatus.New || i.Status == IncidentStatus.UnderReview || i.Status == IncidentStatus.InProgress)));
 
         Assert.Equal(SendMessageOutcome.Invalid, await SendAsync(incident.CitizenId, incident.Id, Marker + new string('a', IncidentMessageService.MaxLength)));
         Assert.Equal(SendMessageOutcome.Sent, await SendAsync(incident.CitizenId, incident.Id, Marker + new string('a', IncidentMessageService.MaxLength - Marker.Length)));
     }
 
+    [Fact]
+    public async Task A_closed_incident_cannot_receive_messages()
+    {
+        var incident = await OwnIncidentAsync(q => q.Where(i => i.Status == IncidentStatus.Solved && i.InstitutionId != null));
+        Assert.Equal(SendMessageOutcome.Closed, await SendAsync(incident.CitizenId, incident.Id, Marker + "x"));
+        Assert.False(await factory.WithDbAsync(db => db.Messages.AnyAsync(m => m.IncidentId == incident.Id && m.Body.StartsWith(Marker))));
+    }
+
     // ---------------- the page ----------------
 
+    private static readonly IncidentStatus[] OpenStatuses = [IncidentStatus.New, IncidentStatus.UnderReview, IncidentStatus.InProgress];
+
+    private Task<Incident> ActiveWithMessagesAsync() => factory.WithDbAsync(db => db.Incidents.Include(i => i.Messages).Include(i => i.Institution)
+        .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.InstitutionId != null && OpenStatuses.Contains(i.Status) && i.Messages.Any(m => m.IsFromInstitution)).OrderBy(i => i.Id).FirstAsync());
+
     [Fact]
-    public async Task Posting_a_message_returns_to_the_conversation_where_it_appears()
+    public async Task The_list_shows_only_the_active_incidents_with_an_institution_of_the_citizen()
     {
-        var incident = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null));
+        var all = await factory.WithDbAsync(db => db.Incidents.AsNoTracking().Where(i => i.Citizen.Email == AppFactory.CitizenEmail).ToListAsync());
+        var shown = all.Where(i => i.InstitutionId != null && OpenStatuses.Contains(i.Status)).ToList();
+        var hidden = all.Except(shown).ToList();
+        Assert.NotEmpty(shown);
+        Assert.NotEmpty(hidden);   // solved ones and the one still in the admin queue
+
+        var html = WebUtility.HtmlDecode(await (await (await CitizenAsync()).GetAsync("/Messages")).Content.ReadAsStringAsync());
+
+        foreach (var incident in shown) Assert.Contains($"/Messages/Thread/{incident.Id}\"", html);
+        foreach (var incident in hidden) Assert.DoesNotContain($"/Messages/Thread/{incident.Id}\"", html);
+        Assert.Contains("Bir sorun seç", html);   // nothing chosen yet
+    }
+
+    [Fact]
+    public async Task A_conversation_shows_both_sides_and_marks_the_chosen_incident_in_the_list()
+    {
+        var incident = await ActiveWithMessagesAsync();
+        var fromInstitution = incident.Messages.First(m => m.IsFromInstitution);
+
+        var html = WebUtility.HtmlDecode(await (await (await CitizenAsync()).GetAsync($"/Messages/Thread/{incident.Id}")).Content.ReadAsStringAsync());
+
+        Assert.Contains("bubble them", html);
+        Assert.Contains(fromInstitution.Body, html);
+        Assert.Contains("id=\"msgForm\"", html);
+        Assert.Contains(incident.Institution!.Name, html);
+        Assert.Contains("thread active", html);
+    }
+
+    [Fact]
+    public async Task Another_citizens_closed_or_unassigned_incident_has_no_conversation()
+    {
+        var mert = await CitizenAsync(MertEmail);
+        var elifs = await ActiveWithMessagesAsync();
+        var closed = await OwnIncidentAsync(q => q.Where(i => i.Status == IncidentStatus.Solved));
+        var unassigned = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId == null));
+        var elif = await CitizenAsync();
+
+        Assert.Equal(HttpStatusCode.NotFound, (await mert.GetAsync($"/Messages/Thread/{elifs.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await elif.GetAsync($"/Messages/Thread/{closed.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await elif.GetAsync($"/Messages/Thread/{unassigned.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await elif.GetAsync("/Messages/Thread/999999")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Sending_returns_to_the_conversation_where_the_message_appears_as_text()
+    {
+        var incident = await ActiveWithMessagesAsync();
         var client = await CitizenAsync();
 
-        var response = await PostMessageAsync(client, incident.Id, Marker + "Teşekkürler <b>ederim</b>");
+        var response = await PostSendAsync(client, incident.Id, Marker + "Teşekkürler <b>ederim</b>");
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal($"/Incidents/Details/{incident.Id}#messages", HttpHelpers.RedirectPath(response));
-        var html = await (await client.GetAsync($"/Incidents/Details/{incident.Id}")).Content.ReadAsStringAsync();
-        Assert.Contains("Teşekkürler &lt;b&gt;ederim&lt;/b&gt;", html);   // shown as text, never as markup
+        Assert.Equal($"/Messages/Thread/{incident.Id}", HttpHelpers.RedirectPath(response));
+        var html = await (await client.GetAsync($"/Messages/Thread/{incident.Id}")).Content.ReadAsStringAsync();
+        Assert.Contains("Teşekkürler &lt;b&gt;ederim&lt;/b&gt;", html);
         Assert.DoesNotContain("<b>ederim</b>", html);
         Assert.Contains("bubble me", html);
     }
 
     [Fact]
-    public async Task The_conversation_shows_the_messages_of_the_institution_on_the_other_side()
+    public async Task Opening_a_conversation_reads_its_new_message_notifications_and_the_bell_count_has_a_messages_part()
     {
-        var incident = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Messages)
-            .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.Messages.Any(m => m.IsFromInstitution)).OrderBy(i => i.Id).FirstAsync());
-        var fromInstitution = incident.Messages.First(m => m.IsFromInstitution);
+        var incident = await ActiveWithMessagesAsync();
+        var userId = incident.CitizenId;
+        var marker = DateTime.UtcNow.AddYears(5); // a creation time no seeded row has, so the cleanup finds only this row
+        await factory.WithDbAsync(async db =>
+        {
+            db.Notifications.Add(new Notification { UserId = userId, IncidentId = incident.Id, Type = NotificationType.NewMessage, IsRead = false, CreatedAt = marker });
+            await db.SaveChangesAsync();
+        });
+        try
+        {
+            var client = await CitizenAsync();
+            Assert.Matches("\"messages\":[1-9]", await (await client.GetAsync("/Notifications/UnreadCount")).Content.ReadAsStringAsync());
 
-        var html = await (await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}")).Content.ReadAsStringAsync();
+            await client.GetAsync($"/Messages/Thread/{incident.Id}");
 
-        Assert.Contains("bubble them", html);
-        Assert.Contains(fromInstitution.Body, WebUtility.HtmlDecode(html));
-        Assert.Contains("id=\"msgForm\"", html);
-    }
-
-    [Fact]
-    public async Task An_incident_without_an_institution_shows_a_note_instead_of_the_form()
-    {
-        var incident = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId == null));
-        var html = await (await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}")).Content.ReadAsStringAsync();
-
-        Assert.DoesNotContain("id=\"msgForm\"", html);
-        Assert.Contains("mesajlaşabilirsiniz", html);
+            Assert.False(await factory.WithDbAsync(db => db.Notifications.AnyAsync(n => n.UserId == userId && n.IncidentId == incident.Id && n.Type == NotificationType.NewMessage && n.CreatedAt == marker && !n.IsRead)));
+        }
+        finally
+        {
+            await factory.WithDbAsync(async db =>
+            {
+                db.Notifications.RemoveRange(await db.Notifications.Where(n => n.UserId == userId && n.CreatedAt == marker).ToListAsync());
+                await db.SaveChangesAsync();
+            });
+        }
     }
 
     [Fact]
     public async Task Posting_to_someone_elses_incident_is_not_found()
     {
-        var elifs = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null));
+        var elifs = await ActiveWithMessagesAsync();
         var mert = await CitizenAsync(MertEmail);
-        var own = await OwnIncidentAsync(email: MertEmail);
 
-        var token = HttpHelpers.ExtractToken(await (await mert.GetAsync($"/Incidents/Details/{own.Id}")).Content.ReadAsStringAsync());
-        var response = await mert.PostAsync($"/Incidents/Message/{elifs.Id}",
-            new FormUrlEncodedContent(new Dictionary<string, string> { ["body"] = Marker + "x", ["__RequestVerificationToken"] = token }));
+        var response = await PostSendAsync(mert, elifs.Id, Marker + "x", pageUrl: "/Messages");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -178,11 +240,26 @@ public class MessageTests(AppFactory factory) : IAsyncLifetime
     [Fact]
     public async Task The_post_needs_a_citizen_and_the_anti_forgery_token()
     {
-        var incident = await OwnIncidentAsync(q => q.Where(i => i.InstitutionId != null));
+        var incident = await ActiveWithMessagesAsync();
 
-        Assert.Equal(HttpStatusCode.Redirect, (await factory.CreateBrowser().PostAsync($"/Incidents/Message/{incident.Id}", null)).StatusCode); // visitor: to the sign-in page
+        Assert.Equal(HttpStatusCode.Redirect, (await factory.CreateBrowser().PostAsync($"/Messages/Send/{incident.Id}", null)).StatusCode); // visitor: to the sign-in page
         var citizen = await CitizenAsync();
-        Assert.Equal(HttpStatusCode.BadRequest, (await citizen.PostAsync($"/Incidents/Message/{incident.Id}",
+        Assert.Equal(HttpStatusCode.BadRequest, (await citizen.PostAsync($"/Messages/Send/{incident.Id}",
             new FormUrlEncodedContent(new Dictionary<string, string> { ["body"] = Marker + "x" }))).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_incident_details_have_no_messaging_any_more()
+    {
+        var incident = await ActiveWithMessagesAsync();
+        var client = await CitizenAsync();
+
+        var html = await (await client.GetAsync($"/Incidents/Details/{incident.Id}")).Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("id=\"msgForm\"", html);
+        var token = HttpHelpers.ExtractToken(await (await client.GetAsync("/Messages")).Content.ReadAsStringAsync());
+        var response = await client.PostAsync($"/Incidents/Message/{incident.Id}", new FormUrlEncodedContent(new Dictionary<string, string> { ["body"] = "x", ["__RequestVerificationToken"] = token }));
+        Assert.NotEqual(HttpStatusCode.Redirect, response.StatusCode); // the old post address no longer saves anything (405)
+        Assert.False(await factory.WithDbAsync(db => db.Messages.AnyAsync(m => m.IncidentId == incident.Id && m.Body == "x")));
     }
 }

@@ -11,6 +11,7 @@ public static class CitizenModule
         services.AddScoped<RoutingService>();
         services.AddScoped<IncidentReportService>();
         services.AddScoped<IncidentMessageService>();
+        services.AddScoped<IncidentCommentService>();
         return services;
     }
 }

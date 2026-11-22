@@ -24,6 +24,10 @@
                 {
                     <a asp-area="" asp-controller="Incidents" asp-action="Index" class="@(Active("Incidents") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() != "Create" ? "active" : null)">@L["Nav_MyIssues"]</a>
                 }
+                @if (signedIn && !panelUser)
+                {
+                    <a asp-area="" asp-controller="Messages" asp-action="Index" class="@Active("Messages")">@L["Nav_Messages"]</a>
+                }
                 <a asp-area="" asp-controller="Home" asp-action="Faq" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Faq" ? "active" : null)">@L["Nav_Faq"]</a>
                 <a asp-area="" asp-controller="Home" asp-action="Contact" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : null)">@L["Nav_Contact"]</a>
             </nav>
@@ -62,7 +66,7 @@
             <a asp-area="" asp-controller="Explore" asp-action="Index" class="bn-item @Active("Explore")"><i class="bi bi-compass"></i>@L["Nav_Explore"]</a>
             <a asp-area="" asp-controller="Incidents" asp-action="Index" class="bn-item @(Active("Incidents") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() != "Create" ? "active" : null)"><i class="bi bi-inboxes"></i>@L["Nav_MyIssues"]</a>
             <a asp-area="" asp-controller="Incidents" asp-action="Create" class="bn-item bn-report"><span class="plus"><i class="bi bi-plus-lg"></i></span><span>@L["Nav_ReportShort"]</span></a>
-            <a asp-area="" asp-controller="Notifications" asp-action="Index" class="bn-item @Active("Notifications")"><i class="bi bi-bell"></i>@L["Nav_Notifications"]<span class="count" data-bell-count hidden></span></a>
+            <a asp-area="" asp-controller="Messages" asp-action="Index" class="bn-item @Active("Messages")"><i class="bi bi-chat-dots"></i>@L["Nav_Messages"]<span class="count" data-msg-count hidden></span></a>
             <a asp-area="" asp-controller="Profile" asp-action="Index" class="bn-item @Active("Profile")"><i class="bi bi-person-circle"></i>@L["Nav_Profile"]</a>
         </div>
     </nav>

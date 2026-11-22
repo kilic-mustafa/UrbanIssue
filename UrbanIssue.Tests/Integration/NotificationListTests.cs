@@ -165,7 +165,7 @@ public class NotificationListTests(AppFactory factory) : IAsyncLifetime
         Assert.Equal($"/Incidents/Details/{incident.Id}", HttpHelpers.RedirectPath(response));
         Assert.True(await factory.WithDbAsync(db => db.Notifications.Where(n => n.Id == ids[0]).Select(n => n.IsRead).SingleAsync()));
         Assert.False(await factory.WithDbAsync(db => db.Notifications.Where(n => n.Id == ids[1]).Select(n => n.IsRead).SingleAsync()));
-        Assert.Equal("{\"count\":1}", await (await client.GetAsync("/Notifications/UnreadCount")).Content.ReadAsStringAsync());
+        Assert.Contains("\"count\":1", await (await client.GetAsync("/Notifications/UnreadCount")).Content.ReadAsStringAsync());
     }
 
     [Fact]
@@ -208,7 +208,7 @@ public class NotificationListTests(AppFactory factory) : IAsyncLifetime
         Assert.Equal(0, Regex.Matches(html, "class=\"notif unread\"").Count);
         Assert.DoesNotContain("Tümünü okundu işaretle", html);   // the button disappears with nothing left to mark
         Assert.Contains("okundu olarak işaretlendi", html);      // the toast
-        Assert.Equal("{\"count\":0}", await (await client.GetAsync("/Notifications/UnreadCount")).Content.ReadAsStringAsync());
+        Assert.Contains("\"count\":0", await (await client.GetAsync("/Notifications/UnreadCount")).Content.ReadAsStringAsync());
     }
 
     [Fact]

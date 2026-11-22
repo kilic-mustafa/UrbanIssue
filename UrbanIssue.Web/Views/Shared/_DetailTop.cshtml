@@ -1,0 +1,94 @@
+@model DetailTopViewModel
+@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the before / after photos on the left and the information panel on the right
+   (under the photos on a phone): status, then category, location and responsible institution from top to bottom. *@
+@{
+    var d = Model.Incident;
+    var before = d.FirstBefore;
+    var after = d.FirstAfter;
+    var beforeCount = d.Photos.Count(p => !p.IsAfter);
+    var afterCount = d.Photos.Count(p => p.IsAfter);
+    var beforeLabel = L["Detail_Before"].Value;
+    var afterLabel = L["Detail_After"].Value;
+    var beforeBox = new PhotoBoxViewModel(before?.Path, d.CategoryIcon, d.CategoryTone, beforeLabel);
+    var afterBox = after is null ? null : new PhotoBoxViewModel(after.Path, "bi-check-lg", "mint", afterLabel);
+    var support = new SupportButtonViewModel(d.Id, d.SupportCount, false, true, true, d.Status is IncidentStatus.Solved or IncidentStatus.Rejected);
+}
+<div class="detail-top pt-3">
+    <div class="detail-photos">
+        <div class="ba-header" id="baHeader">
+            <a href="@Model.BackUrl" class="ba-back" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+            <div class="ba-panel" data-viewer-index="0" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+                <span class="ba-label">@beforeLabel</span>
+                <partial name="_PhotoBox" model="beforeBox" />
+                @if (beforeCount > 1)
+                {
+                    <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @beforeCount</span>
+                }
+            </div>
+            @if (afterBox is not null)
+            {
+                <div class="ba-panel" data-viewer-index="@beforeCount" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+                    <span class="ba-label">@afterLabel</span>
+                    <partial name="_PhotoBox" model="afterBox" />
+                    @if (afterCount > 1)
+                    {
+                        <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @afterCount</span>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="ba-panel" style="cursor:default">
+                    <span class="ba-label">@afterLabel</span>
+                    <div class="ba-wait"><i class="bi bi-camera" aria-hidden="true"></i>@L["Detail_AfterWaiting"]</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="ui-card ui-card-pad detail-info">
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <partial name="_StatusBadge" model="d.Status" />
+            <span class="track-no">#@d.Id</span>
+            @if (!d.IsPublic)
+            {
+                <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
+            }
+        </div>
+        <div class="small text-muted mt-1"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@DateTimeHelper.Format(d.CreatedAt, withTime: true)</div>
+
+        <div class="info-list">
+            <div class="info-row">
+                <span class="icon-circle tone-@d.CategoryTone"><i class="bi @d.CategoryIcon" aria-hidden="true"></i></span>
+                <div class="min-w-0"><div class="small text-muted fw-semibold">@L["Field_Category"]</div><h1 class="h6 fw-bold mb-0">@d.CategoryName</h1></div>
+            </div>
+            <div class="info-row">
+                <span class="icon-circle tone-coral"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+                <div class="min-w-0"><div class="small text-muted fw-semibold">@L["Field_Location"]</div><div class="fw-bold">@d.Address</div></div>
+            </div>
+            <div class="info-row">
+                @if (d.InstitutionName is not null)
+                {
+                    <partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(d.InstitutionName, d.InstitutionLogoPath, 40, d.InstitutionId)" />
+                }
+                else
+                {
+                    <span class="icon-circle tone-sun"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+                }
+                <div class="min-w-0"><div class="small text-muted fw-semibold">@L["Wizard_ResponsibleInst"]</div><div class="fw-bold">@(d.InstitutionName ?? L["Wizard_NoRule"].Value)</div></div>
+            </div>
+        </div>
+
+        @if (d.IsPublic)
+        {
+            <div class="d-flex align-items-center gap-2 mt-3 pt-3 border-top" style="border-color:var(--ui-border)!important">
+                <partial name="_SupportButton" model="support" />
+                <span class="small text-muted fw-semibold">@L["Detail_SupportCount"]</span>
+            </div>
+        }
+        @if (Model.ExtraPartial is not null)
+        {
+            <partial name="@Model.ExtraPartial" model="d" />
+        }
+    </div>
+</div>

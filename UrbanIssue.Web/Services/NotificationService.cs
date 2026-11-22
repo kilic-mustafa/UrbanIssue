@@ -40,6 +40,15 @@ public class NotificationService(AppDbContext db, TimeProvider time)
     public Task<int> GetTotalCountAsync(string userId, CancellationToken ct = default)
         => db.Notifications.CountAsync(n => n.UserId == userId, ct);
 
+    /// <summary>Unread "new message" notifications: the badge of the Messages button.</summary>
+    public Task<int> GetUnreadMessageCountAsync(string userId, CancellationToken ct = default)
+        => db.Notifications.CountAsync(n => n.UserId == userId && !n.IsRead && n.Type == NotificationType.NewMessage, ct);
+
+    /// <summary>Opening the conversation of an incident reads its "new message" notifications.</summary>
+    public Task<int> MarkIncidentMessagesReadAsync(string userId, int incidentId, CancellationToken ct = default)
+        => db.Notifications.Where(n => n.UserId == userId && n.IncidentId == incidentId && n.Type == NotificationType.NewMessage && !n.IsRead)
+            .ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true), ct);
+
     public Task<int> GetUnreadCountAsync(string userId, CancellationToken ct = default)
         => db.Notifications.CountAsync(n => n.UserId == userId && !n.IsRead, ct);
 

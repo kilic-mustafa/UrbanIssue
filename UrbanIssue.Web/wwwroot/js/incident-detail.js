@@ -1,4 +1,4 @@
-/* UrbanIssue — incident details: the still mini map and the full-screen photo viewer (PROJECT_PLAN 8.3). */
+/* UrbanIssue — incident details: the still mini map, comments, the rating and the full-screen photo viewer (PROJECT_PLAN 8.3). */
 (function () {
   "use strict";
 
@@ -20,34 +20,21 @@
     L.marker([lat, lng], { icon, interactive: false, keyboard: false }).addTo(map);
   }
 
-  // ---------- conversation ----------
-  const chat = document.getElementById("chat");
-  const scrollChat = () => { if (chat) chat.scrollTop = chat.scrollHeight; }; // newest message in view
-  scrollChat();
-
   // a panel that was hidden when it was built needs to be measured again when its tab opens
-  document.addEventListener("detail-tab-shown", (e) => {
-    if (e.detail.key === "overview" && map) map.invalidateSize();
-    if (e.detail.key === "messages") scrollChat();
-  });
+  document.addEventListener("detail-tab-shown", (e) => { if (e.detail.key === "overview" && map) map.invalidateSize(); });
 
-  const messageBody = document.getElementById("msgBody");
-  const messageCard = document.getElementById("msgCard");
-  const messageForm = document.getElementById("msgForm");
-  const writeButton = document.getElementById("goMsg");
-  if (writeButton && messageCard) {
-    writeButton.addEventListener("click", () => {
-      if (window.UrbanIssueTabs) window.UrbanIssueTabs.show("messages");
-      messageCard.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(() => { if (messageBody) messageBody.focus(); }, 350);
+  // ---------- comments ----------
+  const commentForm = document.getElementById("cmForm");
+  if (commentForm) {
+    const body = document.getElementById("cmBody");
+    commentForm.addEventListener("submit", (e) => {
+      if (!body.value.trim()) { e.preventDefault(); body.focus(); return; } // an empty comment is not sent
+      commentForm.querySelector("button[type=submit]").disabled = true; // no double send
     });
   }
-  if (messageForm) {
-    messageForm.addEventListener("submit", (e) => {
-      if (!messageBody.value.trim()) { e.preventDefault(); messageBody.focus(); return; } // an empty message is not sent
-      messageForm.querySelector("button[type=submit]").disabled = true; // no double send
-    });
-  }
+  document.querySelectorAll("form[data-confirm]").forEach((form) => form.addEventListener("submit", (e) => {
+    if (!window.confirm(form.dataset.confirm)) e.preventDefault();
+  }));
 
   // ---------- rating of a solved incident ----------
   const feedbackForm = document.getElementById("fbForm");

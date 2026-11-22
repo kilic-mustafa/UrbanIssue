@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UrbanIssue.Web.Data;
+using UrbanIssue.Web.Helpers;
 using UrbanIssue.Web.Models;
 using UrbanIssue.Web.Models.Enums;
 
@@ -14,6 +15,9 @@ public enum SendMessageOutcome
 
     /// <summary>The incident has no institution yet, so there is nobody to write to.</summary>
     NoInstitution,
+
+    /// <summary>The incident is solved or rejected: the conversation is over.</summary>
+    Closed,
 
     /// <summary>The text is empty or too long.</summary>
     Invalid
@@ -32,6 +36,7 @@ public class IncidentMessageService(AppDbContext db, NotificationService notific
         var incident = await db.Incidents.FirstOrDefaultAsync(i => i.Id == incidentId && i.CitizenId == citizenId, ct);
         if (incident is null) return SendMessageOutcome.NotFound;
         if (incident.InstitutionId is not int institutionId) return SendMessageOutcome.NoInstitution;
+        if (!StatusHelper.IsOpen(incident.Status)) return SendMessageOutcome.Closed;
 
         var text = body?.Trim();
         if (string.IsNullOrEmpty(text) || text.Length > MaxLength) return SendMessageOutcome.Invalid;

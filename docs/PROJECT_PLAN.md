@@ -468,7 +468,7 @@ Destek tek bir veridir (`Support`). Sayı Keşfet'te, sihirbazdaki uyarıda, sor
 3. **Çözümde destekleyenleri bilgilendirir.** Bir sorun `Solved` yapılınca (kurum de olsa yönetici de olsa), destek verenlere `SupportedIncidentSolved` bildirimi gider ("Desteklediğin sorun çözüldü"; sorun sahibi hariç, kişi başına bir kez). Tıklayınca sorunun herkese açık Keşfet sayfasına gider. Bildirim, durum değişikliğiyle aynı `SaveChangesAsync` çağrısında eklenir (Faz 0 notlarındaki atomik kural).
 
 ### 6.6 Mesajlaşma, bildirim, geri bildirim
-- Mesajlaşma sorun bazlıdır: sorun sahibi vatandaş ↔ atanmış kurumun kullanıcıları. Sayfa yenileme veya basit `fetch` ile çalışır (gerçek zamanlı değil).
+- Mesajlaşma sorun bazlıdır: sorun sahibi vatandaş ↔ atanmış kurumun kullanıcıları. Sayfa yenileme veya basit `fetch` ile çalışır (gerçek zamanlı değil). **Vatandaş tarafında ayrı bir "Mesajlar" sayfası vardır**: kuruma atanmış ve açık (`New` / `UnderReview` / `InProgress`) sorunlar listelenir, biri seçilince o sorunun sorumlu kurumuyla yazışılır; sohbeti açmak o sorunun okunmamış `NewMessage` bildirimlerini okundu yapar. Sorun detay sayfasında mesajlaşma **yoktur**. Çözülmüş veya reddedilmiş sorunlara yeni mesaj yazılamaz (sunucu da reddeder).
 - Geri bildirim: `Solved` olan sorun için sahibi bir kez 1–5 puan ve isteğe bağlı yorum verir.
 
 | Olay | Bildirim alan |
@@ -539,8 +539,10 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | GET | `/Incidents?status=&page=` | Sorunlarım (durum filtresi, sayfa başına 10) | Citizen |
 | GET/POST | `/Incidents/Create` | Çok adımlı form | Citizen |
 | GET | `/Incidents/Created/{id}` | "Gönderildi" ekranı | Citizen (sahibi) |
-| GET | `/Incidents/Details/{id}` | Detay + zaman çizelgesi + mesajlar | Citizen (sahibi) |
-| POST | `/Incidents/Message/{id}` | Kuruma mesaj | Citizen (sahibi) |
+| GET | `/Incidents/Details/{id}` | Detay: Açıklama · Yorumlar · Durum takibi (herkese açık sayfayla aynı düzen; Destekle ve Paylaş düğmeleri yok) | Citizen (sahibi) |
+| GET | `/Messages` | Mesajlar: aktif sorunların listesi (en son hareket üstte, okunmamış işaretli); masaüstünde yanında seçili sohbet | Citizen |
+| GET | `/Messages/Thread/{id}` | Seçilen sorunun sohbeti (sahibi değilse, kurum yoksa veya sorun kapanmışsa 404) | Citizen (sahibi) |
+| POST | `/Messages/Send/{id}` | Sorumlu kuruma mesaj | Citizen (sahibi) |
 | POST | `/Incidents/Feedback/{id}` | Puan + yorum | Citizen (sahibi) |
 | GET | `/Explore` | Akış (filtreli; `?tab=open\|solved`, `?sort=new\|support`, yalnızca `open` sekmesinde; varsayılan `open` + `new`) | Herkes |
 | GET | `/Explore/Feed?page=` | Sonraki sayfa (partial HTML) | Herkes |
@@ -675,7 +677,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 - Hareket: yalnızca kısa geçişler (`150–200ms`); `prefers-reduced-motion` desteklenir.
 
 ### 8.3 Vatandaş arayüzü (mobil öncelikli)
-- **Mobil alt gezinme çubuğu** (5 öğe): Keşfet · Sorunlarım · **＋ Bildir** (ortada, büyük, birincil renk) · Bildirimler · Profil. Masaüstünde üst navbar.
+- **Mobil alt gezinme çubuğu** (5 öğe): Keşfet · Sorunlarım · **＋ Bildir** (ortada, büyük, birincil renk) · **Mesajlar** (okunmamış mesaj sayacıyla) · Profil. Bildirimler üst çubuktaki zil ikonundan açılır. Masaüstünde üst navbar (Keşfet · Sorunlarım · Mesajlar · SSS · İletişim).
 - **Altbilgi:** logo + slogan, Keşfet · SSS · İletişim bağlantıları, "© {yıl} UrbanIssue". E-posta adresi ve bölge yazısı altbilgide yer almaz.
 - **Giriş ve kayıt sayfaları:** üst navbar ve mobil alt gezinme çubuğu **gösterilmez**, altbilgi gösterilir. Masaüstünde sol yarıda koyu tanıtım paneli (logo, slogan başlığı, kısa metin; adım etiketleri yok), sağda form; sağ üstte TR/EN dil seçici. Mobilde tanıtım paneli gizlenir; üstte logo (ana sayfaya bağlantı) ve dil seçici kalır. Bunun için ayrı bir `_AuthLayout` kullanılır.
 - **Açılış sayfası:** büyük başlık, "Çek / Gönder / Çöz" üç adım kartı (her biri farklı ton), "Sorun bildir" çağrısı, Keşfet'ten birkaç çözülmüş örnek. Sayfanın altında koyu bir çağrı bandı bulunur: rozet "Sıra sende", başlık "Gördüğün sorunu şimdi bildir", kısa açıklama ve iki düğme ("Sorun bildir", "Keşfet"). Band herkese seslenir; "vatandaşlar için" gibi bir etiket taşımaz ve kurumlara yönelik bir çağrı içermez (resx anahtarları `Home_Join*`).
@@ -693,11 +695,10 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 - **Detay ekranı** (tek sütun, dar sayfa: `container-narrow`, 760 px; vatandaşın kendi sayfası ve herkese açık sayfa aynı düzendedir; her seferinde tek konu görünür):
   1. **Önce / Sonra başlığı:** ekranın üstünde yan yana iki eşit panel. Solda vatandaşın fotoğrafı ("Önce" etiketi), sağda kurumun çözüm fotoğrafı ("Sonra" etiketi). Sonra fotoğrafı yoksa sağ panel koyu zeminli bir yer tutucudur (kamera ikonu + "Çözüm fotoğrafı bekleniyor"). Her panel kendi fotoğraflarını sayar: birden fazla fotoğrafı olan panelin sağ alt köşesinde sayaç (`1 / 3`) durur; tek fotoğraflı veya fotoğrafı olmayan panelde sayaç yoktur. Solda yuvarlak geri düğmesi.
   2. **Tam ekran görüntüleyici:** fotoğrafa dokununca açılır; kaydırarak geçiş, sayaç, kapat düğmesi. Ek kütüphane kullanılmaz (Bootstrap modal + birkaç satır JS).
-  3. **Özet kartı (tek kart):** durum tonunda dairesel kategori ikonu, durum rozeti, takip numarası, kategori adı, tarih/saat; altında ince bir çizgiyle ikinci satır. Vatandaşın sayfasında **sorumlu kurum** (logosuyla; kurum yoksa "Henüz atanmadı") ve sağda "Keşfet'te gör" (herkese açıksa; dar ekranda yalnızca simge) ya da "Özel" rozeti. Herkese açık sayfada **bildiren** ("Bildiren: Elif Y. · 7 saat önce") ve destek sayısı (yukarı ok + sayı + "kişi destekledi").
-  4. **Sekmeler** (tam genişlikte, telefonda da): vatandaş sayfasında **Genel bakış · Mesajlar (sayı) · Geçmiş**, herkese açık sayfada **Genel bakış · Yorumlar (sayı) · Geçmiş**. Varsayılan sekme Genel bakış'tır; seçilen sekme sayfa içinde hatırlanır (mesaj veya yorum gönderince aynı sekmede kalınır).
-     - **Genel bakış:** açıklama kartı ve harita kartı (yuvarlak köşeli, etkileşimsiz mini harita + altında adres).
-     - **Mesajlar** / **Yorumlar:** sohbet veya yorum listesi ve yazma alanı. **Geçmiş:** dikey zaman çizelgesi (vatandaşta kurumun notlarıyla, herkese açıkta notsuz).
-  5. **Alt sabit eylem çubuğu:** vatandaşın sayfasında ikincil "Mesaj yaz" (Mesajlar sekmesini açar ve yazma alanına odaklanır) ve birincil "Paylaş"; herkese açık sayfada "Destekle / Desteklendi" (sorunun sahibine "Sorunuma git") ve "Paylaş". Özel sorunlarda "Paylaş" gösterilmez. Destek düğmesi başka yerde tekrarlanmaz.
+  3. **Bilgi paneli (fotoğrafların sağında; telefonda altında):** üstte durum rozeti (yalnızca durumun adı: "İşlemde", "Çözüldü"; "Durum:" öneki yazılmaz), takip numarası ve tarih; altında **yukarıdan aşağı sırayla Kategori, Konum ve Sorumlu kurum** (kurum logosuyla; kurum yoksa "Henüz atanmadı"). Özel sorunlarda "Özel" rozeti. Herkese açık sorunlarda destek sayısı (yukarı ok + sayı + "kişi destekledi"). **Herkese açık sayfada ayrıca bildiren ("Bildiren: Elif Y. · 7 saat önce") ve panelin içinde sabit konumda "Destekle / Desteklendi" (sorunun sahibine "Sorunuma git") ile "Paylaş" düğmeleri** bulunur; ekranla birlikte kayan alt çubuk yoktur. Vatandaşın kendi sayfasında bu iki düğme yoktur. Masaüstünde fotoğraflar solda, panel sağdadır (en çok 1040 px).
+  4. **Sekmeler** (tam genişlikte, telefonda da): **Açıklama · Yorumlar (sayı) · Durum takibi**. Vatandaşın kendi sayfasıyla herkese açık sayfa aynı düzendedir; tek fark düğmelerdir (3). Özel sorunda Yorumlar sekmesi yoktur (başkası göremeyeceği için). Varsayılan sekme Açıklama'dır; seçilen sekme adreste (`#comments`, `#history`) tutulur.
+     - **Açıklama:** açıklama kartı ve harita kartı (yuvarlak köşeli, etkileşimsiz mini harita; adres bilgi panelindedir).
+     - **Yorumlar:** herkese açık yorum listesi ve yazma alanı (kendi sorununa da yorum yazılabilir; "Sorun sahibi" rozeti). **Durum takibi:** dikey akış (vatandaşta kurumun notlarıyla, herkese açıkta notsuz); kayıt başlıkları yalnızca durumun adıdır.
 - **Çözüldü durumu:** durum `Solved` olunca detayın üstünde kutlama bloğu görünür: büyük, özgün bir illüstrasyon (ör. onay işareti + konfeti şekilleri, nane/güneş tonlarında), "Sorun çözüldü!" başlığı, puanlama yıldızları ve herkese açıksa "Çözümü paylaş" düğmesi. Referans görseldeki el/başparmak figürü kopyalanmaz.
 - **Paylaş:** herkese açık sorunun Keşfet bağlantısını `navigator.share` ile paylaşır; desteklenmeyen tarayıcıda bağlantıyı panoya kopyalar.
 
@@ -706,7 +707,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 - **Liste:** filtre çubuğu + tablo (mobilde kartlara dönüşür) + "Liste / Harita" geçişi. Tabloda **Destek** sütunu (yukarı ok + sayı) bulunur; "Liste / Harita" geçişinin satırında en sağda sıralama seçicisi yer alır: "En öncelikli" (varsayılan) / "En yeni" (6.5.1). Bu iki öğe demoda `#inst-issues` ve `#admin-issues` sayfalarında vardır; mevcut bileşenlerle (`seg` geçişi, destek sayısı hapı) yapılmıştır. Masaüstünde Liste / Harita geçişi, filtreler ve sıralama seçicisi **tek satırda** durur (alta taşmaz). Kurum ve yönetici panellerinde liste aynı adı taşır: **"Sorunlar"** (menü bağlantısı ve sayfa başlığı).
 - **Talep detayı (iki sütun):**
   - Sol: üstte durum şeridi, bilgi satırları (kategori, durum, tarih, adres, koordinat; kategorinin yol türüne bağlı kuralı varsa **yol türü**), harita, fotoğraf ızgarası, açıklama, vatandaş bilgisi.
-  - Sağ: **Yönet** kartı (durum seçimi + not + güncelle, aktar, mesaj gönder) ve **Zaman çizelgesi** kartı.
+  - Sağ: **Yönet** kartı (durum seçimi + not + güncelle, aktar, mesaj gönder) ve **Durum takibi** kartı.
 - **Pano:** durum sayaç kutuları (her biri kendi tonunda) + Chart.js grafikleri.
 
 ### 8.5 Erişilebilirlik ve genel kalite
@@ -930,7 +931,7 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 **M2 notları (uygulama kararları):**
 - `/Notifications` listesi **tüm roller için tek sayfadır** (vatandaşta genel, kurum ve yönetici panelinde panel düzeniyle); metin, simge ve ton `NotificationTextBuilder` ile liste gösterilirken üretilir. Ertuğrul'un E3 görevinde ayrıca liste sayfası yazılmaz.
 - Mesaj servisi (`IncidentMessageService`) şimdilik yalnızca vatandaş tarafını yazar; kurumun mesaj yazması E tarafındadır ve aynı servise eklenir (kurum yazınca sorun sahibine `NewMessage` bildirimi gider).
-- Sorun detayında alt eylem çubuğunda şimdilik yalnızca "Mesaj yaz" vardır; "Paylaş" ve "Çözümü paylaş" M3'tedir.
+- Sorun detayındaki mesajlaşma ve alt eylem çubuğu kaldırıldı (kullanıcı kararı, 2026-11-22): mesajlaşma ayrı **Mesajlar** sayfasındadır (6.6); "Paylaş" ve "Destekle" düğmeleri herkese açık sayfada bilgi panelindedir, "Çözümü paylaş" M3'tedir.
 - Geri bildirim bir kez verilir; "bir kez" kuralı güncelleme sorgusunun kendisinde uygulanır (aynı anda gelen iki istek iki puan kaydedemez). Geri bildirim için ayrı bir bildirim üretilmez (6.6 tablosunda yoktur).
 
 

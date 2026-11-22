@@ -379,49 +379,20 @@
       const isOwner = me && me.id === inc.citizenId;
       const supported = me && inc.supporters.includes(me.id);
       const isClosed = inc.status === "Solved" || inc.status === "Rejected";
-      const canInteract = me && me.role === "Citizen";
-      const tab = S.view.dtab && S.view.dtab.id === inc.id ? S.view.dtab.tab : "overview";
-      const tabs = UI.detailTabs([["overview", "bi-info-circle", t("Detail_TabOverview")], ["comments", "bi-chat-quote", t("Detail_Comments"), inc.comments.length], ["history", "bi-clock-history", t("Detail_TabHistory")]], tab);
-      return `<div class="container container-narrow" style="--narrow-width:760px">
-        <div class="pt-3">${UI.baHeader(inc, "explore")}</div>
+      const buttons = `<div class="d-grid gap-2 mt-3">
+        ${isOwner ? `<a href="#issue-${inc.id}" class="btn btn-outline-dark"><i class="bi bi-person-lines-fill"></i>${t("Detail_OpenMine")}</a>` : `<button class="btn btn-outline-dark support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""}${isClosed ? ` title="${esc(t("Detail_SupportClosed"))}"` : ""}><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i>${isClosed ? t("Detail_SupportClosedBtn") : supported ? t("Detail_Supported_Btn") : t("Detail_Support")}</button>`}
+        <button class="btn btn-primary" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button></div>`;
+      const reporter = `<div class="d-flex align-items-center gap-2 small text-muted mt-3 pt-3 border-top" style="border-color:var(--ui-border)!important">${UI.avatar(owner.name, "")}<span>${t("Detail_ReportedBy")} <b class="text-body">${esc(UI.shortName(owner.name))}</b> · ${UI.relTime(inc.createdAt)}</span></div>`;
+      const note = isClosed ? `<div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>${t("Detail_SupportClosed")}</div>` : isOwner ? `<div class="small text-muted mt-2">${t("Detail_CannotSupportOwn")}</div>` : "";
+      return `<div class="container container-narrow" style="--narrow-width:1040px">
+        ${UI.detailTop(inc, "explore", reporter + UI.supportLine(inc) + buttons + note)}
         ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t("Detail_SolvedPublic", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
-        <div class="ui-card ui-card-pad mt-3">
-          ${UI.summaryLine(inc, true)}
-          <hr class="my-3" style="border-color:var(--ui-border)">
-          <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
-            <div class="d-flex align-items-center gap-2 small text-muted min-w-0">${UI.avatar(owner.name, "")}<span>${t("Detail_ReportedBy")} <b class="text-body">${esc(UI.shortName(owner.name))}</b> · ${UI.relTime(inc.createdAt)}</span></div>
-            <div class="d-flex align-items-center gap-2">${UI.voteBtn(inc, true)}<span class="small text-muted fw-semibold">${t("Detail_SupportCount")}</span></div>
-          </div>
-          ${isClosed ? `<div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>${t("Detail_SupportClosed")}</div>` : isOwner ? `<div class="small text-muted mt-2">${t("Detail_CannotSupportOwn")}</div>` : ""}
-        </div>
-        <div class="mt-3">${tabs}</div>
-        <div class="mt-3" data-dpanel="overview">
-          <div class="ui-card ui-card-pad"><div class="small-caps mb-2">${t("Detail_Description")}</div><p class="mb-0" style="font-size:1.05rem;line-height:1.6">${esc(inc.description)}</p></div>
-          <div class="ui-card overflow-hidden mt-3"><div class="map mini border-0 rounded-0" id="dMap"></div><div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div>
-        </div>
-        <div class="mt-3" data-dpanel="comments" hidden>
-          <div class="ui-card ui-card-pad">
-            <h2 class="h5 mb-3">${t("Detail_Comments")} <span class="text-muted fw-semibold">(${inc.comments.length})</span></h2>
-            ${inc.comments.length ? inc.comments.map(cm => { const cu = UI.user(cm.userId); const mine = me && me.id === cm.userId; return `<div class="comment">${UI.avatar(cu.name)}<div class="flex-grow-1"><div class="d-flex justify-content-between gap-2"><span class="fw-bold small">${esc(UI.shortName(cu.name))}${cm.userId === inc.citizenId ? ` <span class="badge-pill tone-blue ms-1" style="font-size:10px;padding:.1rem .45rem">${t("Detail_Owner")}</span>` : ""}</span><span class="small text-muted">${UI.relTime(cm.at)}</span></div><div class="mt-1">${esc(cm.body)}</div>${mine ? `<button class="btn btn-link p-0 small text-danger mt-1" data-del-comment="${cm.id}"><i class="bi bi-trash3 me-1"></i>${t("Common_Delete")}</button>` : ""}</div></div>`; }).join("") : `<div class="chat-empty">${t("Detail_NoComments")}</div>`}
-            ${canInteract ? `<form id="cmForm" class="mt-3 d-flex gap-2"><label class="visually-hidden" for="cmBody">${t("Detail_WriteComment")}</label><input class="form-control" id="cmBody" maxlength="500" placeholder="${t("Detail_WriteComment")}"><button class="btn btn-primary"><i class="bi bi-send-fill"></i></button></form>`
-              : `<div class="mt-3 p-3 rounded-4 tone-blue small d-flex justify-content-between align-items-center gap-2 flex-wrap"><span><i class="bi bi-lock me-1"></i>${me ? t("Detail_CitizensOnly") : t("Detail_LoginToComment")}</span>${!me ? `<a href="#login" class="fw-bold">${t("Nav_Login")} →</a>` : ""}</div>`}
-          </div>
-        </div>
-        <div class="mt-3" data-dpanel="history" hidden>
-          <div class="ui-card ui-card-pad"><h2 class="h6 fw-bold mb-3">${t("Detail_Timeline")}</h2>${UI.timeline(inc, false)}</div>
-        </div>
-        <div class="action-bar"><div class="d-flex gap-2" style="max-width:520px;margin-left:auto">
-          ${isOwner ? `<a href="#issue-${inc.id}" class="btn btn-outline-dark"><i class="bi bi-chat-dots"></i>${t("Detail_OpenMine")}</a>` : `<button class="btn btn-outline-dark support-btn ${supported ? "on" : ""}" id="supBtn" ${isOwner || isClosed ? "disabled" : ""}${isClosed ? ` title="${esc(t("Detail_SupportClosed"))}"` : ""}><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i>${isClosed ? t("Detail_SupportClosedBtn") : supported ? t("Detail_Supported_Btn") : t("Detail_Support")}</button>`}
-          <button class="btn btn-primary" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button></div></div>
+        ${UI.detailBody(inc, false)}
       </div>`;
     },
     mount(id) {
       const inc = UI.inc(id);
-      UI.mountBA(inc);
-      const map = UI.makeMap(document.getElementById("dMap"), { static: true, lat: inc.lat, lng: inc.lng, zoom: 15 });
-      L.marker([inc.lat, inc.lng], { icon: UI.pinIcon(UI.STATUS_TONE[inc.status], UI.cat(inc.categoryId).icon, true), interactive: false }).addTo(map);
-      UI.mountDetailTabs(inc.id, "overview", k => { if (k === "overview") map.invalidateSize(); });
-      document.querySelectorAll("[data-share]").forEach(b => b.onclick = () => UI.share(inc));
+      UI.mountDetail(inc);
       const sup = () => {
         if (inc.status === "Solved" || inc.status === "Rejected") return UI.toast(t("Detail_SupportClosed"), "info");
         if (!S.user) { S.returnTo = "explore-" + id; UI.toast(t("Auth_LoginRequired"), "info"); return UI.go("login"); }
@@ -430,13 +401,7 @@
         UI.toast(on ? t("Detail_Supported") : t("Detail_Unsupported"), on ? "ok" : "info");
         UI.rerender();
       };
-      ["supBtn"].forEach(b => { const el = document.getElementById(b); if (el) el.onclick = sup; });
-      const f = document.getElementById("cmForm");
-      if (f) f.onsubmit = e => { e.preventDefault(); const v = document.getElementById("cmBody").value.trim(); if (!v) return; UI.addComment(inc, v); UI.toast(t("Detail_CommentAdded")); UI.rerender(); };
-      document.querySelectorAll("[data-del-comment]").forEach(b => b.onclick = async () => {
-        if (!(await UI.confirm(t("Detail_DeleteCommentQ"), t("Common_Delete"), true))) return;
-        inc.comments = inc.comments.filter(c => String(c.id) !== b.dataset.delComment); UI.toast(t("Detail_CommentDeleted"), "info"); UI.rerender();
-      });
+      const sb = document.getElementById("supBtn"); if (sb) sb.onclick = sup;
     }
   });
 

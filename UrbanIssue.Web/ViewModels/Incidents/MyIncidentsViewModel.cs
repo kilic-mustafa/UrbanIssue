@@ -35,8 +35,8 @@ public class MyIncidentsViewModel
 /// <summary>A photo of the details header and the full-screen viewer.</summary>
 public record DetailPhoto(string Path, bool IsAfter);
 
-/// <summary>A message of the conversation with the institution. <see cref="Who"/> is "you" or the institution (already localized).</summary>
-public record ChatMessage(bool IsMine, string Who, string Body, DateTime At);
+/// <summary>A public comment. <see cref="Author"/> is the short name ("Elif Y."); <see cref="IsByOwner"/> marks the owner of the incident, <see cref="IsMine"/> the signed-in user.</summary>
+public record CommentItem(int Id, string Author, bool IsByOwner, bool IsMine, string Body, DateTime At);
 
 /// <summary>Incident details of its owner (PROJECT_PLAN 8.3). Never carries the road class.</summary>
 public class IncidentDetailsViewModel
@@ -66,11 +66,11 @@ public class IncidentDetailsViewModel
     public List<DetailPhoto> Photos { get; set; } = [];
     public TimelineViewModel Timeline { get; set; } = new();
 
-    /// <summary>Oldest first.</summary>
-    public List<ChatMessage> Messages { get; set; } = [];
+    /// <summary>Public comments, oldest first. Only public incidents have a comments tab.</summary>
+    public List<CommentItem> Comments { get; set; } = [];
 
-    /// <summary>Messages can be written once the incident has an institution.</summary>
-    public bool CanMessage => InstitutionId is not null;
+    /// <summary>How many citizens support the incident (public incidents only).</summary>
+    public int SupportCount { get; set; }
 
     public DetailPhoto? FirstBefore => Photos.FirstOrDefault(p => !p.IsAfter);
     public DetailPhoto? FirstAfter => Photos.FirstOrDefault(p => p.IsAfter);
