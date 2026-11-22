@@ -1,6 +1,6 @@
 @model DetailTopViewModel
-@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the before / after photos on top and the information strip below them
-   under the photos in one strip: status, the reporter (public page), category and responsible institution, and the support actions. *@
+@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the before / after photos with the information shown on them
+   (status, date, reporter on the public page, category, responsible institution); below the photos only the actions (support, share). *@
 @{
     var d = Model.Incident;
     var before = d.FirstBefore;
@@ -45,59 +45,50 @@
                     <div class="ba-wait"><i class="bi bi-camera" aria-hidden="true"></i>@L["Detail_AfterWaiting"]</div>
                 </div>
             }
-        </div>
-    </div>
 
-    <div class="ui-card ui-card-pad detail-info">
-        <div class="info-main">
-            <div class="status-line">
-                <partial name="_StatusBadge" model="d.Status" />
-                <span class="track-no">#@d.Id</span>
-                @if (!d.IsPublic)
-                {
-                    <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
-                }
-            </div>
-            <div class="small text-muted mt-1"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@DateTimeHelper.Format(d.CreatedAt, withTime: true)</div>
-        </div>
-
-        <div class="info-list">
-            @if (d.ReporterName is not null)
-            {
-                <div class="info-row reporter">
-                    <partial name="_Avatar" model="new AvatarViewModel(d.ReporterName)" />
-                    <div class="min-w-0"><div class="small text-muted">@L["Detail_ReportedBy"]</div><div class="fw-bold">@d.ReporterName <span class="small text-muted fw-normal">· @DateTimeHelper.Relative(d.CreatedAt, L)</span></div></div>
+            <div class="ba-info">
+                <div class="ba-info-main">
+                    <partial name="_StatusBadge" model="d.Status" />
+                    <span class="track-no">#@d.Id</span>
+                    @if (!d.IsPublic)
+                    {
+                        <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
+                    }
+                    <span class="ba-item"><i class="bi bi-calendar3" aria-hidden="true"></i>@DateTimeHelper.Format(d.CreatedAt, withTime: true)</span>
                 </div>
-            }
-            <div class="info-row">
-                <span class="icon-circle tone-@d.CategoryTone"><i class="bi @d.CategoryIcon" aria-hidden="true"></i></span>
-                <div class="min-w-0"><div class="small text-muted fw-semibold">@L["Field_Category"]</div><h1 class="h6 fw-bold mb-0">@d.CategoryName</h1></div>
-            </div>
-            <div class="info-row">
-                @if (d.InstitutionName is not null)
-                {
-                    <partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(d.InstitutionName, d.InstitutionLogoPath, 40, d.InstitutionId)" />
-                }
-                else
-                {
-                    <span class="icon-circle tone-sun"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
-                }
-                <div class="min-w-0"><div class="small text-muted fw-semibold">@L["Wizard_ResponsibleInst"]</div><div class="fw-bold">@(d.InstitutionName ?? L["Wizard_NoRule"].Value)</div></div>
+                <div class="ba-info-items">
+                    @if (d.ReporterName is not null)
+                    {
+                        <span class="ba-item"><partial name="_Avatar" model="new AvatarViewModel(d.ReporterName)" />@d.ReporterName · @DateTimeHelper.Relative(d.CreatedAt, L)</span>
+                    }
+                    <h1 class="ba-item mb-0"><i class="bi @d.CategoryIcon" aria-hidden="true"></i>@d.CategoryName</h1>
+                    <span class="ba-item">
+                        @if (d.InstitutionName is not null)
+                        {
+                            <partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(d.InstitutionName, d.InstitutionLogoPath, 26, d.InstitutionId)" />
+                            @d.InstitutionName
+                        }
+                        else
+                        {
+                            <i class="bi bi-hourglass-split" aria-hidden="true"></i>@L["Wizard_NoRule"]
+                        }
+                    </span>
+                </div>
             </div>
         </div>
-
-        @if (d.IsPublic || Model.ExtraPartial is not null)
-        {
-            <div class="info-actions">
-                @if (Model.ExtraPartial is not null)
-                {
-                    <partial name="@Model.ExtraPartial" model="d" />
-                }
-                else
-                {
-                    <partial name="_SupportButton" model="support" />
-                }
-            </div>
-        }
     </div>
+
+    @if (d.IsPublic || Model.ExtraPartial is not null)
+    {
+        <div class="detail-actions">
+            @if (Model.ExtraPartial is not null)
+            {
+                <partial name="@Model.ExtraPartial" model="d" />
+            }
+            else
+            {
+                <partial name="_SupportButton" model="support" />
+            }
+        </div>
+    }
 </div>

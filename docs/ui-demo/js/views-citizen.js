@@ -4,7 +4,7 @@
   const ALL = ["Citizen", "InstitutionUser", "SuperAdmin"];
 
   // ================= Shared detail parts =================
-  UI.baHeader = (inc, backRoute) => {
+  UI.baHeader = (inc, backRoute, overlay) => {
     const before = inc.photos.filter(p => p.type === "Before");
     const after = inc.photos.filter(p => p.type === "After");
     // each panel counts its own photos, and only when it has more than one
@@ -16,6 +16,7 @@
       <div class="ba-panel" data-ba="0" data-ba-group="before" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_Before")}</span><div class="ba-photo">${UI.photo(before[0], { alt: t("Detail_Before") })}</div>${arrows(before.length)}${counter(before.length)}</div>
       ${after.length ? `<div class="ba-panel" data-ba="${before.length}" data-ba-group="after" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_After")}</span><div class="ba-photo">${UI.photo(after[0], { alt: t("Detail_After") })}</div>${arrows(after.length)}${counter(after.length)}</div>`
         : `<div class="ba-panel" style="cursor:default"><span class="ba-label">${t("Detail_After")}</span><div class="ba-wait"><i class="bi bi-camera"></i>${t("Detail_AfterWaiting")}</div></div>`}
+      ${overlay || ""}
     </div>`;
   };
   UI.mountBA = inc => {
@@ -68,18 +69,18 @@
   /** photos on the left, information on the right (below on a phone): status, then category, location and responsible institution, top to bottom */
   UI.detailTop = (inc, backRoute, extra, reporter) => {
     const c = UI.cat(inc.categoryId);
-    return `<div class="detail-top pt-3">
-      <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
-      <div class="ui-card ui-card-pad detail-info">
-        <div class="info-main"><div class="status-line">${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</div>
-        <div class="small text-muted mt-1"><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt, true)}</div></div>
-        <div class="info-list">
-          ${reporter || ""}
-          ${UI.infoRow(`<span class="icon-circle tone-${c.tone}"><i class="bi ${c.icon}"></i></span>`, t("Field_Category"), esc(UI.catName(c)))}
-          ${UI.infoRow(inc.institutionId ? UI.instLogo(UI.inst(inc.institutionId), 40) : `<span class="icon-circle tone-sun"><i class="bi bi-hourglass-split"></i></span>`, t("Wizard_ResponsibleInst"), inc.institutionId ? esc(UI.instName(inc.institutionId)) : t("Wizard_NoRule"))}
-        </div>
-        ${extra ? `<div class="info-actions">${extra}</div>` : ""}
+    // the information sits on the photos; only the actions (support, share) are below them
+    const overlay = `<div class="ba-info">
+      <div class="ba-info-main">${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}<span class="ba-item"><i class="bi bi-calendar3"></i>${UI.fmtDate(inc.createdAt, true)}</span></div>
+      <div class="ba-info-items">
+        ${reporter || ""}
+        <span class="ba-item"><i class="bi ${c.icon}"></i>${esc(UI.catName(c))}</span>
+        <span class="ba-item">${inc.institutionId ? UI.instLogo(UI.inst(inc.institutionId), 26) : `<i class="bi bi-hourglass-split"></i>`}${inc.institutionId ? esc(UI.instName(inc.institutionId)) : t("Wizard_NoRule")}</span>
       </div></div>`;
+    return `<div class="detail-top pt-3">
+      <div class="detail-photos">${UI.baHeader(inc, backRoute, overlay)}</div>
+      ${extra ? `<div class="detail-actions">${extra}</div>` : ""}
+    </div>`;
   };
   UI.commentsPanel = inc => {
     const me = S.user;
