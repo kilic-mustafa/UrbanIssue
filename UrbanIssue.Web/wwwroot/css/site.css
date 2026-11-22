@@ -498,3 +498,12 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .acc > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: .85rem 0; font-weight: 800; }
 .acc > summary::-webkit-details-marker { display: none; }
 .acc[open] > summary i { transform: rotate(180deg); }
+
+/* ===== Detail pages, final: the photos side by side as before, a short summary, the actions, then tabs ===== */
+.detail-top .ba-header { display: grid; grid-template-columns: 1fr 1fr; height: 340px; }
+@media (max-width: 575.98px) { .detail-top .ba-header { height: 240px; } }
+.detail-head { margin-top: 1rem; }
+.detail-sub { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.2rem; margin-top: .5rem; font-size: .9rem; color: var(--ui-muted); font-weight: 600; }
+.detail-sub > span { display: inline-flex; align-items: center; }
+.detail-actions { display: flex; gap: .6rem; margin-top: 1rem; }
+.detail-actions > * { flex: 1; }

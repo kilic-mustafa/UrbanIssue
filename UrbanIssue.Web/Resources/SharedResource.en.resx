@@ -655,6 +655,9 @@
   <data name="Detail_Supported_Btn" xml:space="preserve">
     <value>Upvoted</value>
   </data>
+  <data name="Detail_TabOverview" xml:space="preserve">
+    <value>Description</value>
+  </data>
   <data name="Detail_Timeline" xml:space="preserve">
     <value>Status history</value>
   </data>

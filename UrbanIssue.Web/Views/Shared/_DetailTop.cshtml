@@ -1,6 +1,6 @@
 @model DetailTopViewModel
-@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3), one column: the big photo with a Before / After switch, title and place,
-   progress steps, the actions, then the key facts (responsible institution and, on the public page, the reporter). *@
+@* Top of the detail pages (own and public share it, PROJECT_PLAN 8.3): the Before and After photos side by side, a short summary (category,
+   status, number, responsible institution, reporter on the public page, date) and the actions (support, share). *@
 @{
     var d = Model.Incident;
     var before = d.FirstBefore;
@@ -14,55 +14,69 @@
     var startAfter = afterBox is not null; // a solved incident opens on the result
     var support = new SupportButtonViewModel(d.Id, d.SupportCount, false, true, true, d.Status is IncidentStatus.Solved or IncidentStatus.Rejected);
 }
-<div class="detail-top">
-    <div class="ba-header ba-single" id="baHeader">
-        <a href="@Model.BackUrl" class="ba-back" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
-        <div class="ba-switch" role="tablist">
-            <button type="button" role="tab" data-ba-show="before" class="@(startAfter ? null : "on")">@beforeLabel</button>
-            <button type="button" role="tab" data-ba-show="after" class="@(startAfter ? "on" : null)">@afterLabel</button>
-        </div>
-        <div class="ba-panel @(startAfter ? null : "active")" data-viewer-index="0" data-group="before" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
-            <div class="ba-photo"><partial name="_PhotoBox" model="beforeBox" /></div>
-            @if (beforeCount > 1)
-            {
-                <partial name="_PhotoArrows" />
-                <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @beforeCount</span>
-            }
-        </div>
-        @if (afterBox is not null)
-        {
-            <div class="ba-panel active" data-viewer-index="@beforeCount" data-group="after" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
-                <div class="ba-photo"><partial name="_PhotoBox" model="afterBox" /></div>
-                @if (afterCount > 1)
+<div class="detail-top pt-3">
+    <div class="detail-photos">
+        <div class="ba-header" id="baHeader">
+            <a href="@Model.BackUrl" class="ba-back" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+            <div class="ba-panel" data-viewer-index="0" data-group="before" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+                <span class="ba-label">@beforeLabel</span>
+                <div class="ba-photo"><partial name="_PhotoBox" model="beforeBox" /></div>
+                @if (beforeCount > 1)
                 {
                     <partial name="_PhotoArrows" />
-                    <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @afterCount</span>
+                    <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @beforeCount</span>
                 }
             </div>
-        }
-        else
-        {
-            <div class="ba-panel" data-group="after" style="cursor:default">
-                <div class="ba-wait"><i class="bi bi-camera" aria-hidden="true"></i>@L["Detail_AfterWaiting"]</div>
-            </div>
-        }
+            @if (afterBox is not null)
+            {
+                <div class="ba-panel" data-viewer-index="@beforeCount" data-group="after" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">
+                    <span class="ba-label">@afterLabel</span>
+                    <div class="ba-photo"><partial name="_PhotoBox" model="afterBox" /></div>
+                    @if (afterCount > 1)
+                    {
+                        <partial name="_PhotoArrows" />
+                        <span class="ba-counter"><i class="bi bi-images me-1" aria-hidden="true"></i>1 / @afterCount</span>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="ba-panel" style="cursor:default">
+                    <span class="ba-label">@afterLabel</span>
+                    <div class="ba-wait"><i class="bi bi-camera" aria-hidden="true"></i>@L["Detail_AfterWaiting"]</div>
+                </div>
+            }
+        </div>
     </div>
 
     <div class="detail-head">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-            <h1 class="h3 fw-bold mb-1">@d.CategoryName</h1>
-            <span class="track-no mt-1">#@d.Id</span>
-        </div>
-        <div class="small text-muted">
-            <i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)" aria-hidden="true"></i>@d.Address · @DateTimeHelper.Format(d.CreatedAt)
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h1 class="h3 fw-bold mb-0">@d.CategoryName</h1>
+            <partial name="_StatusBadge" model="d.Status" />
+            <span class="track-no">#@d.Id</span>
             @if (!d.IsPublic)
             {
-                <span class="badge-pill tone-violet ms-1"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
+                <span class="badge-pill tone-violet"><i class="bi bi-lock-fill" aria-hidden="true"></i>@L["Visibility_Private"]</span>
             }
         </div>
+        <div class="detail-sub">
+            <span>
+                @if (d.InstitutionName is not null)
+                {
+                    <span class="d-inline-flex align-items-center gap-2"><partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(d.InstitutionName, d.InstitutionLogoPath, 22, d.InstitutionId)" />@d.InstitutionName</span>
+                }
+                else
+                {
+                    <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>@L["Wizard_NoRule"]
+                }
+            </span>
+            @if (d.ReporterName is not null)
+            {
+                <span><i class="bi bi-person me-1" aria-hidden="true"></i>@L["Detail_ReportedBy"] <b class="text-body">@d.ReporterName</b> · @DateTimeHelper.Relative(d.CreatedAt, L)</span>
+            }
+            <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@DateTimeHelper.Format(d.CreatedAt, withTime: true)</span>
+        </div>
     </div>
-
-    <partial name="_StatusSteps" model="d.Status" />
 
     @if (d.IsPublic || Model.ExtraPartial is not null)
     {
@@ -77,24 +91,4 @@
             }
         </div>
     }
-
-    <div class="kv-list">
-        <div class="kv">
-            <span>@L["Wizard_ResponsibleInst"]</span>
-            <b>
-                @if (d.InstitutionName is not null)
-                {
-                    <span class="d-inline-flex align-items-center gap-2"><partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(d.InstitutionName, d.InstitutionLogoPath, 26, d.InstitutionId)" />@d.InstitutionName</span>
-                }
-                else
-                {
-                    @L["Wizard_NoRule"]
-                }
-            </b>
-        </div>
-        @if (d.ReporterName is not null)
-        {
-            <div class="kv"><span>@L["Detail_ReportedBy"]</span><b>@d.ReporterName <span class="small text-muted fw-normal">· @DateTimeHelper.Relative(d.CreatedAt, L)</span></b></div>
-        }
-    </div>
 </div>

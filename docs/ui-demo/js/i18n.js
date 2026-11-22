@@ -92,7 +92,7 @@ window.I18N = {
     Explore_LoginToSupport: "Desteklemek için giriş yap",
     // Details
     Detail_Before: "Önce", Detail_After: "Sonra", Detail_AfterWaiting: "Çözüm fotoğrafı bekleniyor", Detail_OpenPhoto: "Fotoğrafı tam ekran aç",
-    Detail_Description: "Açıklama", Detail_Timeline: "Durum geçmişi", Detail_Messages: "Kurumla mesajlar", Detail_Comments: "Yorumlar",
+    Detail_Description: "Açıklama", Detail_TabOverview: "Açıklama", Detail_Timeline: "Durum geçmişi", Detail_Messages: "Kurumla mesajlar", Detail_Comments: "Yorumlar",
     Detail_WriteMessage: "Mesaj yaz", Detail_Share: "Paylaş", Detail_ShareSolution: "Çözümü paylaş",
     Detail_SolvedTitle: "Sorun çözüldü!", Detail_SolvedPublic: "{inst} bu sorunu çözdü. Önce/sonra fotoğraflarına göz atın.",
     Detail_ReportedBy: "Bildiren:", Detail_Owner: "Bildiren", Detail_SupportCount: "kişi destekledi", Detail_Support: "Destekle", Detail_Supported_Btn: "Desteklendi",
@@ -293,7 +293,7 @@ window.I18N = {
     Explore_LoadMore: "Load more", Explore_EmptyTitle: "No results", Explore_EmptyText: "Try changing the filters.",
     Explore_LoginToSupport: "Log in to support",
     Detail_Before: "Before", Detail_After: "After", Detail_AfterWaiting: "Waiting for the solution photo", Detail_OpenPhoto: "Open photo full screen",
-    Detail_Description: "Description", Detail_Timeline: "Status history", Detail_Messages: "Messages with the institution", Detail_Comments: "Comments",
+    Detail_Description: "Description", Detail_TabOverview: "Description", Detail_Timeline: "Status history", Detail_Messages: "Messages with the institution", Detail_Comments: "Comments",
     Detail_WriteMessage: "Write a message", Detail_Share: "Share", Detail_ShareSolution: "Share the fix",
     Detail_SolvedTitle: "Issue solved!", Detail_SolvedPublic: "{inst} solved this issue. Take a look at the before/after photos.",
     Detail_ReportedBy: "Reported by", Detail_Owner: "Reporter", Detail_SupportCount: "upvotes", Detail_Support: "Upvote", Detail_Supported_Btn: "Upvoted",

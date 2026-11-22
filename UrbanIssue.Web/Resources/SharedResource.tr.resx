@@ -655,6 +655,9 @@
   <data name="Detail_Supported_Btn" xml:space="preserve">
     <value>Desteklendi</value>
   </data>
+  <data name="Detail_TabOverview" xml:space="preserve">
+    <value>Açıklama</value>
+  </data>
   <data name="Detail_Timeline" xml:space="preserve">
     <value>Durum geçmişi</value>
   </data>

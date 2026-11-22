@@ -181,7 +181,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await BodyAsync(response);
         Assert.Contains($"#{incident.Id}", html);
-        Assert.Contains("class=\"ba-header ba-single\"", html);
+        Assert.Contains("class=\"ba-header\"", html);
         Assert.Contains("Çözüm fotoğrafı bekleniyor", html);      // no "after" photo yet
         Assert.Contains("id=\"dMap\"", html);
         var text = WebUtility.HtmlDecode(html); // the page encodes quotes and apostrophes
@@ -194,40 +194,42 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_details_are_one_column_with_progress_steps_key_facts_and_collapsible_sections()
+    public async Task The_details_show_photos_summary_and_actions_above_four_tabs()
     {
         var incident = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Institution).Include(i => i.Category)
             .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.IsPublic && i.InstitutionId != null && i.Status == IncidentStatus.InProgress).OrderBy(i => i.Id).FirstAsync());
 
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
 
-        // photo, then title and place, then the progress, then the key facts, then the description
-        var photo = html.IndexOf("ba-switch", StringComparison.Ordinal);
-        var title = html.IndexOf(incident.Category.NameTr, photo, StringComparison.Ordinal);
-        var steps = html.IndexOf("class=\"steps\"", StringComparison.Ordinal);
-        var facts = html.IndexOf("class=\"kv-list\"", StringComparison.Ordinal);
-        var text = html.IndexOf("class=\"detail-text\"", StringComparison.Ordinal);
-        Assert.True(photo >= 0 && photo < title && title < steps && steps < facts && facts < text, "order of the page");
-        Assert.Contains(incident.Institution!.Name, html[facts..text]);
+        // photos side by side (both labels), then the summary, then the tabs
+        var photos = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
+        var head = html.IndexOf("class=\"detail-head\"", StringComparison.Ordinal);
+        var tabs = html.IndexOf("class=\"seg detail-tabs\"", StringComparison.Ordinal);
+        Assert.True(photos >= 0 && photos < head && head < tabs, "order of the page");
+        Assert.Contains("class=\"ba-label\">Önce", html[photos..head]);
+        Assert.Contains("class=\"ba-label\">Sonra", html[photos..head]);
+        Assert.DoesNotContain("ba-switch", html);
+        Assert.Contains(incident.Category.NameTr, html[head..tabs]);
+        Assert.Contains("İşlemde", html[head..tabs]);                       // the status name only
+        Assert.Contains(incident.Institution!.Name, html[head..tabs]);
 
-        // four steps: two done, the current one marked, the last open
-        Assert.Equal(2, Regex.Matches(html, "class=\"s done\"").Count);
-        Assert.Single(Regex.Matches(html, "aria-current=\"step\""));
-        Assert.Contains("İşlemde", html[steps..facts]);
-
-        Assert.Contains("id=\"history\"", html);
-        Assert.Contains("id=\"comments\"", html);
-        Assert.DoesNotContain("data-dtab", html);                 // no tabs any more
+        foreach (var key in new[] { "overview", "location", "comments", "history" })
+        {
+            Assert.Contains($"data-dtab=\"{key}\"", html);
+            Assert.Contains($"data-dpanel=\"{key}\"", html);
+        }
+        Assert.Contains("Açıklama", html[tabs..]);
+        Assert.Contains("Durum geçmişi", html[tabs..]);
+        Assert.Contains("/js/detail-tabs.js", html);
         Assert.DoesNotContain("id=\"msgForm\"", html);          // messaging lives on its own page
         Assert.DoesNotContain("class=\"action-bar\"", html);    // no floating button bar
         Assert.DoesNotContain("data-share", html);
-        Assert.Contains("Durum geçmişi", html);
-        Assert.DoesNotContain("Durum: ", html);                   // status names only
-        Assert.Contains("--narrow-width:760px", html);
+        Assert.DoesNotContain("Durum: ", html);
+        Assert.Contains("--narrow-width:1100px", html);
     }
 
     [Fact]
-    public async Task A_solved_incident_shows_all_steps_done_and_a_rejected_one_a_single_badge()
+    public async Task A_solved_incident_shows_the_after_photo_and_a_rejected_one_its_badge()
     {
         var solved = await AddIncidentWithPhotosAsync(1, 1);
         await factory.WithDbAsync(async db => { var i = await db.Incidents.FindAsync(solved); i!.Status = IncidentStatus.Solved; await db.SaveChangesAsync(); });
@@ -238,12 +240,10 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         var solvedHtml = await BodyAsync(await client.GetAsync($"/Incidents/Details/{solved}"));
         var rejectedHtml = await BodyAsync(await client.GetAsync($"/Incidents/Details/{rejected}"));
 
-        Assert.Equal(4, Regex.Matches(solvedHtml, "class=\"s done\"").Count);
-        Assert.DoesNotContain("aria-current=\"step\"", solvedHtml);
-        Assert.DoesNotContain("class=\"steps\"", rejectedHtml);
+        Assert.DoesNotContain("Çözüm fotoğrafı bekleniyor", solvedHtml);
+        Assert.Contains("st-Solved", solvedHtml);
         Assert.Contains("st-Rejected", rejectedHtml);
-        Assert.Contains("ba-switch", solvedHtml);
-        Assert.Contains("data-ba-show=\"after\" class=\"on\"", solvedHtml);   // a solved issue opens on the result
+        Assert.Contains("Çözüm fotoğrafı bekleniyor", rejectedHtml);
     }
 
     [Fact]
@@ -253,8 +253,9 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
 
-        Assert.DoesNotContain("id=\"comments\"", html);
-        Assert.Contains("id=\"history\"", html);
+        Assert.DoesNotContain("data-dtab=\"comments\"", html);
+        Assert.DoesNotContain("data-dpanel=\"comments\"", html);
+        Assert.Contains("data-dtab=\"history\"", html);
     }
 
     [Fact]
@@ -319,10 +320,10 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{id}"));
 
-        // the header up to the end of the photo panels; the "after" panel starts at its label
-        var start = html.IndexOf("class=\"ba-header ba-single\"", StringComparison.Ordinal);
+        // the header up to the end of the photo panels; the "after" panel starts at its label ("Sonra")
+        var start = html.IndexOf("class=\"ba-header\"", StringComparison.Ordinal);
         var header = html[start..html.IndexOf("detail-head", start, StringComparison.Ordinal)];
-        var split = header.IndexOf("data-group=\"after\"", StringComparison.Ordinal);
+        var split = header.IndexOf("class=\"ba-label\">Sonra", StringComparison.Ordinal);
         Assert.True(split > 0, "the 'after' panel was not found");
         var beforePanel = header[..split];
         var afterPanel = header[split..];

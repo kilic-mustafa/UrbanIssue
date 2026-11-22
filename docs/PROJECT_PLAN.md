@@ -539,7 +539,7 @@ Ayrı bir REST API yoktur. Uygulama klasik MVC rotaları (`{area}/{controller}/{
 | GET | `/Incidents?status=&page=` | Sorunlar (durum filtresi, sayfa başına 10) | Citizen |
 | GET/POST | `/Incidents/Create` | Çok adımlı form | Citizen |
 | GET | `/Incidents/Created/{id}` | "Gönderildi" ekranı | Citizen (sahibi) |
-| GET | `/Incidents/Details/{id}` | Detay: tek sütun; durum adımları, bilgiler, açıklama, harita, açılır Durum geçmişi ve Yorumlar (herkese açık sayfayla aynı düzen; Destekle ve Paylaş düğmeleri yok) | Citizen (sahibi) |
+| GET | `/Incidents/Details/{id}` | Detay: yan yana Önce/Sonra fotoğrafları, özet, eylemler, sekmeler (Açıklama · Konum · Yorumlar · Durum geçmişi; herkese açık sayfayla aynı düzen; Destekle ve Paylaş düğmeleri yok) | Citizen (sahibi) |
 | GET | `/Messages` | Mesajlar: aktif sorunların listesi (en son hareket üstte, okunmamış işaretli); masaüstünde yanında seçili sohbet | Citizen |
 | GET | `/Messages/Thread/{id}` | Seçilen sorunun sohbeti; kapanmış sorunda salt okunur (sahibi değilse, kurum yoksa veya kapanmış sorunda hiç mesaj yoksa 404) | Citizen (sahibi) |
 | POST | `/Messages/Send/{id}` | Sorumlu kuruma mesaj | Citizen (sahibi) |
@@ -692,15 +692,11 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
   - Adımlar JS ile göster/gizle yapılır; her adım geçişinde istemci doğrulaması, gönderimde sunucu doğrulaması.
   - Gönderim sonrası "Gönderildi!" ekranı (kurum adı + takip numarası).
 - **Sorun kartı:** kapak fotoğrafı (üstünde durum rozeti ve fotoğraf sayısı), kategori ikonu + adı, açıklamanın ilk iki satırı, ilçe, göreli tarih ("5 gün önce"), destek hapı (yukarı ok + sayı).
-- **Detay ekranı** (tek sütun, ortalanmış dar sayfa: `container-narrow`, 760 px; vatandaşın kendi sayfası ve herkese açık sayfa aynı düzendedir; sekme yoktur). Yukarıdan aşağı:
-  1. **Büyük tek fotoğraf** ve üstünde **Önce / Sonra** anahtarı (çözülmüş sorun "Sonra" ile açılır; "Sonra" fotoğrafı yoksa koyu zeminli yer tutucu: kamera ikonu + "Çözüm fotoğrafı bekleniyor"). Solda yuvarlak geri düğmesi. Bir tarafta birden fazla fotoğraf varsa sağ/sol ok düğmeleri ve sağ üstte sayaç (`1 / 3`) çıkar; fotoğrafa dokunmak tam ekran görüntüleyiciyi açar.
-  2. **Tam ekran görüntüleyici:** kaydırarak geçiş, sayaç, kapat düğmesi; ek kütüphane yok (Bootstrap modal + birkaç satır JS).
-  3. **Başlık ve yer:** büyük kategori adı, sağda takip numarası; altında adres ve tarih (özel sorunda "Özel" rozeti).
-  4. **İlerleme adımları:** Yeni → İncelemede → İşlemde → Çözüldü (tamamlananlar mavi tikli, mevcut adım sarı ve kalın, gelecek adımlar soluk). Çözülmüşte hepsi tamamlanmış görünür; reddedilmiş sorunda adımlar yerine tek kırmızı "Reddedildi" rozeti gösterilir. Metinler yalnızca durumun adıdır ("İşlemde"; "Durum:" öneki yazılmaz).
-  5. **Eylemler (başlığın ve adımların hemen altında, tam genişlik):** herkese açık sayfada sayıyı da içeren "Destekle · 18" / "Desteklendi · 18" (sorunun sahibine "Sorunuma git") ve yanında "Paylaş". Vatandaşın kendi sayfasında düğme yoktur, yalnızca destek sayısı kutusu görünür. Ekranla birlikte kayan alt çubuk yoktur.
-  6. **Temel bilgiler (satır satır):** Sorumlu kurum (logosuyla; kurum yoksa "Henüz atanmadı") ve yalnızca herkese açık sayfada Bildiren ("Elif Y. · 7 saat önce").
-  7. **Açıklama** metni, ardından etkileşimsiz mini **harita** (adres başlık bölümündedir).
-  8. **Açılır bölümler:** "Durum geçmişi" (dikey akış; vatandaşta kurumun notlarıyla, herkese açıkta notsuz) ve herkese açık sorunlarda "Yorumlar (n)" (yazma alanı, "Bildiren" rozeti, silme). Adres `#comments` / `#history` ile ilgili bölümü açar (yorum gönderince yorumlar açık döner). Özel sorunda Yorumlar bölümü yoktur.
+- **Detay ekranı** (ortalanmış sayfa: `container-narrow`, 1100 px; vatandaşın kendi sayfası ve herkese açık sayfa aynı düzendedir). Yukarıdan aşağı:
+  1. **Fotoğraflar yan yana:** solda ÖNCE, sağda SONRA paneli (etiketli; "Sonra" fotoğrafı yoksa koyu zeminli yer tutucu: kamera ikonu + "Çözüm fotoğrafı bekleniyor"). Solda yuvarlak geri düğmesi. Bir tarafta birden fazla fotoğraf varsa o panelde sağ/sol ok düğmeleri ve sayaç (`1 / 3`) çıkar; fotoğrafa dokunmak tam ekran görüntüleyiciyi açar (kaydırarak geçiş, sayaç, kapat; ek kütüphane yok).
+  2. **Özet:** büyük kategori adı, durum rozeti (yalnızca durumun adı, "Durum:" öneki yok), takip numarası ve özel sorunda "Özel" rozeti; altında sorumlu kurum (logosuyla; kurum yoksa "Henüz atanmadı"), yalnızca herkese açık sayfada Bildiren ("Elif Y. · 7 saat önce") ve tarih.
+  3. **Eylemler (tam genişlik):** herkese açık sayfada sayıyı da içeren "Destekle · 18" / "Desteklendi · 18" (sorunun sahibine "Sorunuma git") ve yanında "Paylaş". Vatandaşın kendi sayfasında düğme yoktur, yalnızca destek sayısı kutusu görünür. Ekranla birlikte kayan alt çubuk yoktur.
+  4. **Sekmeler:** Açıklama · Konum (etkileşimsiz harita + adres) · Yorumlar (n; yazma alanı, "Bildiren" rozeti, silme; özel sorunda bu sekme yoktur) · Durum geçmişi (dikey akış; vatandaşta kurumun notlarıyla, herkese açıkta notsuz). Adres `#location` / `#comments` / `#history` ile ilgili sekmeyi açar (yorum gönderince Yorumlar sekmesi açık döner); betik kapalıysa tüm paneller görünür.
 - **Çözüldü durumu:** durum `Solved` olunca detayın üstünde kutlama bloğu görünür: büyük, özgün bir illüstrasyon (ör. onay işareti + konfeti şekilleri, nane/güneş tonlarında), "Sorun çözüldü!" başlığı, puanlama yıldızları ve herkese açıksa "Çözümü paylaş" düğmesi. Referans görseldeki el/başparmak figürü kopyalanmaz.
 - **Paylaş:** herkese açık sorunun Keşfet bağlantısını `navigator.share` ile paylaşır; desteklenmeyen tarayıcıda bağlantıyı panoya kopyalar.
 
