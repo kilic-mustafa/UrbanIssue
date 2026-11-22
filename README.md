@@ -25,8 +25,8 @@ The project plan, business rules, roles and task list are in [`docs/PROJECT_PLAN
 
 2. Open `UrbanIssue.Web/appsettings.Development.json` and set:
    - `ConnectionStrings:Default`: your PostgreSQL user and password (database name `urbanissue`)
-   - `Seed:AdminEmail` / `Seed:AdminPassword`: the administrator account
-   - `Seed:DemoPassword`: the password of all sample accounts (at least 8 characters, a letter and a digit)
+   - `Seed:AdminEmail`: the e-mail of the administrator account
+   - `Seed:DemoPassword` and `Seed:AdminPassword`: use **the same value** for both, so that every sample account (citizens, institution users and the administrator) has one password (at least 8 characters, a letter and a digit)
 
 3. Start the app. In Development it creates and migrates the database and adds the start data (roles, administrator, Manisa and its districts, categories and the demo data) by itself:
 
@@ -36,9 +36,11 @@ The project plan, business rules, roles and task list are in [`docs/PROJECT_PLAN
 
    `dotnet ef database update --project UrbanIssue.Web` is only needed if you turn `Database:MigrateOnStartup` off.
 
+   The start data is only added to an **empty** database. If you already ran the app before and want the newest sample data (or a changed password), drop the database first (`dotnet ef database drop --project UrbanIssue.Web`) and start the app again.
+
 ## Demo accounts
 
-When `Seed:DemoData` is `true` (Development only) the login page shows a **quick sign in** panel with a citizen, an institution user and the administrator. All sample accounts use `Seed:DemoPassword`; the administrator uses `Seed:AdminPassword`.
+When `Seed:DemoData` is `true` (Development only) the login page shows a **quick sign in** panel with a citizen, an institution user and the administrator. Every account below, the administrator included, signs in with the same password (the value you set for `Seed:DemoPassword` and `Seed:AdminPassword`).
 
 | Role | E-mail |
 |---|---|
