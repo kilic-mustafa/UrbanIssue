@@ -9,7 +9,7 @@ using UrbanIssue.Web.Models.Enums;
 
 namespace UrbanIssue.Tests.Integration;
 
-/// <summary>"Sorunlarım" and the incident details of the owner (PROJECT_PLAN 7.1, 8.3, 6.7). Incidents added by a test are removed again.</summary>
+/// <summary>"Sorunlar" and the incident details of the owner (PROJECT_PLAN 7.1, 8.3, 6.7). Incidents added by a test are removed again.</summary>
 [Collection(IntegrationCollection.Name)]
 public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 {

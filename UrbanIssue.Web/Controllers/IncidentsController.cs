@@ -28,7 +28,7 @@ public class IncidentsController(
 
     // ---------------- my incidents ----------------
 
-    /// <summary>"Sorunlarım": the citizen's own incidents, newest first, with a status filter and paging.</summary>
+    /// <summary>"Sorunlar": the citizen's own incidents, newest first, with a status filter and paging.</summary>
     [HttpGet]
     public async Task<IActionResult> Index(string? status, int page = 1, CancellationToken ct = default)
     {

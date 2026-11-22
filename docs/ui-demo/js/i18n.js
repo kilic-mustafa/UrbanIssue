@@ -14,7 +14,7 @@ window.I18N = {
     Visibility_Public: "Herkese açık", Visibility_Private: "Özel",
     Visibility_PublicText: "Keşfet'te görünür; başkaları destekleyip yorum yapabilir.", Visibility_PrivateText: "Yalnızca siz, atanan kurum ve yönetici görebilir.",
     // Navigation
-    Nav_Explore: "Keşfet", Nav_MyIssues: "Sorunlarım", Nav_Faq: "SSS", Nav_Contact: "İletişim", Nav_Login: "Giriş yap", Nav_Register: "Kayıt ol",
+    Nav_Explore: "Keşfet", Nav_MyIssues: "Sorunlar", Nav_Faq: "SSS", Nav_Contact: "İletişim", Nav_Login: "Giriş yap", Nav_Register: "Kayıt ol",
     Nav_Report: "Sorun bildir", Nav_ReportShort: "Bildir", Nav_Notifications: "Bildirimler", Nav_Messages: "Mesajlar", Nav_Profile: "Profil", Nav_ChangePassword: "Şifre değiştir",
     Nav_Logout: "Çıkış yap", Nav_Panel: "Panele git", Nav_Account: "Hesap menüsü", Nav_Main: "Ana gezinme", Nav_Mobile: "Mobil gezinme", Nav_Menu: "Menü",
     Footer_Slogan: "Şehrindeki sorunlar artık tek yerde.",

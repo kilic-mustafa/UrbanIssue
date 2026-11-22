@@ -3,13 +3,13 @@ using UrbanIssue.Web.ViewModels.Shared;
 
 namespace UrbanIssue.Web.ViewModels.Incidents;
 
-/// <summary>One row of "Sorunlarım".</summary>
+/// <summary>One row of "Sorunlar".</summary>
 public record MyIncidentRow(
     int Id, string Description, IncidentStatus Status, bool IsPublic,
     string CategoryName, string CategoryIcon, string CategoryTone,
     string? InstitutionName, DateTime UpdatedAt, string? CoverPhotoPath);
 
-/// <summary>"Sorunlarım" list: status filter with counts, one page of rows, paging (PROJECT_PLAN 7.1, 8.3).</summary>
+/// <summary>"Sorunlar" list: status filter with counts, one page of rows, paging (PROJECT_PLAN 7.1, 8.3).</summary>
 public class MyIncidentsViewModel
 {
     public string FirstName { get; set; } = string.Empty;
