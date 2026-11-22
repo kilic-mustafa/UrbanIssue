@@ -1,8 +1,7 @@
 @model CommentsPanelViewModel
-@* Public comments of an incident (the "Yorumlar" tab of the own and the public detail page). The forms post to /Explore/Comment and
+@* Public comments of an incident (the "Yorumlar" section of the own and the public detail page). The forms post to /Explore/Comment and
    /Explore/DeleteComment and come back to Model.ReturnUrl. *@
 <div class="ui-card ui-card-pad" id="commentsCard">
-    <h2 class="h5 mb-3">@L["Detail_Comments"] <span class="text-muted fw-semibold">(@Model.Items.Count)</span></h2>
     @if (Model.Items.Count == 0)
     {
         <div class="chat-empty">@L["Detail_NoComments"]</div>

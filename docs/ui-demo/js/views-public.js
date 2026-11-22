@@ -380,10 +380,10 @@
       const supported = me && inc.supporters.includes(me.id);
       const isClosed = inc.status === "Solved" || inc.status === "Rejected";
       const supportBtn = `${isOwner ? `<a href="#issue-${inc.id}" class="btn btn-outline-dark"><i class="bi bi-person-lines-fill"></i>${t("Detail_OpenMine")}</a>` : `<button class="btn btn-outline-dark support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""}${isClosed ? ` title="${esc(t("Detail_SupportClosed"))}"` : ""}><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i>${isClosed ? t("Detail_SupportClosedBtn") : supported ? t("Detail_Supported_Btn") : t("Detail_Support")}<span class="support-count">${UI.supportCount(inc)}</span></button>`}`;
-      const shareBtn = `<button class="btn btn-primary" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button>`;
-      const reporter = `<div class="info-row reporter">${UI.avatar(owner.name, "")}<div class="min-w-0"><div class="small text-muted">${t("Detail_ReportedBy")}</div><div class="fw-bold">${esc(UI.shortName(owner.name))} <span class="small text-muted fw-normal">· ${UI.relTime(inc.createdAt)}</span></div></div></div>`;
+      const shareBtn = `<button class="btn btn-primary flex-fill" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button>`;
+      const reporter = UI.kv(t("Detail_ReportedBy"), `${esc(UI.shortName(owner.name))} <span class="small text-muted fw-normal">· ${UI.relTime(inc.createdAt)}</span>`);
       const note = isClosed ? `<div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>${t("Detail_SupportClosed")}</div>` : isOwner ? `<div class="small text-muted mt-2">${t("Detail_CannotSupportOwn")}</div>` : "";
-      return `<div class="container container-narrow" style="--narrow-width:1100px">
+      return `<div class="container container-narrow" style="--narrow-width:760px">
         ${UI.detailTop(inc, "explore", supportBtn + shareBtn, reporter) + (note ? `<div class="mt-2">${note}</div>` : "")}
         ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t("Detail_SolvedPublic", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
         ${UI.detailBody(inc, false)}

@@ -1,7 +1,7 @@
 @using System.Text.Json
 @model UrbanIssue.Web.ViewModels.Incidents.IncidentDetailsViewModel
-@* Details of the citizen's own incident (PROJECT_PLAN 8.3). Same layout as the public page: photos + information panel, then the tabs
-   Description · Comments · Status tracking. The buttons "Support" and "Share" exist only on the public page; messaging is on /Messages. *@
+@* Details of the citizen's own incident (PROJECT_PLAN 8.3). One column, the same as the public page: photo, title and progress, key facts, description,
+   map, then the collapsible sections Status history and Comments. "Support" and "Share" exist only on the public page; messaging is on /Messages. *@
 @{
     ViewData["Title"] = "#" + Model.Id;
     var tone = StatusHelper.Tone(Model.Status);
@@ -10,16 +10,13 @@
     var viewerPhotos = Model.Photos.Select(p => new { src = Url.Content("~/" + p.Path), label = p.IsAfter ? afterLabel : beforeLabel });
     var top = new DetailTopViewModel(Model, Url.Action("Index", "Incidents")!);
     var comments = new CommentsPanelViewModel(Model.Id, Model.Comments, true, Url.Action("Details", "Incidents", new { id = Model.Id })!);
-    var tabs = new List<DetailTabViewModel> { new("overview", "bi-card-text", L["Detail_TabOverview"].Value), new("location", "bi-geo-alt", L["Field_Location"].Value) };
-    if (Model.IsPublic) tabs.Add(new("comments", "bi-chat-quote", L["Detail_Comments"].Value, Model.Comments.Count));
-    tabs.Add(new("history", "bi-clock-history", L["Detail_Timeline"].Value));
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
 }
 
-<div class="container container-narrow" style="--narrow-width:1100px">
+<div class="container container-narrow" style="--narrow-width:760px">
     <partial name="_DetailTop" model="top" />
 
     @if (Model.Status == IncidentStatus.Solved)
@@ -55,28 +52,25 @@
         </div>
     }
 
-    <div class="mt-3"><partial name="_DetailTabs" model="tabs" /></div>
+    <p class="detail-text">@Model.Description</p>
 
-    <div class="mt-3" data-dpanel="overview">
-        <div class="ui-card ui-card-pad"><p class="mb-0" style="font-size:1.05rem;line-height:1.6">@Model.Description</p></div>
+    <div class="ui-card overflow-hidden mt-3">
+        <div class="map mini border-0 rounded-0" id="dMap" data-lat="@Model.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@Model.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+             data-tone="@tone" data-icon="@Model.CategoryIcon" role="img" aria-label="@Model.Address"></div>
     </div>
 
-    <div class="mt-3" data-dpanel="location">
-        <div class="ui-card overflow-hidden">
-            <div class="map border-0 rounded-0" id="dMap" data-lat="@Model.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@Model.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-                 data-tone="@tone" data-icon="@Model.CategoryIcon" role="img" aria-label="@Model.Address"></div>
-            <div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)" aria-hidden="true"></i>@Model.Address</div>
-        </div>
-    </div>
+    <details class="acc" id="history">
+        <summary>@L["Detail_Timeline"]<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+        <div class="pt-2"><partial name="_Timeline" model="Model.Timeline" /></div>
+    </details>
 
     @if (Model.IsPublic)
     {
-        <div class="mt-3" data-dpanel="comments"><partial name="_CommentsPanel" model="comments" /></div>
+        <details class="acc" id="comments">
+            <summary>@L["Detail_Comments"] (@Model.Comments.Count)<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+            <div class="pt-2"><partial name="_CommentsPanel" model="comments" /></div>
+        </details>
     }
-
-    <div class="mt-3" data-dpanel="history">
-        <div class="ui-card ui-card-pad"><partial name="_Timeline" model="Model.Timeline" /></div>
-    </div>
 </div>
 
 <partial name="_PhotoViewer" />
@@ -84,6 +78,5 @@
 
 @section Scripts {
     <script src="~/lib/leaflet/leaflet.js"></script>
-    <script src="~/js/detail-tabs.js" asp-append-version="true"></script>
     <script src="~/js/incident-detail.js" asp-append-version="true"></script>
 }

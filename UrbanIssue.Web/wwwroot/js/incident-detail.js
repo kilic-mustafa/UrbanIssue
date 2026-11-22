@@ -5,10 +5,9 @@
   // ---------- mini map (no interaction) ----------
   const mapElement = document.getElementById("dMap");
   let map = null;
-  let mapLat = 0, mapLng = 0;
   if (mapElement && window.L) {
-    const lat = mapLat = parseFloat(mapElement.dataset.lat);
-    const lng = mapLng = parseFloat(mapElement.dataset.lng);
+    const lat = parseFloat(mapElement.dataset.lat);
+    const lng = parseFloat(mapElement.dataset.lng);
     map = L.map(mapElement, {
       zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false
     }).setView([lat, lng], 15);
@@ -21,8 +20,18 @@
     L.marker([lat, lng], { icon, interactive: false, keyboard: false }).addTo(map);
   }
 
-  // a panel that was hidden when it was built needs to be measured again when its tab opens
-  document.addEventListener("detail-tab-shown", (e) => { if (e.detail.key === "location" && map) { map.invalidateSize(); map.setView([mapLat, mapLng], 15); } });
+  // ---------- Before / After switch ----------
+  const header = document.getElementById("baHeader");
+  if (header) {
+    header.querySelectorAll("[data-ba-show]").forEach((button) => button.addEventListener("click", () => {
+      header.querySelectorAll("[data-ba-show]").forEach((other) => other.classList.toggle("on", other === button));
+      header.querySelectorAll(".ba-panel").forEach((panel) => panel.classList.toggle("active", panel.dataset.group === button.dataset.baShow));
+    }));
+  }
+
+  // a link such as #comments (after sending a comment) opens that section
+  const section = document.querySelector("details" + (location.hash.length > 1 ? location.hash : "#none"));
+  if (section) { section.open = true; section.scrollIntoView({ block: "start" }); }
 
   // ---------- comments ----------
   const commentForm = document.getElementById("cmForm");

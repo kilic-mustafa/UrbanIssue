@@ -93,8 +93,6 @@ public record SideLinkViewModel(string Area, string Controller, string Action, s
 /// <summary>Five stars (partial _Stars): the rating to show and whether it can be changed.</summary>
 public record StarsViewModel(int Value, bool ReadOnly);
 
-/// <summary>One tab of the detail pages (partial _DetailTabs). <see cref="Count"/> 0 shows no number.</summary>
-public record DetailTabViewModel(string Key, string Icon, string Label, int Count = 0);
 
 /// <summary>Top of the detail pages (partial _DetailTop): photos and the information panel. <see cref="ExtraPartial"/> is rendered at the end of the panel (the public page puts the reporter and the buttons there).</summary>
 public record DetailTopViewModel(UrbanIssue.Web.ViewModels.Incidents.IncidentDetailsViewModel Incident, string BackUrl, string? ExtraPartial = null);

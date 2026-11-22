@@ -4,25 +4,29 @@
   const ALL = ["Citizen", "InstitutionUser", "SuperAdmin"];
 
   // ================= Shared detail parts =================
-  UI.baHeader = (inc, backRoute, overlay) => {
+  UI.baHeader = (inc, backRoute) => {
     const before = inc.photos.filter(p => p.type === "Before");
     const after = inc.photos.filter(p => p.type === "After");
-    // each panel counts its own photos, and only when it has more than one
-    // with several photos in a panel, arrows switch between them without opening the viewer
+    const start = after.length ? "after" : "before"; // a solved issue opens on the result
     const arrows = n => n > 1 ? `<button type="button" class="ba-nav prev" data-ba-step="-1" aria-label="${t("Common_Back")}"><i class="bi bi-chevron-left"></i></button><button type="button" class="ba-nav next" data-ba-step="1" aria-label="${t("Common_Next")}"><i class="bi bi-chevron-right"></i></button>` : "";
     const counter = n => n > 1 ? `<span class="ba-counter"><i class="bi bi-images me-1"></i>1 / ${n}</span>` : "";
-    return `<div class="ba-header" id="baHeader">
+    return `<div class="ba-header ba-single" id="baHeader">
       ${backRoute ? `<a href="#${backRoute}" class="ba-back" aria-label="${t("Common_Back")}"><i class="bi bi-arrow-left"></i></a>` : ""}
-      <div class="ba-panel" data-ba="0" data-ba-group="before" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_Before")}</span><div class="ba-photo">${UI.photo(before[0], { alt: t("Detail_Before") })}</div>${arrows(before.length)}${counter(before.length)}</div>
-      ${after.length ? `<div class="ba-panel" data-ba="${before.length}" data-ba-group="after" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_After")}</span><div class="ba-photo">${UI.photo(after[0], { alt: t("Detail_After") })}</div>${arrows(after.length)}${counter(after.length)}</div>`
-        : `<div class="ba-panel" style="cursor:default"><span class="ba-label">${t("Detail_After")}</span><div class="ba-wait"><i class="bi bi-camera"></i>${t("Detail_AfterWaiting")}</div></div>`}
-      ${overlay || ""}
+      <div class="ba-switch" role="tablist"><button type="button" role="tab" data-ba-show="before" class="${start === "before" ? "on" : ""}">${t("Detail_Before")}</button><button type="button" role="tab" data-ba-show="after" class="${start === "after" ? "on" : ""}">${t("Detail_After")}</button></div>
+      <div class="ba-panel ${start === "before" ? "active" : ""}" data-ba="0" data-ba-group="before" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><div class="ba-photo">${UI.photo(before[0], { alt: t("Detail_Before") })}</div>${arrows(before.length)}${counter(before.length)}</div>
+      ${after.length ? `<div class="ba-panel ${start === "after" ? "active" : ""}" data-ba="${before.length}" data-ba-group="after" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><div class="ba-photo">${UI.photo(after[0], { alt: t("Detail_After") })}</div>${arrows(after.length)}${counter(after.length)}</div>`
+        : `<div class="ba-panel" data-ba-group="after" style="cursor:default"><div class="ba-wait"><i class="bi bi-camera"></i>${t("Detail_AfterWaiting")}</div></div>`}
     </div>`;
   };
   UI.mountBA = inc => {
     const photos = inc.photos.filter(p => p.type === "Before").concat(inc.photos.filter(p => p.type === "After"));
     const labels = photos.map(p => p.type === "After" ? t("Detail_After") : t("Detail_Before"));
-    document.querySelectorAll("[data-ba]").forEach(el => {
+    const header = document.getElementById("baHeader");
+    header.querySelectorAll("[data-ba-show]").forEach(b => b.onclick = () => {
+      header.querySelectorAll("[data-ba-show]").forEach(x => x.classList.toggle("on", x === b));
+      header.querySelectorAll(".ba-panel").forEach(p => p.classList.toggle("active", p.dataset.baGroup === b.dataset.baShow));
+    });
+    header.querySelectorAll("[data-ba]").forEach(el => {
       const group = photos.filter(p => p.type === (el.dataset.baGroup === "after" ? "After" : "Before"));
       const offset = Number(el.dataset.ba);
       let idx = 0;
@@ -49,77 +53,60 @@
     return bare ? line : `<div class="ui-card ui-card-pad">${line}</div>`;
   };
   // Detail tabs (citizen details and public details): one topic at a time. tabs = [[key, icon, label, count?]]
-  UI.detailTabs = (tabs, active) => `<div class="seg detail-tabs" role="tablist">${tabs.map(([k, ic, label, n]) => `<button type="button" role="tab" data-dtab="${k}" aria-selected="${k === active}" class="${k === active ? "active" : ""}"><i class="bi ${ic}"></i>${label}${n ? `<span class="n">${n}</span>` : ""}</button>`).join("")}</div>`;
-  UI.mountDetailTabs = (incId, defaultTab, onShow) => {
-    const V = S.view.dtab = S.view.dtab && S.view.dtab.id === incId ? S.view.dtab : { id: incId, tab: defaultTab };
-    const show = k => {
-      V.tab = k;
-      document.querySelectorAll("[data-dpanel]").forEach(p => { p.hidden = p.dataset.dpanel !== k; });
-      document.querySelectorAll("[data-dtab]").forEach(b => { const on = b.dataset.dtab === k; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
-      if (onShow) onShow(k);
-    };
-    document.querySelectorAll("[data-dtab]").forEach(b => { b.onclick = () => show(b.dataset.dtab); });
-    show(document.querySelector('[data-dpanel="' + V.tab + '"]') ? V.tab : defaultTab);
-    return show;
+  // ---- the detail pages (own and public share one single-column layout) ----
+  // progress: New → Under review → In progress → Solved; a rejected issue shows one red badge instead
+  UI.statusSteps = status => {
+    if (status === "Rejected") return `<div class="mt-3"><span class="badge-pill st-Rejected"><i class="bi bi-x-circle"></i>${t("Status_Rejected")}</span></div>`;
+    const order = ["New", "UnderReview", "InProgress", "Solved"], cur = order.indexOf(status);
+    return `<div class="steps" role="list" aria-label="${t("Detail_Timeline")}">${order.map((k, i) => {
+      const done = i < cur || status === "Solved", now = i === cur && status !== "Solved";
+      return `<div class="s ${done ? "done" : now ? "cur" : ""}" role="listitem"${now ? ' aria-current="step"' : ""}><i class="bi ${done ? "bi-check-lg" : now ? UI.STATUS_ICON[k] : "bi-circle"}"></i>${t("Status_" + k)}</div>`;
+    }).join("")}</div>`;
   };
-  // ---- the detail pages (own and public) share one layout: photos + info panel, then tabs (description, comments, status tracking) ----
-  UI.infoRow = (iconHtml, label, valueHtml) => `<div class="info-row">${iconHtml}<div class="min-w-0"><div class="small text-muted fw-semibold">${label}</div><div class="fw-bold">${valueHtml}</div></div></div>`;
-  // the support count pill; on the public page the "Support" button sits to its right
+  UI.kv = (label, valueHtml) => `<div class="kv"><span>${label}</span><b>${valueHtml}</b></div>`;
   UI.supportLine = inc => inc.isPublic ? UI.voteBtn(inc, true) : "";
-  /** photos on the left, information on the right (below on a phone): status, then category, location and responsible institution, top to bottom */
-  UI.detailTop = (inc, backRoute, extra, reporter) => {
+  /** photo, title and place, progress, actions, then the key facts (responsible institution and, on the public page, the reporter) */
+  UI.detailTop = (inc, backRoute, actions, reporterRow) => {
     const c = UI.cat(inc.categoryId);
-    // the information is one strip ABOVE the photos; the actions (support, share, "my issue") sit ON the photos
-    return `<div class="detail-top pt-3">
-      <div class="ui-card ui-card-pad detail-info">
-        <div class="info-main"><div class="status-line">${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</div>
-        <div class="small text-muted mt-1"><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt, true)}</div></div>
-        <div class="info-list">
-          ${reporter || ""}
-          ${UI.infoRow(`<span class="icon-circle tone-${c.tone}"><i class="bi ${c.icon}"></i></span>`, t("Field_Category"), esc(UI.catName(c)))}
-          ${UI.infoRow(inc.institutionId ? UI.instLogo(UI.inst(inc.institutionId), 40) : `<span class="icon-circle tone-sun"><i class="bi bi-hourglass-split"></i></span>`, t("Wizard_ResponsibleInst"), inc.institutionId ? esc(UI.instName(inc.institutionId)) : t("Wizard_NoRule"))}
-        </div>
+    return `<div class="detail-top">
+      ${UI.baHeader(inc, backRoute)}
+      <div class="detail-head">
+        <div class="d-flex justify-content-between align-items-start gap-2"><h1 class="h3 fw-bold mb-1">${esc(UI.catName(c))}</h1><span class="track-no mt-1">${UI.track(inc.id)}</span></div>
+        <div class="small text-muted"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)} · ${UI.fmtDate(inc.createdAt)}${!inc.isPublic ? ` <span class="badge-pill tone-violet ms-1"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}</div>
       </div>
-      <div class="detail-photos">${UI.baHeader(inc, backRoute, extra ? `<div class="ba-actions">${extra}</div>` : "")}</div>
+      ${UI.statusSteps(inc.status)}
+      ${actions ? `<div class="detail-actions">${actions}</div>` : ""}
+      <div class="kv-list">
+        ${UI.kv(t("Wizard_ResponsibleInst"), inc.institutionId ? `<span class="d-inline-flex align-items-center gap-2">${UI.instLogo(UI.inst(inc.institutionId), 26)}${esc(UI.instName(inc.institutionId))}</span>` : t("Wizard_NoRule"))}
+        ${reporterRow || ""}
+      </div>
     </div>`;
   };
   UI.commentsPanel = inc => {
     const me = S.user;
     const canInteract = me && me.role === "Citizen";
     return `<div class="ui-card ui-card-pad">
-      <h2 class="h5 mb-3">${t("Detail_Comments")} <span class="text-muted fw-semibold">(${inc.comments.length})</span></h2>
       ${inc.comments.length ? inc.comments.map(cm => { const cu = UI.user(cm.userId); const mine = me && me.id === cm.userId; return `<div class="comment">${UI.avatar(cu.name)}<div class="flex-grow-1"><div class="d-flex justify-content-between gap-2"><span class="fw-bold small">${esc(UI.shortName(cu.name))}${cm.userId === inc.citizenId ? ` <span class="badge-pill tone-blue ms-1" style="font-size:10px;padding:.1rem .45rem">${t("Detail_Owner")}</span>` : ""}</span><span class="small text-muted">${UI.relTime(cm.at)}</span></div><div class="mt-1">${esc(cm.body)}</div>${mine ? `<button class="btn btn-link p-0 small text-danger mt-1" data-del-comment="${cm.id}"><i class="bi bi-trash3 me-1"></i>${t("Common_Delete")}</button>` : ""}</div></div>`; }).join("") : `<div class="chat-empty">${t("Detail_NoComments")}</div>`}
       ${canInteract ? `<form id="cmForm" class="mt-3 d-flex gap-2"><label class="visually-hidden" for="cmBody">${t("Detail_WriteComment")}</label><input class="form-control" id="cmBody" maxlength="500" placeholder="${t("Detail_WriteComment")}"><button class="btn btn-primary"><i class="bi bi-send-fill"></i></button></form>`
         : `<div class="mt-3 p-3 rounded-4 tone-blue small d-flex justify-content-between align-items-center gap-2 flex-wrap"><span><i class="bi bi-lock me-1"></i>${me ? t("Detail_CitizensOnly") : t("Detail_LoginToComment")}</span>${!me ? `<a href="#login" class="fw-bold">${t("Nav_Login")} →</a>` : ""}</div>`}
     </div>`;
   };
   /** tabs and their panels; a private incident has no comments tab (nobody else can see it) */
-  UI.detailBody = (inc, showNotes) => {
-    const tab = S.view.dtab && S.view.dtab.id === inc.id ? S.view.dtab.tab : "overview";
-    const tabs = [["overview", "bi-card-text", t("Detail_TabOverview")], ["location", "bi-geo-alt", t("Field_Location")]];
-    if (inc.isPublic) tabs.push(["comments", "bi-chat-quote", t("Detail_Comments"), inc.comments.length]);
-    tabs.push(["history", "bi-clock-history", t("Detail_Timeline")]);
-    return `<div class="mt-3">${UI.detailTabs(tabs, tab)}</div>
-      <div class="mt-3" data-dpanel="overview">
-        <div class="ui-card ui-card-pad"><p class="mb-0" style="font-size:1.05rem;line-height:1.6">${esc(inc.description)}</p></div>
-      </div>
-      <div class="mt-3" data-dpanel="location" hidden>
-        <div class="ui-card overflow-hidden"><div class="map border-0 rounded-0" id="dMap"></div><div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div>
-      </div>
-      ${inc.isPublic ? `<div class="mt-3" data-dpanel="comments" hidden>${UI.commentsPanel(inc)}</div>` : ""}
-      <div class="mt-3" data-dpanel="history" hidden><div class="ui-card ui-card-pad">${UI.timeline(inc, showNotes)}</div></div>`;
-  };
+  UI.detailBody = (inc, showNotes) => `
+    <p class="detail-text">${esc(inc.description)}</p>
+    <div class="ui-card overflow-hidden mt-3"><div class="map mini border-0 rounded-0" id="dMap"></div></div>
+    <details class="acc" id="history"><summary>${t("Detail_Timeline")}<i class="bi bi-chevron-down"></i></summary><div class="pt-2">${UI.timeline(inc, showNotes)}</div></details>
+    ${inc.isPublic ? `<details class="acc" id="comments"${S.view.openComments === inc.id ? " open" : ""}><summary>${t("Detail_Comments")} (${inc.comments.length})<i class="bi bi-chevron-down"></i></summary><div class="pt-2">${UI.commentsPanel(inc)}</div></details>` : ""}`;
   UI.mountDetail = inc => {
     UI.mountBA(inc);
     const map = UI.makeMap(document.getElementById("dMap"), { static: true, lat: inc.lat, lng: inc.lng, zoom: 15 });
     L.marker([inc.lat, inc.lng], { icon: UI.pinIcon(UI.STATUS_TONE[inc.status], UI.cat(inc.categoryId).icon, true), interactive: false }).addTo(map);
-    UI.mountDetailTabs(inc.id, "overview", k => { if (k === "location") { map.invalidateSize(); map.setView([inc.lat, inc.lng], 15); } });
     document.querySelectorAll("[data-share]").forEach(b => b.onclick = () => UI.share(inc));
     const f = document.getElementById("cmForm");
-    if (f) f.onsubmit = e => { e.preventDefault(); const v = document.getElementById("cmBody").value.trim(); if (!v) return; UI.addComment(inc, v); UI.toast(t("Detail_CommentAdded")); UI.rerender(); };
+    if (f) f.onsubmit = e => { e.preventDefault(); const v = document.getElementById("cmBody").value.trim(); if (!v) return; UI.addComment(inc, v); S.view.openComments = inc.id; UI.toast(t("Detail_CommentAdded")); UI.rerender(); };
     document.querySelectorAll("[data-del-comment]").forEach(b => b.onclick = async () => {
       if (!(await UI.confirm(t("Detail_DeleteCommentQ"), t("Common_Delete"), true))) return;
-      inc.comments = inc.comments.filter(c => String(c.id) !== b.dataset.delComment); UI.toast(t("Detail_CommentDeleted"), "info"); UI.rerender();
+      inc.comments = inc.comments.filter(c => String(c.id) !== b.dataset.delComment); S.view.openComments = inc.id; UI.toast(t("Detail_CommentDeleted"), "info"); UI.rerender();
     });
   };
   const actor = h => {
@@ -491,7 +478,7 @@
             <form id="fbForm">${UI.starsHTML(0, false)}<div class="mt-2 d-flex gap-2 flex-wrap"><label class="visually-hidden" for="fbText">${t("Feedback_Comment")}</label><input class="form-control" id="fbText" maxlength="500" placeholder="${t("Feedback_CommentPh")}" style="max-width:360px;background:rgba(255,255,255,.8)"><button class="btn btn-success">${t("Feedback_Submit")}</button></div><div class="small mt-1 d-none" id="fbErr" style="color:var(--ui-coral-ink)">${t("Feedback_RatingRequired")}</div></form>`}
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
-      return `<div class="container container-narrow" style="--narrow-width:1100px">
+      return `<div class="container container-narrow" style="--narrow-width:760px">
         ${UI.detailTop(inc, "issues", UI.supportLine(inc))}
         ${celebrate}
         ${UI.detailBody(inc, true)}
