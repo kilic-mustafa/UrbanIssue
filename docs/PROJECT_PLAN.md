@@ -983,7 +983,7 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 #### E3 — Mesajlaşma ve bildirimler (kurum tarafı)
 - [x] Talep detayında mesajlaşma (kurum tarafı)
 - [x] Panelde zil, okunmamış sayacı ve bildirim listesi (ortak `notifications.js` ile)
-- [x] Bölüm 6.6'daki kurum ve yönetici tarafında oluşan olayların bildirimleri: durum değişti, aktarıldı, yönetici kurum atadı / değiştirdi, kurumdan mesaj. Metinler okuyanın rolüne göre kurulur (`NotificationText`).
+- [x] Bölüm 6.6'daki kurum ve yönetici tarafında oluşan olayların bildirimleri: durum değişti, aktarıldı, yönetici kurum atadı / değiştirdi, kurumdan mesaj. Metinler okuyanın rolüne göre kurulur (`NotificationTextBuilder`).
 
 **Kabul:** Mesajlar yalnızca sorun sahibi ve atanmış kurum tarafından görülür; kurum kullanıcısı yalnızca kendi bildirimlerini görür.
 
