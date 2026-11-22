@@ -76,7 +76,7 @@ a { text-decoration: none; }
 .bell .count, .bn-item .count { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--ui-coral); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid var(--ui-bg); }
 .avatar { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: .85rem; flex-shrink: 0; }
 .dropdown-menu { border-radius: 16px; border-color: var(--ui-border); box-shadow: var(--ui-shadow); padding: .4rem; }
-.dropdown-item { display: flex; align-items: center; gap: .8rem; border-radius: 10px; padding: .55rem .8rem; font-weight: 500; }
+.dropdown-item { display: flex; align-items: center; gap: .45rem; border-radius: 10px; padding: .55rem .8rem; font-weight: 500; }
 .dropdown-item i { flex: 0 0 1.4rem; width: 1.4rem; margin: 0; text-align: center; color: var(--ui-muted); }
 
 /* ---------- Mobile bottom navigation ---------- */
