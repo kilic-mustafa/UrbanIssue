@@ -599,3 +599,8 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 /* ===== smaller support and share buttons ===== */
 .detail-actions .support-btn i { font-size: 1.35rem; }
 .detail-actions .support-btn .support-count { font-size: 1.05rem; }
+
+/* ===== photo arrows: see-through, smaller on phones, so they cover less of the photo ===== */
+.ba-nav { background: rgba(255,255,255,.5); box-shadow: 0 1px 6px rgba(0,0,0,.18); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.ba-nav:hover, .ba-nav:focus-visible, .ba-nav:active { background: rgba(255,255,255,.9); }
+@media (max-width: 575.98px) { .ba-nav { width: 30px; height: 30px; font-size: .85rem; } .ba-nav.prev { left: 6px; } .ba-nav.next { right: 6px; } }
