@@ -210,8 +210,8 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         var info = WebUtility.HtmlDecode(html[line..photos]);
         Assert.Contains("İşlemde", info);                                    // the status name only
         Assert.Contains($"#{incident.Id}", info);
-        Assert.Contains(incident.Category.NameTr, info);
-        Assert.Contains(incident.Institution!.Name, info);
+        Assert.DoesNotContain(incident.Institution!.Name, info);           // category and institution live in the Details tab
+        Assert.DoesNotContain(":", info[(info.IndexOf("calendar3", StringComparison.Ordinal))..]);   // the date has no time
         Assert.Contains("class=\"ba-label\">Önce", html[photos..actions]);
         Assert.Contains("class=\"ba-label\">Sonra", html[photos..actions]);
         Assert.DoesNotContain("detail-head", html);
@@ -219,13 +219,21 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains($"href=\"/Messages/Thread/{incident.Id}\"", html[actions..tabs]);   // "Mesaj gönder" instead of the support button
         Assert.Contains("Mesaj gönder", html[actions..tabs]);
         Assert.DoesNotContain("Destekle", html);
+        Assert.Contains($"href=\"/Explore/Details/{incident.Id}\"", html[actions..tabs]);   // a public incident links to its public page
 
-        foreach (var key in new[] { "overview", "location", "comments", "history" })
+        foreach (var key in new[] { "overview", "comments", "history" })
         {
             Assert.Contains($"data-dtab=\"{key}\"", html);
             Assert.Contains($"data-dpanel=\"{key}\"", html);
         }
-        Assert.Contains("Açıklama", html[tabs..]);
+        Assert.DoesNotContain("data-dtab=\"location\"", html);
+        var overview = WebUtility.HtmlDecode(html[html.IndexOf("data-dpanel=\"overview\"", StringComparison.Ordinal)..html.IndexOf("data-dpanel=\"comments\"", StringComparison.Ordinal)]);
+        Assert.Contains("Detaylı bakış", html[tabs..]);
+        Assert.Contains("id=\"dMap\"", overview);
+        Assert.Contains(incident.Address, overview);
+        Assert.Contains(incident.Category.NameTr, overview);
+        Assert.Contains(incident.Institution!.Name, overview);
+        Assert.True(overview.IndexOf(incident.Description, StringComparison.Ordinal) < overview.IndexOf("id=\"dMap\"", StringComparison.Ordinal), "description before the map");
         Assert.Contains("Durum geçmişi", html[tabs..]);
         Assert.Contains("/js/detail-tabs.js", html);
         Assert.DoesNotContain("id=\"msgForm\"", html);          // messaging lives on its own page
@@ -280,6 +288,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         Assert.DoesNotContain("data-dtab=\"comments\"", html);
         Assert.DoesNotContain("data-dpanel=\"comments\"", html);
+        Assert.DoesNotContain("/Explore/Details/", html);   // nothing public to look at
         Assert.Contains("data-dtab=\"history\"", html);
     }
 

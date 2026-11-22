@@ -659,7 +659,7 @@
     <value>Upvoted</value>
   </data>
   <data name="Detail_TabOverview" xml:space="preserve">
-    <value>Description</value>
+    <value>Details</value>
   </data>
   <data name="Detail_Timeline" xml:space="preserve">
     <value>Status history</value>

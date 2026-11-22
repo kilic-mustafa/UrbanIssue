@@ -22,7 +22,7 @@
   }
 
   // a panel that was hidden when it was built needs to be measured again when its tab opens
-  document.addEventListener("detail-tab-shown", (e) => { if (e.detail.key === "location" && map) { map.invalidateSize(); map.setView([mapLat, mapLng], 15); } });
+  document.addEventListener("detail-tab-shown", (e) => { if (e.detail.key === "overview" && map) { map.invalidateSize(); map.setView([mapLat, mapLng], 15); } });
 
   // ---------- comments ----------
   const commentForm = document.getElementById("cmForm");

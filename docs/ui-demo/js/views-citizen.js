@@ -67,16 +67,16 @@
   /** "Send message" on the own page (the conversation lives on the Messages page); only while there is somebody to write to or something to read */
   UI.messageBtn = inc => inc.institutionId && (["New", "UnderReview", "InProgress"].includes(inc.status) || inc.messages.length)
     ? `<a href="#messages-${inc.id}" class="btn btn-primary btn-lg"><i class="bi bi-chat-dots-fill me-2"></i>${t("Detail_SendMessage")}</a>` : "";
+  /** own page, public incident: jump to its public page */
+  UI.publicBtn = inc => inc.isPublic ? `<a href="#explore-${inc.id}" class="btn btn-soft btn-lg"><i class="bi bi-compass me-2"></i>${t("Detail_ViewPublic")}</a>` : "";
   UI.detailTop = (inc, backRoute, actions, reporter) => {
     const c = UI.cat(inc.categoryId);
-    const inst = inc.institutionId ? `<span class="d-inline-flex align-items-center gap-2">${UI.instLogo(UI.inst(inc.institutionId), 22)}${esc(UI.instName(inc.institutionId))}</span>` : `<span><i class="bi bi-hourglass-split me-1"></i>${t("Wizard_NoRule")}</span>`;
     return `<div class="detail-top pt-3">
       <div class="detail-line">
         ${UI.statusBadge(inc.status)}<span class="track-no">${UI.track(inc.id)}</span>${!inc.isPublic ? `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>` : ""}
         ${reporter ? `<span>${reporter}</span>` : ""}
-        <span><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt, true)}</span>
-        <h1><i class="bi ${c.icon} me-1"></i>${esc(UI.catName(c))}</h1>
-        ${inst}
+        <span><i class="bi bi-calendar3 me-1"></i>${UI.fmtDate(inc.createdAt)}</span>
+        <h1 class="visually-hidden">${esc(UI.catName(c))}</h1>
       </div>
       <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
       ${actions ? `<div class="detail-actions">${actions}</div>` : ""}
@@ -94,12 +94,16 @@
   /** tabs and their panels; a private incident has no comments tab (nobody else can see it) */
   UI.detailBody = (inc, showNotes) => {
     const tab = S.view.dtab && S.view.dtab.id === inc.id ? S.view.dtab.tab : "overview";
-    const tabs = [["overview", "bi-card-text", t("Detail_TabOverview")], ["location", "bi-geo-alt", t("Field_Location")]];
+    const tabs = [["overview", "bi-card-text", t("Detail_TabOverview")]];
     if (inc.isPublic) tabs.push(["comments", "bi-chat-quote", t("Detail_Comments"), inc.comments.length]);
     tabs.push(["history", "bi-clock-history", t("Detail_Timeline")]);
     return `<div class="mt-3">${UI.detailTabs(tabs, tab)}</div>
-      <div class="mt-3" data-dpanel="overview"><div class="ui-card ui-card-pad"><p class="mb-0" style="font-size:1.05rem;line-height:1.6">${esc(inc.description)}</p></div></div>
-      <div class="mt-3" data-dpanel="location" hidden><div class="ui-card overflow-hidden"><div class="map border-0 rounded-0" id="dMap"></div><div class="p-3 small"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div></div>
+      <div class="mt-3" data-dpanel="overview"><div class="ui-card overflow-hidden">
+        <div class="ov-row"><div class="ov-label">${t("Field_Description")}</div><p class="mb-0" style="font-size:1.05rem;line-height:1.6">${esc(inc.description)}</p></div>
+        <div class="ov-row"><div class="ov-label">${t("Field_Location")}</div><div class="map border-0 rounded-3" id="dMap"></div><div class="small mt-2"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div>
+        <div class="ov-row"><div class="ov-label">${t("Field_Category")}</div><div class="fw-bold"><i class="bi ${UI.cat(inc.categoryId).icon} me-2"></i>${esc(UI.catName(UI.cat(inc.categoryId)))}</div></div>
+        <div class="ov-row"><div class="ov-label">${t("Wizard_ResponsibleInst")}</div><div class="fw-bold">${inc.institutionId ? `<span class="d-inline-flex align-items-center gap-2">${UI.instLogo(UI.inst(inc.institutionId), 26)}${esc(UI.instName(inc.institutionId))}</span>` : `<span class="text-muted"><i class="bi bi-hourglass-split me-1"></i>${t("Wizard_NoRule")}</span>`}</div></div>
+      </div></div>
       ${inc.isPublic ? `<div class="mt-3" data-dpanel="comments" hidden>${UI.commentsPanel(inc)}</div>` : ""}
       <div class="mt-3" data-dpanel="history" hidden><div class="ui-card ui-card-pad">${UI.timeline(inc, showNotes)}</div></div>`;
   };
@@ -107,7 +111,7 @@
     UI.mountBA(inc);
     const map = UI.makeMap(document.getElementById("dMap"), { static: true, lat: inc.lat, lng: inc.lng, zoom: 15 });
     L.marker([inc.lat, inc.lng], { icon: UI.pinIcon(UI.STATUS_TONE[inc.status], UI.cat(inc.categoryId).icon, true), interactive: false }).addTo(map);
-    UI.mountDetailTabs(inc.id, "overview", k => { if (k === "location") { map.invalidateSize(); map.setView([inc.lat, inc.lng], 15); } });
+    UI.mountDetailTabs(inc.id, "overview", k => { if (k === "overview") { map.invalidateSize(); map.setView([inc.lat, inc.lng], 15); } });
     document.querySelectorAll("[data-share]").forEach(b => b.onclick = () => UI.share(inc));
     const f = document.getElementById("cmForm");
     if (f) f.onsubmit = e => { e.preventDefault(); const v = document.getElementById("cmBody").value.trim(); if (!v) return; UI.addComment(inc, v); UI.toast(t("Detail_CommentAdded")); UI.rerender(); };
@@ -486,7 +490,7 @@
           </div>${inc.isPublic ? `<button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button>` : ""}</div>`;
       }
       return `<div class="container container-narrow" style="--narrow-width:1100px">
-        ${UI.detailTop(inc, "issues", UI.messageBtn(inc))}
+        ${UI.detailTop(inc, "issues", UI.messageBtn(inc) + UI.publicBtn(inc))}
         ${celebrate}
         ${UI.detailBody(inc, true)}
       </div>`;

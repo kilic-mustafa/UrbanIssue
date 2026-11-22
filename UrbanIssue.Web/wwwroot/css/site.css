@@ -515,3 +515,8 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .detail-line .track-no { font-size: .9rem; }
 .detail-photos { margin-top: 0; }
 .detail-actions { margin-top: .9rem; }
+
+/* ===== Detail overview tab: labelled rows ===== */
+.ov-row { padding: 1rem 1.25rem; }
+.ov-row + .ov-row { border-top: 1px solid var(--ui-line, rgba(0,0,0,.08)); }
+.ov-label { font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ui-muted); margin-bottom: .4rem; }
