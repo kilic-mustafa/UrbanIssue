@@ -631,6 +631,9 @@
   <data name="Detail_ShareSolution" xml:space="preserve">
     <value>Share the fix</value>
   </data>
+  <data name="Detail_Similar" xml:space="preserve">
+    <value>Similar reports</value>
+  </data>
   <data name="Detail_SolvedPublic" xml:space="preserve">
     <value>{inst} solved this issue. Take a look at the before/after photos.</value>
   </data>

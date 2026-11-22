@@ -63,7 +63,10 @@ public class ExploreController(
     public async Task<IActionResult> Details(int id, CancellationToken ct)
     {
         var model = await details.GetPublicAsync(id, User.GetUserId(), ct);
-        return model is null ? NotFound() : View(model);
+        if (model is null) return NotFound();
+        var similar = await explore.GetSimilarAsync(id, User.GetUserId(), ExploreService.SimilarCount, ct);
+        model.Similar = similar.Select(c => c.ToViewModel(Url.Action(nameof(Details), new { id = c.Id })!)).ToList();
+        return View(model);
     }
 
     private ExploreFilter Filter(ExploreViewModel model) => new(model.Tab, model.DistrictId, model.CategoryId, model.Sort);

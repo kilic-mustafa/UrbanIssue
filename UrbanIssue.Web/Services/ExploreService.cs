@@ -29,6 +29,9 @@ public class ExploreService(AppDbContext db)
     public const int MaxTake = 240;
     public const int MaxPins = 500;
 
+    /// <summary>How many similar incidents the public detail page shows.</summary>
+    public const int SimilarCount = 4;
+
     private static readonly IncidentStatus[] Open = [IncidentStatus.New, IncidentStatus.UnderReview, IncidentStatus.InProgress];
 
     /// <summary>The number of cards to show: a multiple of the page size between one page and <see cref="MaxTake"/>.</summary>
@@ -68,6 +71,28 @@ public class ExploreService(AppDbContext db)
         var query = db.Incidents.AsNoTracking().Where(i => i.IsPublic && i.Status == IncidentStatus.Solved)
             .OrderByDescending(i => i.SolvedAt).ThenByDescending(i => i.Id).Take(count);
         return ToCards(query, viewerId).ToListAsync(ct);
+    }
+
+    /// <summary>
+    /// Similar incidents for the public detail page: public ones of the same category (not rejected, not the incident itself), the nearest first
+    /// (ties: newest first), at most <paramref name="count"/>. The distance is ranked in the database with a flat approximation, which is exact
+    /// enough to order incidents of one region.
+    /// </summary>
+    public async Task<List<ExploreCard>> GetSimilarAsync(int incidentId, string? viewerId, int count = 4, CancellationToken ct = default)
+    {
+        var origin = await db.Incidents.AsNoTracking().Where(i => i.Id == incidentId && i.IsPublic)
+            .Select(i => new { i.CategoryId, i.Latitude, i.Longitude }).FirstOrDefaultAsync(ct);
+        if (origin is null) return [];
+
+        var lat = origin.Latitude;
+        var lng = origin.Longitude;
+        var scale = Math.Cos(lat * Math.PI / 180); // a degree of longitude is shorter than a degree of latitude
+        var query = db.Incidents.AsNoTracking()
+            .Where(i => i.IsPublic && i.CategoryId == origin.CategoryId && i.Id != incidentId && i.Status != IncidentStatus.Rejected)
+            .OrderBy(i => (i.Latitude - lat) * (i.Latitude - lat) + (i.Longitude - lng) * scale * (i.Longitude - lng) * scale)
+            .ThenByDescending(i => i.Id)
+            .Take(count);
+        return await ToCards(query, viewerId).ToListAsync(ct);
     }
 
     /// <summary>Pins for the map (newest first, at most <see cref="MaxPins"/>).</summary>

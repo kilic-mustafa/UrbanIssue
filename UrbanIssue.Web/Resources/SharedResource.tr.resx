@@ -631,6 +631,9 @@
   <data name="Detail_ShareSolution" xml:space="preserve">
     <value>Çözümü paylaş</value>
   </data>
+  <data name="Detail_Similar" xml:space="preserve">
+    <value>Benzer sorunlar</value>
+  </data>
   <data name="Detail_SolvedPublic" xml:space="preserve">
     <value>{inst} bu sorunu çözdü. Önce/sonra fotoğraflarına göz atın.</value>
   </data>
