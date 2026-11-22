@@ -1,4 +1,4 @@
-﻿@* Landing page (demo #home). The "recently solved" cards are added in task M3. *@
+﻿@* Landing page (demo #home). *@
 @model UrbanIssue.Web.ViewModels.Home.HomeViewModel
 @using System.Text.Encodings.Web
 @inject HtmlEncoder Encoder
@@ -71,13 +71,11 @@
                         </div>
                         <div class="float-chip chip-routed" style="left:0;bottom:40px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div><div style="font-size:11px" class="text-muted">@L["Home_ChipRouted"]</div><div>@((showcase.InstitutionName ?? string.Empty).Replace("Büyükşehir Belediyesi", "BB", StringComparison.Ordinal))</div></div></div>
                         <div class="float-chip chip-status" style="right:0;top:300px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div><div style="font-size:11px" class="text-muted">@L["Home_ChipStatus"]</div><div>@L["Status_Solved"]</div></div></div>
-                        <div class="float-chip chip-rating" style="right:2%;top:40px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>@L["Home_ChipRating"]</div></div>
                     }
                     else
                     {
                         <div class="float-chip" style="left:8%;top:120px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div>@L["Home_ChipRouted"]</div></div>
                         <div class="float-chip" style="right:6%;top:230px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div>@L["Home_ChipStatus"]</div></div>
-                        <div class="float-chip" style="left:22%;top:340px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>@L["Home_ChipRating"]</div></div>
                     }
                 </div>
             </div>
@@ -127,6 +125,25 @@
     </div>
 </section>
 
+@if (Model.Recent.Count > 0)
+{
+    <section class="section">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+                <div><span class="small-caps">@L["Home_RecentEyebrow"]</span><h2 class="section-title mt-2 mb-0">@L["Home_RecentTitle"]</h2></div>
+                <a asp-controller="Explore" asp-action="Index" asp-route-tab="solved" class="btn btn-outline-dark">@L["Home_SeeAll"]<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="row g-4">
+                @foreach (var card in Model.Recent)
+                {
+                    <div class="col-md-6 col-lg-4"><partial name="_IssueCard" model="card" /></div>
+                }
+            </div>
+        </div>
+    </section>
+    <partial name="_ExploreConfig" />
+}
+
 @if (User.Identity?.IsAuthenticated != true)
 {
     <section class="section">
@@ -148,4 +165,8 @@
             </div>
         </div>
     </section>
+}
+
+@section Scripts {
+    <script src="~/js/explore.js" asp-append-version="true"></script>
 }

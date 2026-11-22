@@ -1,5 +1,5 @@
 @model SupportButtonViewModel
-@* Upvote pill (up arrow + count). explore.js (task M3) handles the click with fetch; the markup is shared by cards and details.
+@* Upvote pill (up arrow + count). explore.js handles the click with fetch; the markup is shared by cards and details.
    A closed incident (solved / rejected) shows a lock and cannot be supported any more (PROJECT_PLAN 6.5). *@
 @{
     var tip = Model.IsClosed ? L["Detail_SupportClosed"].Value

@@ -52,6 +52,10 @@
                     </form>
                 }
             </div>
+            @if (Model.IsPublic)
+            {
+                <button type="button" class="btn btn-success" data-share data-share-url="@Url.Action("Details", "Explore", new { id = Model.Id }, Context.Request.Scheme)" data-share-title="@Model.CategoryName #@Model.Id"><i class="bi bi-share-fill" aria-hidden="true"></i>@L["Detail_ShareSolution"]</button>
+            }
         </div>
     }
 
@@ -67,6 +71,7 @@
                 <div class="small mt-2"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)" aria-hidden="true"></i>@Model.Address</div>
             </div>
             <div class="ov-row"><div class="ov-label">@L["Field_Category"]</div><div class="fw-bold"><i class="bi @Model.CategoryIcon me-2" aria-hidden="true"></i>@Model.CategoryName</div></div>
+            <div class="ov-row"><div class="ov-label">@L["Detail_Owner"]</div><div class="fw-bold d-inline-flex align-items-center gap-2"><partial name="_Avatar" model="new AvatarViewModel(Model.ReporterName ?? string.Empty, null, 26)" />@Model.ReporterName</div></div>
             <div class="ov-row">
                 <div class="ov-label">@L["Wizard_ResponsibleInst"]</div>
                 @if (Model.InstitutionName is not null)
@@ -78,6 +83,10 @@
                     <div class="text-muted"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>@L["Wizard_NoRule"]</div>
                 }
             </div>
+            @if (!Model.IsPublic)
+            {
+                <div class="ov-row small text-muted"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i><b class="text-body">@L["Visibility_Private"]</b> · @L["Visibility_PrivateText"]</div>
+            }
         </div>
     </div>
 
@@ -94,10 +103,12 @@
 </div>
 
 <partial name="_PhotoViewer" />
+<partial name="_ExploreConfig" />
 <script type="application/json" id="viewer-data">@Html.Raw(JsonSerializer.Serialize(viewerPhotos, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
 
 @section Scripts {
     <script src="~/lib/leaflet/leaflet.js"></script>
     <script src="~/js/detail-tabs.js" asp-append-version="true"></script>
     <script src="~/js/incident-detail.js" asp-append-version="true"></script>
+    <script src="~/js/explore.js" asp-append-version="true"></script>
 }

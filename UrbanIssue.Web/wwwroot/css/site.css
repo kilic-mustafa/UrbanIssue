@@ -107,7 +107,6 @@ a { text-decoration: none; }
   .hero-visual { min-height: 640px; }
   .hero-visual .float-chip { font-size: .78rem; padding: .5rem .7rem; }
   .hero-visual .chip-status { top: 452px !important; right: 2% !important; }
-  .hero-visual .chip-rating { top: 566px !important; right: 2% !important; }
   .hero-visual .chip-routed { top: 510px !important; bottom: auto !important; left: 0 !important; }
 }
 .phone { width: 270px; height: 540px; border-radius: 40px; background: #fff; border: 1px solid var(--ui-border); box-shadow: 0 30px 60px rgba(16,25,53,.12); padding: 12px; position: absolute; }
@@ -379,8 +378,8 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 @media (max-width: 575.98px) {
   .ex-filters { gap: .4rem !important; margin-bottom: 1rem !important; }
   .ex-filters .seg { padding: 3px; }
-  .ex-filters .seg button { padding: .3rem .6rem; font-size: .78rem; }
-  .ex-filters .seg button i { display: none; }
+  .ex-filters .seg :is(button, a) { padding: .3rem .6rem; font-size: .78rem; }
+  .ex-filters .seg :is(button, a) i { display: none; }
   #exView { order: 1; } #exTab { order: 2; }
   #exCity { display: none; }
   #exDist { order: 3; } #exCat { order: 4; } #exSort { order: 5; }
@@ -563,15 +562,13 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 
 
 /* ===== Sticky action bar at the end of the detail pages ===== */
-.detail-bar { position: sticky; bottom: 12px; z-index: 20; margin-top: 1.25rem; padding: .6rem; background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--ui-border); border-radius: 22px; box-shadow: 0 8px 24px rgba(16,25,53,.12); }
-@media (max-width: 767.98px) { body.has-bottom-nav .detail-bar { bottom: calc(80px + env(safe-area-inset-bottom)); } }
 
 /* ===== Explore filters on phones: compact, two rows (views | status, then three selects) ===== */
 @media (max-width: 575.98px) {
   .ex-filters { gap: .4rem !important; margin-bottom: 1rem !important; }
   .ex-filters .seg { order: 1; flex: 1 1 calc(50% - .2rem); display: flex; padding: 3px; }
-  .ex-filters .seg button { flex: 1; padding: .3rem .4rem; font-size: .78rem; gap: .25rem; white-space: nowrap; }
-  .ex-filters .seg button i { font-size: .85rem; }
+  .ex-filters .seg :is(button, a) { flex: 1; padding: .3rem .4rem; font-size: .78rem; gap: .25rem; white-space: nowrap; }
+  .ex-filters .seg :is(button, a) i { font-size: .85rem; }
   .ex-filters .form-select { order: 2; flex: 1 1 0; width: auto !important; min-width: 0 !important; padding: .3rem 1.4rem .3rem .55rem; font-size: .78rem; background-position: right .4rem center; background-size: 12px; }
   .ex-filters #exCity { display: none; }
 }
@@ -586,3 +583,36 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .detail-bar .detail-actions { margin-top: 0; }
 .btn-explore { --bs-btn-color: #fff; --bs-btn-bg: #14161F; --bs-btn-border-color: transparent; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #2A2D3A; --bs-btn-hover-border-color: transparent; --bs-btn-active-color: #fff; --bs-btn-active-bg: #000; --bs-btn-active-border-color: transparent; font-weight: 700; }
 .btn-mine { --bs-btn-color: #fff; --bs-btn-bg: #14161F; --bs-btn-border-color: transparent; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #2A2D3A; --bs-btn-hover-border-color: transparent; --bs-btn-active-color: #fff; --bs-btn-active-bg: #000; --bs-btn-active-border-color: transparent; font-weight: 700; }
+
+/* ===== Detail info line: labelled items with room between them ===== */
+.detail-line { gap: .5rem 1.75rem; }
+.detail-line .dl { display: inline-flex; align-items: center; gap: .45rem; }
+.detail-line .dl-k { color: var(--ui-muted); font-weight: 600; }
+@media (max-width: 575.98px) {
+  .detail-line { flex-wrap: wrap !important; gap: .4rem 1rem; }
+  .detail-line .dl-k { font-size: .72rem; }
+  .detail-line .dl { gap: .3rem; flex-shrink: 0; white-space: nowrap; }
+}
+
+/* the action row of the public page sits right under the photos (not sticky) */
+.detail-bar { margin-top: .9rem; }
+.detail-line .dl-sep { color: var(--ui-border); font-weight: 400; user-select: none; }
+
+/* ===== smaller support and share buttons ===== */
+.detail-actions .support-btn i { font-size: 1.35rem; }
+.detail-actions .support-btn .support-count { font-size: 1.05rem; }
+
+/* ===== photo arrows: see-through, smaller on phones, so they cover less of the photo ===== */
+.ba-nav { background: rgba(255,255,255,.5); box-shadow: 0 1px 6px rgba(0,0,0,.18); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.ba-nav:hover, .ba-nav:focus-visible, .ba-nav:active { background: rgba(255,255,255,.9); }
+@media (max-width: 575.98px) { .ba-nav { width: 30px; height: 30px; font-size: .85rem; } .ba-nav.prev { left: 6px; } .ba-nav.next { right: 6px; } }
+
+/* the "several photos" icon sits at the bottom corner so it never touches the Before / After label */
+.detail-top .ba-counter, .ba-single .ba-counter { top: auto; bottom: 12px; right: 12px; }
+
+/* supported = solid pink-red with a white filled arrow; hover (not yet supported) = pink frame only, so the two states never look alike */
+.detail-actions .support-btn.on, .detail-actions .support-btn.on:hover:not(.static):not(:disabled), .detail-actions .support-btn.on:focus-visible {
+  --bs-btn-bg: var(--ui-coral); --bs-btn-hover-bg: var(--ui-coral); --bs-btn-active-bg: var(--ui-coral);
+  background: var(--ui-coral); color: #fff; border-color: var(--ui-coral);
+}
+.detail-actions .support-btn.on i, .detail-actions .support-btn.on:hover:not(.static):not(:disabled) i { color: #fff; }

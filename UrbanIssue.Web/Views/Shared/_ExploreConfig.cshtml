@@ -1,0 +1,22 @@
+@using System.Text.Json
+@* Settings and texts for explore.js (support, share): who is looking and the toast texts in the page language. *@
+@{
+    var role = User.Identity?.IsAuthenticated != true ? "guest" : User.IsInRole(AppRoles.Citizen) ? "citizen" : "other";
+    var config = new
+    {
+        role,
+        supportUrl = Url.Action("Support", "Explore", new { area = "", id = "__id__" }),
+        loginUrl = Url.Action("Login", "Account", new { area = "", returnUrl = Context.Request.Path + Context.Request.QueryString }),
+        texts = new
+        {
+            loginRequired = L["Auth_LoginRequired"].Value,
+            citizensOnly = L["Detail_CitizensOnly"].Value,
+            supported = L["Detail_Supported"].Value,
+            unsupported = L["Detail_Unsupported"].Value,
+            closed = L["Detail_SupportClosed"].Value,
+            linkCopied = L["Share_Copied"].Value,
+            error = L["Error_500_Title"].Value
+        }
+    };
+}
+<script type="application/json" id="explore-config">@Html.Raw(JsonSerializer.Serialize(config, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>

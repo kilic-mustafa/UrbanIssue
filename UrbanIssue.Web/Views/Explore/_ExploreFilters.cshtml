@@ -1,0 +1,44 @@
+@model ExploreViewModel
+@* Filter bar of the Explore feed and map (demo #explore). A plain GET form: the selects submit on change (explore.js), the view and tab
+   switches are links that keep the other filters, so every state has an address and works without scripts. *@
+@{
+    var action = Model.IsMap ? "Map" : "Index";
+    var showSort = !Model.IsMap && Model.Tab == ExploreTab.Open;
+}
+<form method="get" asp-controller="Explore" asp-action="@action" class="d-flex flex-wrap gap-2 align-items-center mb-4 ex-filters" id="exForm" data-autosubmit>
+    <div class="seg" id="exView">
+        <a asp-action="Index" asp-all-route-data="Model.Route()" class="@(Model.IsMap ? null : "active")"><i class="bi bi-grid" aria-hidden="true"></i>@L["Explore_Feed"]</a>
+        <a asp-action="Map" asp-all-route-data="Model.Route()" class="@(Model.IsMap ? "active" : null)"><i class="bi bi-map" aria-hidden="true"></i>@L["Explore_Map"]</a>
+    </div>
+    <select class="form-select" id="exCity" style="width:auto;min-width:130px" aria-label="@L["Field_City"]" disabled><option>@Model.CityName</option></select>
+    <select class="form-select" id="exDist" name="district" style="width:auto;min-width:150px" aria-label="@L["Field_District"]">
+        <option value="">@L["Explore_AllDistricts"]</option>
+        @foreach (var district in Model.Districts)
+        {
+            <option value="@district.Id" selected="@(Model.DistrictId == district.Id)">@district.Name</option>
+        }
+    </select>
+    <select class="form-select" id="exCat" name="category" style="width:auto" aria-label="@L["Field_Category"]">
+        <option value="">@L["Explore_AllCategories"]</option>
+        @foreach (var category in Model.Categories)
+        {
+            <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+        }
+    </select>
+    <div class="seg" id="exTab">
+        <a asp-action="@action" asp-all-route-data="Model.Route(ExploreTab.Open)" class="@(Model.Tab == ExploreTab.Open ? "active" : null)" aria-current="@(Model.Tab == ExploreTab.Open ? "page" : null)"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i>@L["Explore_Tab_open"]</a>
+        <a asp-action="@action" asp-all-route-data="Model.Route(ExploreTab.Solved)" class="@(Model.Tab == ExploreTab.Solved ? "active" : null)" aria-current="@(Model.Tab == ExploreTab.Solved ? "page" : null)"><i class="bi bi-check2-circle" aria-hidden="true"></i>@L["Explore_Tab_solved"]</a>
+    </div>
+    @if (Model.Tab == ExploreTab.Solved)
+    {
+        <input type="hidden" name="tab" value="solved" />
+    }
+    @if (showSort)
+    {
+        <select class="form-select ms-lg-auto" id="exSort" name="sort" style="width:auto;min-width:220px" aria-label="@L["Explore_Sort"]">
+            <option value="new" selected="@(Model.Sort == ExploreSort.New)">@L["Explore_SortNew"]</option>
+            <option value="top" selected="@(Model.Sort == ExploreSort.Top)">@L["Explore_SortTop"]</option>
+        </select>
+    }
+    <noscript><button type="submit" class="btn btn-primary btn-sm">OK</button></noscript>
+</form>

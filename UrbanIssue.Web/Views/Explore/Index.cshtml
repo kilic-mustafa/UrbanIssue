@@ -1,0 +1,48 @@
+@model ExploreViewModel
+@* Explore feed (demo #explore): cards of public incidents, twelve at a time. Filters and "load more" are plain links and a GET form. *@
+@{
+    ViewData["Title"] = L["Explore_Title"].Value;
+    var hint = L[Model.Tab == ExploreTab.Solved ? "Explore_SolvedHint" : "Explore_OpenHint"].Value;
+    var nextTake = Model.Take + ExploreService.PageSize;
+    var empty = new EmptyStateViewModel("bi-search", "Explore_EmptyTitle", "Explore_EmptyText");
+}
+
+<div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="small-caps">@L["Explore_Eyebrow"]</span>
+            <h1 class="mt-2">@L["Explore_Title"]</h1>
+            <p class="text-muted mb-0 mt-1">@L["Explore_Lead"]</p>
+        </div>
+    </div>
+
+    <partial name="_ExploreFilters" model="Model" />
+
+    <div class="small text-muted fw-semibold mb-3" id="exCount">@L.Named("Explore_Count", new { n = Model.Total }) · @hint</div>
+
+    @if (Model.Cards.Count == 0)
+    {
+        <div class="ui-card"><partial name="_EmptyState" model="empty" /></div>
+    }
+    else
+    {
+        <div class="row g-4" id="exCards">
+            @foreach (var card in Model.Cards)
+            {
+                <div class="col-sm-6 col-lg-4 col-xl-3"><partial name="_IssueCard" model="card" /></div>
+            }
+        </div>
+        @if (Model.HasMore)
+        {
+            <div class="text-center mt-4">
+                <a asp-action="Index" asp-all-route-data="Model.Route(null, nextTake)" class="btn btn-outline-dark btn-lg" id="exMore"><i class="bi bi-arrow-down-circle" aria-hidden="true"></i>@L["Explore_LoadMore"]</a>
+            </div>
+        }
+    }
+</div>
+
+<partial name="_ExploreConfig" />
+
+@section Scripts {
+    <script src="~/js/explore.js" asp-append-version="true"></script>
+}

@@ -952,9 +952,6 @@
   <data name="History_ViaDefault" xml:space="preserve">
     <value>koordinatör kurum olarak</value>
   </data>
-  <data name="Home_ChipRating" xml:space="preserve">
-    <value>Çözümü 5 yıldızla puanla</value>
-  </data>
   <data name="Home_ChipRouted" xml:space="preserve">
     <value>Otomatik iletildi</value>
   </data>

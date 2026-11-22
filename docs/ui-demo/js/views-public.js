@@ -85,7 +85,6 @@
           </div>
           <div class="float-chip chip-routed" style="left:0;bottom:40px"><span class="icon-circle sm tone-blue"><i class="bi bi-send-fill"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipRouted")}</div><div>${esc(UI.instName(1).replace("Büyükşehir Belediyesi", "BB"))}</div></div></div>
           <div class="float-chip chip-status" style="right:0;top:300px;animation-delay:-2s"><span class="icon-circle sm tone-mint"><i class="bi bi-check2-circle"></i></span><div><div style="font-size:11px" class="text-muted">${t("Home_ChipStatus")}</div><div>${t("Status_Solved")}</div></div></div>
-          <div class="float-chip chip-rating" style="right:2%;top:40px;animation-delay:-4s"><span class="icon-circle sm tone-sun"><i class="bi bi-star-fill"></i></span><div>${t("Home_ChipRating")}</div></div>
         </div></div>
       </div></div></section>
 
@@ -379,13 +378,13 @@
       const supported = me && inc.supporters.includes(me.id);
       const isClosed = inc.status === "Solved" || inc.status === "Rejected";
       // up arrow + count only; everybody (the owner too) can support
-      const supportBtn = `<button class="btn btn-lg support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""} title="${esc(isClosed ? t("Detail_SupportClosed") : t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" aria-pressed="${!!supported}"><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span></button>`;
-      const shareBtn = `<button class="btn btn-primary btn-lg" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button>`;
+      const supportBtn = `<button class="btn support-btn ${supported ? "on" : ""}" id="supBtn" ${isClosed ? "disabled" : ""} title="${esc(isClosed ? t("Detail_SupportClosed") : t("Detail_Support"))}" aria-label="${t("Detail_Support")}: ${UI.supportCount(inc)}" aria-pressed="${!!supported}"><i class="bi ${isClosed ? "bi-lock-fill" : supported ? "bi-arrow-up-circle-fill" : "bi-arrow-up-circle"}"></i><span class="support-count">${UI.supportCount(inc)}</span></button>`;
+      const shareBtn = `<button class="btn btn-primary" data-share><i class="bi bi-share-fill"></i>${t("Detail_Share")}</button>`;
       return `<div class="container">
         ${UI.detailTop(inc, "explore")}
+        ${UI.detailBar(supportBtn + shareBtn)}
         ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t("Detail_SolvedPublic", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
         ${UI.detailBody(inc, false)}
-        ${UI.detailBar(supportBtn + shareBtn)}
         ${isOwner ? UI.detailStack(`<a href="#issue-${inc.id}" class="btn btn-mine btn-lg"><i class="bi bi-person-lines-fill me-2"></i>${t("Detail_OpenMine")}</a>`) : ""}
       </div>`;
     },

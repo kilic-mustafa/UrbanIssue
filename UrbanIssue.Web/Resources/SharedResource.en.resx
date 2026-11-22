@@ -952,9 +952,6 @@
   <data name="History_ViaDefault" xml:space="preserve">
     <value>as fallback institution</value>
   </data>
-  <data name="Home_ChipRating" xml:space="preserve">
-    <value>Rate the fix with 5 stars</value>
-  </data>
   <data name="Home_ChipRouted" xml:space="preserve">
     <value>Routed automatically</value>
   </data>
