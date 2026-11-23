@@ -215,3 +215,29 @@ body.side-collapsed { --side-w: 76px; }
 @media (min-width: 992px) { .filter-bar:has(.map-mode) input[type=date] { min-width: 0 !important; width: 128px; } .filter-bar:has(.map-mode) .form-select { width: auto; } .filter-bar .map-mode button { padding: .4rem .7rem; } }
 .panel-main .map.tall { height: calc(100vh - 290px); min-height: 400px; }
 .map-legends { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 2rem; }
+
+/* The five status boxes of the dashboard stay on one row at every width; on phones they shrink to an icon, a short label and the number */
+@media (max-width: 1199.98px) {
+  .status-row .stat-box { padding: .55rem .1rem; gap: .1rem; align-items: center; text-align: center; border-radius: 14px; }
+  .status-row .stat-box .lbl { flex-direction: column; gap: .1rem; font-size: clamp(.48rem, 2.4vw, .6rem); line-height: 1.1; justify-content: center; }
+  .status-row .stat-box .lbl i { font-size: .95rem; }
+  .status-row .stat-box .val { font-size: 1.35rem; }
+}
+/* The three summary boxes under the status boxes also stay on one row; on phones they get compact */
+@media (max-width: 767.98px) {
+  .summary-row .stat-box { padding: .6rem .45rem; gap: .15rem; border-radius: 14px; }
+  .summary-row .stat-box .lbl { flex-direction: column; align-items: flex-start; gap: .1rem; font-size: clamp(.55rem, 2.6vw, .7rem); line-height: 1.15; }
+  .summary-row .stat-box .lbl i { font-size: .95rem; }
+  .summary-row .stat-box .val { font-size: 1.3rem; }
+  .summary-row .stat-box .val .fs-6 { font-size: .7rem !important; }
+  .summary-row .stat-box .sub { font-size: clamp(.55rem, 2.4vw, .68rem); line-height: 1.15; }
+}
+.summary-row > *, .status-row > * { min-width: 0; }
+.summary-row .stat-box .sub, .summary-row .stat-box .lbl { overflow-wrap: anywhere; }
+/* the two stat rows are plain grids: exactly 5 / 3 equal columns, never wrapping */
+.status-row.row, .summary-row.row { display: grid; margin: 0; gap: .5rem; }
+.status-row.row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.summary-row.row { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: .5rem; }
+.status-row.row > *, .summary-row.row > * { width: auto; max-width: none; padding: 0; margin: 0; }
+@media (min-width: 768px) { .status-row.row, .summary-row.row { gap: 1rem; } .summary-row.row { margin-top: 1rem; } }
+.top-ctx.name-hidden > span:not(.inst-logo) { display: none; }

@@ -329,10 +329,11 @@ Aynı `(CategoryId, CityId, DistrictId, RoadClass)` dörtlüsü için yalnızca 
 | UserId | string | Alıcı |
 | Type | NotificationType | |
 | IncidentId | int? | |
+| Status | IncidentStatus? | Yalnızca `StatusChanged` bildiriminde: bildirimin duyurduğu durum (olay anındaki); diğer türlerde ve eski kayıtlarda null |
 | IsRead | bool | |
 | CreatedAt | DateTime | |
 
-Bildirim metni veritabanında **saklanmaz**; `Type` + sorunun kategorisi kullanılarak gösterim anında kullanıcının diline göre resource'tan üretilir.
+Bildirim metni veritabanında **saklanmaz**; `Type` + sorunun kategorisi kullanılarak gösterim anında kullanıcının diline göre resource'tan üretilir. Durum değişikliği bildirimi **olay anındaki durumu** söyler (`Status` alanı; sorun sonra başka duruma geçse de eski bildirim eski durumu söyler); `Status` boşsa (eski kayıt) sorunun güncel durumu kullanılır.
 
 **ContactMessage** — `Id`, `Name`, `Email`, `Subject`, `Body`, `IsRead`, `CreatedAt`
 
@@ -685,7 +686,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 - Hareket: yalnızca kısa geçişler (`150–200ms`); `prefers-reduced-motion` desteklenir.
 
 ### 8.3 Vatandaş arayüzü (mobil öncelikli)
-- **Site üst çubuğu (telefon ve tablet, 992 px altı):** Logo ve **"UrbanIssue" yazısı** solda, **hamburger** düğmesi (`#navToggle`) en sağdadır; soldan açılan dar bir çekmece (en çok 240 px) gezinti bağlantılarını gösterir (üst satırı navbar satırıdır: logo solda, hamburger sağda). Hamburger yalnızca alt çubuğu olmayanlarda (ziyaretçi, kurum ve yönetici kullanıcısı site sayfalarındayken) bulunur; **giriş yapmış vatandaşta yoktur**, çünkü alttaki 5'li çubuk aynı yerlere götürür; alt çubukta olmayan **SSS ve İletişim** bağlantıları vatandaşta hesap menüsünün içinde (yalnızca telefonda) durur. Hesap menüsü: vatandaşta Profil (yalnızca masaüstünde) · SSS · İletişim (yalnızca telefonda) · Çıkış yap; panel kullanıcısında site sayfalarındayken Panele git · Profil · Çıkış yap. 576 px altında **"Kayıt ol" üst çubuktan çıkarılır** (kayıt, giriş sayfasındaki bağlantıdan yapılır). 400 px altında zil ve avatar biraz küçülür ki giriş yapmış kullanıcının üst çubuğu 360 px'e sığsın. Sayfa başında "İçeriğe geç" bağlantısı yoktur.
+- **Site üst çubuğu (telefon ve tablet, 992 px altı):** **Hamburger** düğmesi (`#navToggle`) herkeste (ziyaretçi, vatandaş, kurum ve yönetici kullanıcısı) **en solda**, hemen yanında logo bulunur; sağda dil seçici ve (giriş yapmışsa) zil, giriş yapmamışsa **"Giriş yap"** tek satırda durur. 420 px altında logonun **"UrbanIssue" yazısı gizlenir** (yalnızca logo kalır) ki üst çubuk tek satırda kalsın. Hamburger soldan açılan dar bir çekmece (en çok 240 px) açar: üst satırı navbar satırıdır (hamburger solda, logo yanında); altında gezinti bağlantıları (ziyaretçide ve panel kullanıcısında Keşfet, SSS, İletişim; **vatandaşta yalnızca SSS ve İletişim**, çünkü Keşfet, Sorunlar ve Mesajlar alt çubukta zaten vardır) ve giriş yapmışsa en altta **Çıkış yap** düğmesi bulunur (bağlantıya basınca, Esc ile veya geniş ekrana geçince kapanır). **Giriş yapmış vatandaşta sağ üstte avatar / hesap menüsü yoktur** (telefonda; Profil alt çubukta, çıkış çekmecede); masaüstünde hesap menüsü (Profil · Çıkış yap) durur. Panel kullanıcısında site sayfalarındayken hesap menüsü Panele git · Profil · Çıkış yap içerir. 576 px altında **"Kayıt ol" üst çubuktan çıkarılır**. 400 px altında zil biraz küçülür. Sayfa başında "İçeriğe geç" bağlantısı yoktur.
 - **Açılış sayfası (telefon ve tablet, tek sütun):** başlık, açıklama, düğmeler, sayılar ve telefon maketi **ortalanır**.
 - **Mobil alt gezinme çubuğu** (5 öğe): Keşfet · Sorunlar · **＋ Bildir** (ortada, büyük, birincil renk) · **Mesajlar** (okunmamış mesaj sayacıyla) · Profil. Bildirimler üst çubuktaki zil ikonundan açılır. Masaüstünde üst navbar (Keşfet · Sorunlar · Mesajlar · SSS · İletişim). **Giriş yapmamış ziyaretçi Sorunlar, Mesajlar ve Profil düğmelerini göremez** (ne navbar'da ne mobilde); mobil alt çubuk yalnızca giriş yapmış vatandaşa gösterilir ve ziyaretçide alt çubuk için boşluk bırakılmaz.
 - **Altbilgi:** yalnızca logo (slogan yazısı yok; telefonda logo ve ad üst satırda, bağlantılar ve telif satırı altındaki satırda), Keşfet · SSS · İletişim bağlantıları, "© {yıl} UrbanIssue". E-posta adresi ve bölge yazısı altbilgide yer almaz.
@@ -718,7 +719,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 - **Talep detayı (iki sütun):**
   - Sol (yönetici detayıyla aynı): üstte durum şeridi, bilgi satırları (kategori, durum, destek, tarih, adres, koordinat; kategorinin yol türüne bağlı kuralı varsa **yol türü**, görünürlük), harita, fotoğraf ızgarası, açıklama, vatandaş kartı (**Mesajlar** düğmesiyle vatandaşın yazışmasını açar).
   - Sağ: **Yönet** kartı (yalnızca **Durum** ve **Aktar** sekmeleri; mesajlaşma ayrı **Mesajlar** sayfasındadır, detayda mesaj sekmesi yoktur) ve **Durum geçmişi** kartı. Sayfada "Geri" düğmesi yoktur.
-- **Pano:** kurumda her durum için bir sayaç kutusu (`stat-box`: ikon + ad üstte, sayı altta; her biri kendi tonunda; Çözüldü / Reddedildi kutuları Kapananlar sekmesine götürür) + üç özet kutusu + Chart.js grafikleri; yönetici panosunda durum kutuları yoktur (dört özet kutusu + grafikler). Telefonda kutular küçülür.
+- **Pano:** kurumda her durum için bir sayaç kutusu (`stat-box`: ikon + ad üstte, sayı altta; her biri kendi tonunda; Çözüldü / Reddedildi kutuları Kapananlar sekmesine götürür) + üç özet kutusu + Chart.js grafikleri; yönetici panosunda durum kutuları yoktur (dört özet kutusu + grafikler). Beş durum kutusu ve altındaki üç özet kutusu **her genişlikte tek satırda** durur (eşit sütunlu ızgara; telefonda kutular ikon + kısa ad + sayıya küçülür).
 - **Mesajlar (kurum):** solda sorun listesi (açık olanlar ve yazışması olan kapalılar; okunmamışlar kalın + nokta), sağda seçili yazışma; telefonda biri görünür, yazışmada geri oku vardır. Not: "Yalnızca siz ve vatandaş görür". Kapanmış sorunun yazışması yalnızca okunur.
 
 ### 8.5 Erişilebilirlik ve genel kalite

@@ -26,10 +26,10 @@
     </div>
 </div>
 
-<div class="row g-3">
+<div class="row row-cols-5 g-2 g-md-3 status-row">
     @foreach (var (status, count) in Model.ByStatus)
     {
-        <div class="col-6 col-md-4 col-xl">
+        <div class="col">
             <a asp-controller="Incidents" asp-action="Index" asp-route-status="@status" asp-route-state="@(StatusHelper.IsOpen(status) ? null : IncidentSort.StateSolved)" class="d-block h-100 text-decoration-none">
                 <div class="stat-box tone-@StatusHelper.Tone(status) ui-card-hover">
                     <span class="lbl"><i class="bi @StatusHelper.Icon(status)"></i>@L[StatusHelper.ResourceKey(status)]</span>
@@ -40,22 +40,22 @@
     }
 </div>
 
-<div class="row g-3 mt-1">
-    <div class="col-md-4">
+<div class="row row-cols-3 g-2 g-md-3 mt-1 summary-row">
+    <div class="col">
         <div class="stat-box white">
             <span class="lbl"><i class="bi bi-stopwatch"></i>@L["Stats_AvgSolve"]</span>
             <span class="val">@(Model.AverageSolveDays is double days ? days.ToString("0.#", culture) : "–")</span>
             <span class="sub">@L["Stats_Days"]</span>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col">
         <div class="stat-box white">
             <span class="lbl"><i class="bi bi-star"></i>@L["Stats_AvgRating"]</span>
             <span class="val">@(Model.AverageRating is double rating ? rating.ToString("0.0", culture) : "–")<span class="fs-6 text-muted"> / 5</span></span>
             <span class="sub">@L.Named("Stats_RatingCount", new { n = Model.RatingCount })</span>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col">
         <div class="stat-box white">
             <span class="lbl"><i class="bi bi-calendar-range"></i>@L["Stats_Last30"]</span>
             <span class="val">@Model.Last30Days</span>

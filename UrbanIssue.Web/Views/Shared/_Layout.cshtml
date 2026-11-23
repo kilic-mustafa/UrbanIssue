@@ -15,6 +15,7 @@
 <body class="layout-site@(isCitizen ? " has-bottom-nav" : null)" data-unread-url="@(signedIn ? Url.Action("UnreadCount", "Notifications", new { area = "" }) : null)">
     <header class="site-nav" id="siteNav">
         <div class="container inner">
+            <button class="nav-toggle" type="button" id="navToggle" aria-label="@L["Nav_Menu"]" aria-expanded="false" aria-controls="mobileMenu"><i class="bi bi-list" aria-hidden="true"></i></button>
             <partial name="_Brand" model="(string?)null" />
             <nav class="nav-links ms-3" aria-label="@L["Nav_Main"]"><partial name="_NavLinks" model="false" /></nav>
             <div class="ms-auto d-flex align-items-center gap-2">
@@ -35,26 +36,26 @@
                         <a href="@User.GetHomePath()" class="btn btn-dark btn-sm d-none d-sm-inline-flex"><i class="bi bi-grid-1x2"></i>@L["Nav_Panel"]</a>
                     }
                     <partial name="_Bell" />
-                    <partial name="_UserMenu" model="false" />
-                }
-                @if (!isCitizen)
-                {
-                    <button class="nav-toggle" type="button" id="navToggle" aria-label="@L["Nav_Menu"]" aria-expanded="false" aria-controls="mobileMenu"><i class="bi bi-list" aria-hidden="true"></i></button>
+                    @* citizens: on phones the account actions live in the drawer, the bottom bar has the profile *@
+                    <div class="@(isCitizen ? "d-none d-lg-block" : null)"><partial name="_UserMenu" model="false" /></div>
                 }
             </div>
         </div>
     </header>
-    @if (!isCitizen)
+    <div class="nav-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="mobileMenu" aria-hidden="true" aria-label="@L["Nav_Main"]">
+        <div class="nav-drawer-head">
+            <button class="nav-toggle" type="button" id="navClose" aria-label="@L["Nav_Menu"]"><i class="bi bi-list" aria-hidden="true"></i></button>
+            <partial name="_Brand" model="(string?)null" />
+        </div>
+        <nav class="nav-drawer-links"><partial name="_NavLinks" model="true" /></nav>
+    @if (signedIn)
     {
-        <div class="nav-backdrop" id="navBackdrop"></div>
-        <aside class="nav-drawer" id="mobileMenu" aria-hidden="true" aria-label="@L["Nav_Main"]">
-            <div class="nav-drawer-head">
-                <partial name="_Brand" model="(string?)null" />
-                <button class="nav-toggle ms-auto" type="button" id="navClose" aria-label="@L["Nav_Menu"]"><i class="bi bi-list" aria-hidden="true"></i></button>
-            </div>
-            <nav class="nav-drawer-links"><partial name="_NavLinks" model="true" /></nav>
-        </aside>
+        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="nav-drawer-logout">
+            <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>@L["Nav_Logout"]</button>
+        </form>
     }
+    </aside>
 
     <main id="view">
         @RenderBody()

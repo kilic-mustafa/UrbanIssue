@@ -27,10 +27,8 @@
         }
         else
         {
-            @* citizens: the profile is in the phone bottom bar, the FAQ and contact pages only live in the footer there *@
+            @* citizens: the profile is in the phone bottom bar; on phones this menu is hidden and the drawer has the rest *@
             <li class="d-none d-lg-block"><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>@L["Nav_Profile"]</a></li>
-            <li class="d-lg-none"><a class="dropdown-item" asp-area="" asp-controller="Home" asp-action="Faq"><i class="bi bi-question-circle"></i>@L["Nav_Faq"]</a></li>
-            <li class="d-lg-none"><a class="dropdown-item" asp-area="" asp-controller="Home" asp-action="Contact"><i class="bi bi-envelope"></i>@L["Nav_Contact"]</a></li>
         }
         <li><hr class="dropdown-divider"></li>
         <li>

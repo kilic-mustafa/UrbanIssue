@@ -18,7 +18,11 @@ public class NotificationService(AppDbContext db, TimeProvider time)
         var created = new List<Notification>();
         foreach (var userId in userIds.Distinct().Where(id => id != excludeUserId))
         {
-            var notification = new Notification { UserId = userId, Type = type, Incident = incident, IsRead = false, CreatedAt = now };
+            var notification = new Notification
+            {
+                UserId = userId, Type = type, Incident = incident, IsRead = false, CreatedAt = now,
+                Status = type == NotificationType.StatusChanged ? incident.Status : null
+            };
             incident.Notifications.Add(notification);
             created.Add(notification);
         }
