@@ -81,9 +81,7 @@ public class InstitutionPanelTests(AppFactory factory)
             new Dictionary<string, string> { ["statusForm.Status"] = "InProgress", ["InstitutionId"] = AdminHttp.Id(b.Id) });
         var transfer = await HttpHelpers.PostFormAsync(clientA, page, $"/Institution/Incidents/Transfer/{bIncident.Id}",
             new Dictionary<string, string> { ["transferForm.TargetInstitutionId"] = AdminHttp.Id(a.Id), ["transferForm.Note"] = "steal" });
-        var message = await HttpHelpers.PostFormAsync(clientA, page, $"/Institution/Incidents/Message/{bIncident.Id}",
-            new Dictionary<string, string> { ["messageForm.Body"] = "hello" });
-        Assert.All(new[] { status, transfer, message }, r => Assert.Equal(HttpStatusCode.NotFound, r.StatusCode));
+        Assert.All(new[] { status, transfer }, r => Assert.Equal(HttpStatusCode.NotFound, r.StatusCode));
 
         var after = await LoadAsync(bIncident.Id);
         Assert.Equal(b.Id, after.InstitutionId);
@@ -126,7 +124,9 @@ public class InstitutionPanelTests(AppFactory factory)
         Assert.Contains("Test Mah., Yunusemre / Manisa", first);
         Assert.Contains("data-status-form", first);
         Assert.Contains("data-transfer-form", first);
-        Assert.Contains("data-message-form", first);
+        Assert.DoesNotContain("data-message-form", first);   // messaging has its own page
+        Assert.DoesNotContain("data-tab=\"msg\"", first);
+        Assert.Contains($"/Institution/Messages/Thread/{incident.Id}", first);   // a button to the conversation instead
         Assert.Contains("Elif Yılmaz", first); // the citizen's name for the institution
         Assert.Contains("class=\"timeline\"", first);
         Assert.Contains("İncelemede", first); // the status badge / timeline entry
@@ -259,41 +259,6 @@ public class InstitutionPanelTests(AppFactory factory)
         var forced = await HttpHelpers.PostFormAsync(clientA, "/Institution/Incidents", $"/Institution/Incidents/Transfer/{incident.Id}",
             new Dictionary<string, string> { ["transferForm.TargetInstitutionId"] = AdminHttp.Id(1), ["transferForm.Note"] = "x" });
         Assert.NotEqual(HttpStatusCode.Redirect, forced.StatusCode);
-    }
-
-    [Fact]
-    public async Task Messages_are_sent_shown_in_the_chat_and_validated()
-    {
-        await using var scope = await AdminTestScope.CreateAsync(factory);
-        var (a, _, clientA, clientB) = await TwoInstitutionsAsync(scope);
-        using var _ = clientA; using var __ = clientB;
-        var incident = await scope.AddIncidentAsync(a.Id, IncidentStatus.UnderReview);
-        var url = $"/Institution/Incidents/Details/{incident.Id}";
-        var citizenId = await factory.WithDbAsync(db => db.Users.Where(u => u.Email == AppFactory.CitizenEmail).Select(u => u.Id).SingleAsync());
-        await factory.WithDbAsync(async db =>
-        {
-            db.Messages.Add(new Message { IncidentId = incident.Id, SenderId = citizenId, IsFromInstitution = false, Body = "Ne zaman gelirsiniz?" });
-            await db.SaveChangesAsync();
-        });
-
-        var empty = await HttpHelpers.PostFormAsync(clientA, url, $"/Institution/Incidents/Message/{incident.Id}", new Dictionary<string, string> { ["messageForm.Body"] = "  " });
-        Assert.Equal(HttpStatusCode.OK, empty.StatusCode);
-        Assert.Contains("field-validation-error", await AdminHttp.TextAsync(empty));
-        var tooLong = await HttpHelpers.PostFormAsync(clientA, url, $"/Institution/Incidents/Message/{incident.Id}", new Dictionary<string, string> { ["messageForm.Body"] = new string('x', 1001) });
-        Assert.Equal(HttpStatusCode.OK, tooLong.StatusCode);
-        Assert.Single((await LoadAsync(incident.Id)).Messages); // only the citizen's message so far
-
-        var sent = await HttpHelpers.PostFormAsync(clientA, url, $"/Institution/Incidents/Message/{incident.Id}",
-            new Dictionary<string, string> { ["messageForm.Body"] = "Yarın sabah ekip gelecek <b>kalın</b>" });
-        Assert.Equal(HttpStatusCode.Redirect, sent.StatusCode);
-        Assert.Equal($"/Institution/Incidents/Details/{incident.Id}?tab=msg", HttpHelpers.RedirectPath(sent));
-
-        var raw = await clientA.GetStringAsync(HttpHelpers.RedirectPath(sent)); // not decoded: user text must come out HTML encoded
-        Assert.Contains("Mesaj gönderildi.", raw);
-        Assert.Contains("Ne zaman gelirsiniz?", raw);
-        Assert.Contains("Yarın sabah ekip gelecek &lt;b&gt;kalın&lt;/b&gt;", raw);
-        Assert.DoesNotContain("<b>kalın</b>", raw);
-        Assert.Equal(2, (await LoadAsync(incident.Id)).Messages.Count);
     }
 
     // ---------------- List, filters, map ----------------

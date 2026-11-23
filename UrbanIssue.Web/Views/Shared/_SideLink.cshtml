@@ -10,6 +10,6 @@
     var isMapItem = Model.Action == "Map";
     var active = sameController && (isMapItem ? routeAction == "Map" : routeAction != "Map");
 }
-<a asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="@Model.Action" class="side-link @(active ? "active" : null)" aria-current="@(active ? "page" : null)">
-    <i class="bi @Model.Icon"></i><span>@L[Model.TitleKey]</span>
+<a asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="@Model.Action" class="side-link @(active ? "active" : null)" title="@L[Model.TitleKey]" aria-current="@(active ? "page" : null)">
+    <i class="bi @Model.Icon"></i><span>@L[Model.TitleKey]</span>@if (Model.MessageBadge) {<span class="n" data-msg-count hidden></span>}
 </a>

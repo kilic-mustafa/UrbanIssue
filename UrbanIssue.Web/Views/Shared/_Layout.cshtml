@@ -13,30 +13,16 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="layout-site@(isCitizen ? " has-bottom-nav" : null)" data-unread-url="@(signedIn ? Url.Action("UnreadCount", "Notifications", new { area = "" }) : null)">
-    <a href="#view" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary" style="z-index:3000">@L["Nav_SkipToContent"]</a>
-
     <header class="site-nav" id="siteNav">
         <div class="container inner">
             <partial name="_Brand" model="(string?)null" />
-            <nav class="nav-links ms-3" aria-label="@L["Nav_Main"]">
-                <a asp-area="" asp-controller="Explore" asp-action="Index" class="@Active("Explore")">@L["Nav_Explore"]</a>
-                @if (isCitizen)
-                {
-                    <a asp-area="" asp-controller="Incidents" asp-action="Index" class="@(Active("Incidents") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() != "Create" ? "active" : null)">@L["Nav_MyIssues"]</a>
-                }
-                @if (isCitizen)
-                {
-                    <a asp-area="" asp-controller="Messages" asp-action="Index" class="@Active("Messages")">@L["Nav_Messages"]</a>
-                }
-                <a asp-area="" asp-controller="Home" asp-action="Faq" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Faq" ? "active" : null)">@L["Nav_Faq"]</a>
-                <a asp-area="" asp-controller="Home" asp-action="Contact" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : null)">@L["Nav_Contact"]</a>
-            </nav>
+            <nav class="nav-links ms-3" aria-label="@L["Nav_Main"]"><partial name="_NavLinks" model="false" /></nav>
             <div class="ms-auto d-flex align-items-center gap-2">
                 <partial name="_LanguageSwitch" />
                 @if (!signedIn)
                 {
-                    <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-outline-dark btn-sm d-none d-sm-inline-flex">@L["Nav_Login"]</a>
-                    <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm">@L["Nav_Register"]</a>
+                    <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-outline-dark btn-sm">@L["Nav_Login"]</a>
+                    <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm d-none d-sm-inline-flex">@L["Nav_Register"]</a>
                 }
                 else
                 {
@@ -51,9 +37,24 @@
                     <partial name="_Bell" />
                     <partial name="_UserMenu" model="false" />
                 }
+                @if (!isCitizen)
+                {
+                    <button class="nav-toggle" type="button" id="navToggle" aria-label="@L["Nav_Menu"]" aria-expanded="false" aria-controls="mobileMenu"><i class="bi bi-list" aria-hidden="true"></i></button>
+                }
             </div>
         </div>
     </header>
+    @if (!isCitizen)
+    {
+        <div class="nav-backdrop" id="navBackdrop"></div>
+        <aside class="nav-drawer" id="mobileMenu" aria-hidden="true" aria-label="@L["Nav_Main"]">
+            <div class="nav-drawer-head">
+                <partial name="_Brand" model="(string?)null" />
+                <button class="nav-toggle ms-auto" type="button" id="navClose" aria-label="@L["Nav_Menu"]"><i class="bi bi-list" aria-hidden="true"></i></button>
+            </div>
+            <nav class="nav-drawer-links"><partial name="_NavLinks" model="true" /></nav>
+        </aside>
+    }
 
     <main id="view">
         @RenderBody()

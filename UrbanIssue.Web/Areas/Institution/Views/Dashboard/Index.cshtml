@@ -22,7 +22,6 @@
 }
 <div class="panel-head">
     <div>
-        <div class="crumb">@institutionName</div>
         <h1>@L.Named("Panel_Hello", new { name = User.GetFullName().Split(' ')[0] })</h1>
     </div>
 </div>
@@ -31,10 +30,10 @@
     @foreach (var (status, count) in Model.ByStatus)
     {
         <div class="col-6 col-md-4 col-xl">
-            <a asp-controller="Incidents" asp-action="Index" asp-route-status="@status" class="d-block h-100 text-decoration-none">
-                <div class="stat-tile tone-@StatusHelper.Tone(status) ui-card-hover">
-                    <span class="ico"><i class="bi @StatusHelper.Icon(status)"></i></span>
-                    <span><span class="val d-block">@count</span><span class="lbl d-block mt-2">@L[StatusHelper.ResourceKey(status)]</span></span>
+            <a asp-controller="Incidents" asp-action="Index" asp-route-status="@status" asp-route-state="@(StatusHelper.IsOpen(status) ? null : IncidentSort.StateSolved)" class="d-block h-100 text-decoration-none">
+                <div class="stat-box tone-@StatusHelper.Tone(status) ui-card-hover">
+                    <span class="lbl"><i class="bi @StatusHelper.Icon(status)"></i>@L[StatusHelper.ResourceKey(status)]</span>
+                    <span class="val">@count</span>
                 </div>
             </a>
         </div>

@@ -53,10 +53,6 @@
             <option value="@road" selected="@(Model.Road is not null && string.Equals(Model.Road, road.ToString(), StringComparison.OrdinalIgnoreCase))">@L["RoadClass_" + road.ToString().ToLowerInvariant()]</option>
         }
     </select>
-    @if (hasFilter)
-    {
-        <a asp-action="Index" class="btn btn-sm btn-outline-dark">@L["Common_ClearFilters"]</a>
-    }
     <noscript><button type="submit" class="btn btn-sm btn-primary">@L["Common_Confirm"]</button></noscript>
     <span class="small text-muted ms-auto">@L.Named("Admin_RuleCount", new { n = Model.Rules.TotalCount })</span>
 </form>

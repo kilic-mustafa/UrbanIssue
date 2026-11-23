@@ -117,14 +117,14 @@ public partial class AdminIncidentPageTests(AppFactory factory)
 
         var ofA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&sort=newest")));
         Assert.Contains(scope.Name("AllNew"), ofA);
-        Assert.Contains(scope.Name("AllSolved"), ofA);
+        Assert.DoesNotContain(scope.Name("AllSolved"), ofA);   // the active tab lists the open requests
         Assert.DoesNotContain(scope.Name("OfB"), ofA);
 
-        var solvedOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&status=Solved&sort=newest")));
+        var solvedOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&status=Solved&state=solved")));
         Assert.Contains(scope.Name("AllSolved"), solvedOfA);
         Assert.DoesNotContain(scope.Name("AllNew"), solvedOfA);
 
-        var categoryOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&categoryId={category2}&sort=newest")));
+        var categoryOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&categoryId={category2}&state=solved")));
         Assert.Contains(scope.Name("AllSolved"), categoryOfA);
         Assert.DoesNotContain(scope.Name("AllNew"), categoryOfA);
 

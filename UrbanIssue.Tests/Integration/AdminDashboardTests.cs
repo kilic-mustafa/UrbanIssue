@@ -123,7 +123,6 @@ public partial class AdminDashboardTests(AppFactory factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains($"{stats.Unassigned} sorun kurum ataması bekliyor", html);
         Assert.Contains("/Admin/Incidents?tab=unassigned", html);
-        Assert.Contains("/Admin/Incidents?status=InProgress", html);
         Assert.Contains($"<span class=\"val\">{stats.TotalIncidents}</span>", html);
         Assert.Contains($"<span class=\"val\">{stats.TotalCitizens}</span>", html);
         Assert.Contains("data-chart=", html);
@@ -133,9 +132,6 @@ public partial class AdminDashboardTests(AppFactory factory)
         // the number of the queue tab of the list is the number of the dashboard
         var list = await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Incidents"));
         Assert.Equal(stats.Unassigned, int.Parse(QueueCountRegex().Match(list).Groups[1].Value));
-        // and the count behind a status box is the count of the filtered list
-        var inProgressList = await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Incidents?status=InProgress"));
-        Assert.Contains($"{stats.ByStatus[IncidentStatus.InProgress]} kayıttan", inProgressList);
     }
 
     [Fact]

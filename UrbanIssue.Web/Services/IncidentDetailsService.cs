@@ -60,6 +60,7 @@ public class IncidentDetailsService(AppDbContext db, IStringLocalizer<SharedReso
             Latitude = incident.Latitude,
             Longitude = incident.Longitude,
             CreatedAt = incident.CreatedAt,
+            UpdatedAt = incident.UpdatedAt,
             // the short name only ("Ad S."): neither e-mail nor phone is ever shown (6.4)
             ReporterName = StatusHelper.ShortName(incident.Citizen.FullName),
             IsOwner = viewerId is not null && incident.CitizenId == viewerId,

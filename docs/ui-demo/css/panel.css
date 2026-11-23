@@ -108,7 +108,7 @@ body.layout-panel { background: var(--ui-bg); }
   .info-grid .v { margin-bottom: .55rem; }
 }
 
-@media (max-width: 479.98px) { .brand-text { display: none; } .filter-bar .form-select, .filter-bar .form-control { min-width: 0; flex: 1 1 140px; } }
+@media (max-width: 479.98px) { .panel-top .brand-text { display: none; } .filter-bar .form-select, .filter-bar .form-control { min-width: 0; flex: 1 1 140px; } }
 
 /* Support count in request lists and details (PROJECT_PLAN 6.5.1) */
 .sup-count { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .55rem .18rem .4rem; border-radius: 999px; background: #F1F0EC; color: var(--ui-muted); font-weight: 800; font-size: .85rem; white-space: nowrap; }
@@ -120,3 +120,25 @@ body.layout-panel { background: var(--ui-bg); }
 @media (min-width: 1480px) {
   .filter-bar { flex-wrap: nowrap; }
 }
+
+/* ===== Panel pages on phones and tablets: compact cards (two columns, label above the value) and filters that fit the screen ===== */
+@media (max-width: 991.98px) {
+  .ui-table.responsive tr { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem 1rem; padding: .9rem 1rem; }
+  .ui-table.responsive td { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: .15rem; padding: 0; text-align: left; min-width: 0; }
+  .ui-table.responsive td::before { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ui-muted); }
+  .ui-table.responsive td.td-main, .ui-table.responsive td[colspan] { grid-column: 1 / -1; }
+  .ui-table.responsive td.td-main > .d-flex { align-items: flex-start; }
+  .filter-bar { gap: .6rem; padding: .85rem; }
+  .filter-bar > .seg { flex: 1 0 100%; }
+  .filter-bar > .seg > a { flex: 1; justify-content: center; }
+  .filter-bar .form-select, .filter-bar > .d-flex { flex: 1 1 calc(50% - .4rem); min-width: 0; }
+  .filter-bar > .d-flex input[type=date] { min-width: 0 !important; flex: 1; }
+  .filter-bar .form-select.ms-auto { margin-left: 0 !important; width: auto !important; min-width: 0 !important; flex: 1 1 100%; }
+}
+@media (max-width: 991.98px) {
+  .ui-table.responsive td { overflow-wrap: anywhere; }
+  .ui-table.responsive td.td-main { overflow: hidden; }
+  .ui-table.responsive td.td-main .text-truncate { white-space: normal; }
+  .ui-table.responsive td.td-main > .d-flex > div { min-width: 0; }
+}
+@media (max-width: 991.98px) { .phone-seg { display: flex; } .phone-seg > a { flex: 1; justify-content: center; } }
