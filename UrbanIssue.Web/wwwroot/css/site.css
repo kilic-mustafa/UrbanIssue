@@ -667,3 +667,7 @@ body.nav-open { overflow: hidden; }
 @media (max-width: 991.98px) { .ex-filters .map-mode { order: 5; flex: 1 0 100%; display: flex; } .ex-filters .map-mode > button { flex: 1; justify-content: center; } }
 @media (min-width: 992px) { .ex-filters .map-mode { margin-left: auto; } .ex-filters .map-mode button { padding: .4rem .65rem; font-size: .82rem; } .ex-filters #exCity { min-width: 108px !important; } }
 @media (min-width: 992px) { .ex-filters #exCat { max-width: 185px; } }
+
+/* very narrow phones: the signed-in header (brand, language, bell, avatar, menu) must fit 360px */
+@media (max-width: 399.98px) { .site-nav .inner > .ms-auto { gap: .3rem !important; } .site-nav .nav-toggle { margin-right: -.2rem; } }
+@media (max-width: 399.98px) { .site-nav .bell { width: 38px; height: 38px; } .site-nav .avatar { width: 34px; height: 34px; } .site-nav .lang-switch button { padding-left: .55rem; padding-right: .55rem; } }
