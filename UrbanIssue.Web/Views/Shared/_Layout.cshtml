@@ -36,8 +36,7 @@
                         <a href="@User.GetHomePath()" class="btn btn-dark btn-sm d-none d-sm-inline-flex"><i class="bi bi-grid-1x2"></i>@L["Nav_Panel"]</a>
                     }
                     <partial name="_Bell" />
-                    @* citizens: on phones the account actions live in the drawer, the bottom bar has the profile *@
-                    <div class="@(isCitizen ? "d-none d-lg-block" : null)"><partial name="_UserMenu" model="false" /></div>
+                    <partial name="_UserMenu" model="false" />
                 }
             </div>
         </div>
@@ -49,12 +48,6 @@
             <partial name="_Brand" model="(string?)null" />
         </div>
         <nav class="nav-drawer-links"><partial name="_NavLinks" model="true" /></nav>
-    @if (signedIn)
-    {
-        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="nav-drawer-logout">
-            <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>@L["Nav_Logout"]</button>
-        </form>
-    }
     </aside>
 
     <main id="view">

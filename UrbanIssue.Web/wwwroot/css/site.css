@@ -673,7 +673,5 @@ body.nav-open { overflow: hidden; }
 @media (max-width: 399.98px) { .site-nav .bell { width: 38px; height: 38px; } .site-nav .avatar { width: 34px; height: 34px; } .site-nav .lang-switch button { padding-left: .55rem; padding-right: .55rem; } }
 
 /* the drawer: logout at the bottom; very narrow phones drop the brand text so the header stays on one line */
-.nav-drawer-logout { margin-top: auto; padding: .75rem .9rem 1.25rem; border-top: 1px solid var(--ui-border); }
-.nav-drawer-logout .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font-weight: 700; }
 .site-nav .inner .btn { white-space: nowrap; }
 @media (max-width: 419.98px) { .site-nav .inner > .brand .brand-text { display: none; } }

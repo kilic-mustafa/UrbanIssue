@@ -27,7 +27,7 @@
         }
         else
         {
-            @* citizens: the profile is in the phone bottom bar; on phones this menu is hidden and the drawer has the rest *@
+            @* citizens: on phones the profile is in the bottom bar, so this menu offers only the logout there (Profile appears on desktop) *@
             <li class="d-none d-lg-block"><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>@L["Nav_Profile"]</a></li>
         }
         <li><hr class="dropdown-divider"></li>
