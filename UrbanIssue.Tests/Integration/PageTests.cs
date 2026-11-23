@@ -196,17 +196,22 @@ public class PageTests(AppFactory factory)
     }
 
     [Fact]
-    public async Task A_citizen_has_no_hamburger_menu_and_finds_the_faq_and_contact_in_the_account_menu()
+    public async Task A_citizen_has_the_hamburger_first_in_the_header_the_drawer_has_only_the_faq_and_contact_and_the_account_menu_has_the_logout()
     {
         using var client = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
 
         var html = await (await client.GetAsync("/Explore")).Content.ReadAsStringAsync();
 
-        Assert.DoesNotContain("id=\"navToggle\"", html);   // the phone bottom bar replaces it
-        Assert.DoesNotContain("id=\"mobileMenu\"", html);
-        var account = html[html.IndexOf("dropdown-menu", StringComparison.Ordinal)..];
-        Assert.Contains("href=\"/Home/Faq\"", account);
-        Assert.Contains("href=\"/Home/Contact\"", account);
+        var header = html[html.IndexOf("<header class=\"site-nav\"", StringComparison.Ordinal)..html.IndexOf("</header>", StringComparison.Ordinal)];
+        Assert.True(header.IndexOf("id=\"navToggle\"", StringComparison.Ordinal) < header.IndexOf("class=\"brand\"", StringComparison.Ordinal), "the hamburger is the first element of the header");
+        var menu = MobileMenu(html);
+        foreach (var href in new[] { "/Home/Faq", "/Home/Contact" }) Assert.Contains($"href=\"{href}\"", menu);
+        foreach (var href in new[] { "/Explore", "/Incidents", "/Messages" }) Assert.DoesNotContain($"href=\"{href}\"", menu);   // the bottom bar has these
+        var drawer = html[html.IndexOf("id=\"mobileMenu\"", StringComparison.Ordinal)..];
+        Assert.DoesNotContain("/Account/Logout", drawer[..drawer.IndexOf("</aside>", StringComparison.Ordinal)]);   // no logout in the hamburger panel
+        var account = header[header.IndexOf("dropdown-menu", StringComparison.Ordinal)..];
+        Assert.Contains("action=\"/Account/Logout\"", account);   // it is in the avatar menu at the top right
+        Assert.DoesNotContain("d-none d-lg-block\"><div class=\"dropdown", header);   // and that menu is visible on phones too
     }
 
     [Fact]

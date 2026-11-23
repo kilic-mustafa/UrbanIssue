@@ -15,6 +15,7 @@
 <body class="layout-site@(isCitizen ? " has-bottom-nav" : null)" data-unread-url="@(signedIn ? Url.Action("UnreadCount", "Notifications", new { area = "" }) : null)">
     <header class="site-nav" id="siteNav">
         <div class="container inner">
+            <button class="nav-toggle" type="button" id="navToggle" aria-label="@L["Nav_Menu"]" aria-expanded="false" aria-controls="mobileMenu"><i class="bi bi-list" aria-hidden="true"></i></button>
             <partial name="_Brand" model="(string?)null" />
             <nav class="nav-links ms-3" aria-label="@L["Nav_Main"]"><partial name="_NavLinks" model="false" /></nav>
             <div class="ms-auto d-flex align-items-center gap-2">
@@ -37,24 +38,17 @@
                     <partial name="_Bell" />
                     <partial name="_UserMenu" model="false" />
                 }
-                @if (!isCitizen)
-                {
-                    <button class="nav-toggle" type="button" id="navToggle" aria-label="@L["Nav_Menu"]" aria-expanded="false" aria-controls="mobileMenu"><i class="bi bi-list" aria-hidden="true"></i></button>
-                }
             </div>
         </div>
     </header>
-    @if (!isCitizen)
-    {
-        <div class="nav-backdrop" id="navBackdrop"></div>
-        <aside class="nav-drawer" id="mobileMenu" aria-hidden="true" aria-label="@L["Nav_Main"]">
-            <div class="nav-drawer-head">
-                <partial name="_Brand" model="(string?)null" />
-                <button class="nav-toggle ms-auto" type="button" id="navClose" aria-label="@L["Nav_Menu"]"><i class="bi bi-list" aria-hidden="true"></i></button>
-            </div>
-            <nav class="nav-drawer-links"><partial name="_NavLinks" model="true" /></nav>
-        </aside>
-    }
+    <div class="nav-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="mobileMenu" aria-hidden="true" aria-label="@L["Nav_Main"]">
+        <div class="nav-drawer-head">
+            <button class="nav-toggle" type="button" id="navClose" aria-label="@L["Nav_Menu"]"><i class="bi bi-list" aria-hidden="true"></i></button>
+            <partial name="_Brand" model="(string?)null" />
+        </div>
+        <nav class="nav-drawer-links"><partial name="_NavLinks" model="true" /></nav>
+    </aside>
 
     <main id="view">
         @RenderBody()

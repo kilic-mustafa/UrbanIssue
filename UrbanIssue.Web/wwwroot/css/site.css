@@ -618,7 +618,7 @@ body.layout-auth footer.site-footer { margin-top: 0; }
 .detail-actions .support-btn.on i, .detail-actions .support-btn.on:hover:not(.static):not(:disabled) i { color: #fff; }
 
 /* ===== Site header on phones: hamburger menu, the logo without the name, "Log in" next to "Register"; landing page centered ===== */
-.nav-toggle { display: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--ui-text); font-size: 1.6rem; align-items: center; justify-content: center; flex-shrink: 0; margin-right: -.4rem; }
+.nav-toggle { display: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--ui-text); font-size: 1.6rem; align-items: center; justify-content: center; flex-shrink: 0; margin-left: -.4rem; }
 .nav-toggle:hover { background: rgba(20,22,31,.06); }
 @media (max-width: 991.98px) {
   .nav-toggle { display: inline-flex; }
@@ -667,3 +667,11 @@ body.nav-open { overflow: hidden; }
 @media (max-width: 991.98px) { .ex-filters .map-mode { order: 5; flex: 1 0 100%; display: flex; } .ex-filters .map-mode > button { flex: 1; justify-content: center; } }
 @media (min-width: 992px) { .ex-filters .map-mode { margin-left: auto; } .ex-filters .map-mode button { padding: .4rem .65rem; font-size: .82rem; } .ex-filters #exCity { min-width: 108px !important; } }
 @media (min-width: 992px) { .ex-filters #exCat { max-width: 185px; } }
+
+/* very narrow phones: the signed-in header (brand, language, bell, avatar, menu) must fit 360px */
+@media (max-width: 399.98px) { .site-nav .inner > .ms-auto { gap: .3rem !important; } .site-nav .nav-toggle { margin-left: -.2rem; } }
+@media (max-width: 399.98px) { .site-nav .bell { width: 38px; height: 38px; } .site-nav .avatar { width: 34px; height: 34px; } .site-nav .lang-switch button { padding-left: .55rem; padding-right: .55rem; } }
+
+/* the drawer: logout at the bottom; very narrow phones drop the brand text so the header stays on one line */
+.site-nav .inner .btn { white-space: nowrap; }
+@media (max-width: 419.98px) { .site-nav .inner > .brand .brand-text { display: none; } }

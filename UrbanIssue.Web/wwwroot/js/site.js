@@ -137,3 +137,18 @@
   document.addEventListener("input", (e) => clearFieldError(e.target));
   document.addEventListener("change", (e) => clearFieldError(e.target));
 })();
+
+// ---------- Panel top bar: the institution name is dropped as soon as it no longer fits (never shown cut off) ----------
+(function panelContextName() {
+  "use strict";
+  const ctx = document.querySelector(".panel-top .top-ctx");
+  const name = ctx && ctx.querySelector(":scope > span:not(.inst-logo)");
+  if (!ctx || !name) return;
+  const fit = () => {
+    ctx.classList.remove("name-hidden"); // measure with the name shown
+    ctx.classList.toggle("name-hidden", name.scrollWidth > name.clientWidth + 1);
+  };
+  fit();
+  window.addEventListener("resize", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
