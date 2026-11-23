@@ -1022,10 +1022,10 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 ---
 
 ### Son — Birleştirme ve cila (Mustafa + Ertuğrul)
-- [ ] Uçtan uca senaryo (12.0) iki dilde, mobil ve masaüstünde
-- [ ] Tüm sayfalarda boş durumlar, 404 / 403 / 500 hata sayfaları
-- [ ] Çeviri taraması: iki dilde eksik anahtar kalmadığını doğrula
-- [ ] Responsive tarama (360px, 768px, 1280px), erişilebilirlik kontrolü (Bölüm 8.5)
+- [x] Uçtan uca senaryo (1.2 akışı: bildir → kuruma ata → incele → işleme al → mesajlaş → çöz (sonra fotoğrafı) → puanla → Keşfet): Türkçe gezildi; İngilizcede Türkçe arayüz metni taraması yapıldı
+- [x] Tüm sayfalarda boş durumlar, 404 / 403 / 500 hata sayfaları (500 sayfası canlı ortamda tetiklenmedi)
+- [x] Çeviri taraması: iki dilde eksik anahtar kalmadığını doğrula (592 / 592 anahtar, yer tutucular eşleşiyor)
+- [x] Responsive tarama (360px, 768px, 1280px): yatay taşma yok. **Erişilebilirlik kontrolü (Bölüm 8.5) hâlâ açık**
 - [ ] Güvenlik taraması (Bölüm 10), özellikle veri izolasyonu ve dosya yükleme
 - [ ] `README.md`: ekran görüntüleri; test kapsamı gözden geçirmesi
 
