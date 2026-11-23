@@ -1,15 +1,29 @@
 @model IncidentFilterViewModel
 @* Filter bar of the request list and the map: category, status, date range. Changing a field submits the form (panel.js). *@
 @{
-    var routeValues = Model.ToRouteValues().Where(p => !string.IsNullOrEmpty(p.Value)).ToDictionary(p => p.Key, p => (object?)p.Value);
-    var listUrl = Url.Action("Index", new RouteValueDictionary(routeValues))!;
-    var mapUrl = Url.Action("Map", new RouteValueDictionary(routeValues))!;
+    string StateUrl(string action, string state)
+    {
+        var values = new RouteValueDictionary();
+        foreach (var (key, value) in Model.ToRouteValues())
+        {
+            if (!string.IsNullOrEmpty(value)) values[key] = value;
+        }
+        values.Remove("state");
+        values.Remove("status");
+        values.Remove("sort");
+        if (state == IncidentSort.StateSolved) values["state"] = state;
+        return Url.Action(action, values)!;
+    }
 }
 <form method="get" asp-action="@(Model.Mode == "map" ? "Map" : "Index")" class="ui-card filter-bar">
-    <div class="seg">
-        <a href="@listUrl" class="@(Model.Mode == "list" ? "active" : null)" aria-current="@(Model.Mode == "list" ? "page" : null)"><i class="bi bi-list-ul"></i>@L["Panel_List"]</a>
-        <a href="@mapUrl" class="@(Model.Mode == "map" ? "active" : null)" aria-current="@(Model.Mode == "map" ? "page" : null)"><i class="bi bi-map"></i>@L["Panel_Map"]</a>
+    <div class="seg" id="stateTabs">
+        <a href="@StateUrl(Model.Mode == "map" ? "Map" : "Index", IncidentSort.StateActive)" class="@(Model.IsSolvedState ? null : "active")" aria-current="@(Model.IsSolvedState ? null : "page")"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i>@L["Explore_Tab_open"]</a>
+        <a href="@StateUrl(Model.Mode == "map" ? "Map" : "Index", IncidentSort.StateSolved)" class="@(Model.IsSolvedState ? "active" : null)" aria-current="@(Model.IsSolvedState ? "page" : null)"><i class="bi bi-check2-circle" aria-hidden="true"></i>@L["Panel_TabClosed"]</a>
     </div>
+    @if (Model.IsSolvedState)
+    {
+        <input type="hidden" name="state" value="solved" />
+    }
     <select name="categoryId" class="form-select" data-autosubmit aria-label="@L["Field_Category"]">
         <option value="">@L["Explore_AllCategories"]</option>
         @foreach (var item in Model.Categories)
@@ -29,16 +43,16 @@
         <span class="text-muted">–</span>
         <input type="date" name="to" value="@Model.To" class="form-control" data-autosubmit aria-label="@L["Panel_DateTo"]" style="min-width:140px" />
     </div>
-    @if (Model.IsActive)
-    {
-        <a asp-action="@(Model.Mode == "map" ? "Map" : "Index")" class="btn btn-sm btn-link">@L["Common_ClearFilters"]</a>
-    }
-    @if (Model.Mode == "list")
+    @if (Model.Mode == "list" && !Model.IsSolvedState)
     {
         <select name="sort" class="form-select ms-auto" data-autosubmit aria-label="@L["Panel_Sort"]" style="width:auto;min-width:170px">
             <option value="@IncidentSort.Priority" selected="@(Model.Sort == IncidentSort.Priority)">@L["Panel_SortPriority"]</option>
             <option value="@IncidentSort.Newest" selected="@(Model.Sort == IncidentSort.Newest)">@L["Panel_SortNewest"]</option>
         </select>
+    }
+    @if (Model.Mode == "map")
+    {
+        <partial name="_MapModeToggle" />
     }
     <noscript><button type="submit" class="btn btn-sm btn-primary">@L["Common_Confirm"]</button></noscript>
 </form>

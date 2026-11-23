@@ -10,6 +10,10 @@
         <a asp-action="Index" asp-all-route-data="Model.Route()" class="@(Model.IsMap ? null : "active")"><i class="bi bi-grid" aria-hidden="true"></i>@L["Explore_Feed"]</a>
         <a asp-action="Map" asp-all-route-data="Model.Route()" class="@(Model.IsMap ? "active" : null)"><i class="bi bi-map" aria-hidden="true"></i>@L["Explore_Map"]</a>
     </div>
+    <div class="seg" id="exTab">
+        <a asp-action="@action" asp-all-route-data="Model.Route(ExploreTab.Open)" class="@(Model.Tab == ExploreTab.Open ? "active" : null)" aria-current="@(Model.Tab == ExploreTab.Open ? "page" : null)"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i>@L["Explore_Tab_open"]</a>
+        <a asp-action="@action" asp-all-route-data="Model.Route(ExploreTab.Solved)" class="@(Model.Tab == ExploreTab.Solved ? "active" : null)" aria-current="@(Model.Tab == ExploreTab.Solved ? "page" : null)"><i class="bi bi-check2-circle" aria-hidden="true"></i>@L["Explore_Tab_solved"]</a>
+    </div>
     <select class="form-select" id="exCity" style="width:auto;min-width:130px" aria-label="@L["Field_City"]" disabled><option>@Model.CityName</option></select>
     <select class="form-select" id="exDist" name="district" style="width:auto;min-width:150px" aria-label="@L["Field_District"]">
         <option value="">@L["Explore_AllDistricts"]</option>
@@ -25,10 +29,6 @@
             <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
         }
     </select>
-    <div class="seg" id="exTab">
-        <a asp-action="@action" asp-all-route-data="Model.Route(ExploreTab.Open)" class="@(Model.Tab == ExploreTab.Open ? "active" : null)" aria-current="@(Model.Tab == ExploreTab.Open ? "page" : null)"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i>@L["Explore_Tab_open"]</a>
-        <a asp-action="@action" asp-all-route-data="Model.Route(ExploreTab.Solved)" class="@(Model.Tab == ExploreTab.Solved ? "active" : null)" aria-current="@(Model.Tab == ExploreTab.Solved ? "page" : null)"><i class="bi bi-check2-circle" aria-hidden="true"></i>@L["Explore_Tab_solved"]</a>
-    </div>
     @if (Model.Tab == ExploreTab.Solved)
     {
         <input type="hidden" name="tab" value="solved" />
@@ -39,6 +39,10 @@
             <option value="new" selected="@(Model.Sort == ExploreSort.New)">@L["Explore_SortNew"]</option>
             <option value="top" selected="@(Model.Sort == ExploreSort.Top)">@L["Explore_SortTop"]</option>
         </select>
+    }
+    @if (Model.IsMap)
+    {
+        <partial name="_MapModeToggle" />
     }
     <noscript><button type="submit" class="btn btn-primary btn-sm">OK</button></noscript>
 </form>

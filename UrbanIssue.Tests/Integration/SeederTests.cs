@@ -132,6 +132,10 @@ public class SeederTests(AppFactory factory)
             Assert.Equal(6, incidents.Count(i => i.Photos.Any(p => p.Type == PhotoType.After)));
             Assert.Equal(8, incidents.Count(i => i.Status == IncidentStatus.Solved));
 
+            // like the demo, eleven incidents have a second "before" photo (arrows and the photos icon on the detail pages)
+            Assert.Equal(11, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 2));
+            Assert.Equal(31, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 1));
+
             // rule routed, coordinator routed, transferred, state road, unassigned
             Assert.Contains(incidents, i => i.RoutedVia == RoutingSource.CategoryDefault && i.Category.NameTr == "Terk Edilmiş Araç");
             Assert.Equal(10, incidents.Count(i => i.History.Any(h => h.Type == HistoryType.Transferred)));
@@ -159,7 +163,7 @@ public class SeederTests(AppFactory factory)
     {
         var paths = await factory.WithDbAsync(db => db.IncidentPhotos.Select(p => p.FilePath).ToListAsync());
 
-        Assert.Equal(48, paths.Count); // 42 before + 6 after
+        Assert.Equal(59, paths.Count); // 42 main + 11 second "before" photos + 6 "after"
         Assert.All(paths, path =>
         {
             Assert.Matches(@"^uploads/incidents/\d{4}/\d{2}/[0-9a-f]{32}\.jpg$", path);
@@ -175,9 +179,9 @@ public class SeederTests(AppFactory factory)
             Assert.Equal(5, await db.Messages.CountAsync());
             Assert.Equal(11, await db.Comments.CountAsync());
             Assert.Equal(16, await db.Supports.CountAsync());
-            // 37 notifications of the demo data; counted for the demo users only, because other tests
-            // (registration, counters) add users and notifications of their own to the shared database
-            Assert.Equal(37, await db.Notifications.CountAsync(n => DemoUserEmails.Contains(n.User.Email!)));
+            // 39 notifications of the demo data (37 + the two read "to assign" notices of the administrator); counted for the demo users only,
+            // because other tests (registration, counters) add users and notifications of their own to the shared database
+            Assert.Equal(39, await db.Notifications.CountAsync(n => DemoUserEmails.Contains(n.User.Email!)));
             Assert.Equal(3, await db.ContactMessages.CountAsync());
 
             // messages: institution side and citizen side

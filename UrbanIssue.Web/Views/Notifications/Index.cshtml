@@ -7,18 +7,17 @@
     ViewData["Title"] = L["Nav_Notifications"].Value;
 }
 
-@if (panel)
-{
-    <div class="panel-head">
-        <div><div class="crumb">@L["Panel_Account"]</div><h1>@L["Nav_Notifications"]</h1></div>
-        <partial name="_MarkAllReadButton" model="Model.UnreadCount" />
-    </div>
-}
-
 <div class="@(panel ? "panel-narrow" : "container container-narrow")" style="@(panel ? null : "--narrow-width:820px")">
+    @if (panel)
+    {
+        <div class="panel-head flex-nowrap">
+            <div><div class="crumb">@L["Panel_Account"]</div><h1>@L["Nav_Notifications"]</h1></div>
+            <partial name="_MarkAllReadButton" model="Model.UnreadCount" />
+        </div>
+    }
     @if (!panel)
     {
-        <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+        <div class="page-head d-flex justify-content-between align-items-end flex-nowrap gap-2">
             <div>
                 <h1>@L["Nav_Notifications"]</h1>
                 <p class="text-muted mb-0 mt-1">@L.Named("Notification_Lead", new { n = Model.UnreadCount })</p>

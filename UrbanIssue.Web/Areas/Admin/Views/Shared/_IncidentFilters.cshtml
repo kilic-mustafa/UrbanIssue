@@ -18,16 +18,33 @@
         return Url.Action(action, values)!;
     }
     var action = Model.Mode == "map" ? "Map" : "Index";
+    string StateUrl(string target, string state)
+    {
+        var values = new RouteValueDictionary();
+        foreach (var (key, value) in Model.ToRouteValues())
+        {
+            if (!string.IsNullOrEmpty(value)) values[key] = value;
+        }
+        values.Remove("state");
+        values.Remove("status");
+        values.Remove("sort");
+        if (state == IncidentSort.StateSolved) values["state"] = state;
+        return Url.Action(target, values)!;
+    }
 }
 <form method="get" asp-action="@action" class="ui-card filter-bar">
-    <div class="seg">
-        <a href="@UrlFor("Index", Model.Tab)" class="@(Model.Mode == "list" ? "active" : null)" aria-current="@(Model.Mode == "list" ? "page" : null)"><i class="bi bi-list-ul"></i>@L["Panel_List"]</a>
-        <a href="@UrlFor("Map", Model.Tab)" class="@(Model.Mode == "map" ? "active" : null)" aria-current="@(Model.Mode == "map" ? "page" : null)"><i class="bi bi-map"></i>@L["Panel_Map"]</a>
-    </div>
     <div class="seg">
         <a href="@UrlFor(action, AdminIncidentFilterViewModel.TabAll)" class="@(Model.IsUnassignedTab ? null : "active")" aria-current="@(Model.IsUnassignedTab ? null : "page")">@L["Common_All"]</a>
         <a href="@UrlFor(action, AdminIncidentFilterViewModel.TabUnassigned)" class="@(Model.IsUnassignedTab ? "active" : null)" aria-current="@(Model.IsUnassignedTab ? "page" : null)"><i class="bi bi-exclamation-circle"></i>@L["Common_Unassigned"]<span class="n">@Model.UnassignedCount</span></a>
     </div>
+    <div class="seg" id="stateTabs">
+        <a href="@StateUrl(action, IncidentSort.StateActive)" class="@(Model.IsSolvedState ? null : "active")" aria-current="@(Model.IsSolvedState ? null : "page")"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i>@L["Explore_Tab_open"]</a>
+        <a href="@StateUrl(action, IncidentSort.StateSolved)" class="@(Model.IsSolvedState ? "active" : null)" aria-current="@(Model.IsSolvedState ? "page" : null)"><i class="bi bi-check2-circle" aria-hidden="true"></i>@L["Panel_TabClosed"]</a>
+    </div>
+    @if (Model.IsSolvedState)
+    {
+        <input type="hidden" name="state" value="solved" />
+    }
     @if (Model.IsUnassignedTab)
     {
         <input type="hidden" name="tab" value="@AdminIncidentFilterViewModel.TabUnassigned" />
@@ -56,16 +73,16 @@
             <option value="@status" selected="@(Model.Status == status)">@L[StatusHelper.ResourceKey(status)]</option>
         }
     </select>
-    @if (Model.IsActive)
-    {
-        <a asp-action="@action" class="btn btn-sm btn-link">@L["Common_ClearFilters"]</a>
-    }
-    @if (Model.Mode == "list")
+    @if (Model.Mode == "list" && !Model.IsSolvedState)
     {
         <select name="sort" class="form-select ms-auto" data-autosubmit aria-label="@L["Panel_Sort"]" style="width:auto;min-width:170px">
             <option value="@IncidentSort.Priority" selected="@(Model.Sort == IncidentSort.Priority)">@L["Panel_SortPriority"]</option>
             <option value="@IncidentSort.Newest" selected="@(Model.Sort == IncidentSort.Newest)">@L["Panel_SortNewest"]</option>
         </select>
+    }
+    @if (Model.Mode == "map")
+    {
+        <partial name="_MapModeToggle" />
     }
     <noscript><button type="submit" class="btn btn-sm btn-primary">@L["Common_Confirm"]</button></noscript>
 </form>

@@ -10,6 +10,38 @@
   // ---------- filters: the selects submit their GET form ----------
   document.querySelectorAll("form[data-autosubmit] select").forEach((select) => select.addEventListener("change", () => select.form.submit()));
 
+  // ---------- "load more": add the next cards in place, the page stays where it is ----------
+  // Without scripts the button is a plain link (?take=24) and the page reloads; with scripts the next page is fetched and only the new cards are appended.
+  const more = document.getElementById("exMore");
+  const grid = document.getElementById("exCards");
+  if (more && grid) {
+    more.addEventListener("click", async (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // "open in a new tab" keeps working
+      e.preventDefault();
+      if (more.getAttribute("aria-busy") === "true") return;
+      more.setAttribute("aria-busy", "true");
+      more.classList.add("disabled");
+      try {
+        const url = more.href;
+        const response = await fetch(url, { credentials: "same-origin" });
+        if (!response.ok) { window.location.href = url; return; }
+        const page = new DOMParser().parseFromString(await response.text(), "text/html");
+        const cards = page.querySelectorAll("#exCards > *");
+        const have = grid.children.length;
+        // the new page starts with the cards that are already shown: append only the ones after them
+        cards.forEach((card, index) => { if (index >= have) grid.appendChild(document.importNode(card, true)); });
+        const next = page.getElementById("exMore");
+        if (next) more.href = next.href; else more.closest("div").remove();
+        history.replaceState(null, "", url); // a reload or a shared link keeps the same number of cards
+      } catch (error) {
+        window.location.href = more.href;
+      } finally {
+        more.removeAttribute("aria-busy");
+        more.classList.remove("disabled");
+      }
+    });
+  }
+
   // ---------- support ----------
   /** Shows the state in every element of that incident: the pill of a card (.vote) and the button of the detail page (.support-btn). */
   function render(id, supported, count) {

@@ -22,7 +22,19 @@ public static class IncidentSort
                 .OrderByDescending(i => i.Supports.Count).ThenByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
             : query.OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id);
 
-    /// <summary>The statuses the status filter offers: only the open ones while the list is in the priority order.</summary>
-    public static IEnumerable<IncidentStatus> StatusChoices(string sort)
-        => Enum.GetValues<IncidentStatus>().Where(s => sort != Priority || StatusHelper.IsOpen(s));
+    public const string StateActive = "active";
+    public const string StateSolved = "solved";
+
+    /// <summary>Anything but "solved" means the active requests, so a garbled query string never breaks the page.</summary>
+    public static string NormalizeState(string? value) => string.Equals(value, StateSolved, StringComparison.OrdinalIgnoreCase) ? StateSolved : StateActive;
+
+    /// <summary>"Active": the open statuses; "Solved": the closed ones (solved and rejected). Every incident is in exactly one of them.</summary>
+    public static IQueryable<Incident> ApplyState(IQueryable<Incident> query, string state)
+        => state == StateSolved
+            ? query.Where(i => i.Status == IncidentStatus.Solved || i.Status == IncidentStatus.Rejected)
+            : query.Where(i => i.Status == IncidentStatus.New || i.Status == IncidentStatus.UnderReview || i.Status == IncidentStatus.InProgress);
+
+    /// <summary>The statuses the status filter offers in a state.</summary>
+    public static IEnumerable<IncidentStatus> StatusChoices(string state)
+        => Enum.GetValues<IncidentStatus>().Where(s => StatusHelper.IsOpen(s) == (state != StateSolved));
 }

@@ -15,6 +15,7 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
 {
     private const string NoteMarker = "explore-test-note ";
     private readonly List<int> _created = [];
+    private readonly List<int> _categories = [];
 
     public ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
@@ -24,6 +25,8 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
         {
             db.IncidentHistories.RemoveRange(await db.IncidentHistories.Where(h => h.Note != null && h.Note.StartsWith(NoteMarker)).ToListAsync());
             db.Incidents.RemoveRange(await db.Incidents.Where(i => _created.Contains(i.Id)).ToListAsync());
+            await db.SaveChangesAsync();
+            db.Categories.RemoveRange(await db.Categories.Where(c => _categories.Contains(c.Id)).ToListAsync());
             await db.SaveChangesAsync();
         });
     }
@@ -41,17 +44,17 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
 
     private static List<int> CardIds(string html) => CardLinkPattern().Matches(html).Select(m => int.Parse(m.Groups[1].Value)).ToList();
 
-    private async Task<int> AddIncidentAsync(IncidentStatus status, bool isPublic, string? email = null)
+    private async Task<int> AddIncidentAsync(IncidentStatus status, bool isPublic, string? email = null, int? categoryId = null, double latitude = 38.45, double longitude = 27.95)
     {
         var id = await factory.WithDbAsync(async db =>
         {
             var owner = await db.Users.SingleAsync(u => u.Email == (email ?? AppFactory.CitizenEmail));
-            var category = await db.Categories.OrderBy(c => c.SortOrder).FirstAsync();
+            var category = categoryId is int wanted ? await db.Categories.SingleAsync(c => c.Id == wanted) : await db.Categories.OrderBy(c => c.SortOrder).FirstAsync();
             var district = await db.Districts.SingleAsync(d => d.Name == "Yunusemre");
             var incident = new Incident
             {
                 CitizenId = owner.Id, CategoryId = category.Id, CityId = district.CityId, DistrictId = district.Id, Description = "explore test incident",
-                Address = "x", Latitude = 38.45, Longitude = 27.95, Status = status, IsPublic = isPublic,
+                Address = "x", Latitude = latitude, Longitude = longitude, Status = status, IsPublic = isPublic,
                 SolvedAt = status == IncidentStatus.Solved ? DateTime.UtcNow : null
             };
             db.Incidents.Add(incident);
@@ -244,6 +247,9 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("\"role\":\"guest\"", html);
         Assert.Contains("data-dtab=\"comments\"", html);
         Assert.DoesNotContain("btn-mine", html);   // "go to my report" is for the owner
+        var stripAt = html.IndexOf("class=\"status-strip", StringComparison.Ordinal);
+        Assert.True(stripAt > 0 && stripAt < html.IndexOf("id=\"baHeader\"", StringComparison.Ordinal), "the status strip sits above the photos");
+        Assert.DoesNotContain("Görünürlük", html);  // the visibility row belongs to the own page
         Assert.DoesNotContain("id=\"cmForm\"", html);
     }
 
@@ -358,6 +364,58 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
         Assert.DoesNotContain("data-share", privateHtml);
     }
 
+    // ---------------- similar incidents ----------------
+
+    [Fact]
+    public async Task The_public_page_ends_with_the_four_nearest_public_incidents_of_the_same_category()
+    {
+        var category = await factory.WithDbAsync(db => db.Categories.OrderBy(c => c.SortOrder).Select(c => c.Id).FirstAsync());
+        var otherCategory = await factory.WithDbAsync(db => db.Categories.OrderBy(c => c.SortOrder).Skip(1).Select(c => c.Id).FirstAsync());
+        // a corner of the map where the sample data has no incidents: the distances below are the only ones that count
+        const double lat = 39.30, lng = 29.00;
+        var target = await AddIncidentAsync(IncidentStatus.New, true, categoryId: category, latitude: lat, longitude: lng);
+        var near = new List<int>();
+        for (var step = 6; step >= 1; step--) near.Add(await AddIncidentAsync(step % 2 == 0 ? IncidentStatus.Solved : IncidentStatus.InProgress, true, categoryId: category, latitude: lat + step * 0.01, longitude: lng));
+        near.Reverse();   // nearest first
+        var privateId = await AddIncidentAsync(IncidentStatus.New, false, categoryId: category, latitude: lat + 0.001, longitude: lng);
+        var rejectedId = await AddIncidentAsync(IncidentStatus.Rejected, true, categoryId: category, latitude: lat + 0.002, longitude: lng);
+        var otherId = await AddIncidentAsync(IncidentStatus.New, true, categoryId: otherCategory, latitude: lat + 0.003, longitude: lng);
+
+        var html = await BodyAsync(await factory.CreateBrowser().GetAsync($"/Explore/Details/{target}"));
+
+        var section = html[html.IndexOf("id=\"similar\"", StringComparison.Ordinal)..];
+        Assert.Contains("Benzer sorunlar", section);
+        Assert.Equal(near.Take(ExploreService.SimilarCount).ToList(), CardIds(section));   // the nearest four, nearest first
+        var all = CardIds(html);
+        Assert.DoesNotContain(target, all);      // not the incident itself
+        Assert.DoesNotContain(privateId, all);   // never a private one
+        Assert.DoesNotContain(rejectedId, all);  // nor a rejected one
+        Assert.DoesNotContain(otherId, all);     // nor another category
+        Assert.True(html.IndexOf("id=\"similar\"", StringComparison.Ordinal) > html.IndexOf("data-dpanel=\"history\"", StringComparison.Ordinal), "the section is at the bottom");
+    }
+
+    [Fact]
+    public async Task Without_similar_incidents_the_section_is_not_shown_and_the_own_page_never_has_it()
+    {
+        var categoryId = await factory.WithDbAsync(async db =>
+        {
+            var category = new Category { NameTr = "Test Kategori", NameEn = "Test Category", Icon = "bi-three-dots", ColorKey = "blue", SortOrder = 999 };
+            db.Categories.Add(category);
+            await db.SaveChangesAsync();
+            return category.Id;
+        });
+        _categories.Add(categoryId);
+        var lonely = await AddIncidentAsync(IncidentStatus.New, true, categoryId: categoryId);
+        using var owner = await CitizenAsync();
+
+        var publicHtml = await BodyAsync(await factory.CreateBrowser().GetAsync($"/Explore/Details/{lonely}"));
+        var ownHtml = await BodyAsync(await owner.GetAsync($"/Incidents/Details/{lonely}"));
+
+        Assert.DoesNotContain("id=\"similar\"", publicHtml);
+        Assert.DoesNotContain("Benzer sorunlar", publicHtml);
+        Assert.DoesNotContain("id=\"similar\"", ownHtml);
+    }
+
     // ---------------- landing page ----------------
 
     [Fact]
@@ -373,4 +431,16 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("href=\"/Explore?tab=solved\"", html);
     }
 
+    [Fact]
+    public async Task The_filter_row_has_the_tabs_next_to_the_view_switch_and_the_map_has_the_density_switch_at_its_end()
+    {
+        var map = await BodyAsync(await factory.CreateBrowser().GetAsync("/Explore/Map"));
+        var view = map.IndexOf("id=\"exView\"", StringComparison.Ordinal);
+        var tab = map.IndexOf("id=\"exTab\"", StringComparison.Ordinal);
+        Assert.True(view > 0 && tab > view && tab < map.IndexOf("id=\"exCity\"", StringComparison.Ordinal), "the active/solved tabs sit right of the feed/map switch");
+        Assert.True(map.IndexOf("data-map-mode=\"heat\"", StringComparison.Ordinal) > map.IndexOf("id=\"exCat\"", StringComparison.Ordinal), "the pins/density switch is at the end of the row");
+        Assert.Contains("/lib/leaflet-heat/leaflet-heat.js", map);
+        Assert.Contains("data-heat-legend", map);
+        Assert.DoesNotContain("data-map-mode", await FeedAsync());   // the feed has no map switch
+    }
 }

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Net;
 using System.Text.Json;
 using UrbanIssue.Tests.Infrastructure;
@@ -69,19 +70,6 @@ public class PageTests(AppFactory factory)
 
         // put it back for the other tests
         await HttpHelpers.PostFormAsync(newBrowser, "/Profile", "/Home/SetLanguage", new Dictionary<string, string> { ["culture"] = "tr", ["returnUrl"] = "/" });
-    }
-
-    [Fact]
-    public async Task Pages_that_are_built_later_show_the_coming_soon_page()
-    {
-        using var client = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
-
-        foreach (var url in new[] { "/Home/Faq", "/Home/Contact" })
-        {
-            var response = await client.GetAsync(url);
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.Contains("Yakında", await response.Content.ReadAsStringAsync());
-        }
     }
 
     [Fact]
@@ -175,5 +163,60 @@ public class PageTests(AppFactory factory)
         var html = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("<script>alert(1)</script>", html);
         Assert.Contains("&lt;script&gt;", html);
+    }
+
+    // ---------------- phone menu of the site header ----------------
+
+    private static string MobileMenu(string html)
+    {
+        var start = html.IndexOf("id=\"mobileMenu\"", StringComparison.Ordinal);
+        Assert.True(start > 0, "the phone menu is missing");
+        return html[start..html.IndexOf("</aside>", start, StringComparison.Ordinal)];
+    }
+
+    [Fact]
+    public async Task A_visitor_gets_a_hamburger_menu_with_the_public_links_and_the_login_button_in_the_header()
+    {
+        var html = await (await factory.CreateBrowser().GetAsync("/")).Content.ReadAsStringAsync();
+
+        Assert.Contains("id=\"navToggle\"", html);
+        Assert.Contains("aria-controls=\"mobileMenu\"", html);
+        var menu = MobileMenu(html);
+        foreach (var href in new[] { "/Explore", "/Home/Faq", "/Home/Contact" }) Assert.Contains($"href=\"{href}\"", menu);
+        Assert.DoesNotContain("/Incidents", menu);   // own incidents and messages are for citizens
+        Assert.DoesNotContain("/Messages", menu);
+        Assert.Contains("<span class=\"brand-text\">UrbanIssue</span>", html);   // the name stays on phones too
+        // "Log in" is in the header at every width (not hidden on phones any more)
+        var header = html[html.IndexOf("id=\"siteNav\"", StringComparison.Ordinal)..html.IndexOf("id=\"mobileMenu\"", StringComparison.Ordinal)];
+        var login = Regex.Match(header, "<a [^>]*href=\"/Account/Login\"[^>]*>").Value;
+        Assert.NotEmpty(login);
+        Assert.DoesNotContain("d-none", login);
+        var register = Regex.Match(header, "<a [^>]*href=\"/Account/Register\"[^>]*>").Value;
+        Assert.Contains("d-none d-sm-inline-flex", register);   // "Register" is left out of the phone header (it is on the login page and in the menu of the pages)
+    }
+
+    [Fact]
+    public async Task A_citizen_has_no_hamburger_menu_and_finds_the_faq_and_contact_in_the_account_menu()
+    {
+        using var client = await HttpHelpers.SignedInClientAsync(factory, AppFactory.CitizenEmail, AppFactory.DemoPassword);
+
+        var html = await (await client.GetAsync("/Explore")).Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("id=\"navToggle\"", html);   // the phone bottom bar replaces it
+        Assert.DoesNotContain("id=\"mobileMenu\"", html);
+        var account = html[html.IndexOf("dropdown-menu", StringComparison.Ordinal)..];
+        Assert.Contains("href=\"/Home/Faq\"", account);
+        Assert.Contains("href=\"/Home/Contact\"", account);
+    }
+
+    [Fact]
+    public async Task The_footer_has_the_logo_and_the_links_but_no_slogan()
+    {
+        var html = await (await factory.CreateBrowser().GetAsync("/Home/Faq")).Content.ReadAsStringAsync();
+
+        var footer = html[html.IndexOf("<footer", StringComparison.Ordinal)..html.IndexOf("</footer>", StringComparison.Ordinal)];
+        Assert.Contains("class=\"brand\"", footer);
+        Assert.Contains("href=\"/Home/Contact\"", footer);
+        Assert.DoesNotContain("artık tek yerde", footer);
     }
 }

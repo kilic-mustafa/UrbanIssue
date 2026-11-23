@@ -26,10 +26,12 @@ public partial class PanelEnglishAndHeatMapTests(AppFactory factory)
         var html = await AdminHttp.TextAsync(await client.GetAsync(url));
 
         Assert.Contains("data-map-mode=\"pins\"", html);
+        Assert.True(html.IndexOf("data-map-mode=\"pins\"", StringComparison.Ordinal) < html.IndexOf("data-incident-map", StringComparison.Ordinal), "the switch sits in the filter row above the map");
+        Assert.True(html.IndexOf("data-heat-legend", StringComparison.Ordinal) > html.IndexOf("data-incident-map", StringComparison.Ordinal), "the density legend sits under the map");
         Assert.Contains("data-map-mode=\"heat\"", html);
         Assert.Contains("İşaretçiler", html);
         Assert.Contains("Yoğunluk", html);
-        Assert.Contains("data-heat-legend hidden", html); // the density legend starts hidden; the status legend belongs to the pins
+        Assert.Matches("data-heat-legend[^>]* hidden>", html); // the density legend starts hidden; the status legend belongs to the pins
         Assert.Contains("data-pin-legend", html);
         Assert.Contains("/lib/leaflet-heat/leaflet-heat.js", html);
         Assert.True(html.IndexOf("leaflet.js", StringComparison.Ordinal) < html.IndexOf("leaflet-heat.js", StringComparison.Ordinal)); // the plugin needs Leaflet first

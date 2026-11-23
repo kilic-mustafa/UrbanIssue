@@ -71,7 +71,7 @@ public class AdminCitizenTests(AppFactory factory)
 
         var none = await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Citizens?q=nobodyhasthisname"));
         Assert.Contains("Aramanıza uyan vatandaş yok.", none);
-        Assert.Contains("Filtreleri temizle", none);
+        Assert.DoesNotContain("Filtreleri temizle", none);   // there is no clear-filters button
     }
 
     [Fact]

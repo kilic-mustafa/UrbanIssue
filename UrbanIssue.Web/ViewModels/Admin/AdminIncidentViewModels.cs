@@ -34,6 +34,10 @@ public class AdminIncidentFilterViewModel
     /// <summary>"priority" (default) or "newest" (<see cref="IncidentSort"/>). Only the list page applies it.</summary>
     public string Sort { get; init; } = IncidentSort.Priority;
 
+    /// <summary>"active" (default) or "solved" (<see cref="IncidentSort.StateActive"/>): the open requests or the closed ones.</summary>
+    public string State { get; init; } = IncidentSort.StateActive;
+    public bool IsSolvedState => State == IncidentSort.StateSolved;
+
     /// <summary>"list" or "map": which page the filter bar belongs to.</summary>
     public string Mode { get; init; } = "list";
 
@@ -47,8 +51,8 @@ public class AdminIncidentFilterViewModel
     /// <summary>Anything beyond the plain "all" tab is a filter the "clear" link can remove.</summary>
     public bool IsActive => IsUnassignedTab || InstitutionId is not null || CategoryId is not null || Status is not null;
 
-    /// <summary>The list offers only the open statuses while it is in the priority order; the map always offers all.</summary>
-    public IEnumerable<IncidentStatus> StatusChoices => IncidentSort.StatusChoices(Mode == "list" ? Sort : IncidentSort.Newest);
+    /// <summary>The status filter offers the statuses of the chosen state.</summary>
+    public IEnumerable<IncidentStatus> StatusChoices => IncidentSort.StatusChoices(State);
 
     public IDictionary<string, string?> ToRouteValues() => new Dictionary<string, string?>
     {
@@ -56,7 +60,8 @@ public class AdminIncidentFilterViewModel
         ["institutionId"] = InstitutionId?.ToString(System.Globalization.CultureInfo.InvariantCulture),
         ["categoryId"] = CategoryId?.ToString(System.Globalization.CultureInfo.InvariantCulture),
         ["status"] = Status?.ToString(),
-        ["sort"] = Sort == IncidentSort.Newest ? Sort : null
+        ["sort"] = Sort == IncidentSort.Newest && !IsSolvedState ? Sort : null,
+        ["state"] = IsSolvedState ? State : null
     };
 }
 

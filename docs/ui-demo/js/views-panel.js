@@ -143,7 +143,6 @@
       <select class="form-select" id="fCat" aria-label="${t("Field_Category")}"><option value="">${t("Explore_AllCategories")}</option>${S.db.categories.map(c => `<option value="${c.id}" ${IF.cat == c.id ? "selected" : ""}>${esc(UI.catName(c))}</option>`).join("")}</select>
       <select class="form-select" id="fSt" aria-label="${t("Panel_Col_Status")}"><option value="">${t("Panel_AllStatuses")}</option>${statusChoices(mode === "list" ? IF.sort : "newest").map(s => `<option value="${s}" ${IF.status === s ? "selected" : ""}>${t("Status_" + s)}</option>`).join("")}</select>
       <div class="d-flex align-items-center gap-1"><input type="date" class="form-control" id="fFrom" value="${IF.from}" aria-label="${t("Panel_DateFrom")}" style="min-width:140px"><span class="text-muted">–</span><input type="date" class="form-control" id="fTo" value="${IF.to}" aria-label="${t("Panel_DateTo")}" style="min-width:140px"></div>
-      ${IF.cat || IF.status || IF.from || IF.to ? `<button class="btn btn-sm btn-link" id="fClear">${t("Common_ClearFilters")}</button>` : ""}
       ${mode === "list" ? sortSelect("fSort", IF.sort) : ""}
     </div>`;
   const bindIF = () => {
@@ -152,7 +151,6 @@
     set("fCat", "cat"); set("fSt", "status"); set("fFrom", "from"); set("fTo", "to");
     const so = document.getElementById("fSort");
     if (so) so.onchange = e => { IF.sort = e.target.value; if (IF.sort === "priority" && IF.status && !UI.isOpen(IF.status)) IF.status = ""; UI.rerender(); };
-    const c = document.getElementById("fClear"); if (c) c.onclick = () => { Object.assign(IF, { cat: "", status: "", from: "", to: "" }); UI.rerender(); };
   };
   UI.route("inst-issues", {
     roles: INST, layout: "panel", title: () => t("Panel_Requests"),

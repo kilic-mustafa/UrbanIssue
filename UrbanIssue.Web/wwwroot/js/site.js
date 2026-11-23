@@ -56,12 +56,38 @@
   document.addEventListener("click", (e) => {
     const trigger = e.target.closest('[data-action="side"]');
     if (!trigger) return;
+    if (window.matchMedia("(min-width: 992px)").matches) {
+      const collapsed = document.body.classList.toggle("side-collapsed");
+      try { localStorage.setItem("urbanissue.sideCollapsed", collapsed ? "1" : "0"); } catch { /* a convenience only */ }
+      return;
+    }
     document.getElementById("panelSide")?.classList.toggle("open");
     document.querySelector(".side-backdrop")?.classList.toggle("open");
   });
+  try { if (localStorage.getItem("urbanissue.sideCollapsed") === "1") document.body.classList.add("side-collapsed"); } catch { /* ignore */ }
+
+  // ---------- Phone menu of the site header: a drawer that slides in from the left ----------
+  const navToggle = document.getElementById("navToggle");
+  const drawer = document.getElementById("mobileMenu");
+  const navBackdrop = document.getElementById("navBackdrop");
+  if (navToggle && drawer && navBackdrop) {
+    const setMenu = (show) => {
+      drawer.classList.toggle("open", show);
+      navBackdrop.classList.toggle("open", show);
+      drawer.setAttribute("aria-hidden", String(!show));
+      navToggle.setAttribute("aria-expanded", String(show));
+      document.body.classList.toggle("nav-open", show);
+    };
+    navToggle.addEventListener("click", () => setMenu(!drawer.classList.contains("open")));
+    document.getElementById("navClose")?.addEventListener("click", () => setMenu(false));
+    navBackdrop.addEventListener("click", () => setMenu(false));
+    drawer.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+    window.addEventListener("resize", () => { if (window.innerWidth >= 992) setMenu(false); });
+  }
 
   // ---------- Navbar shadow on scroll ----------
-  const nav = document.getElementById("siteNav");
+  const nav = document.getElementById("siteNav") || document.getElementById("panelTop");
   if (nav) {
     const update = () => nav.classList.toggle("scrolled", window.scrollY > 8);
     window.addEventListener("scroll", update, { passive: true });

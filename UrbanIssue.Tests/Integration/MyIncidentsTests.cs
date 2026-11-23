@@ -134,7 +134,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.Equal(0, RowCount(html));
         Assert.Contains("Henüz bir sorun bildirmediniz", html);
         Assert.Contains("bi-camera-fill", html);
-        Assert.Contains("Merhaba Boş", html);
+        Assert.DoesNotContain("Merhaba", html);   // no greeting above the title
     }
 
     [Fact]
@@ -237,7 +237,11 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         var reporterAt = overview.IndexOf("Elif Y.", StringComparison.Ordinal);
         Assert.True(reporterAt < overview.IndexOf(incident.Institution!.Name, StringComparison.Ordinal), "the reporter is above the responsible institution");
         Assert.True(overview.IndexOf(incident.Category.NameTr, StringComparison.Ordinal) < reporterAt, "category, then reporter, then institution");
-        Assert.DoesNotContain("Yalnızca siz, atanan kurum", overview);   // a public incident has no private note
+        // the last row of the tab: the visibility (here: public)
+        var visibility = overview.IndexOf("Görünürlük", StringComparison.Ordinal);
+        Assert.True(visibility > overview.IndexOf(incident.Institution!.Name, StringComparison.Ordinal), "visibility is the last row");
+        Assert.Contains("Herkese açık", overview[visibility..]);
+        Assert.DoesNotContain("Yalnızca siz, atanan kurum", overview);
         Assert.Contains("Durum geçmişi", html[tabs..]);
         Assert.Contains("/js/detail-tabs.js", html);
         Assert.DoesNotContain("id=\"msgForm\"", html);          // messaging lives on its own page
@@ -375,8 +379,15 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         var html = await BodyAsync(await (await CitizenAsync()).GetAsync($"/Incidents/Details/{incident.Id}"));
 
         Assert.DoesNotContain("/Explore/Details/", html);   // no link to a public page
-        Assert.Contains("Yalnızca siz, atanan kurum ve yönetici görebilir.", WebUtility.HtmlDecode(html));   // the private note at the end of the details tab
+        Assert.Contains("Görünürlük", html);
+        Assert.Contains("Özel", html[html.IndexOf("Görünürlük", StringComparison.Ordinal)..]);
+        Assert.DoesNotContain("Yalnızca siz, atanan kurum", WebUtility.HtmlDecode(html));   // no long explanation under the visibility
         Assert.DoesNotContain("data-share", html);
+        var strip = html.IndexOf("class=\"status-strip", StringComparison.Ordinal);
+        Assert.True(strip > 0 && strip < html.IndexOf("id=\"baHeader\"", StringComparison.Ordinal), "the status strip sits above the photos");
+        Assert.Contains("Son güncelleme", html);
+        var tab = html[html.IndexOf("data-dpanel=\"overview\"", StringComparison.Ordinal)..];
+        Assert.Contains("bi-lock-fill", tab);
     }
 
     [Fact]

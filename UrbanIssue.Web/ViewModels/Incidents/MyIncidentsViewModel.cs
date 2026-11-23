@@ -52,6 +52,8 @@ public class IncidentDetailsViewModel
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+    public string StatusTone => UrbanIssue.Web.Helpers.StatusHelper.Tone(Status);
 
     /// <summary>Short name of the citizen who reported it, first item of the info line (own page: the user themself).</summary>
     public string? ReporterName { get; set; }
@@ -74,6 +76,9 @@ public class IncidentDetailsViewModel
 
     /// <summary>The own page offers "Send message": an institution is assigned and the incident is open or already has a conversation.</summary>
     public bool CanMessage { get; set; }
+
+    /// <summary>Cards of similar public incidents (public page only; empty on the own page).</summary>
+    public List<UrbanIssue.Web.ViewModels.Shared.IssueCardViewModel> Similar { get; set; } = [];
 
     /// <summary>The signed-in viewer is the citizen who reported it.</summary>
     public bool IsOwner { get; set; }
