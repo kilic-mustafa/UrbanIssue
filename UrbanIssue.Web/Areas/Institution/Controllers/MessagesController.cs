@@ -81,7 +81,7 @@ public class MessagesController(
         var english = CultureHelper.IsEnglish;
 
         var rows = await db.Incidents.AsNoTracking()
-            .Where(i => i.InstitutionId == institutionId && (Open.Contains(i.Status) || i.Messages.Any()))
+            .Where(i => i.InstitutionId == institutionId && i.Messages.Any())
             .Select(i => new
             {
                 i.Id, i.Status, i.Category.NameTr, i.Category.NameEn, i.Category.Icon, Tone = i.Category.ColorKey, Citizen = i.Citizen.FullName, i.UpdatedAt,

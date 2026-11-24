@@ -2,7 +2,6 @@ Photo credits
 =============
 Stock photos are from Unsplash (https://unsplash.com). Unsplash License: free to use, attribution not required.
 Edited images were made by the project team. Photographers of the originals, as a courtesy:
-
 incident-1031  added by the project team   incident-1031-after  Unsplash 0qhnummlqX8
 incident-1032  Quan Jing                incident-1033        Frederico Almeida
 incident-1034  George Pagan III         incident-1035        Markus Spiske
@@ -16,21 +15,19 @@ incident-1045  Pixel Shot               incident-1046        Elliott Blair
 incident-1047  Meadow Marie             incident-1048        Zoshua Colah
 incident-1049  Khanh Do                 incident-1050        Judy Beth Morris
 incident-1051  Will Porada              incident-1051-after  Joshua Hoehne
-incident-1052  Denis Agati              incident-1053        ACatInABox
-
+incident-1053        ACatInABox
 Category sample photos (download-sample-photos.bat)
-road-1  Unsplash mk4QsXmOoYU              road-3  Denis Agati
-road-after  Unsplash 0qhnummlqX8    trash-1  Quan Jing                  trash-2  Pixel Shot
-sidewalk-1  Regi Munandar           sidewalk-2  Zoshua Colah            lighting-1  Jonas Verstuyft
+road-1  Unsplash mk4QsXmOoYU
+
+lighting-1  Jonas Verstuyft
 lighting-2  Julian Hochgesang       park-1  NHN                         park-2  Nico Smit
-water-1  Richard R                  water-2  Aldward Castillo           traffic-1  Michael Yuan
-traffic-2  Tyler Hardie             vehicle-1  Vladyslav Cherkasenko    vehicle-2  Prateek Katyal
+water-2  Aldward Castillo           traffic-1  Michael Yuan
+traffic-2  Tyler Hardie             vehicle-1  Vladyslav Cherkasenko
 graffiti-1  Danny Greenberg         graffiti-2  Hin Bong Yeung          other-1  Quick PS
 other-2  Marek Studzinski
-
 incident-1073        Jens Aber               incident-1074        Zoshua Colah
-incident-1075        Zoshua Colah            incident-1076        Pixel Shot
-incident-1077        Quan Jing               incident-1078        Milan De Clercq
+incident-1075        Zoshua Colah
+incident-1078        Milan De Clercq
 incident-1079        Zoshua Colah            incident-1080        David Klein
 incident-1081        Peter Beke              incident-1082        Christian Lue
 incident-1083        Chris Gallagher         incident-1084        Ries Bosch
@@ -40,3 +37,9 @@ incident-1089        Aron Marinelli          incident-1090        James Thorburn
 incident-1091        Ian Cheng               incident-1092        Yonghyun Lee
 incident-1093        K. Mitch Hodge          incident-1094        Viktor Forgacs
 incident-1095        Linda Xu                incident-1096        Aurora Song
+
+replacements for repeated photos:
+trash-3  Rong                       trash-4  Annie Spratt                trash-5  Barthelemy de Mazenod
+trash-6  Jandra Sutton                  sidewalk-3  Richard Heinen           sidewalk-4  boris misevic
+road-4  Andrew Yu                    water-4  Egor Myznik                 water-5  Alexander Van Steenberge
+incident-1052  news photo of a sinkhole supplied by the project team

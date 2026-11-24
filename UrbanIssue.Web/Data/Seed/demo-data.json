@@ -534,9 +534,6 @@
           "body": "Bölgeyi yerinde inceledik, işlem başlatıldı.",
           "daysAgo": 1.5
         }
-      ],
-      "extraBeforePhotos": [
-        "trash-2.jpg"
       ]
     },
     {
@@ -617,7 +614,7 @@
       ],
       "messages": [],
       "extraBeforePhotos": [
-        "water-1.jpg"
+        "water-4.jpg"
       ]
     },
     {
@@ -755,10 +752,7 @@
           "user": "u2"
         }
       ],
-      "messages": [],
-      "extraBeforePhotos": [
-        "graffiti-1.jpg"
-      ]
+      "messages": []
     },
     {
       "photoNumber": 1037,
@@ -866,10 +860,7 @@
           "user": "c2"
         }
       ],
-      "messages": [],
-      "extraBeforePhotos": [
-        "vehicle-2.jpg"
-      ]
+      "messages": []
     },
     {
       "photoNumber": 1039,
@@ -976,9 +967,6 @@
           "body": "Bölgeyi yerinde inceledik, işlem başlatıldı.",
           "daysAgo": 1.75
         }
-      ],
-      "extraBeforePhotos": [
-        "traffic-1.jpg"
       ]
     },
     {
@@ -1086,9 +1074,6 @@
           "body": "Teşekkürler. Bölgeye uyarı dubası konuldu, asfalt yaması bu hafta yapılacak.",
           "daysAgo": 3.2
         }
-      ],
-      "extraBeforePhotos": [
-        "road-3.jpg"
       ]
     },
     {
@@ -1245,9 +1230,6 @@
           "body": "Çalışma takvimi netleşince buradan haber vereceğiz.",
           "daysAgo": 6.5
         }
-      ],
-      "extraBeforePhotos": [
-        "lighting-2.jpg"
       ]
     },
     {
@@ -1326,10 +1308,7 @@
           "user": "u2"
         }
       ],
-      "messages": [],
-      "extraBeforePhotos": [
-        "park-1.jpg"
-      ]
+      "messages": []
     },
     {
       "photoNumber": 1047,
@@ -1456,10 +1435,7 @@
           "user": "c4"
         }
       ],
-      "messages": [],
-      "extraBeforePhotos": [
-        "sidewalk-1.jpg"
-      ]
+      "messages": []
     },
     {
       "photoNumber": 1049,
@@ -1527,10 +1503,7 @@
           "user": "c2"
         }
       ],
-      "messages": [],
-      "extraBeforePhotos": [
-        "road-3.jpg"
-      ]
+      "messages": []
     },
     {
       "photoNumber": 1051,
@@ -1670,9 +1643,6 @@
           "body": "Tamam, anladım. Gelişmeleri bekliyorum.",
           "daysAgo": 1.1
         }
-      ],
-      "extraBeforePhotos": [
-        "road-1.jpg"
       ]
     },
     {
@@ -1750,7 +1720,7 @@
     },
     {
       "photoNumber": 1054,
-      "photoFile": "trash-1.jpg",
+      "photoFile": "trash-3.jpg",
       "citizen": "c2",
       "categorySortOrder": 1,
       "institution": "yunusemre",
@@ -1974,7 +1944,7 @@
     },
     {
       "photoNumber": 1057,
-      "photoFile": "sidewalk-1.jpg",
+      "photoFile": "sidewalk-3.jpg",
       "citizen": "c1",
       "categorySortOrder": 4,
       "institution": "sehzadeler",
@@ -2050,7 +2020,7 @@
     },
     {
       "photoNumber": 1058,
-      "photoFile": "water-1.jpg",
+      "photoFile": "water-5.jpg",
       "citizen": "c2",
       "categorySortOrder": 5,
       "institution": "mbb",
@@ -2356,7 +2326,7 @@
     },
     {
       "photoNumber": 1064,
-      "photoFile": "other-1.jpg",
+      "photoFile": "traffic-2.jpg",
       "citizen": "c3",
       "categorySortOrder": 10,
       "institution": null,
@@ -2690,7 +2660,7 @@
     },
     {
       "photoNumber": 1070,
-      "photoFile": "road-3.jpg",
+      "photoFile": "road-4.jpg",
       "citizen": "c4",
       "categorySortOrder": 3,
       "institution": "yunusemre",
@@ -2705,8 +2675,7 @@
       "status": "Solved",
       "createdDaysAgo": 14,
       "solvedDaysAgo": 8,
-      "hasAfterPhoto": true,
-      "afterPhotoFile": "road-after.jpg",
+      "hasAfterPhoto": false,
       "rating": 5,
       "feedbackComment": "Yol artık pürüzsüz, çok teşekkürler.",
       "feedbackDaysAgo": 7.5,
@@ -2775,7 +2744,7 @@
     },
     {
       "photoNumber": 1071,
-      "photoFile": "trash-2.jpg",
+      "photoFile": "trash-4.jpg",
       "citizen": "c3",
       "categorySortOrder": 1,
       "institution": "sehzadeler",
@@ -2811,7 +2780,7 @@
     },
     {
       "photoNumber": 1072,
-      "photoFile": "sidewalk-2.jpg",
+      "photoFile": "sidewalk-4.jpg",
       "citizen": "c2",
       "categorySortOrder": 4,
       "institution": "mbb",
@@ -3091,7 +3060,8 @@
           "user": "u2"
         }
       ],
-      "messages": []
+      "messages": [],
+      "photoFile": "trash-5.jpg"
     },
     {
       "photoNumber": 1077,
@@ -3125,7 +3095,8 @@
           "user": "c2"
         }
       ],
-      "messages": []
+      "messages": [],
+      "photoFile": "trash-6.jpg"
     },
     {
       "photoNumber": 1078,

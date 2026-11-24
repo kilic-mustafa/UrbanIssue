@@ -135,13 +135,13 @@ public class MessageTests(AppFactory factory) : IAsyncLifetime
         .Where(i => i.Citizen.Email == AppFactory.CitizenEmail && i.InstitutionId != null && OpenStatuses.Contains(i.Status) && i.Messages.Any(m => m.IsFromInstitution)).OrderBy(i => i.Id).FirstAsync());
 
     [Fact]
-    public async Task The_list_shows_only_the_active_incidents_with_an_institution_of_the_citizen()
+    public async Task The_list_shows_only_the_incidents_of_the_citizen_that_have_messages()
     {
-        var all = await factory.WithDbAsync(db => db.Incidents.AsNoTracking().Where(i => i.Citizen.Email == AppFactory.CitizenEmail).ToListAsync());
-        var shown = all.Where(i => i.InstitutionId != null && OpenStatuses.Contains(i.Status)).ToList();
+        var all = await factory.WithDbAsync(db => db.Incidents.AsNoTracking().Include(i => i.Messages).Where(i => i.Citizen.Email == AppFactory.CitizenEmail).ToListAsync());
+        var shown = all.Where(i => i.InstitutionId != null && i.Messages.Count > 0).ToList();
         var hidden = all.Except(shown).ToList();
         Assert.NotEmpty(shown);
-        Assert.NotEmpty(hidden);   // solved ones and the one still in the admin queue
+        Assert.NotEmpty(hidden);   // the ones nobody has written to yet (and the one still in the admin queue)
 
         var html = WebUtility.HtmlDecode(await (await (await CitizenAsync()).GetAsync("/Messages")).Content.ReadAsStringAsync());
 
