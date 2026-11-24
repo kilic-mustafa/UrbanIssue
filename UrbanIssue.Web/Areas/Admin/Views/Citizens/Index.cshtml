@@ -4,7 +4,6 @@
 }
 <div class="panel-head">
     <div>
-        <div class="crumb">@L["Panel_Management"]</div>
         <h1>@L["Panel_Citizens"]</h1>
     </div>
 </div>
@@ -16,10 +15,6 @@
                placeholder="@L["Admin_SearchCitizens"]" aria-label="@L["Admin_SearchCitizens"]" />
     </div>
     <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i>@L["Common_Search"]</button>
-    @if (Model.Query is not null)
-    {
-        <a asp-action="Index" class="btn btn-sm btn-link">@L["Common_ClearFilters"]</a>
-    }
     <span class="small text-muted ms-auto">@L.Named("Explore_Count", new { n = Model.Citizens.TotalCount })</span>
 </form>
 

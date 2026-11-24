@@ -7,22 +7,22 @@
 }
 <div class="panel-head">
     <div>
-        <div class="crumb">@Model.InstitutionName</div>
         <h1>@L["Panel_MapTitle"]</h1>
     </div>
 </div>
 
 <partial name="_IncidentFilters" model="Model.Filter" />
 
-<partial name="_MapModeToggle" />
-
 <div class="map tall" data-incident-map data-url="@Model.DataUrl" data-lat="@Model.DefaultLat" data-lng="@Model.DefaultLng" data-zoom="@Model.DefaultZoom"
      data-details-label="@L["Common_Details"]" role="application" aria-label="@L["Panel_MapTitle"]"></div>
-<div class="legend-row mt-3" data-pin-legend>
-    @foreach (var status in Enum.GetValues<IncidentStatus>())
-    {
-        <span><span class="d dot-@status"></span>@L[StatusHelper.ResourceKey(status)]</span>
-    }
+<div class="map-legends mt-3">
+    <div class="legend-row" data-pin-legend>
+        @foreach (var status in Enum.GetValues<IncidentStatus>())
+        {
+            <span><span class="d dot-@status"></span>@L[StatusHelper.ResourceKey(status)]</span>
+        }
+    </div>
+    <partial name="_HeatLegend" />
 </div>
 
 @section Scripts {

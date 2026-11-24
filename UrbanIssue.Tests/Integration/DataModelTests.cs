@@ -171,8 +171,10 @@ public class DataModelTests(AppFactory factory)
         await factory.WithDbAsync(async db =>
         {
             Assert.Empty(await db.Database.GetPendingMigrationsAsync());
-            Assert.Single(await db.Database.GetAppliedMigrationsAsync());
-            Assert.EndsWith("_InitialCreate", (await db.Database.GetAppliedMigrationsAsync()).Single());
+            var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
+            Assert.EndsWith("_InitialCreate", applied.First());
+            Assert.EndsWith("_NotificationStatus", applied.Last());   // the status a notification announced
+            Assert.Equal(2, applied.Count);
         });
     }
 }

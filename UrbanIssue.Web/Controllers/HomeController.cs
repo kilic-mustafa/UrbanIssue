@@ -23,7 +23,7 @@ public class HomeController(UserManager<ApplicationUser> userManager, AppDbConte
         var showcase = await db.Incidents.AsNoTracking()
             .Where(i => i.IsPublic && i.Status == IncidentStatus.Solved
                         && i.Photos.Any(p => p.Type == PhotoType.Before) && i.Photos.Any(p => p.Type == PhotoType.After))
-            .OrderByDescending(i => i.SolvedAt).ThenByDescending(i => i.Id)
+            .OrderBy(i => i.Id) // always the same example (the first one), not whatever was solved last
             .Select(i => new
             {
                 i.Id, i.Category.NameTr, i.Category.NameEn, i.Category.Icon, District = i.District.Name,

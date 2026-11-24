@@ -83,14 +83,14 @@ public class MessagesController(
         return RedirectToAction(nameof(Thread), new { id });
     }
 
-    /// <summary>Active incidents with an institution, the one with the latest activity first.</summary>
+    /// <summary>Incidents that have a conversation (at least one message), the one with the latest activity first. A conversation is started from the incident page (Thread).</summary>
     private async Task<List<ThreadRow>> ThreadsAsync(CancellationToken ct)
     {
         var userId = User.GetUserId()!;
         var english = CultureHelper.IsEnglish;
 
         var rows = await db.Incidents.AsNoTracking()
-            .Where(i => i.CitizenId == userId && i.InstitutionId != null && (Open.Contains(i.Status) || i.Messages.Any()))
+            .Where(i => i.CitizenId == userId && i.InstitutionId != null && i.Messages.Any())
             .Select(i => new
             {
                 i.Status,

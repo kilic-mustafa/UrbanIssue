@@ -51,7 +51,34 @@
     marker.bindPopup(popup(pin));
     group.addLayer(marker);
   });
-  group.addTo(map);
+  // pins / density switch (the buttons are in the filter row); the choice is remembered per browser
+  const storageKey = "urbanissue.exploreMapMode";
+  const buttons = document.querySelectorAll("[data-map-mode]");
+  const heatLegend = document.querySelector("[data-heat-legend]");
+  const pinLegend = document.querySelector("[data-pin-legend]");
+  const heatLayer = !L.heatLayer ? null : L.heatLayer(pins.map((pin) => [pin.lat, pin.lng, 1]), {
+    radius: 32, blur: 24, max: 2, minOpacity: 0.3, maxZoom: 13,
+    gradient: { 0.2: "#2F6BFF", 0.45: "#12B886", 0.7: "#FFC531", 1: "#FF5C4D" }
+  });
+  let mode = "pins";
+  try { if (localStorage.getItem(storageKey) === "heat" && heatLayer) mode = "heat"; } catch { /* a convenience only */ }
+  const applyMode = () => {
+    buttons.forEach((button) => {
+      const on = button.dataset.mapMode === mode;
+      button.classList.toggle("active", on);
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (heatLegend) heatLegend.hidden = mode !== "heat";
+    if (pinLegend) pinLegend.hidden = mode === "heat";
+    if (mode === "heat" && heatLayer) { map.removeLayer(group); heatLayer.addTo(map); }
+    else { if (heatLayer) map.removeLayer(heatLayer); group.addTo(map); }
+  };
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    mode = button.dataset.mapMode === "heat" && heatLayer ? "heat" : "pins";
+    try { localStorage.setItem(storageKey, mode); } catch { /* ignore */ }
+    applyMode();
+  }));
+  applyMode();
   // show all pins; with none the map stays on the city
   if (pins.length > 0) map.fitBounds(group.getBounds().pad(0.15), { maxZoom: 15 });
 })();

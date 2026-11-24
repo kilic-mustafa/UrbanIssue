@@ -40,15 +40,18 @@ public class HomePageTests(AppFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_phone_shows_the_most_recently_solved_public_incident_with_both_photos()
+    public async Task The_phone_always_shows_the_same_example_the_first_solved_public_incident_with_both_photos()
     {
         var expected = await factory.WithDbAsync(db => db.Incidents.Include(i => i.Photos)
-            .Where(i => i.IsPublic && i.Status == IncidentStatus.Solved && i.Photos.Any(p => p.Type == PhotoType.After))
-            .OrderByDescending(i => i.SolvedAt).ThenByDescending(i => i.Id).FirstAsync());
+            .Where(i => i.IsPublic && i.Status == IncidentStatus.Solved && i.Photos.Any(p => p.Type == PhotoType.Before) && i.Photos.Any(p => p.Type == PhotoType.After))
+            .OrderBy(i => i.Id).FirstAsync());
 
         var html = await HomeAsync(factory.CreateBrowser());
 
         Assert.Contains("class=\"phone\"", html);
+        Assert.Contains("chip-message", html);   // the yellow institution-message card, above the other two
+        Assert.True(html.IndexOf("chip-message", StringComparison.Ordinal) < html.IndexOf("chip-routed", StringComparison.Ordinal));
+        Assert.Contains("Yeni mesaj", html);
         Assert.Contains($"#{expected.Id} ·", html);
         Assert.Contains(expected.Photos.First(p => p.Type == PhotoType.After).FilePath, html);
         Assert.Contains(expected.Photos.First(p => p.Type == PhotoType.Before).FilePath, html);

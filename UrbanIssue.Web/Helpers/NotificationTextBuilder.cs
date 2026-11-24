@@ -5,8 +5,8 @@ using UrbanIssue.Web.Models.Enums;
 namespace UrbanIssue.Web.Helpers;
 
 /// <summary>
-/// The text, icon and tone of a notification, built when the list is shown (PROJECT_PLAN 6.6). Nothing is stored in the
-/// notification itself, so the text follows the language of the page and the current status of the incident.
+/// The text, icon and tone of a notification, built when the list is shown (PROJECT_PLAN 6.6). The text follows the language of the page;
+/// a status-change notification keeps the status it announced (<see cref="Notification.Status"/>), older rows use the current status.
 /// Load <c>Incident</c> with its <c>Category</c> first. Shared by the citizen, institution and admin lists.
 /// </summary>
 public static class NotificationTextBuilder
@@ -18,7 +18,7 @@ public static class NotificationTextBuilder
         {
             ["id"] = incident is null ? string.Empty : "#" + incident.Id,
             ["cat"] = incident?.Category is null ? string.Empty : StatusHelper.CategoryName(incident.Category),
-            ["status"] = incident is null ? string.Empty : localizer[StatusHelper.ResourceKey(incident.Status)].Value
+            ["status"] = incident is null ? string.Empty : localizer[StatusHelper.ResourceKey(notification.Status ?? incident.Status)].Value
         };
 
         var key = notification.Type switch

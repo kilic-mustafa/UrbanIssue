@@ -70,7 +70,7 @@
                      data-tone="@tone" data-icon="@Model.CategoryIcon" role="img" aria-label="@Model.Address"></div>
                 <div class="small mt-2"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)" aria-hidden="true"></i>@Model.Address</div>
             </div>
-            <div class="ov-row"><div class="ov-label">@L["Field_Category"]</div><div class="fw-bold"><i class="bi @Model.CategoryIcon me-2" aria-hidden="true"></i>@Model.CategoryName</div></div>
+            <div class="ov-row"><div class="ov-label">@L["Field_Category"]</div><div class="fw-bold d-inline-flex align-items-center gap-2"><span class="icon-circle sm tone-@Model.CategoryTone"><i class="bi @Model.CategoryIcon" aria-hidden="true"></i></span>@Model.CategoryName</div></div>
             <div class="ov-row"><div class="ov-label">@L["Detail_Owner"]</div><div class="fw-bold d-inline-flex align-items-center gap-2"><partial name="_Avatar" model="new AvatarViewModel(Model.ReporterName ?? string.Empty, null, 26)" />@Model.ReporterName</div></div>
             <div class="ov-row">
                 <div class="ov-label">@L["Wizard_ResponsibleInst"]</div>
@@ -83,10 +83,7 @@
                     <div class="text-muted"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>@L["Wizard_NoRule"]</div>
                 }
             </div>
-            @if (!Model.IsPublic)
-            {
-                <div class="ov-row small text-muted"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i><b class="text-body">@L["Visibility_Private"]</b> · @L["Visibility_PrivateText"]</div>
-            }
+            <div class="ov-row"><div class="ov-label">@L["Wizard_Visibility"]</div><div class="fw-bold d-inline-flex align-items-center gap-2"><span class="icon-circle sm @(Model.IsPublic ? "tone-mint" : "tone-violet")"><i class="bi @(Model.IsPublic ? "bi-globe2" : "bi-lock-fill")" aria-hidden="true"></i></span>@L[Model.IsPublic ? "Visibility_Public" : "Visibility_Private"]</div></div>
         </div>
     </div>
 

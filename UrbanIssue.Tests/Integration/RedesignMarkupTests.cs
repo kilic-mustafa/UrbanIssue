@@ -14,10 +14,10 @@ public class RedesignMarkupTests(AppFactory factory)
 
         foreach (var tone in new[] { "blue", "sun", "mint" })
         {
-            Assert.Contains($"class=\"step-card step-{tone}\"", html);
+            Assert.Contains($"class=\"step-card tone-{tone}\"", html);   // the step cards of the approved demo (docs/ui-demo)
         }
-        Assert.Contains("<span class=\"num\">01</span>", html);
-        Assert.Contains("<span class=\"num\">03</span>", html);
+        Assert.Contains("<span class=\"num\">1</span>", html);
+        Assert.Contains("<span class=\"num\">3</span>", html);
     }
 
     [Fact]
@@ -34,18 +34,20 @@ public class RedesignMarkupTests(AppFactory factory)
         var sideEnd = html.IndexOf("</aside>", sideStart, StringComparison.Ordinal);
         var side = html[sideStart..sideEnd];
         Assert.Contains("class=\"brand\"", side);               // the logo moved into the side menu
-        Assert.Contains("side-ctx", side);
-        Assert.Contains(institutionName, side);                  // institution context sits under the logo
+        Assert.DoesNotContain(institutionName, side);            // the institution context moved to the top bar
         Assert.Contains("side-link active", side);
         Assert.DoesNotContain("this.remove();this.parentNode", html); // a missing logo file falls back to the initials (the handler used to throw)
 
         var topStart = html.IndexOf("<header class=\"panel-top\"", StringComparison.Ordinal);
         var top = html[topStart..html.IndexOf("</header>", topStart, StringComparison.Ordinal)];
         Assert.Contains("data-action=\"side\"", top);            // menu button for small screens
+        Assert.Contains("top-ctx", top);
+        Assert.Contains(institutionName, top);                   // institution logo and name at the left of the top bar
         Assert.Contains("lang-switch", top);
         Assert.Contains("class=\"bell", top);
         Assert.DoesNotContain("text-white", top);                // light bar: the account name must stay readable
-        Assert.True(sideStart < topStart, "the side menu comes before the top bar so it spans the full height");
+        Assert.True(topStart < sideStart, "the top bar spans the full width above the side menu");
+        Assert.Contains("panel-top-brand", top);                 // the logo sits at the left of the top bar
     }
 
     [Fact]
@@ -64,22 +66,19 @@ public class RedesignMarkupTests(AppFactory factory)
     }
 
     [Fact]
-    public async Task The_status_counters_of_both_dashboards_are_tiles_with_an_icon_a_number_and_a_label()
+    public async Task The_institution_dashboard_has_one_counter_box_per_status_and_the_admin_dashboard_has_none()
     {
         using var institution = await HttpHelpers.SignedInClientAsync(factory, AppFactory.InstitutionEmail, AppFactory.DemoPassword);
         var institutionHtml = await (await institution.GetAsync("/Institution")).Content.ReadAsStringAsync();
         using var admin = await HttpHelpers.SignedInClientAsync(factory, AppFactory.AdminEmail, AppFactory.AdminPassword);
         var adminHtml = await (await admin.GetAsync("/Admin")).Content.ReadAsStringAsync();
 
-        foreach (var html in new[] { institutionHtml, adminHtml })
+        foreach (var tone in new[] { "blue", "violet", "sun", "mint", "coral" })
         {
-            Assert.Equal(5, CountOf(html, "class=\"stat-tile tone-"));
-            foreach (var tone in new[] { "blue", "violet", "sun", "mint", "coral" })
-            {
-                Assert.Contains($"class=\"stat-tile tone-{tone} ui-card-hover\"", html);
-            }
-            Assert.Contains("<span class=\"ico\">", html);
+            Assert.Contains($"class=\"stat-box tone-{tone} ui-card-hover\"", institutionHtml);
         }
+        Assert.DoesNotContain("stat-tile", institutionHtml);
+        Assert.DoesNotContain("stat-tile", adminHtml);   // the admin dashboard shows the four summary boxes and the charts only
     }
 
     private static int CountOf(string text, string value)

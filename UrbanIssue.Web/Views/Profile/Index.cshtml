@@ -18,7 +18,7 @@ else
     <partial name="_ProfileTabs" model="@("profile")" />
     <div class="row g-4">
         <div class="col-lg-4">
-            <div class="ui-card ui-card-pad text-center">
+            <div class="ui-card ui-card-pad text-center h-100">
                 <partial name="_Avatar" model='new AvatarViewModel(Model.DisplayName, "d-flex mx-auto", 84)' />
                 <div class="fw-bold fs-5 mt-3">@Model.DisplayName</div>
                 <div class="text-muted small">@Model.Email</div>
@@ -38,7 +38,7 @@ else
             </div>
         </div>
         <div class="col-lg-8">
-            <div class="ui-card ui-card-pad">
+            <div class="ui-card ui-card-pad h-100">
                 <form asp-action="Index" method="post" novalidate>
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 py-2 small"></div>
                     <div class="row g-3">

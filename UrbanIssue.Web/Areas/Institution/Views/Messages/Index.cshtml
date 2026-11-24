@@ -1,0 +1,102 @@
+@model InstitutionMessagesViewModel
+@* Messages of the institution panel (PROJECT_PLAN 6.6): the incidents of the institution on the left, the chosen conversation with the citizen on the
+   right; the same layout as the citizen's Messages page. On a phone only one of them is shown: the list, or the conversation with a back arrow. *@
+@{
+    ViewData["Title"] = L["Nav_Messages"].Value;
+    var selected = Model.Selected;
+}
+
+<div class="panel-head @(selected is null ? null : "d-none d-md-flex")">
+    <div>
+        <h1>@L["Nav_Messages"]</h1>
+        <p class="text-muted mb-0 mt-1">@L["Panel_MessagesLead"]</p>
+    </div>
+</div>
+
+<div class="msg-layout @(selected is null ? null : "has-thread")">
+    <div class="msg-list ui-card overflow-hidden">
+        @if (Model.Threads.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyStateViewModel("bi-chat-dots", "Panel_MessagesEmptyTitle", "Panel_MessagesEmptyText")' />
+        }
+        @foreach (var thread in Model.Threads)
+        {
+            @if (thread.IsClosed && (Model.Threads.IndexOf(thread) == 0 || !Model.Threads[Model.Threads.IndexOf(thread) - 1].IsClosed))
+            {
+                <div class="thread-group">@L["Messages_ClosedHeading"]</div>
+            }
+            <a asp-action="Thread" asp-route-id="@thread.IncidentId" class="thread @(selected?.IncidentId == thread.IncidentId ? "active" : null)" aria-current="@(selected?.IncidentId == thread.IncidentId ? "true" : null)">
+                <span class="icon-circle tone-@thread.CategoryTone"><i class="bi @thread.CategoryIcon" aria-hidden="true"></i></span>
+                <div class="min-w-0 flex-grow-1">
+                    <div class="d-flex justify-content-between gap-2">
+                        <span class="fw-bold text-truncate">@thread.CategoryName <span class="track-no small">#@thread.IncidentId</span></span>
+                        <span class="small text-muted flex-shrink-0">@DateTimeHelper.Relative(thread.LastAt, L)</span>
+                    </div>
+                    <div class="small text-muted text-truncate">@thread.CitizenName</div>
+                    <div class="small text-truncate @(thread.IsUnread ? "fw-bold" : "text-muted")">@(thread.LastBody ?? L["Chat_Empty"].Value)</div>
+                </div>
+                @if (thread.IsUnread)
+                {
+                    <span class="unread-dot" role="img" aria-label="@L["Notification_Unread"]"></span>
+                }
+            </a>
+        }
+    </div>
+
+    <div class="msg-thread ui-card ui-card-pad">
+        @if (selected is null)
+        {
+            <div class="empty">
+                <span class="icon-circle tone-blue"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>
+                <h3 class="h5">@L["Messages_PickTitle"]</h3>
+                <p class="text-muted mx-auto" style="max-width:340px">@L["Panel_MessagesPickText"]</p>
+            </div>
+        }
+        else
+        {
+            <div class="thread-head d-flex align-items-center gap-3 mb-3">
+                <a asp-action="Index" class="btn btn-icon btn-outline-dark d-md-none" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+                <partial name="_Avatar" model="new AvatarViewModel(selected.CitizenName, null, 40)" />
+                <div class="min-w-0 flex-grow-1">
+                    <div class="fw-bold text-truncate">@selected.CitizenName</div>
+                    <div class="small text-muted text-truncate">@selected.CategoryName #@selected.IncidentId</div>
+                </div>
+                <a asp-controller="Incidents" asp-action="Details" asp-route-id="@selected.IncidentId" class="btn btn-sm btn-soft flex-shrink-0" aria-label="@L["Messages_OpenIssue"]">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="d-none d-sm-inline">@L["Messages_OpenIssue"]</span>
+                </a>
+            </div>
+
+            <div class="chat" id="chat">
+                @if (selected.Messages.Count == 0)
+                {
+                    <div class="chat-empty"><i class="bi bi-chat-dots d-block fs-3 mb-1" aria-hidden="true"></i>@L["Chat_Empty"]</div>
+                }
+                @foreach (var message in selected.Messages)
+                {
+                    <div class="bubble @(message.IsMine ? "me" : "them")">
+                        <div class="who">@message.Who</div>@message.Body
+                        <div class="at">@DateTimeHelper.Format(message.At, withTime: true)</div>
+                    </div>
+                }
+            </div>
+
+            @if (selected.IsClosed)
+            {
+                <div class="small p-3 rounded-4 tone-sun mt-3"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>@L["Messages_ClosedNote"]</div>
+            }
+            else
+            {
+                <form asp-action="Send" asp-route-id="@selected.IncidentId" method="post" class="d-flex gap-2 mt-3" id="msgForm" novalidate>
+                    <label class="visually-hidden" for="msgBody">@L["Detail_WriteMessage"]</label>
+                    <input class="form-control" id="msgBody" name="body" maxlength="@UrbanIssue.Web.Services.IncidentMessageService.MaxLength" placeholder="@L["Chat_PlaceholderInst"]" autocomplete="off" />
+                    <button type="submit" class="btn btn-primary btn-icon" aria-label="@L["Common_Send"]"><i class="bi bi-send-fill" aria-hidden="true"></i></button>
+                </form>
+                <div class="small text-muted mt-2"><i class="bi bi-lock me-1" aria-hidden="true"></i>@L["Chat_PrivateNoteInst"]</div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/messages.js" asp-append-version="true"></script>
+}

@@ -94,8 +94,8 @@ public class AreaAccessTests(AppFactory factory)
         using var institution = await HttpHelpers.SignedInClientAsync(factory, AppFactory.InstitutionEmail, AppFactory.DemoPassword);
         var institutionHtml = await (await institution.GetAsync("/Institution")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("<vc:", institutionHtml);
-        // since the design update the context sits at the top of the side menu
-        var start = institutionHtml.IndexOf("class=\"side-ctx\"", StringComparison.Ordinal);
+        // the context sits at the left of the top bar
+        var start = institutionHtml.IndexOf("class=\"top-ctx\"", StringComparison.Ordinal);
         var top = institutionHtml.Substring(start, Math.Min(900, institutionHtml.Length - start));
         Assert.Contains("inst-logo", top);
         Assert.Contains("Manisa Büyükşehir Belediyesi", top);
@@ -103,7 +103,7 @@ public class AreaAccessTests(AppFactory factory)
         using var admin = await HttpHelpers.SignedInClientAsync(factory, AppFactory.AdminEmail, AppFactory.AdminPassword);
         var adminHtml = await (await admin.GetAsync("/Admin")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("<vc:", adminHtml);
-        Assert.Contains("Yönetici paneli", adminHtml[adminHtml.IndexOf("class=\"side-ctx\"", StringComparison.Ordinal)..]);
+        Assert.Contains("Yönetici paneli", adminHtml[adminHtml.IndexOf("class=\"top-ctx\"", StringComparison.Ordinal)..]);
     }
 
     [Fact]

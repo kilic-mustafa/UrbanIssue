@@ -14,6 +14,14 @@
 }
 <div class="detail-top pt-3">
     <h1 class="visually-hidden">@d.CategoryName</h1>
+    <div class="status-strip tone-@d.StatusTone mb-3">
+        <span class="icon-circle sm vivid-@d.StatusTone"><i class="bi @StatusHelper.Icon(d.Status)" aria-hidden="true"></i></span>
+        <div class="flex-grow-1">
+            @L.Named("Panel_StatusIs", new { status = L[StatusHelper.ResourceKey(d.Status)].Value })
+            <div class="small fw-semibold" style="opacity:.8">@L["Panel_LastUpdate"]: @DateTimeHelper.Format(d.UpdatedAt, withTime: true)</div>
+        </div>
+        <span class="track-no">#@d.Id</span>
+    </div>
     <div class="detail-photos">
         <div class="ba-header" id="baHeader">
             <div class="ba-panel" data-viewer-index="0" data-group="before" role="button" tabindex="0" aria-label="@L["Detail_OpenPhoto"]">

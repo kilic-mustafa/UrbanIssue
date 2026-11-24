@@ -614,3 +614,49 @@ body.layout-auth footer.site-footer { margin-top: 0; }
   background: var(--ui-coral); color: #fff; border-color: var(--ui-coral);
 }
 .detail-actions .support-btn.on i, .detail-actions .support-btn.on:hover:not(.static):not(:disabled) i { color: #fff; }
+
+/* ===== Site header on phones: hamburger menu, the logo without the name, "Log in" next to "Register"; landing page centered ===== */
+.nav-toggle { display: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--ui-text); font-size: 1.6rem; align-items: center; justify-content: center; flex-shrink: 0; margin-right: -.4rem; }
+.nav-toggle:hover { background: rgba(20,22,31,.06); }
+@media (max-width: 991.98px) {
+  .nav-toggle { display: inline-flex; }
+}
+@media (max-width: 575.98px) {
+  .site-nav .inner { gap: .4rem; }
+  .site-nav .inner > .ms-auto { gap: .35rem !important; }
+  .site-nav .btn-sm { padding: .42rem .8rem; font-size: .82rem; }
+  .site-nav .lang-switch button { padding: .28rem .5rem; }
+}
+/* landing page: on stacked layouts (phone and tablet) the text, the buttons, the numbers and the phone mock-up are centered */
+@media (max-width: 991.98px) {
+  .hero .col-lg-6:first-child { text-align: center; }
+  .hero .lead { margin-left: auto; margin-right: auto; }
+  .hero .col-lg-6:first-child > .d-flex.flex-wrap { justify-content: center; }
+  .hero .stat-strip { margin-left: auto; margin-right: auto; text-align: center; }
+}
+@media (max-width: 575.98px) { .hero-visual .phone { left: 50% !important; transform: translateX(-50%); } }
+
+/* footer on phones: logo and name on top, the links and the copyright on the line below */
+@media (max-width: 575.98px) {
+  footer.site-footer .container { justify-content: space-between; }
+  footer.site-footer .container > :first-child { flex: 0 0 100%; }
+}
+
+/* ===== Phone menu of the site header: a drawer from the left (as the panel menu); its top row is the navbar row again ===== */
+.nav-backdrop { position: fixed; inset: 0; background: rgba(16,25,53,.4); z-index: 1045; opacity: 0; visibility: hidden; transition: opacity 220ms ease, visibility 0s linear 220ms; }
+.nav-backdrop.open { opacity: 1; visibility: visible; transition: opacity 220ms ease; }
+.nav-drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(240px, 68vw); background: #fff; z-index: 1050; transform: translateX(-100%); visibility: hidden; transition: transform 220ms ease, visibility 0s linear 220ms; display: flex; flex-direction: column; overflow-y: auto; }
+.nav-drawer.open { transform: none; visibility: visible; transition: transform 220ms ease; box-shadow: 10px 0 30px rgba(16,25,53,.18); }
+.nav-drawer-head { height: 68px; flex-shrink: 0; display: flex; align-items: center; gap: .4rem; padding: 0 12px 0 16px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-border); }
+.nav-drawer-head .nav-toggle { display: inline-flex; }
+.nav-drawer-links { display: flex; flex-direction: column; gap: .15rem; padding: .75rem .65rem 1.5rem; }
+.nav-drawer-links a { display: flex; align-items: center; gap: 1rem; padding: .8rem .85rem; border-radius: 14px; font-weight: 700; color: var(--ui-text); }
+.nav-drawer-links a i { font-size: 1.25rem; color: var(--ui-muted); width: 1.5rem; text-align: center; }
+.nav-drawer-links a:hover { background: var(--ui-bg); }
+.nav-drawer-links a.active { background: var(--ui-blue-soft); color: var(--ui-blue-ink); }
+.nav-drawer-links a.active i { color: var(--ui-blue-ink); }
+body.nav-open { overflow: hidden; }
+@media (min-width: 992px) { .nav-drawer, .nav-backdrop { display: none; } }
+
+/* the bottom bar of citizens must not cover the end of the footer */
+@media (max-width: 991.98px) { body.has-bottom-nav footer.site-footer { padding-bottom: calc(2.5rem + 84px); } }

@@ -333,7 +333,7 @@
     document.querySelectorAll("#exTab [data-tab]").forEach(b => b.onclick = () => { EX.tab = b.dataset.tab; ch(); });
     const so = document.getElementById("exSort"); if (so) so.onchange = e => { EX.sort = e.target.value; ch(); };
   };
-  const exploreHead = () => `<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3"><div><span class="small-caps">${t("Explore_Eyebrow")}</span><h1 class="mt-2">${t("Explore_Title")}</h1><p class="text-muted mb-0 mt-1">${t("Explore_Lead")}</p></div></div>`;
+  const exploreHead = () => `<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3"><div><h1>${t("Explore_Title")}</h1><p class="text-muted mb-0 mt-1">${t("Explore_Lead")}</p></div></div>`;
   UI.route("explore", {
     title: () => t("Explore_Title"),
     render() {

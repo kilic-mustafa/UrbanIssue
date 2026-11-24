@@ -70,6 +70,7 @@
     const c = UI.cat(inc.categoryId);
     return `<div class="detail-top pt-3">
       <h1 class="visually-hidden">${esc(UI.catName(c))}</h1>
+      <div class="status-strip tone-${UI.STATUS_TONE[inc.status]} mb-3"><span class="icon-circle sm vivid-${UI.STATUS_TONE[inc.status]}"><i class="bi ${UI.STATUS_ICON[inc.status]}"></i></span><div class="flex-grow-1">${t("Panel_StatusIs", { status: t("Status_" + inc.status) })}<div class="small fw-semibold" style="opacity:.8">${t("Panel_LastUpdate")}: ${UI.fmtDate(inc.updatedAt, true)}</div></div><span class="track-no">${UI.track(inc.id)}</span></div>
       <div class="detail-photos">${UI.baHeader(inc, backRoute)}</div>
     </div>`;
   };
@@ -98,10 +99,10 @@
       <div class="mt-3" data-dpanel="overview"><div class="ui-card overflow-hidden">
         <div class="ov-row"><div class="ov-label">${t("Field_Description")}</div><p class="mb-0" style="font-size:1.05rem;line-height:1.6">${esc(inc.description)}</p></div>
         <div class="ov-row"><div class="ov-label">${t("Field_Location")}</div><div class="map border-0 rounded-3" id="dMap"></div><div class="small mt-2"><i class="bi bi-geo-alt-fill me-1" style="color:var(--ui-coral)"></i>${esc(inc.address)}</div></div>
-        <div class="ov-row"><div class="ov-label">${t("Field_Category")}</div><div class="fw-bold"><i class="bi ${UI.cat(inc.categoryId).icon} me-2"></i>${esc(UI.catName(UI.cat(inc.categoryId)))}</div></div>
+        <div class="ov-row"><div class="ov-label">${t("Field_Category")}</div><div class="fw-bold d-inline-flex align-items-center gap-2"><span class="icon-circle sm tone-${UI.cat(inc.categoryId).tone}"><i class="bi ${UI.cat(inc.categoryId).icon}"></i></span>${esc(UI.catName(UI.cat(inc.categoryId)))}</div></div>
         <div class="ov-row"><div class="ov-label">${t("Detail_Owner")}</div><div class="fw-bold d-inline-flex align-items-center gap-2">${UI.avatar(UI.user(inc.citizenId).name, "", 26)}${esc(UI.shortName(UI.user(inc.citizenId).name))}</div></div>
         <div class="ov-row"><div class="ov-label">${t("Wizard_ResponsibleInst")}</div><div class="fw-bold">${inc.institutionId ? `<span class="d-inline-flex align-items-center gap-2">${UI.instLogo(UI.inst(inc.institutionId), 26)}${esc(UI.instName(inc.institutionId))}</span>` : `<span class="text-muted"><i class="bi bi-hourglass-split me-1"></i>${t("Wizard_NoRule")}</span>`}</div></div>
-        ${!inc.isPublic ? `<div class="ov-row small text-muted"><i class="bi bi-lock-fill me-1"></i><b class="text-body">${t("Visibility_Private")}</b> · ${t("Visibility_PrivateText")}</div>` : ""}
+        ${showNotes ? `<div class="ov-row"><div class="ov-label">${t("Wizard_Visibility")}</div><div class="fw-bold d-inline-flex align-items-center gap-2"><span class="icon-circle sm ${inc.isPublic ? "tone-mint" : "tone-violet"}"><i class="bi ${inc.isPublic ? "bi-globe2" : "bi-lock-fill"}"></i></span>${t(inc.isPublic ? "Visibility_Public" : "Visibility_Private")}</div></div>` : ""}
       </div></div>
       ${inc.isPublic ? `<div class="mt-3" data-dpanel="comments" hidden>${UI.commentsPanel(inc)}</div>` : ""}
       <div class="mt-3" data-dpanel="history" hidden><div class="ui-card ui-card-pad">${UI.timeline(inc, showNotes)}</div></div>`;
@@ -180,7 +181,7 @@
       const open = mine.filter(i => UI.isOpen(i.status)).length;
       return `<div class="container">
         <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
-          <div><span class="small-caps">${t("My_Eyebrow", { name: esc(S.user.name.split(" ")[0]) })}</span><h1 class="mt-2">${t("Nav_MyIssues")}</h1><p class="text-muted mb-0 mt-1">${t("My_Lead", { open, total: mine.length })}</p></div></div>
+          <div><h1>${t("Nav_MyIssues")}</h1><p class="text-muted mb-0 mt-1">${t("My_Lead", { open, total: mine.length })}</p></div></div>
         <div class="seg mb-3">${keys.map(k => `<button data-f="${k}" class="${MY.status === k ? "active" : ""}">${k === "all" ? t("Common_All") : t("Status_" + k)}<span class="n">${cnt(k)}</span></button>`).join("")}</div>
         ${list.length ? `<div class="ui-card">${list.map((inc, i) => {
           const c = UI.cat(inc.categoryId);

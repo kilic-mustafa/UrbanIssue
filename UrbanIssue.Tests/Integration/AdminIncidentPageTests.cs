@@ -81,7 +81,7 @@ public partial class AdminIncidentPageTests(AppFactory factory)
         var queued2 = await scope.AddIncidentAsync(null, suffix: "Queued2", createdAt: DateTime.UtcNow.AddMinutes(-3));
         using var admin = await AdminHttp.AdminAsync(factory);
 
-        var all = await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Incidents"));
+        var all = await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Incidents?sort=newest"));
         var rows = TableOf(all);
         Assert.Contains(scope.Name("Assigned"), rows);
         Assert.Contains(scope.Name("Queued1"), rows);
@@ -89,7 +89,7 @@ public partial class AdminIncidentPageTests(AppFactory factory)
         Assert.Contains(a.Name, rows);
         Assert.Contains("Atanmamış", rows);
 
-        var queueTab = await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Incidents?tab=unassigned"));
+        var queueTab = await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Incidents?tab=unassigned&sort=newest"));
         rows = TableOf(queueTab);
         Assert.Contains(scope.Name("Queued1"), rows);
         Assert.Contains(scope.Name("Queued2"), rows);
@@ -117,14 +117,14 @@ public partial class AdminIncidentPageTests(AppFactory factory)
 
         var ofA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&sort=newest")));
         Assert.Contains(scope.Name("AllNew"), ofA);
-        Assert.Contains(scope.Name("AllSolved"), ofA);
+        Assert.DoesNotContain(scope.Name("AllSolved"), ofA);   // the active tab lists the open requests
         Assert.DoesNotContain(scope.Name("OfB"), ofA);
 
-        var solvedOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&status=Solved&sort=newest")));
+        var solvedOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&status=Solved&state=solved")));
         Assert.Contains(scope.Name("AllSolved"), solvedOfA);
         Assert.DoesNotContain(scope.Name("AllNew"), solvedOfA);
 
-        var categoryOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&categoryId={category2}&sort=newest")));
+        var categoryOfA = TableOf(await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={a.Id}&categoryId={category2}&state=solved")));
         Assert.Contains(scope.Name("AllSolved"), categoryOfA);
         Assert.DoesNotContain(scope.Name("AllNew"), categoryOfA);
 
@@ -308,7 +308,7 @@ public partial class AdminIncidentPageTests(AppFactory factory)
         // the institution sees it now, and it left the queue
         using var staff = await HttpHelpers.SignedInClientAsync(factory, scope.Email("staff"), AdminTestScope.UserPassword);
         Assert.Contains(scope.Name("Waiting"), await AdminHttp.TextAsync(await staff.GetAsync("/Institution/Incidents")));
-        var queue = TableOf(await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Incidents?tab=unassigned")));
+        var queue = TableOf(await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Incidents?tab=unassigned&sort=newest")));
         Assert.DoesNotContain(scope.Name("Waiting"), queue);
     }
 

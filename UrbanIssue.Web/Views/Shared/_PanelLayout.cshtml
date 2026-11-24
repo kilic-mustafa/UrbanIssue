@@ -1,4 +1,4 @@
-@* Panel layout for institution users and administrators: dark top bar, side menu, content (PROJECT_PLAN 8.4). *@
+@* Panel layout for institution users and administrators: side menu, a top bar like the site navbar, content (PROJECT_PLAN 8.4). *@
 @{
     var isAdmin = User.IsInRole(AppRoles.SuperAdmin);
     var area = (ViewContext.RouteData.Values["area"]?.ToString() ?? string.Empty);
@@ -11,56 +11,52 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="layout-panel" data-unread-url="@Url.Action("UnreadCount", "Notifications", new { area = "" })">
-    <a href="#view" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary" style="z-index:3000">@L["Nav_SkipToContent"]</a>
-
     <div class="panel-shell">
-        <aside class="panel-side" id="panelSide" aria-label="@L["Nav_Main"]">
-            <partial name="_Brand" model="panelHome" />
-            <div class="side-ctx"><vc:panel-context /></div>
-            @if (isAdmin)
-            {
-                <div class="grp">@L["Panel_General"]</div>
-                <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Dashboard", "Index", "bi-speedometer2", "Panel_Dashboard")' />
-                <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Incidents", "Index", "bi-inboxes", "Panel_AllIssues")' />
-                <div class="grp">@L["Panel_Management"]</div>
-                <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Institutions", "Index", "bi-buildings", "Panel_Institutions")' />
-                <partial name="_SideLink" model='new SideLinkViewModel("Admin", "InstitutionUsers", "Index", "bi-person-badge", "Panel_InstitutionUsers")' />
-                <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Citizens", "Index", "bi-people", "Panel_Citizens")' />
-                <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Categories", "Index", "bi-tags", "Panel_Categories")' />
-                <partial name="_SideLink" model='new SideLinkViewModel("Admin", "RoutingRules", "Index", "bi-diagram-3", "Panel_Rules")' />
-                <div class="grp">@L["Panel_Communication"]</div>
-                <partial name="_SideLink" model='new SideLinkViewModel("Admin", "ContactMessages", "Index", "bi-envelope", "Panel_ContactMessages")' />
-            }
-            else
-            {
-                <div class="grp">@L["Panel_General"]</div>
-                <partial name="_SideLink" model='new SideLinkViewModel("Institution", "Dashboard", "Index", "bi-speedometer2", "Panel_Dashboard")' />
-                <partial name="_SideLink" model='new SideLinkViewModel("Institution", "Incidents", "Index", "bi-inboxes", "Panel_Requests")' />
-                <partial name="_SideLink" model='new SideLinkViewModel("Institution", "Incidents", "Map", "bi-map", "Panel_Map")' />
-            }
-            <div class="grp">@L["Panel_Account"]</div>
-            <partial name="_SideLink" model='new SideLinkViewModel("", "Notifications", "Index", "bi-bell", "Nav_Notifications")' />
-            <partial name="_SideLink" model='new SideLinkViewModel("", "Profile", "Index", "bi-person", "Nav_Profile")' />
-            <div class="side-note small">
-                <div class="fw-bold mb-1"><i class="bi bi-globe2 me-1"></i>@L["Panel_PublicSite"]</div>
-                <div class="mb-2">@L["Panel_PublicSiteText"]</div>
-                <a asp-area="" asp-controller="Explore" asp-action="Index" class="fw-bold">@L["Nav_Explore"] →</a>
+        <header class="panel-top" id="panelTop">
+            <span class="panel-top-brand"><partial name="_Brand" model="panelHome" /></span>
+            <span class="top-divider" aria-hidden="true"></span>
+            <button class="menu-btn" type="button" data-action="side" aria-label="@L["Nav_Menu"]" aria-controls="panelSide"><i class="bi bi-list"></i></button>
+            <a href="@panelHome" class="top-ctx"><vc:panel-context /></a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <partial name="_LanguageSwitch" />
+                <partial name="_Bell" />
+                <partial name="_UserMenu" model="true" />
             </div>
-        </aside>
-        <div class="side-backdrop" data-action="side"></div>
-        <div class="panel-col">
-            <header class="panel-top">
-                <button class="menu-btn" type="button" data-action="side" aria-label="@L["Nav_Menu"]"><i class="bi bi-list"></i></button>
-                <span class="panel-top-brand"><partial name="_Brand" model="panelHome" /></span>
-                <div class="ms-auto d-flex align-items-center gap-2">
-                    <partial name="_LanguageSwitch" />
-                    <partial name="_Bell" />
-                    <partial name="_UserMenu" model="false" />
-                </div>
-            </header>
-            <main class="panel-main" id="view">
-                @RenderBody()
-            </main>
+        </header>
+        <div class="panel-body">
+            <aside class="panel-side" id="panelSide" aria-label="@L["Nav_Main"]">
+                <span class="side-brand"><partial name="_Brand" model="panelHome" /></span>
+                @if (isAdmin)
+                {
+                    <div class="grp">@L["Panel_General"]</div>
+                    <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Dashboard", "Index", "bi-speedometer2", "Panel_Dashboard")' />
+                    <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Incidents", "Index", "bi-inboxes", "Panel_AllIssues")' />
+                    <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Incidents", "Map", "bi-map", "Panel_Map")' />
+                    <div class="grp">@L["Panel_Management"]</div>
+                    <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Citizens", "Index", "bi-people", "Panel_Citizens")' />
+                    <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Institutions", "Index", "bi-buildings", "Panel_Institutions")' />
+                    <partial name="_SideLink" model='new SideLinkViewModel("Admin", "InstitutionUsers", "Index", "bi-person-badge", "Panel_InstitutionUsers")' />
+                    <partial name="_SideLink" model='new SideLinkViewModel("Admin", "Categories", "Index", "bi-tags", "Panel_Categories")' />
+                    <partial name="_SideLink" model='new SideLinkViewModel("Admin", "RoutingRules", "Index", "bi-diagram-3", "Panel_Rules")' />
+                    <div class="grp">@L["Panel_Communication"]</div>
+                    <partial name="_SideLink" model='new SideLinkViewModel("Admin", "ContactMessages", "Index", "bi-envelope", "Panel_ContactMessages")' />
+                }
+                else
+                {
+                    <div class="grp">@L["Panel_General"]</div>
+                    <partial name="_SideLink" model='new SideLinkViewModel("Institution", "Dashboard", "Index", "bi-speedometer2", "Panel_Dashboard")' />
+                    <partial name="_SideLink" model='new SideLinkViewModel("Institution", "Incidents", "Index", "bi-inboxes", "Panel_Requests")' />
+                    <partial name="_SideLink" model='new SideLinkViewModel("Institution", "Incidents", "Map", "bi-map", "Panel_Map")' />
+                    <partial name="_SideLink" model='new SideLinkViewModel("Institution", "Messages", "Index", "bi-chat-dots", "Nav_Messages", true)' />
+                }
+                <a asp-area="" asp-controller="Explore" asp-action="Index" class="side-link side-explore" title="@L["Nav_GoExplore"]"><i class="bi bi-compass"></i><span>@L["Nav_GoExplore"]</span></a>
+            </aside>
+            <div class="side-backdrop" data-action="side"></div>
+            <div class="panel-col">
+                <main class="panel-main" id="view">
+                    @RenderBody()
+                </main>
+            </div>
         </div>
     </div>
 

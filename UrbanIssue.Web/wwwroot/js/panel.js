@@ -213,10 +213,6 @@
         tab.setAttribute("aria-selected", active ? "true" : "false");
       });
       document.querySelectorAll("[data-pane]").forEach((pane) => { pane.hidden = pane.dataset.pane !== key; });
-      if (key === "msg") {
-        const chat = document.querySelector("[data-chat]");
-        if (chat) chat.scrollTop = chat.scrollHeight;
-      }
     };
     tabs.forEach((tab) => tab.addEventListener("click", () => show(tab.dataset.tab)));
     const initial = document.querySelector("[data-tab].active");
@@ -335,17 +331,6 @@
       if (select.value === "Rejected" && !note.value.trim()) { setError(form, "[data-note-error]", form.dataset.noteRequiredMsg); valid = false; }
       if (!valid) e.preventDefault();
     });
-  })();
-
-  // ---------- Message form ----------
-  (function messageForm() {
-    const form = document.querySelector("[data-message-form]");
-    if (!form) return;
-    const body = form.elements["messageForm.Body"];
-    form.addEventListener("submit", (e) => {
-      if (!body.value.trim()) { e.preventDefault(); setError(form, "[data-body-error]", form.dataset.requiredMsg); }
-    });
-    body.addEventListener("input", () => setError(form, "[data-body-error]", ""));
   })();
 
   // ---------- Photo viewer (Bootstrap modal) ----------
@@ -481,10 +466,9 @@
           marker.bindPopup(box);
           group.addLayer(marker);
         });
-        // Density: open requests weigh fully, solved and rejected ones less, so the open problem areas stand out.
-        const weight = (pin) => (pin.status === "Solved" || pin.status === "Rejected" ? 0.35 : 1);
+        // Density: every request of the tab counts once (the tab already separates the active from the closed requests).
         pinLayer = group;
-        heatLayer = !L.heatLayer ? null : L.heatLayer(pins.map((pin) => [pin.lat, pin.lng, weight(pin)]), {
+        heatLayer = !L.heatLayer ? null : L.heatLayer(pins.map((pin) => [pin.lat, pin.lng, 1]), {
           radius: 32, blur: 24, max: 2, minOpacity: 0.3, maxZoom: 13,
           gradient: { 0.2: "#2F6BFF", 0.45: "#12B886", 0.7: "#FFC531", 1: "#FF5C4D" }
         });

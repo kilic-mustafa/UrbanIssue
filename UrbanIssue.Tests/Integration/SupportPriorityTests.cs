@@ -88,7 +88,7 @@ public class SupportPriorityTests(AppFactory factory)
     }
 
     [Fact]
-    public async Task The_newest_order_lists_every_status_newest_first()
+    public async Task The_newest_order_lists_the_active_requests_and_the_solved_tab_the_closed_ones_newest_first()
     {
         await using var scope = await AdminTestScope.CreateAsync(factory);
         var data = await SeedAsync(scope);
@@ -97,8 +97,14 @@ public class SupportPriorityTests(AppFactory factory)
         var html = await AdminHttp.TextAsync(await client.GetAsync("/Institution/Incidents?sort=newest"));
         var table = TableOf(html);
 
-        AssertInOrder(table, scope, "Solved", "Rejected", "Newer", "Top", "Older");
+        AssertInOrder(table, scope, "Newer", "Top", "Older");
+        Assert.DoesNotContain(scope.Name("Solved"), table);
         Assert.Contains("<option value=\"newest\" selected", html);
+
+        var closed = await AdminHttp.TextAsync(await client.GetAsync("/Institution/Incidents?state=solved"));
+        AssertInOrder(TableOf(closed), scope, "Solved", "Rejected");
+        Assert.DoesNotContain(scope.Name("Top"), TableOf(closed));
+        Assert.DoesNotContain("name=\"sort\"", closed);   // the closed requests have no priority order
     }
 
     [Fact]
@@ -115,7 +121,7 @@ public class SupportPriorityTests(AppFactory factory)
         Assert.DoesNotContain("Filtreleri temizle", priority);           // the closed status was dropped, so no filter is active
         Assert.Contains(scope.Name("Top"), TableOf(priority));            // and the open requests are listed
 
-        var newest = await AdminHttp.TextAsync(await client.GetAsync("/Institution/Incidents?status=Solved&sort=newest"));
+        var newest = await AdminHttp.TextAsync(await client.GetAsync("/Institution/Incidents?status=Solved&state=solved"));
         Assert.Contains("<option value=\"Solved\" selected", newest);
         Assert.Contains(scope.Name("Solved"), TableOf(newest));
         Assert.DoesNotContain(scope.Name("Top"), TableOf(newest));
@@ -138,28 +144,32 @@ public class SupportPriorityTests(AppFactory factory)
     }
 
     [Fact]
-    public async Task The_chosen_order_survives_the_switch_to_the_map_and_back_but_the_map_ignores_it()
+    public async Task The_map_has_no_order_selector_and_follows_the_active_and_solved_tabs()
     {
         await using var scope = await AdminTestScope.CreateAsync(factory);
         var data = await SeedAsync(scope);
         using var client = await HttpHelpers.SignedInClientAsync(factory, data.User.Email!, AdminTestScope.UserPassword);
 
-        var list = await AdminHttp.TextAsync(await client.GetAsync("/Institution/Incidents?sort=newest"));
-        Assert.Contains("/Institution/Incidents/Map?sort=newest", list);
-
         var map = await AdminHttp.TextAsync(await client.GetAsync("/Institution/Incidents/Map?sort=newest"));
         Assert.DoesNotContain("name=\"sort\"", map);                       // no selector on the map
-        Assert.Contains("<option value=\"Solved\"", map);                   // the map offers every status
-        Assert.Contains("/Institution/Incidents?sort=newest", map);         // the way back keeps the order
+        Assert.DoesNotContain("<option value=\"Solved\"", map);            // the active tab offers the open statuses only
+        var solvedMap = await AdminHttp.TextAsync(await client.GetAsync("/Institution/Incidents/Map?state=solved"));
+        Assert.Contains("<option value=\"Solved\"", solvedMap);
+        Assert.Contains("<option value=\"Rejected\"", solvedMap);
+        Assert.DoesNotContain("Liste", map[map.IndexOf("class=\"ui-card filter-bar", StringComparison.Ordinal)..]);   // no list/map switch (the side menu has both)
 
-        // the pins are not limited to the open requests, in either order
+        // the pins follow the tab, whatever the order
         foreach (var sort in new[] { "priority", "newest" })
         {
             using var pins = JsonDocument.Parse(await client.GetStringAsync($"/Institution/Incidents/MapData?sort={sort}"));
             var urls = pins.RootElement.EnumerateArray().Select(p => p.GetProperty("url").GetString()!).ToList();
-            Assert.Contains(urls, u => u.EndsWith("/" + data.Solved.Id));
             Assert.Contains(urls, u => u.EndsWith("/" + data.Top.Id));
+            Assert.DoesNotContain(urls, u => u.EndsWith("/" + data.Solved.Id));
         }
+        using var closedPins = JsonDocument.Parse(await client.GetStringAsync("/Institution/Incidents/MapData?state=solved"));
+        var closedUrls = closedPins.RootElement.EnumerateArray().Select(p => p.GetProperty("url").GetString()!).ToList();
+        Assert.Contains(closedUrls, u => u.EndsWith("/" + data.Solved.Id));
+        Assert.DoesNotContain(closedUrls, u => u.EndsWith("/" + data.Top.Id));
     }
 
     [Fact]
@@ -185,6 +195,27 @@ public class SupportPriorityTests(AppFactory factory)
 
     // ---------------- Admin list ----------------
 
+    [Theory]
+    [InlineData(false, "/Institution/Incidents")]
+    [InlineData(false, "/Institution/Incidents/Map")]
+    [InlineData(true, "/Admin/Incidents")]
+    [InlineData(true, "/Admin/Incidents/Map")]
+    public async Task The_four_list_and_map_pages_have_the_active_and_solved_tabs(bool admin, string url)
+    {
+        await using var scope = await AdminTestScope.CreateAsync(factory);
+        var data = await SeedAsync(scope);
+        using var client = admin ? await AdminHttp.AdminAsync(factory) : await HttpHelpers.SignedInClientAsync(factory, data.User.Email!, AdminTestScope.UserPassword);
+
+        var html = await AdminHttp.TextAsync(await client.GetAsync(url));
+        var tabs = html[html.IndexOf("id=\"stateTabs\"", StringComparison.Ordinal)..];
+        tabs = tabs[..tabs.IndexOf("</div>", StringComparison.Ordinal)];
+
+        Assert.Contains("Aktif", tabs);
+        Assert.Contains("Kapananlar", tabs);
+        Assert.Contains("state=solved", tabs);
+        Assert.Contains("class=\"active\"", tabs);   // the active tab is the default
+    }
+
     [Fact]
     public async Task The_admin_list_has_the_same_support_column_and_orders()
     {
@@ -201,7 +232,9 @@ public class SupportPriorityTests(AppFactory factory)
         Assert.Contains("<option value=\"priority\" selected", priority);
 
         var newest = await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={data.Inst.Id}&sort=newest"));
-        AssertInOrder(TableOf(newest), scope, "Solved", "Rejected", "Newer", "Top", "Older");
+        AssertInOrder(TableOf(newest), scope, "Newer", "Top", "Older");
+        var closedList = await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={data.Inst.Id}&state=solved"));
+        AssertInOrder(TableOf(closedList), scope, "Solved", "Rejected");
 
         var closedStatus = await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents?institutionId={data.Inst.Id}&status=Rejected"));
         Assert.DoesNotContain("<option value=\"Rejected\"", closedStatus);
@@ -209,7 +242,8 @@ public class SupportPriorityTests(AppFactory factory)
 
         var map = await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Incidents/Map?sort=newest"));
         Assert.DoesNotContain("name=\"sort\"", map);
-        Assert.Contains("<option value=\"Rejected\"", map);
+        Assert.DoesNotContain("<option value=\"Rejected\"", map);
+        Assert.Contains("<option value=\"Rejected\"", await AdminHttp.TextAsync(await admin.GetAsync("/Admin/Incidents/Map?state=solved")));
     }
 
     [Fact]
@@ -242,7 +276,7 @@ public class SupportPriorityTests(AppFactory factory)
             await AdminHttp.TextAsync(await admin.GetAsync($"/Admin/Incidents/Details/{data.Top.Id}"))
         })
         {
-            Assert.Contains("<div class=\"k\">Destek</div>", html);
+            Assert.Contains("Destek", html);
             Assert.Contains("class=\"sup-count\"", html);
             Assert.Contains("</i>3</span>", html);
             Assert.Contains("3 kişi etkileniyor", html); // the same wording as in the wizard, as the tooltip

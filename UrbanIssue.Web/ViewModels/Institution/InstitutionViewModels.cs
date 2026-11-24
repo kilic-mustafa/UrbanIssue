@@ -27,14 +27,18 @@ public class IncidentFilterViewModel
     /// <summary>"priority" (default) or "newest" (<see cref="IncidentSort"/>). Only the list page applies it.</summary>
     public string Sort { get; init; } = IncidentSort.Priority;
 
+    /// <summary>"active" (default) or "solved" (<see cref="IncidentSort.StateActive"/>): the open requests or the closed ones.</summary>
+    public string State { get; init; } = IncidentSort.StateActive;
+    public bool IsSolvedState => State == IncidentSort.StateSolved;
+
     /// <summary>"list" or "map": which page the filter bar belongs to.</summary>
     public string Mode { get; init; } = "list";
     public List<SelectListItem> Categories { get; init; } = [];
 
     public bool IsActive => CategoryId is not null || Status is not null || From is not null || To is not null;
 
-    /// <summary>The list offers only the open statuses while it is in the priority order; the map always offers all.</summary>
-    public IEnumerable<IncidentStatus> StatusChoices => IncidentSort.StatusChoices(Mode == "list" ? Sort : IncidentSort.Newest);
+    /// <summary>The status filter offers the statuses of the chosen state.</summary>
+    public IEnumerable<IncidentStatus> StatusChoices => IncidentSort.StatusChoices(State);
 
     public IDictionary<string, string?> ToRouteValues() => new Dictionary<string, string?>
     {
@@ -42,7 +46,8 @@ public class IncidentFilterViewModel
         ["status"] = Status?.ToString(),
         ["from"] = From,
         ["to"] = To,
-        ["sort"] = Sort == IncidentSort.Newest ? Sort : null
+        ["sort"] = Sort == IncidentSort.Newest && !IsSolvedState ? Sort : null,
+        ["state"] = IsSolvedState ? State : null
     };
 }
 
@@ -101,14 +106,6 @@ public class TransferFormViewModel
     public string? Note { get; set; }
 }
 
-/// <summary>Form "Message" (bound with the prefix "message").</summary>
-public class MessageFormViewModel
-{
-    [StringLength(IncidentManagementService.MaxMessageLength, ErrorMessage = "Validation_MaxLength")]
-    [Display(Name = "Field_Message")]
-    public string? Body { get; set; }
-}
-
 public class IncidentDetailsViewModel
 {
     public int Id { get; init; }
@@ -146,7 +143,6 @@ public class IncidentDetailsViewModel
 
     public StatusFormViewModel StatusForm { get; set; } = new();
     public TransferFormViewModel TransferForm { get; set; } = new();
-    public MessageFormViewModel MessageForm { get; set; } = new();
 
     public bool IsClosed => IncidentManagementService.IsClosed(Status);
 

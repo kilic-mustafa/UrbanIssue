@@ -10,7 +10,7 @@
     // texts the script needs, in the language of the page
     var texts = new Dictionary<string, string>
     {
-        ["photosRemaining"] = L["Wizard_PhotosRemaining"].Value, ["maxPhotos"] = L["Wizard_MaxPhotos"].Value,
+        ["photosRemaining"] = L["Wizard_PhotosRemaining"].Value, ["maxPhotos"] = L["Wizard_MaxPhotos"].Value, ["cameraCapture"] = L["Wizard_CameraCapture"].Value, ["cameraError"] = L["Wizard_CameraError"].Value, ["cameraClose"] = L["Common_Close"].Value,
         ["photoRequired"] = L["Wizard_PhotoRequired"].Value, ["invalidType"] = L["Photo_InvalidType"].Value,
         ["tooLarge"] = L["Photo_TooLarge"].Value, ["remove"] = L["Common_Remove"].Value,
         ["outOfArea"] = L.Named("Wizard_OutOfArea", new { cities = cityNames }),
@@ -91,10 +91,13 @@
             <section class="wiz-step" data-step="1" data-title="@L["Wizard_Step_Photo"]">
                 <h1 class="h3 mt-3">@L["Wizard_PhotoTitle"]</h1><p class="text-muted">@L["Wizard_PhotoLead"]</p>
                 <label class="drop-zone d-block" id="dz" for="wFile">
-                    <span class="icon-circle tone-blue mb-3"><i class="bi bi-camera-fill"></i></span>
+                    <span class="icon-circle tone-blue mb-3"><i class="bi bi-images"></i></span>
                     <div class="fw-bold fs-5">@L["Wizard_AddPhoto"]</div><div class="text-muted small mt-1">@L["Wizard_PhotoRules"]</div>
                     <input type="file" id="wFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="visually-hidden" />
                 </label>
+                @* phones and tablets open the camera app directly (capture); computers open a live camera view (getUserMedia, incident-wizard.js); the drop zone above stays for the gallery *@
+                <label class="btn btn-primary btn-lg w-100 mt-3 btn-camera" for="wCamera"><i class="bi bi-camera-fill" aria-hidden="true"></i>@L["Wizard_TakePhoto"]</label>
+                <input type="file" id="wCamera" accept="image/*" capture="environment" class="visually-hidden" />
                 <div class="d-flex justify-content-between align-items-center mt-3 mb-2"><span class="fw-bold small" id="wRemain"></span></div>
                 <div class="thumbs" id="wThumbs"></div>
                 <div class="alert alert-danger rounded-4 small mt-3 d-none" id="wPhotoErr" role="alert"></div>
@@ -172,7 +175,6 @@
             </section>
 
             <div class="wiz-actions">
-                <button type="button" class="btn btn-outline-dark d-none d-sm-flex" id="wPrev" style="flex:0 0 auto">@L["Common_Back"]</button>
                 <button type="submit" class="btn btn-primary btn-lg" id="wNext"></button>
             </div>
         </form>

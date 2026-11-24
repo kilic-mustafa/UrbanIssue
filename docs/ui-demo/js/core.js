@@ -357,12 +357,25 @@
   };
   const bell = () => `<a href="#notifications" class="bell" aria-label="${t("Nav_Notifications")}"><i class="bi bi-bell"></i><span class="count" data-bell-count style="display:none"></span></a>`;
 
+  /** The phone menu of the site header: a drawer that slides in from the left (like the panel menu), with a backdrop. */
+  UI.toggleNav = open => {
+    const drawer = document.getElementById("mobileMenu"), backdrop = document.getElementById("navBackdrop"), button = document.getElementById("navToggle");
+    if (!drawer || !button) return;
+    const show = open === undefined ? !drawer.classList.contains("open") : open;
+    drawer.classList.toggle("open", show);
+    backdrop.classList.toggle("open", show);
+    drawer.setAttribute("aria-hidden", String(!show));
+    button.setAttribute("aria-expanded", String(show));
+    document.body.classList.toggle("nav-open", show);
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") UI.toggleNav(false); });
+  window.addEventListener("resize", () => { if (window.innerWidth >= 992) UI.toggleNav(false); });
   UI.renderLayout = layout => {
     document.body.className = "layout-" + layout + (layout === "site" && S.user && S.user.role === "Citizen" ? " has-bottom-nav" : "");
     const app = document.getElementById("app");
     const fab = `<button class="demo-tab" data-action="demo" aria-label="${t("Demo_SwitchRole")}"><i class="bi bi-person-badge"></i><span class="lbl">${t("Demo_TabLabel")}</span><span class="role">${S.user ? esc(t("Role_" + S.user.role)) : t("Role_Guest")}</span></button>`;
     const footer = `<footer class="site-footer"><div class="container d-flex flex-wrap gap-3 justify-content-between align-items-center">
-          <div class="d-flex align-items-center gap-3">${brand("home")}<span>${t("Footer_Slogan")}</span></div>
+          <div class="d-flex align-items-center gap-3">${brand("home")}</div>
           <div class="d-flex gap-3"><a href="#explore">${t("Nav_Explore")}</a><a href="#faq">${t("Nav_Faq")}</a><a href="#contact">${t("Nav_Contact")}</a></div>
           <div class="small">© 2026 UrbanIssue</div>
         </div></footer>`;
@@ -371,18 +384,28 @@
     } else if (layout === "site") {
       const u = S.user;
       let right = langSwitch();
-      if (!u) right += `<a href="#login" class="btn btn-outline-dark btn-sm d-none d-sm-inline-flex">${t("Nav_Login")}</a><a href="#register" class="btn btn-primary btn-sm">${t("Nav_Register")}</a>`;
+      if (!u) right += `<a href="#login" class="btn btn-outline-dark btn-sm">${t("Nav_Login")}</a><a href="#register" class="btn btn-primary btn-sm d-none d-sm-inline-flex">${t("Nav_Register")}</a>`;
       else if (u.role === "Citizen") right += `<a href="#report" class="btn btn-primary btn-sm d-none d-lg-inline-flex"><i class="bi bi-plus-lg"></i>${t("Nav_Report")}</a>${bell()}${userMenu()}`;
       else right += `<a href="#${UI.homeFor(u)}" class="btn btn-dark btn-sm d-none d-sm-inline-flex"><i class="bi bi-grid-1x2"></i>${t("Nav_Panel")}</a>${bell()}${userMenu()}`;
       const links = [["explore", "Nav_Explore"]];
       if (u && u.role === "Citizen") links.push(["issues", "Nav_MyIssues"], ["messages", "Nav_Messages"]);
       links.push(["faq", "Nav_Faq"], ["contact", "Nav_Contact"]);
+      const linkHtml = links.map(([r, k]) => `<a href="#${r}" data-nav="${r}">${t(k)}</a>`).join("");
+      const NAV_ICONS = { explore: "bi-compass", issues: "bi-inboxes", messages: "bi-chat-dots", faq: "bi-question-circle", contact: "bi-envelope" };
+      const drawerLinks = links.map(([r, k]) => `<a href="#${r}" data-nav="${r}"><i class="bi ${NAV_ICONS[r] || "bi-dot"}"></i>${t(k)}</a>`).join("");
       app.innerHTML = `
         <header class="site-nav" id="siteNav"><div class="container inner">
           ${brand("home")}
-          <nav class="nav-links ms-3" aria-label="${t("Nav_Main")}">${links.map(([r, k]) => `<a href="#${r}" data-nav="${r}">${t(k)}</a>`).join("")}</nav>
+          <nav class="nav-links ms-3" aria-label="${t("Nav_Main")}">${linkHtml}</nav>
           <div class="ms-auto d-flex align-items-center gap-2">${right}</div>
-        </div></header>
+          <button class="nav-toggle" type="button" data-action="nav" id="navToggle" aria-label="${t("Nav_Menu")}" aria-expanded="false" aria-controls="mobileMenu"><i class="bi bi-list"></i></button>
+        </div>
+        </header>
+        <div class="nav-backdrop" id="navBackdrop" data-action="nav"></div>
+        <aside class="nav-drawer" id="mobileMenu" aria-hidden="true" aria-label="${t("Nav_Main")}">
+          <div class="nav-drawer-head">${brand("home")}<button class="nav-toggle ms-auto" type="button" data-action="nav" aria-label="${t("Nav_Menu")}"><i class="bi bi-list"></i></button></div>
+          <nav class="nav-drawer-links">${drawerLinks}</nav>
+        </aside>
         <main id="view"></main>
         ${footer}
         ${u && u.role === "Citizen" ? `<nav class="bottom-nav" aria-label="${t("Nav_Mobile")}"><div class="row-items">
@@ -436,8 +459,10 @@
       const act = a.dataset.action;
       if (act === "logout") { e.preventDefault(); UI.logout(); }
       if (act === "demo") { e.preventDefault(); UI.demoPanel(); }
+      if (act === "nav") UI.toggleNav();
       if (act === "side") { document.getElementById("panelSide")?.classList.toggle("open"); document.querySelector(".side-backdrop")?.classList.toggle("open"); }
     }
+    if (e.target.closest("#mobileMenu a")) UI.toggleNav(false);   // a link of the phone menu closes it
     const l = e.target.closest("[data-lang]");
     if (l) UI.setLang(l.dataset.lang);
     const row = e.target.closest("[data-href]");

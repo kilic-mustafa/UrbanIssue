@@ -27,9 +27,9 @@ public class IncidentsController(
     // ---------------- List and map ----------------
 
     [HttpGet]
-    public async Task<IActionResult> Index(int? categoryId, string? status, string? from, string? to, string? sort, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(int? categoryId, string? status, string? from, string? to, string? sort, string? state, int page = 1, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("list", categoryId, status, from, to, sort, ct);
+        var filter = await BuildFilterAsync("list", categoryId, status, from, to, sort, state, ct);
         var rows = IncidentSort.Apply(Filtered(filter), filter.Sort)
             .Select(i => new IncidentRow(
                 i.Id, i.Description,
@@ -46,9 +46,9 @@ public class IncidentsController(
     }
 
     [HttpGet]
-    public async Task<IActionResult> Map(int? categoryId, string? status, string? from, string? to, string? sort, CancellationToken ct = default)
+    public async Task<IActionResult> Map(int? categoryId, string? status, string? from, string? to, string? sort, string? state, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("map", categoryId, status, from, to, sort, ct);
+        var filter = await BuildFilterAsync("map", categoryId, status, from, to, sort, state, ct);
         return View(new IncidentMapViewModel
         {
             Filter = filter,
@@ -62,9 +62,9 @@ public class IncidentsController(
 
     /// <summary>JSON pins for the map (at most 500).</summary>
     [HttpGet]
-    public async Task<IActionResult> MapData(int? categoryId, string? status, string? from, string? to, string? sort, CancellationToken ct = default)
+    public async Task<IActionResult> MapData(int? categoryId, string? status, string? from, string? to, string? sort, string? state, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("map", categoryId, status, from, to, sort, ct);
+        var filter = await BuildFilterAsync("map", categoryId, status, from, to, sort, state, ct);
         var english = CultureHelper.IsEnglish;
         var items = await Filtered(filter)
             .OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
@@ -160,29 +160,11 @@ public class IncidentsController(
         return await ShowAsync(id, "transfer", transfer: form, ct: ct);
     }
 
-    [HttpPost]
-    public async Task<IActionResult> Message([FromRoute] int id, [Bind(Prefix = "messageForm")] MessageFormViewModel form, CancellationToken ct = default)
-    {
-        if (string.IsNullOrWhiteSpace(form.Body)) ModelState.AddModelError("messageForm.Body", L["Validation_Required"]);
-        if (!ModelState.IsValid) return await ShowAsync(id, "msg", message: form, ct: ct);
-
-        var result = await management.SendMessageAsync(id, CurrentInstitutionId, User.GetUserId()!, form.Body, ct);
-        if (result.Status == ManageStatus.NotFound) return NotFound();
-        if (!result.Succeeded)
-        {
-            ModelState.AddModelError("messageForm.Body", L["Validation_Invalid"]);
-            return await ShowAsync(id, "msg", message: form, ct: ct);
-        }
-
-        this.SetToast("Chat_Sent");
-        return RedirectToAction(nameof(Details), new { id, tab = "msg" });
-    }
-
     // ---------------- Helpers ----------------
 
     /// <summary>Re-shows the details page after a failed form, keeping what was typed.</summary>
     private async Task<IActionResult> ShowAsync(
-        int id, string tab, StatusFormViewModel? status = null, TransferFormViewModel? transfer = null, MessageFormViewModel? message = null,
+        int id, string tab, StatusFormViewModel? status = null, TransferFormViewModel? transfer = null,
         CancellationToken ct = default)
     {
         var model = await BuildDetailsAsync(id, ct);
@@ -190,18 +172,17 @@ public class IncidentsController(
         model.Tab = tab;
         if (status is not null) model.StatusForm = status;
         if (transfer is not null) model.TransferForm = transfer;
-        if (message is not null) model.MessageForm = message;
         return View("Details", model);
     }
 
-    private static string NormalizeTab(string? tab) => tab is "transfer" or "msg" ? tab : "status";
+    private static string NormalizeTab(string? tab) => tab is "transfer" ? tab : "status";
 
     /// <summary>Only the incidents of the signed-in institution.</summary>
     private IQueryable<Incident> Mine() => db.Incidents.AsNoTracking().Where(i => i.InstitutionId == CurrentInstitutionId);
 
     private IQueryable<Incident> Filtered(IncidentFilterViewModel filter)
     {
-        var query = Mine();
+        var query = IncidentSort.ApplyState(Mine(), filter.State);
         if (filter.CategoryId is int categoryId) query = query.Where(i => i.CategoryId == categoryId);
         if (filter.Status is IncidentStatus status) query = query.Where(i => i.Status == status);
         if (ParseDate(filter.From) is DateOnly from)
@@ -217,7 +198,7 @@ public class IncidentsController(
         return query;
     }
 
-    private async Task<IncidentFilterViewModel> BuildFilterAsync(string mode, int? categoryId, string? status, string? from, string? to, string? sort, CancellationToken ct)
+    private async Task<IncidentFilterViewModel> BuildFilterAsync(string mode, int? categoryId, string? status, string? from, string? to, string? sort, string? state, CancellationToken ct)
     {
         var english = CultureHelper.IsEnglish;
         var categories = await db.Categories.AsNoTracking().OrderBy(c => c.SortOrder)
@@ -226,15 +207,17 @@ public class IncidentsController(
 
         // Garbage in the query string is dropped so the page never shows a filter that is not applied
         IncidentStatus? parsedStatus = Enum.TryParse<IncidentStatus>(status, ignoreCase: true, out var s) && Enum.IsDefined(s) ? s : null;
-        // The priority order lists open requests only, so a closed status cannot be filtered there (it would always be empty)
-        var parsedSort = IncidentSort.Normalize(sort);
-        if (mode == "list" && parsedSort == IncidentSort.Priority && parsedStatus is { } closed && !StatusHelper.IsOpen(closed)) parsedStatus = null;
+        // The closed requests have no priority order, and a status of the other state could never match
+        var parsedState = IncidentSort.NormalizeState(state);
+        var parsedSort = parsedState == IncidentSort.StateSolved ? IncidentSort.Newest : IncidentSort.Normalize(sort);
+        if (parsedStatus is { } picked && StatusHelper.IsOpen(picked) != (parsedState == IncidentSort.StateActive)) parsedStatus = null;
         return new IncidentFilterViewModel
         {
             Mode = mode,
             CategoryId = categories.Any(c => c.Selected) ? categoryId : null,
             Status = parsedStatus,
             Sort = parsedSort,
+            State = parsedState,
             From = ParseDate(from)?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             To = ParseDate(to)?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             Categories = categories

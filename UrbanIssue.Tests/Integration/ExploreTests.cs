@@ -247,6 +247,9 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("\"role\":\"guest\"", html);
         Assert.Contains("data-dtab=\"comments\"", html);
         Assert.DoesNotContain("btn-mine", html);   // "go to my report" is for the owner
+        var stripAt = html.IndexOf("class=\"status-strip", StringComparison.Ordinal);
+        Assert.True(stripAt > 0 && stripAt < html.IndexOf("id=\"baHeader\"", StringComparison.Ordinal), "the status strip sits above the photos");
+        Assert.DoesNotContain("Görünürlük", html);  // the visibility row belongs to the own page
         Assert.DoesNotContain("id=\"cmForm\"", html);
     }
 
@@ -428,4 +431,16 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
         Assert.Contains("href=\"/Explore?tab=solved\"", html);
     }
 
+    [Fact]
+    public async Task The_filter_row_has_the_tabs_next_to_the_view_switch_and_the_map_has_the_density_switch_at_its_end()
+    {
+        var map = await BodyAsync(await factory.CreateBrowser().GetAsync("/Explore/Map"));
+        var view = map.IndexOf("id=\"exView\"", StringComparison.Ordinal);
+        var tab = map.IndexOf("id=\"exTab\"", StringComparison.Ordinal);
+        Assert.True(view > 0 && tab > view && tab < map.IndexOf("id=\"exCity\"", StringComparison.Ordinal), "the active/solved tabs sit right of the feed/map switch");
+        Assert.True(map.IndexOf("data-map-mode=\"heat\"", StringComparison.Ordinal) > map.IndexOf("id=\"exCat\"", StringComparison.Ordinal), "the pins/density switch is at the end of the row");
+        Assert.Contains("/lib/leaflet-heat/leaflet-heat.js", map);
+        Assert.Contains("data-heat-legend", map);
+        Assert.DoesNotContain("data-map-mode", await FeedAsync());   // the feed has no map switch
+    }
 }

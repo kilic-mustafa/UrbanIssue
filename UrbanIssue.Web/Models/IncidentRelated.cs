@@ -81,6 +81,9 @@ public class Notification
     public NotificationType Type { get; set; }
     public int? IncidentId { get; set; }
     public Incident? Incident { get; set; }
+
+    /// <summary>The status an incident moved to (status-change notifications only), so the text keeps saying what happened then. Null: the current status is used.</summary>
+    public IncidentStatus? Status { get; set; }
     public bool IsRead { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
