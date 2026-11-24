@@ -1038,6 +1038,12 @@
   <data name="History_ViaDefault" xml:space="preserve">
     <value>as fallback institution</value>
   </data>
+  <data name="Home_ChipMessage" xml:space="preserve">
+    <value>New message</value>
+  </data>
+  <data name="Home_ChipMessageText" xml:space="preserve">
+    <value>Crew on the way</value>
+  </data>
   <data name="Home_ChipRouted" xml:space="preserve">
     <value>Routed automatically</value>
   </data>
@@ -1096,7 +1102,7 @@
     <value>Report what you see, right now</value>
   </data>
   <data name="Home_Lead" xml:space="preserve">
-    <value>Snap the pothole, the broken street light or the overflowing bin, pin it on the map and send. You don't need to know who's responsible. UrbanIssue routes it to the right institution and you follow every step.</value>
+    <value>Snap the pothole, the broken street light or the overflowing bin, pin it on the map and send. You don't need to think who's responsible. UrbanIssue routes it to the related institution and you follow every step.</value>
   </data>
   <data name="Home_RecentEyebrow" xml:space="preserve">
     <value>From Explore</value>
@@ -1746,6 +1752,12 @@
   <data name="Wizard_AddrHint" xml:space="preserve">
     <value>found automatically, editable</value>
   </data>
+  <data name="Wizard_CameraCapture" xml:space="preserve">
+    <value>Take photo</value>
+  </data>
+  <data name="Wizard_CameraError" xml:space="preserve">
+    <value>Could not access the camera. Allow camera access and try again, or pick a photo from your files.</value>
+  </data>
   <data name="Wizard_CatLead" xml:space="preserve">
     <value>What kind of issue is it? Routing is based on this choice.</value>
   </data>
@@ -1871,6 +1883,9 @@
   </data>
   <data name="Wizard_Submit" xml:space="preserve">
     <value>Send</value>
+  </data>
+  <data name="Wizard_TakePhoto" xml:space="preserve">
+    <value>Take a photo</value>
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>Report an issue</value>

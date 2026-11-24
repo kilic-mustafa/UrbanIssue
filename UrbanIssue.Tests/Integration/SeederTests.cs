@@ -124,17 +124,17 @@ public class SeederTests(AppFactory factory)
                 .Include(i => i.Photos).Include(i => i.History).ThenInclude(h => h.User).Include(i => i.Institution).Include(i => i.Category)
                 .ToListAsync();
 
-            Assert.Equal(42, incidents.Count);
+            Assert.Equal(66, incidents.Count);
             Assert.All(incidents, i => Assert.Contains(i.Photos, p => p.Type == PhotoType.Before));
             Assert.All(incidents, i => Assert.Equal(HistoryType.Created, i.History.OrderBy(h => h.CreatedAt).First().Type));
 
-            // 8 solved incidents, 6 of them with an "after" photo
+            // 13 solved incidents, 6 of them with an "after" photo
             Assert.Equal(6, incidents.Count(i => i.Photos.Any(p => p.Type == PhotoType.After)));
-            Assert.Equal(8, incidents.Count(i => i.Status == IncidentStatus.Solved));
+            Assert.Equal(13, incidents.Count(i => i.Status == IncidentStatus.Solved));
 
             // like the demo, eleven incidents have a second "before" photo (arrows and the photos icon on the detail pages)
             Assert.Equal(11, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 2));
-            Assert.Equal(31, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 1));
+            Assert.Equal(55, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 1));
 
             // rule routed, coordinator routed, transferred, state road, unassigned
             Assert.Contains(incidents, i => i.RoutedVia == RoutingSource.CategoryDefault && i.Category.NameTr == "Terk Edilmiş Araç");
@@ -163,7 +163,7 @@ public class SeederTests(AppFactory factory)
     {
         var paths = await factory.WithDbAsync(db => db.IncidentPhotos.Select(p => p.FilePath).ToListAsync());
 
-        Assert.Equal(59, paths.Count); // 42 main + 11 second "before" photos + 6 "after"
+        Assert.Equal(83, paths.Count); // 66 main + 11 second "before" photos + 6 "after"
         Assert.All(paths, path =>
         {
             Assert.Matches(@"^uploads/incidents/\d{4}/\d{2}/[0-9a-f]{32}\.jpg$", path);
@@ -176,18 +176,18 @@ public class SeederTests(AppFactory factory)
     {
         await factory.WithDbAsync(async db =>
         {
-            Assert.Equal(5, await db.Messages.CountAsync());
-            Assert.Equal(11, await db.Comments.CountAsync());
-            Assert.Equal(16, await db.Supports.CountAsync());
-            // 39 notifications of the demo data (37 + the two read "to assign" notices of the administrator); counted for the demo users only,
+            Assert.Equal(57, await db.Messages.CountAsync());
+            Assert.Equal(116, await db.Comments.CountAsync());
+            Assert.Equal(418, await db.Supports.CountAsync());
+            // 85 notifications of the demo data (83 + the two read "to assign" notices of the administrator); counted for the demo users only,
             // because other tests (registration, counters) add users and notifications of their own to the shared database
-            Assert.Equal(39, await db.Notifications.CountAsync(n => DemoUserEmails.Contains(n.User.Email!)));
-            Assert.Equal(3, await db.ContactMessages.CountAsync());
+            Assert.Equal(85, await db.Notifications.CountAsync(n => DemoUserEmails.Contains(n.User.Email!)));
+            Assert.Equal(7, await db.ContactMessages.CountAsync());
 
             // messages: institution side and citizen side
-            Assert.Equal(3, await db.Messages.CountAsync(m => m.IsFromInstitution));
-            // feedback (rating) of seven solved incidents
-            Assert.Equal(7, await db.Incidents.CountAsync(i => i.Rating != null));
+            Assert.Equal(36, await db.Messages.CountAsync(m => m.IsFromInstitution));
+            // feedback (rating) of twelve solved incidents
+            Assert.Equal(12, await db.Incidents.CountAsync(i => i.Rating != null));
         });
     }
 

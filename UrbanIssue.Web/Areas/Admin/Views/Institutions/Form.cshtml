@@ -8,13 +8,6 @@
 }
 <div class="panel-head">
     <div>
-        <div class="crumb">
-            <a asp-action="Index">@L["Panel_Institutions"]</a>
-            @if (editing)
-            {
-                <text> / <a asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></text>
-            }
-        </div>
         <h1>@title</h1>
     </div>
 </div>

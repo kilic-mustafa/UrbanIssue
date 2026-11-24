@@ -1038,6 +1038,12 @@
   <data name="History_ViaDefault" xml:space="preserve">
     <value>koordinatör kurum olarak</value>
   </data>
+  <data name="Home_ChipMessage" xml:space="preserve">
+    <value>Yeni mesaj</value>
+  </data>
+  <data name="Home_ChipMessageText" xml:space="preserve">
+    <value>Ekip yolda</value>
+  </data>
   <data name="Home_ChipRouted" xml:space="preserve">
     <value>Otomatik iletildi</value>
   </data>
@@ -1096,7 +1102,7 @@
     <value>Gördüğün sorunu şimdi bildir</value>
   </data>
   <data name="Home_Lead" xml:space="preserve">
-    <value>Çukuru, yanmayan lambayı, taşan çöpü fotoğrafla, konumunu işaretle, gönder. Hangi kurumun sorumlu olduğunu bilmene gerek yok. UrbanIssue doğru kuruma iletir, sen de süreci adım adım takip edersin.</value>
+    <value>Çukuru, yanmayan lambayı, taşan çöpü fotoğrafla, konumunu işaretle, gönder. Hangi kurumun sorumlu olduğunu düşünmene gerek yok. UrbanIssue ilgili kuruma iletir, sen de süreci adım adım takip edersin.</value>
   </data>
   <data name="Home_RecentEyebrow" xml:space="preserve">
     <value>Keşfet'ten</value>
@@ -1746,6 +1752,12 @@
   <data name="Wizard_AddrHint" xml:space="preserve">
     <value>otomatik bulundu, düzenleyebilirsiniz</value>
   </data>
+  <data name="Wizard_CameraCapture" xml:space="preserve">
+    <value>Fotoğraf çek</value>
+  </data>
+  <data name="Wizard_CameraError" xml:space="preserve">
+    <value>Kameraya erişilemedi. Tarayıcı izni verip tekrar deneyin ya da galeriden bir fotoğraf seçin.</value>
+  </data>
   <data name="Wizard_CatLead" xml:space="preserve">
     <value>Sorun hangi türe giriyor? Yönlendirme bu seçime göre yapılır.</value>
   </data>
@@ -1871,6 +1883,9 @@
   </data>
   <data name="Wizard_Submit" xml:space="preserve">
     <value>Gönder</value>
+  </data>
+  <data name="Wizard_TakePhoto" xml:space="preserve">
+    <value>Fotoğraf çek</value>
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>Sorun bildir</value>

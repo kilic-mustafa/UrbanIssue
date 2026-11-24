@@ -253,4 +253,24 @@ public class WizardPageTests(AppFactory factory) : IAsyncLifetime
             await HttpHelpers.PostJsonAsync(mert, "/Profile", $"/Explore/Support/{incidentId}"); // support again = take it back
         }
     }
+
+    [Fact]
+    public async Task The_first_step_offers_a_take_photo_button_that_opens_the_camera_next_to_the_gallery_picker()
+    {
+        using var client = await CitizenAsync();
+
+        var html = await (await client.GetAsync("/Incidents/Create")).Content.ReadAsStringAsync();
+
+        var step = html[html.IndexOf("data-step=\"1\"", StringComparison.Ordinal)..html.IndexOf("data-step=\"2\"", StringComparison.Ordinal)];
+        Assert.Contains("Fotoğraf ekle", step);                        // the gallery picker stays
+        Assert.Contains("for=\"wCamera\"", step);                      // the new button
+        Assert.Contains("Fotoğraf çek", step);
+        Assert.Contains("id=\"wCamera\"", step);
+        Assert.Contains("capture=\"environment\"", step);              // opens the rear camera on phones
+        Assert.Contains("accept=\"image/*\"", step[step.IndexOf("id=\"wCamera\"", StringComparison.Ordinal)..]);   // generic, so iOS opens the camera
+        Assert.Contains("btn-camera", step);
+        Assert.Contains("cameraCapture", html);                       // texts of the live camera view used on computers
+        Assert.Contains("cameraError", html);
+        Assert.Contains("<i class=\"bi bi-compass\"", html);        // the navbar links carry icons
+    }
 }

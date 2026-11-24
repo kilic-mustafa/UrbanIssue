@@ -115,7 +115,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
 
         Assert.Equal(0, RowCount(html));
         Assert.Contains("Bu durumda sorun yok", html);
-        Assert.DoesNotContain("bi-camera-fill", html); // only the empty state of an empty list has the "report" button
+        Assert.DoesNotContain("bi-camera-fill", html[html.IndexOf("<main", StringComparison.Ordinal)..]); // only the empty state of an empty list has the "report" button (the navbar has its own)
     }
 
     [Fact]
