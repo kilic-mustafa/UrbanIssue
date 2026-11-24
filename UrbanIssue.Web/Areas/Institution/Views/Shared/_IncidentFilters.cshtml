@@ -24,14 +24,14 @@
     {
         <input type="hidden" name="state" value="solved" />
     }
-    <select name="categoryId" class="form-select" data-autosubmit aria-label="@L["Field_Category"]">
+    <select name="categoryId" class="form-select" data-dd data-dd-icon="bi-grid" data-autosubmit aria-label="@L["Field_Category"]">
         <option value="">@L["Explore_AllCategories"]</option>
         @foreach (var item in Model.Categories)
         {
             <option value="@item.Value" selected="@item.Selected">@item.Text</option>
         }
     </select>
-    <select name="status" class="form-select" data-autosubmit aria-label="@L["Panel_Col_Status"]">
+    <select name="status" class="form-select" data-dd data-dd-icon="bi-flag" data-autosubmit aria-label="@L["Panel_Col_Status"]">
         <option value="">@L["Panel_AllStatuses"]</option>
         @foreach (var status in Model.StatusChoices)
         {
@@ -45,7 +45,7 @@
     </div>
     @if (Model.Mode == "list" && !Model.IsSolvedState)
     {
-        <select name="sort" class="form-select ms-auto" data-autosubmit aria-label="@L["Panel_Sort"]" style="width:auto;min-width:170px">
+        <select name="sort" class="form-select ms-auto" data-dd data-dd-icon="bi-sort-down" data-autosubmit aria-label="@L["Panel_Sort"]" style="width:auto;min-width:170px">
             <option value="@IncidentSort.Priority" selected="@(Model.Sort == IncidentSort.Priority)">@L["Panel_SortPriority"]</option>
             <option value="@IncidentSort.Newest" selected="@(Model.Sort == IncidentSort.Newest)">@L["Panel_SortNewest"]</option>
         </select>

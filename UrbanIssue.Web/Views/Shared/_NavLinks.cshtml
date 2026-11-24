@@ -9,15 +9,15 @@
 @{ var inDrawerOfCitizen = Model && isCitizen; }
 @if (!inDrawerOfCitizen)
 {
-<a asp-area="" asp-controller="Explore" asp-action="Index" class="@Active("Explore")">@if (Model) {<i class="bi bi-compass" aria-hidden="true"></i>}@L["Nav_Explore"]</a>
+<a asp-area="" asp-controller="Explore" asp-action="Index" class="@Active("Explore")"><i class="bi bi-compass" aria-hidden="true"></i>@L["Nav_Explore"]</a>
 @if (isCitizen)
 {
-    <a asp-area="" asp-controller="Incidents" asp-action="Index" class="@(Active("Incidents") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() != "Create" ? "active" : null)">@if (Model) {<i class="bi bi-inboxes" aria-hidden="true"></i>}@L["Nav_MyIssues"]</a>
+    <a asp-area="" asp-controller="Incidents" asp-action="Index" class="@(Active("Incidents") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() != "Create" ? "active" : null)"><i class="bi bi-inboxes" aria-hidden="true"></i>@L["Nav_MyIssues"]</a>
 }
 @if (isCitizen)
 {
-    <a asp-area="" asp-controller="Messages" asp-action="Index" class="@Active("Messages")">@if (Model) {<i class="bi bi-chat-dots" aria-hidden="true"></i>}@L["Nav_Messages"]</a>
+    <a asp-area="" asp-controller="Messages" asp-action="Index" class="@Active("Messages")"><i class="bi bi-chat-dots" aria-hidden="true"></i>@L["Nav_Messages"]</a>
 }
 }
-<a asp-area="" asp-controller="Home" asp-action="Faq" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Faq" ? "active" : null)">@if (Model) {<i class="bi bi-question-circle" aria-hidden="true"></i>}@L["Nav_Faq"]</a>
-<a asp-area="" asp-controller="Home" asp-action="Contact" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : null)">@if (Model) {<i class="bi bi-envelope" aria-hidden="true"></i>}@L["Nav_Contact"]</a>
+<a asp-area="" asp-controller="Home" asp-action="Faq" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Faq" ? "active" : null)"><i class="bi bi-question-circle" aria-hidden="true"></i>@L["Nav_Faq"]</a>
+<a asp-area="" asp-controller="Home" asp-action="Contact" class="@(Active("Home") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : null)"><i class="bi bi-envelope" aria-hidden="true"></i>@L["Nav_Contact"]</a>

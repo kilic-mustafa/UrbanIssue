@@ -5,7 +5,6 @@
 }
 <div class="panel-head">
     <div>
-        <div class="crumb"><a asp-action="Index">@L["Panel_Institutions"]</a> / @Model.Name</div>
         <h1 class="d-flex align-items-center gap-3">
             <partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(Model.Name, Model.LogoPath, 44, Model.Id)" />@Model.Name
         </h1>

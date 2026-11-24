@@ -107,7 +107,8 @@ a { text-decoration: none; }
   .hero-visual { min-height: 640px; }
   .hero-visual .float-chip { font-size: .78rem; padding: .5rem .7rem; }
   .hero-visual .chip-status { top: 452px !important; right: 2% !important; }
-  .hero-visual .chip-routed { top: 510px !important; bottom: auto !important; left: 0 !important; }
+  .hero-visual .chip-message { top: 560px !important; right: 2% !important; left: auto !important; }
+  .hero-visual .chip-routed { top: 540px !important; bottom: auto !important; left: 0 !important; }
 }
 .phone { width: 270px; height: 540px; border-radius: 40px; background: #fff; border: 1px solid var(--ui-border); box-shadow: 0 30px 60px rgba(16,25,53,.12); padding: 12px; position: absolute; }
 .phone-screen { width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: var(--ui-bg); position: relative; }
@@ -168,9 +169,9 @@ a { text-decoration: none; }
 .wiz-step { display: none; animation: fadeUp 200ms ease; }
 .wiz-step.active { display: block; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.wiz-actions { position: sticky; bottom: 0; background: linear-gradient(to top, var(--ui-bg) 70%, transparent); padding: 1.25rem 0 1rem; display: flex; gap: .75rem; z-index: 5; }
+.wiz-actions { padding: 1.25rem 0 1rem; display: flex; gap: .75rem; z-index: 5; }
 .wiz-actions .btn { flex: 1; min-height: 52px; }
-@media (max-width: 991.98px) { .wiz-actions { bottom: 72px; } .wiz-top { top: 68px; } }
+@media (max-width: 991.98px) { .wiz-top { top: 68px; } }
 .drop-zone { border: 2px dashed #c9ccd6; border-radius: var(--ui-radius-card); background: #fff; padding: 2.5rem 1rem; text-align: center; cursor: pointer; transition: all var(--ui-ease); }
 .drop-zone:hover, .drop-zone.drag { border-color: var(--ui-blue); background: var(--ui-blue-soft); }
 .drop-zone .icon-circle { width: 72px; height: 72px; font-size: 2rem; }
@@ -381,7 +382,7 @@ body.layout-auth footer.site-footer { margin-top: 0; }
   .ex-filters .seg :is(button, a) { padding: .3rem .6rem; font-size: .78rem; }
   .ex-filters .seg :is(button, a) i { display: none; }
   #exView { order: 1; } #exTab { order: 2; }
-  #exCity { display: none; }
+  #exCity, #exCityDd { display: none; }
   #exDist { order: 3; } #exCat { order: 4; } #exSort { order: 5; }
   .ex-filters .form-select { flex: 1 1 calc(50% - .2rem); min-width: 0 !important; width: auto; padding: .35rem 1.6rem .35rem .65rem; font-size: .82rem; }
   #exSort { flex-basis: 100%; }
@@ -569,8 +570,8 @@ body.layout-auth footer.site-footer { margin-top: 0; }
   .ex-filters .seg { order: 1; flex: 1 1 calc(50% - .2rem); display: flex; padding: 3px; }
   .ex-filters .seg :is(button, a) { flex: 1; padding: .3rem .4rem; font-size: .78rem; gap: .25rem; white-space: nowrap; }
   .ex-filters .seg :is(button, a) i { font-size: .85rem; }
+  .ex-filters #exCity, #exCityDd { display: none; }
   .ex-filters .form-select { order: 2; flex: 1 1 0; width: auto !important; min-width: 0 !important; padding: .3rem 1.4rem .3rem .55rem; font-size: .78rem; background-position: right .4rem center; background-size: 12px; }
-  .ex-filters #exCity { display: none; }
 }
 @media (max-width: 575.98px) {
   .ex-filters #exView { order: 1 !important; } .ex-filters #exTab { order: 2 !important; }
@@ -665,7 +666,7 @@ body.nav-open { overflow: hidden; }
 
 /* Explore map: the pins / density switch sits at the end of the filter row; on phones it takes its own full row */
 @media (max-width: 991.98px) { .ex-filters .map-mode { order: 5; flex: 1 0 100%; display: flex; } .ex-filters .map-mode > button { flex: 1; justify-content: center; } }
-@media (min-width: 992px) { .ex-filters .map-mode { margin-left: auto; } .ex-filters .map-mode button { padding: .4rem .65rem; font-size: .82rem; } .ex-filters #exCity { min-width: 108px !important; } }
+@media (min-width: 992px) { .ex-filters .map-mode { margin-left: auto; } .ex-filters .map-mode button { padding: .4rem .65rem; font-size: .82rem; }  }
 @media (min-width: 992px) { .ex-filters #exCat { max-width: 185px; } }
 
 /* very narrow phones: the signed-in header (brand, language, bell, avatar, menu) must fit 360px */
@@ -675,3 +676,68 @@ body.nav-open { overflow: hidden; }
 /* the drawer: logout at the bottom; very narrow phones drop the brand text so the header stays on one line */
 .site-nav .inner .btn { white-space: nowrap; }
 @media (max-width: 419.98px) { .site-nav .inner > .brand .brand-text { display: none; } }
+
+.btn-camera { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.nav-links a i { margin-right: .4rem; }
+/* live camera on computers (getUserMedia) */
+.cam-overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(10,14,24,.82); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.cam-box { background: #fff; border-radius: 20px; padding: 1rem; width: min(560px, 100%); }
+.cam-box video { width: 100%; border-radius: 14px; background: #000; max-height: 60vh; }
+
+/* landing, desktop: the routing card sits left of the phone instead of overlapping it */
+@media (min-width: 992px) { .hero-visual .chip-routed { left: -64px !important; } }
+
+/* Explore: the selects sit in framed groups, like the segmented switches next to them */
+.ex-sel { align-items: center; overflow: visible; }
+.ex-filters .ex-sel .form-select { border: 0; background-color: transparent; box-shadow: none; border-radius: var(--ui-radius-pill); }
+@media (min-width: 992px) { .ex-filters .ex-sel .form-select { height: 2.175rem; padding-top: 0; padding-bottom: 0; } } /* same height as the segmented switches */
+.ex-filters .ex-sel .form-select:disabled { color: var(--ui-muted); opacity: 1; }
+.ex-filters .ex-sel .form-select:focus { background-color: var(--ui-bg); }
+@media (max-width: 991.98px) { .ex-filters .ex-sel { flex: 1 1 100%; display: flex; order: 3; } .ex-filters .ex-sel .form-select { flex: 1 1 0; min-width: 0 !important; width: auto !important; } .ex-filters .ex-sel:last-of-type { order: 4; } }
+
+/* icon dropdowns of the Explore filters (explore.js replaces the look of the selects; the native select stays hidden in the form) */
+.dd { position: relative; display: inline-flex; }
+.dd-native { position: absolute !important; opacity: 0; pointer-events: none; width: 1px !important; min-width: 0 !important; height: 1px !important; padding: 0 !important; border: 0 !important; }
+.dd-toggle { display: inline-flex; align-items: center; gap: .4rem; border: 0; background: transparent; padding: 0 .5rem 0 .6rem; height: 2.175rem; border-radius: var(--ui-radius-pill); font: inherit; font-size: .9rem; color: var(--ui-text); white-space: nowrap; transition: background var(--ui-ease); }
+.dd-toggle:hover:not(:disabled), .dd.open .dd-toggle { background: var(--ui-bg); }
+.dd-toggle:disabled { color: var(--ui-muted); }
+.dd-toggle:focus-visible { outline: 2px solid var(--ui-blue); outline-offset: -2px; }
+.dd-glyph { width: 1.4rem; height: 1.4rem; display: inline-flex; align-items: center; justify-content: center; color: var(--ui-muted); font-size: 1rem; flex-shrink: 0; }
+.dd-chevron { font-size: .7rem; color: var(--ui-muted); margin-left: .1rem; transition: transform var(--ui-ease); }
+.dd.open .dd-chevron { transform: rotate(180deg); }
+.dd-toggle .icon-circle { width: 1.5rem; height: 1.5rem; font-size: .8rem; flex-shrink: 0; }
+.dd-panel { position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; min-width: max(100%, 230px); width: max-content; max-width: min(340px, 92vw); max-height: min(380px, 60vh); overflow-y: auto; background: #fff; border: 1px solid var(--ui-border); border-radius: 20px; box-shadow: 0 16px 40px rgba(16,25,53,.16); padding: .4rem; }
+.dd-panel[hidden] { display: none; }
+.dd-panel [role=option] { width: 100%; display: flex; align-items: center; gap: .65rem; border: 0; background: transparent; padding: .5rem .65rem; border-radius: 14px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--ui-text); text-align: left; }
+.dd-panel [role=option]:hover, .dd-panel [role=option]:focus-visible { background: var(--ui-bg); outline: none; }
+.dd-panel [role=option].on { background: var(--ui-blue-soft); color: var(--ui-blue-ink); }
+.dd-panel .dd-label { flex: 1; }
+.dd-panel .dd-check { visibility: hidden; color: var(--ui-blue-ink); }
+.dd-panel [role=option].on .dd-check { visibility: visible; }
+.dd-panel .icon-circle { width: 1.9rem; height: 1.9rem; font-size: 1rem; flex-shrink: 0; }
+.dd-panel .dd-glyph { width: 1.9rem; height: 1.9rem; }
+@media (max-width: 991.98px) { .ex-filters .ex-sel .dd { flex: 1 1 0; min-width: 0; } .ex-filters .ex-sel .dd-toggle { width: 100%; justify-content: space-between; padding: 0 .55rem; font-size: .8rem; } .ex-filters .ex-sel .dd-toggle .dd-label { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; } }
+
+/* the phone rules of the segmented switches hide icons and shrink buttons: the dropdowns opt out */
+.ex-filters .ex-sel .dd-toggle i, .ex-filters .ex-sel .dd-panel i { display: inline-block; font-size: inherit; }
+.ex-filters .ex-sel .dd-panel [role=option] { padding: .5rem .65rem; font-size: .9rem; gap: .65rem; white-space: normal; flex: none; }
+.ex-filters .ex-sel .dd-toggle { gap: .5rem; flex: none; }
+.ex-filters .ex-sel .dd-chevron { font-size: .7rem; }
+
+/* Explore row: below 1200 px the fixed city is dropped so the sort selector stays on the same line */
+@media (min-width: 992px) and (max-width: 1199.98px) { .ex-filters #exCityDd { display: none; } }
+@media (min-width: 992px) { .ex-filters .ex-sel .dd-toggle { font-size: .85rem; font-weight: 600; } }
+/* panel filter bars (admin, institution): the dropdowns are framed pills like the other controls */
+.filter-bar .dd { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-pill); background: #fff; }
+.filter-bar .dd.ms-auto { margin-left: auto; }
+.filter-bar .dd-toggle { height: 2.5rem; padding: 0 .75rem 0 .85rem; font-size: .9rem; font-weight: 500; }
+@media (max-width: 991.98px) {
+  .filter-bar .dd { flex: 1 1 calc(50% - .4rem); min-width: 0; }
+  .filter-bar .dd.ms-auto { margin-left: 0; flex: 1 1 100%; }
+  .filter-bar .dd-toggle { width: 100%; justify-content: space-between; }
+  .filter-bar .dd-toggle .dd-label { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+}
+
+.dd-toggle .dd-label { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 991.98px) { .dd-toggle .dd-label { max-width: none; } }

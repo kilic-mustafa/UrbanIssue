@@ -106,6 +106,35 @@
   }
 
   $("wFile").addEventListener("change", (e) => { addFiles([...e.target.files]); e.target.value = ""; });
+  $("wCamera").addEventListener("change", (e) => { addFiles([...e.target.files]); e.target.value = ""; }); // a photo taken with the camera
+  // computers: the camera button opens a live camera view (the capture attribute only works on phones)
+  const cameraButton = document.querySelector(".btn-camera");
+  if (cameraButton && navigator.mediaDevices?.getUserMedia && !matchMedia("(pointer: coarse)").matches) {
+    cameraButton.addEventListener("click", async (e) => {
+      e.preventDefault();
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); }
+      catch { showPhotoError(T.cameraError); return; }
+      const overlay = document.createElement("div");
+      overlay.className = "cam-overlay";
+      overlay.innerHTML = '<div class="cam-box"><video autoplay playsinline muted></video><div class="d-flex gap-2 mt-3"><button type="button" class="btn btn-primary flex-grow-1" data-cam="shot"><i class="bi bi-camera-fill me-2"></i></button><button type="button" class="btn btn-outline-secondary" data-cam="close"></button></div></div>';
+      const video = overlay.querySelector("video");
+      overlay.querySelector('[data-cam="shot"]').append(T.cameraCapture);
+      overlay.querySelector('[data-cam="close"]').textContent = T.cameraClose;
+      video.srcObject = stream;
+      const close = () => { stream.getTracks().forEach((t) => t.stop()); overlay.remove(); };
+      overlay.addEventListener("click", (ev) => {
+        const action = ev.target.closest("[data-cam]")?.dataset.cam;
+        if (ev.target === overlay || action === "close") { close(); return; }
+        if (action !== "shot" || !video.videoWidth) return;
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        canvas.getContext("2d").drawImage(video, 0, 0);
+        canvas.toBlob((blob) => { if (blob) addFiles([new File([blob], "camera-" + Date.now() + ".jpg", { type: "image/jpeg" })]); close(); }, "image/jpeg", 0.9);
+      });
+      document.body.appendChild(overlay);
+    });
+  }
   const dropZone = $("dz");
   ["dragenter", "dragover"].forEach((name) => dropZone.addEventListener(name, (e) => { e.preventDefault(); dropZone.classList.add("drag"); }));
   ["dragleave", "drop"].forEach((name) => dropZone.addEventListener(name, (e) => { e.preventDefault(); dropZone.classList.remove("drag"); }));
@@ -395,7 +424,6 @@
     if (state.step === STEPS) next.innerHTML = '<i class="bi bi-send-fill"></i>'; else next.append();
     next.append(document.createTextNode(state.step === STEPS ? T.submit : T.next));
     if (state.step < STEPS) next.insertAdjacentHTML("beforeend", '<i class="bi bi-arrow-right"></i>');
-    $("wPrev").style.visibility = state.step > 1 ? "visible" : "hidden";
 
     if (state.step === 3) setTimeout(startMap, 30); // the map needs a visible container
     if (state.step === 4) renderDuplicate(false);
@@ -420,7 +448,6 @@
     if (state.step > 1) { state.step--; show(); } else window.history.back();
   }
   $("wBack").addEventListener("click", back);
-  $("wPrev").addEventListener("click", back);
 
   form.addEventListener("submit", (e) => {
     if (state.sending) { e.preventDefault(); return; }

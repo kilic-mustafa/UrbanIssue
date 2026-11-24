@@ -14,31 +14,33 @@
         <a asp-action="@action" asp-all-route-data="Model.Route(ExploreTab.Open)" class="@(Model.Tab == ExploreTab.Open ? "active" : null)" aria-current="@(Model.Tab == ExploreTab.Open ? "page" : null)"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i>@L["Explore_Tab_open"]</a>
         <a asp-action="@action" asp-all-route-data="Model.Route(ExploreTab.Solved)" class="@(Model.Tab == ExploreTab.Solved ? "active" : null)" aria-current="@(Model.Tab == ExploreTab.Solved ? "page" : null)"><i class="bi bi-check2-circle" aria-hidden="true"></i>@L["Explore_Tab_solved"]</a>
     </div>
-    <select class="form-select" id="exCity" style="width:auto;min-width:130px" aria-label="@L["Field_City"]" disabled><option>@Model.CityName</option></select>
-    <select class="form-select" id="exDist" name="district" style="width:auto;min-width:150px" aria-label="@L["Field_District"]">
-        <option value="">@L["Explore_AllDistricts"]</option>
+    <div class="seg ex-sel">
+    <select class="form-select" id="exCity" data-dd style="width:auto;min-width:130px" aria-label="@L["Field_City"]" disabled><option data-icon="bi-buildings">@Model.CityName</option></select>
+    <select class="form-select" id="exDist" data-dd name="district" style="width:auto;min-width:150px" aria-label="@L["Field_District"]">
+        <option value="" data-icon="bi-geo">@L["Explore_AllDistricts"]</option>
         @foreach (var district in Model.Districts)
         {
-            <option value="@district.Id" selected="@(Model.DistrictId == district.Id)">@district.Name</option>
+            <option value="@district.Id" selected="@(Model.DistrictId == district.Id)" data-icon="bi-geo-alt">@district.Name</option>
         }
     </select>
-    <select class="form-select" id="exCat" name="category" style="width:auto" aria-label="@L["Field_Category"]">
-        <option value="">@L["Explore_AllCategories"]</option>
+    <select class="form-select" id="exCat" data-dd name="category" style="width:auto" aria-label="@L["Field_Category"]">
+        <option value="" data-icon="bi-grid">@L["Explore_AllCategories"]</option>
         @foreach (var category in Model.Categories)
         {
-            <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+            <option value="@category.Id" selected="@(Model.CategoryId == category.Id)" data-icon="@category.Icon" data-tone="@category.Tone">@category.Name</option>
         }
     </select>
+    </div>
     @if (Model.Tab == ExploreTab.Solved)
     {
         <input type="hidden" name="tab" value="solved" />
     }
     @if (showSort)
     {
-        <select class="form-select ms-lg-auto" id="exSort" name="sort" style="width:auto;min-width:220px" aria-label="@L["Explore_Sort"]">
-            <option value="new" selected="@(Model.Sort == ExploreSort.New)">@L["Explore_SortNew"]</option>
-            <option value="top" selected="@(Model.Sort == ExploreSort.Top)">@L["Explore_SortTop"]</option>
-        </select>
+        <div class="seg ex-sel ms-lg-auto"><select class="form-select" id="exSort" data-dd name="sort" style="width:auto;min-width:180px" aria-label="@L["Explore_Sort"]">
+            <option value="new" selected="@(Model.Sort == ExploreSort.New)" data-icon="bi-clock-history">@L["Explore_SortNew"]</option>
+            <option value="top" selected="@(Model.Sort == ExploreSort.Top)" data-icon="bi-arrow-up-circle">@L["Explore_SortTop"]</option>
+        </select></div>
     }
     @if (Model.IsMap)
     {

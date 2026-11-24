@@ -1,6 +1,6 @@
 namespace UrbanIssue.Web.ViewModels.Home;
 
-/// <summary>The solved incident shown in the phone mock-up of the landing page (public ones only).</summary>
+/// <summary>The solved incident shown in the phone mock-up of the landing page (public ones only): always the oldest one that has before and after photos.</summary>
 public record HomeShowcase(int Id, string CategoryName, string CategoryIcon, string DistrictName, string? InstitutionName, string BeforePhotoPath, string AfterPhotoPath);
 
 /// <summary>Landing page: platform counters and the phone mock-up (PROJECT_PLAN 8.3). Only counts and one public incident are exposed.</summary>
