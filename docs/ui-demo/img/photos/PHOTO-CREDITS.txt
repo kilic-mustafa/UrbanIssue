@@ -40,6 +40,6 @@ incident-1095        Linda Xu                incident-1096        Aurora Song
 
 replacements for repeated photos:
 trash-3  Rong                       trash-4  Annie Spratt                trash-5  Barthelemy de Mazenod
-trash-6  Juan Pablo                  sidewalk-3  Richard Heinen           sidewalk-4  boris misevic
+trash-6  Jandra Sutton                  sidewalk-3  Richard Heinen           sidewalk-4  boris misevic
 road-4  Andrew Yu                    water-4  Egor Myznik                 water-5  Alexander Van Steenberge
 incident-1052  news photo of a sinkhole supplied by the project team
