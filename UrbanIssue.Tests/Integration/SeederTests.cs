@@ -128,13 +128,13 @@ public class SeederTests(AppFactory factory)
             Assert.All(incidents, i => Assert.Contains(i.Photos, p => p.Type == PhotoType.Before));
             Assert.All(incidents, i => Assert.Equal(HistoryType.Created, i.History.OrderBy(h => h.CreatedAt).First().Type));
 
-            // 13 solved incidents, 6 of them with an "after" photo
-            Assert.Equal(6, incidents.Count(i => i.Photos.Any(p => p.Type == PhotoType.After)));
+            // 13 solved incidents, 5 of them with an "after" photo
+            Assert.Equal(5, incidents.Count(i => i.Photos.Any(p => p.Type == PhotoType.After)));
             Assert.Equal(13, incidents.Count(i => i.Status == IncidentStatus.Solved));
 
-            // like the demo, eleven incidents have a second "before" photo (arrows and the photos icon on the detail pages)
-            Assert.Equal(11, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 2));
-            Assert.Equal(55, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 1));
+            // every incident has its own photo (no photo is used twice); one has a second "before" photo (arrows and the photos icon on the detail pages)
+            Assert.Equal(1, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 2));
+            Assert.Equal(65, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 1));
 
             // rule routed, coordinator routed, transferred, state road, unassigned
             Assert.Contains(incidents, i => i.RoutedVia == RoutingSource.CategoryDefault && i.Category.NameTr == "Terk Edilmiş Araç");
@@ -163,7 +163,7 @@ public class SeederTests(AppFactory factory)
     {
         var paths = await factory.WithDbAsync(db => db.IncidentPhotos.Select(p => p.FilePath).ToListAsync());
 
-        Assert.Equal(83, paths.Count); // 66 main + 11 second "before" photos + 6 "after"
+        Assert.Equal(72, paths.Count); // 66 main + 1 second "before" photo + 5 "after"
         Assert.All(paths, path =>
         {
             Assert.Matches(@"^uploads/incidents/\d{4}/\d{2}/[0-9a-f]{32}\.jpg$", path);

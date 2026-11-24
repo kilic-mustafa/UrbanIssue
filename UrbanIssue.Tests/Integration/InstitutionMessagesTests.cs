@@ -55,10 +55,10 @@ public partial class InstitutionMessagesTests(AppFactory factory) : IAsyncLifeti
     // ---------------- the page ----------------
 
     [Fact]
-    public async Task The_list_has_the_active_incidents_of_the_own_institution_and_nothing_of_the_others()
+    public async Task The_list_has_the_conversations_of_the_own_institution_and_nothing_of_the_others()
     {
         var institutionId = await OwnInstitutionIdAsync();
-        var expected = await factory.WithDbAsync(db => db.Incidents.Where(i => i.InstitutionId == institutionId && (Open.Contains(i.Status) || i.Messages.Any())).Select(i => i.Id).ToListAsync());
+        var expected = await factory.WithDbAsync(db => db.Incidents.Where(i => i.InstitutionId == institutionId && i.Messages.Any()).Select(i => i.Id).ToListAsync());
         var foreign = await factory.WithDbAsync(db => db.Incidents.Where(i => i.InstitutionId != institutionId && i.InstitutionId != null).Select(i => i.Id).ToListAsync());
         using var client = await InstitutionAsync();
 
