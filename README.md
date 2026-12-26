@@ -6,6 +6,22 @@ UrbanIssue is a web application where citizens report urban problems (potholes, 
 
 The project plan, business rules, roles and task list are in [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) (Turkish). The approved interface is a static demo in [`docs/ui-demo/`](docs/ui-demo/index.html).
 
+## Windows quick start
+
+After the database configuration below, run `start.cmd` from this repository. It selects the x64 SDK, stops any existing Debug app from this checkout in the current Windows session, builds the web project, runs pending migrations in Development and opens http://localhost:5106 after startup. For the existing local urbanissue database on port 5432, the launcher checks the schema before migration and starts PostgreSQL 18 from %USERPROFILE%\pgdata if the connection is refused. It leaves other clusters alone. For a fresh database, use the manual setup below first. Stop the server with Ctrl+C.
+
+The floating shortcut opens a pinned conversation at `/Messages/Assistant`. The AssistantConversations migration stores the private history separately from institution messages. The latest 50 exchanges are displayed. With consent, Gemini receives the question and up to six prior Gemini exchanges with public routing rules. Status lookups stay local.
+
+Urban Assistant works locally by default. To enable optional Gemini suggestions set `Ai__ApiKey` and optionally `Ai__Model` in the process environment before launching. Never commit a key. The user must opt in to sending text, and separately opt in to sending a resized first photo. Status queries use the signed-in account. Recommendations do not submit reports or override the routing rules.
+
+Institution staff can publish or withdraw notices under Announcements. Citizens can subscribe to one district from the home page. Selecting the off option and saving removes the subscription. The archive is available from either panel's incident list.
+
+## Nearby alerts and demo notices
+
+Citizens can opt in on Home or Notifications. While a public-layout tab is visible, the browser checks once per minute. Coordinates are used for that request only. Session storage holds report IDs for duplicate suppression. Accuracy must be within 100 m. The list excludes private, closed and self-reported issues. Phone geolocation requires a secure context such as HTTPS. The localhost launcher is for the host computer.
+
+Development with `Seed:DemoData` adds six labelled bilingual sample notices after applying the BilingualNotices migration. Publishing an English version is optional. Run `node --test UrbanIssue.Tests/nearby.test.cjs` for browser logic tests with simulated location readings.
+
 ## Technology
 
 .NET 10 (LTS) · ASP.NET Core MVC + Razor · Entity Framework Core 10 + PostgreSQL (Npgsql) · ASP.NET Core Identity · Bootstrap 5.3.9 + Bootstrap Icons · TR / EN localization (`.resx`) · xUnit v3 (Microsoft.Testing.Platform)

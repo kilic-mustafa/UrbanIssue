@@ -1037,9 +1037,23 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 ---
 
+### 12. Ek geliştirmeler (26 Aralık 2026)
+
+- Urban Asistan simgesi Mesajlar içindeki sabit sohbete gider. AssistantConversations migration'ı vatandaşın asistan geçmişini kurum mesajlarından ayrı tutar. Yalnızca sahibi görüntüler ve temizler. Son 50 yazışma gösterilir. Gemini seçilmişse yeni soru, en fazla altı önceki Gemini yazışması ve genel yönlendirme kuralları gönderilir. Talep durumu yerel olarak sorgulanır.
+
+- BilingualNotices migration'ı İngilizce başlık ve metin ile örnek duyuru anahtarını ekler. Geliştirme ortamında örnek veri açıksa altı kurumun duyuruları birer kez eklenir. Örnekler etiketlidir, bildirim üretmez. Geri çekilen örnek yenilenmez. Çeviri girilmemiş gerçek duyurularda kaynak metin gösterilir.
+- Vatandaş ana sayfadan veya bildirimlerden yakınlık uyarılarını açabilir. Görünür sekmede dakikada bir konum alınır. 100 metreden kötü doğrulukta sorgu gönderilmez. Sunucu koordinatları saklamadan 500 metre içindeki diğer vatandaşların herkese açık ve aktif kayıtlarını mesafeye göre sıralar. Bu özellik 150 metrelik mükerrer kayıt kontrolünden bağımsızdır.
+- Konum özelliği HTTPS veya localhost gerektirir. Tarayıcı kapalıyken bildirim gönderilmez. Küçük ekranlarda filtreler, duyurular, alt gezinme, harita ve bildirim formu için ayrı düzenler kullanılır.
+
+- Kurum duyuruları 1–720 saat yayında kalır. Yayınlayan kurum geri çekebilir. İlçe tercihi yapan vatandaşlar ilçelerinin ve şehir genelinin duyurularını alır. Duyurular mevcut bildirim listesinde yer alır.
+- Ana sayfada son 90 günde çözülen, kurumu belli, herkese açık taleplerin ortalama çözüm süresi ve puanları gösterilir. Kurum panelinde son 30 günün gelen ve çözülen talepleri ile puan dağılımı bulunur.
+- Arşivde kurum kullanıcıları kendi kurumlarına atanmış kayıtları görür. Haritalarda işaretçiler ve yoğunluk aynı anda açılabilir.
+- Urban Asistan vatandaşların kendi taleplerini sorgular. Kategori önerisi yerel kurallarla çalışır. Yapılandırılmışsa kullanıcı onayıyla Gemini metin ve isteğe bağlı fotoğraf desteği verir. Son seçim vatandaşındır. Kurumu RoutingService belirler.
+- CityAnnouncements migration'ı duyuruları, ilçe aboneliklerini ve bildirim bağlantısını ekler. Windows için start.cmd geliştirme ortamında migration'ları otomatik uygular.
+
 ## 13. Sonraki sürümler için fikirler (şimdi yapılmayacak)
 
-- **Yapay zekâ:** fotoğraf + açıklamadan kategori önerisi (form 4. adımda "Önerilen kategori"; fotoğraf ve açıklama bu adımdan önce alındığı için girdi hazır), mükerrer sorun tespitinin yapay zekâlı sürümü (fotoğraf ve açıklama benzerliği; yakın konum + aynı kategori kuralı 6.5.1 ile M1'de zaten vardır), açıklama özetleme, yanlış yönlendirme tahmini. Entegrasyon noktası hazır: `RoutingService` ve formun kategori adımı.
+- **Yapay zekâ:** mükerrer sorun tespitinin yapay zekâlı sürümü (fotoğraf ve açıklama benzerliği; yakın konum + aynı kategori kuralı 6.5.1 ile M1'de zaten vardır), açıklama özetleme, yanlış yönlendirme tahmini. Entegrasyon noktası hazır: `RoutingService` ve formun kategori adımı.
 - Yol türünü Nominatim yerine OSM yol geometrisinden (Overpass veya yerel veri) daha kesin belirleme.
 - E-posta bildirimleri, e-posta doğrulama, şifre sıfırlama
 - SignalR ile canlı mesajlaşma ve bildirim
