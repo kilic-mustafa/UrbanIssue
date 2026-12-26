@@ -8,6 +8,10 @@ public static class CitizenModule
 {
     public static IServiceCollection AddCitizenModule(this IServiceCollection services)
     {
+        services.AddHttpClient("UrbanAssistant", client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddScoped<UrbanAssistant>();
+        services.AddScoped<AssistantChat>();
+        services.AddScoped<CityService>();
         services.AddScoped<RoutingService>();
         services.AddScoped<IncidentReportService>();
         services.AddScoped<IncidentMessageService>();

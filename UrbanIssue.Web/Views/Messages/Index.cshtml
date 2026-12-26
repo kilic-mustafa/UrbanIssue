@@ -4,16 +4,21 @@
 @{
     ViewData["Title"] = L["Nav_Messages"].Value;
     var selected = Model.Selected;
+    var assistant = Model.AssistantHistory != null;
 }
 
 <div class="container">
-    <div class="page-head @(selected is null ? null : "d-none d-md-block")">
+    <div class="page-head @(selected is null && !assistant ? null : "d-none d-md-block")">
         <h1>@L["Nav_Messages"]</h1>
         <p class="text-muted mb-0 mt-1">@L["Messages_Lead"]</p>
     </div>
 
-    <div class="msg-layout @(selected is null ? null : "has-thread")">
+    <div class="msg-layout @(selected is null && !assistant ? null : "has-thread")">
         <div class="msg-list ui-card overflow-hidden">
+            <a asp-action="Assistant" class="thread assistant-thread @(assistant ? "active" : null)" aria-current="@(assistant ? "page" : null)">
+                <span class="icon-circle tone-blue"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                <span class="min-w-0"><strong class="d-block">@L["City_Assistant"]</strong><span class="small text-muted">@L["Assistant_Subtitle"]</span></span>
+            </a>
             @if (Model.Threads.Count == 0)
             {
                 <partial name="_EmptyState" model='new EmptyStateViewModel("bi-chat-dots", "Messages_EmptyTitle", "Messages_EmptyText")' />
@@ -43,7 +48,11 @@
         </div>
 
         <div class="msg-thread ui-card ui-card-pad">
-            @if (selected is null)
+            @if (Model.AssistantHistory is { } turns)
+            {
+                <partial name="_AssistantChat" model="turns" />
+            }
+            else if (selected is null)
             {
                 <div class="empty">
                     <span class="icon-circle tone-blue"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>

@@ -1,3 +1,4 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Settings
 @using System.Text.Json
 @model UrbanIssue.Web.ViewModels.Incidents.CreateIncidentViewModel
 @* Report wizard: 5 steps in one page and one form (PROJECT_PLAN 8.3). Steps are shown and hidden by incident-wizard.js; the server validates the post. *@
@@ -156,6 +157,16 @@
             <!-- 4 Category -->
             <section class="wiz-step" data-step="4" data-title="@L["Wizard_Step_Category"]">
                 <h1 class="h3 mt-3">@L["Wizard_CatTitle"]</h1><p class="text-muted">@L["Wizard_CatLead"]</p>
+
+                <div class="ui-card p-3 mb-3">
+                    <button type="button" id="urbanSuggest" data-url="@Url.Action("Ask", "Assistant")" data-error="@L["City_Error"]" class="btn btn-outline-dark btn-sm" data-apply="@L["City_Apply"]"><i class="bi bi-stars"></i>@L["City_Suggest"]</button>
+                    @if (!string.IsNullOrWhiteSpace(UrbanIssue.Web.Services.AssistantChat.ApiKey(Settings)))
+                    {
+                        <label class="d-block small mt-2"><input type="checkbox" id="urbanCloud"/> @L["City_Cloud"]</label>
+                        <label class="d-block small"><input type="checkbox" id="urbanPhoto"/> @L["City_Photo"]</label>
+                    }
+                    <div id="urbanResult" class="small mt-2" role="status"></div>
+                </div>
                 <div class="cat-grid" role="radiogroup" aria-label="@L["Field_Category"]">
                     @foreach (var c in Model.Categories)
                     {
@@ -184,6 +195,7 @@
 <script type="application/json" id="wizard-config">@Html.Raw(JsonSerializer.Serialize(config, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
 
 @section Scripts {
+    <script src="~/js/urban-assistant.js" asp-append-version="true"></script>
     <script src="~/lib/leaflet/leaflet.js"></script>
     <script src="~/js/map-picker.js" asp-append-version="true"></script>
     <script src="~/js/incident-wizard.js" asp-append-version="true"></script>

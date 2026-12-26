@@ -1,0 +1,42 @@
+@model CityBoard
+@{ ViewData["Title"] = L["City_Notices"].Value; }
+<div class="panel-head"><h1>@L["City_Notices"]</h1></div>
+<form asp-action="Publish" method="post" class="ui-card p-4 mb-4">
+    @if (!ViewData.ModelState.IsValid) { <div role="alert" class="alert alert-danger">@L["City_Invalid"]</div> }
+    <label class="form-label" for="title">@L["City_Title"]</label>
+    <input class="form-control mb-3" name="title" id="title" required maxlength="120"/>
+    <label class="form-label" for="body">@L["City_Body"]</label>
+    <textarea class="form-control mb-3" name="body" id="body" required maxlength="1200" rows="4"></textarea>
+    <details class="mb-3">
+        <summary class="fw-bold">@L["City_English"]</summary>
+        <label class="form-label mt-2" for="titleEn">@L["City_Title"] (EN)</label>
+        <input class="form-control mb-2" name="titleEn" id="titleEn" maxlength="120" lang="en"/>
+        <label class="form-label" for="bodyEn">@L["City_Body"] (EN)</label>
+        <textarea class="form-control" name="bodyEn" id="bodyEn" maxlength="1200" rows="4" lang="en"></textarea>
+    </details>
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <label class="form-label" for="district">@L["Field_District"]</label>
+            <select id="district" name="district" class="form-select">
+                <option value="">@L["City_All"]</option>
+                @foreach (var d in Model.Districts) { <option value="@d.Id">@d.Name</option> }
+            </select>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="hours">@L["City_Duration"]</label>
+            <input type="number" class="form-control" id="hours" name="hours" min="1" max="720" required value="24"/>
+        </div>
+    </div>
+    <button class="btn btn-primary mt-3">@L["City_Publish"]</button>
+</form>
+@foreach (var n in Model.Notices)
+{
+    <article class="ui-card p-3 mb-3 text-break">
+        @if (n.DemoKey != null) { <span class="badge text-bg-light me-1">@L["City_Demo"]</span> }
+        <small>@(n.District?.Name ?? L["City_All"].Value) · @L["City_Until"] @n.EndsAt.AddHours(3).ToString("g") (UTC+3)</small>
+        <h2 class="h5">@n.DisplayTitle</h2><p>@n.DisplayBody</p>
+        <form asp-action="Withdraw" asp-route-id="@n.Id" method="post">
+            <button class="btn btn-outline-danger btn-sm">@L["City_Withdraw"]</button>
+        </form>
+    </article>
+}

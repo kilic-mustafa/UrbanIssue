@@ -429,6 +429,51 @@
   <data name="Admin_WholeCity" xml:space="preserve">
     <value>Whole city</value>
   </data>
+  <data name="Assistant_Clear" xml:space="preserve">
+    <value>Delete chat</value>
+  </data>
+  <data name="Assistant_Confirm" xml:space="preserve">
+    <value>Delete your entire Urban Assistant conversation?</value>
+  </data>
+  <data name="Assistant_Consent" xml:space="preserve">
+    <value>Send this message and up to 6 previous Gemini exchanges to Gemini</value>
+  </data>
+  <data name="Assistant_Hello" xml:space="preserve">
+    <value>Hello! I’m Urban Assistant. How can I help you in Manisa today?</value>
+  </data>
+  <data name="Assistant_Local" xml:space="preserve">
+    <value>Local reply</value>
+  </data>
+  <data name="Assistant_Notices" xml:space="preserve">
+    <value>Where can I find announcements?</value>
+  </data>
+  <data name="Assistant_Open" xml:space="preserve">
+    <value>Open related page</value>
+  </data>
+  <data name="Assistant_Pending" xml:space="preserve">
+    <value>Urban Assistant is typing…</value>
+  </data>
+  <data name="Assistant_Private" xml:space="preserve">
+    <value>This chat is not sent to institutions. Your latest 50 exchanges appear here. Avoid sharing personal details.</value>
+  </data>
+  <data name="Assistant_Ready" xml:space="preserve">
+    <value>Gemini available</value>
+  </data>
+  <data name="Assistant_Report" xml:space="preserve">
+    <value>How do I report a problem?</value>
+  </data>
+  <data name="Assistant_Status" xml:space="preserve">
+    <value>What is the status of my report?</value>
+  </data>
+  <data name="Assistant_Subtitle" xml:space="preserve">
+    <value>Reports, updates and announcements</value>
+  </data>
+  <data name="Assistant_Thanks" xml:space="preserve">
+    <value>You’re welcome! Is there anything else I can help with?</value>
+  </data>
+  <data name="Assistant_Welcome" xml:space="preserve">
+    <value>Hi, I’m Urban Assistant. Spotted a problem in Manisa? Tell me about it and we can find the right institution. You can also check an existing report by typing its number, such as #12.</value>
+  </data>
   <data name="Auth_CitizenOnly" xml:space="preserve">
     <value>Citizen sign-up</value>
   </data>
@@ -512,6 +557,150 @@
   </data>
   <data name="Chat_You" xml:space="preserve">
     <value>You</value>
+  </data>
+  <data name="City_Activity" xml:space="preserve">
+    <value>Last 30 days · Received and resolved</value>
+  </data>
+  <data name="City_All" xml:space="preserve">
+    <value>All districts</value>
+  </data>
+  <data name="City_Apply" xml:space="preserve">
+    <value>Apply suggestion</value>
+  </data>
+  <data name="City_Approx" xml:space="preserve">
+    <value>May vary by location</value>
+  </data>
+  <data name="City_Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="City_Ask" xml:space="preserve">
+    <value>How can I help?</value>
+  </data>
+  <data name="City_Assistant" xml:space="preserve">
+    <value>Urban Assistant</value>
+  </data>
+  <data name="City_Body" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="City_Both" xml:space="preserve">
+    <value>Both</value>
+  </data>
+  <data name="City_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="City_Closed" xml:space="preserve">
+    <value>This announcement is no longer active.</value>
+  </data>
+  <data name="City_Cloud" xml:space="preserve">
+    <value>Send text to Gemini</value>
+  </data>
+  <data name="City_Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="City_Demo" xml:space="preserve">
+    <value>Demo</value>
+  </data>
+  <data name="City_DemoNote" xml:space="preserve">
+    <value>This is a sample notice. It does not describe an actual service disruption.</value>
+  </data>
+  <data name="City_Duration" xml:space="preserve">
+    <value>Duration (1–720 hours)</value>
+  </data>
+  <data name="City_Empty" xml:space="preserve">
+    <value>There are no active notices.</value>
+  </data>
+  <data name="City_English" xml:space="preserve">
+    <value>English translation (optional)</value>
+  </data>
+  <data name="City_Error" xml:space="preserve">
+    <value>Could not get a response. Please retry.</value>
+  </data>
+  <data name="City_Explain" xml:space="preserve">
+    <value>Describe the problem and district, for example “Broken street light in Yunusemre”.</value>
+  </data>
+  <data name="City_Find" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="City_FollowHelp" xml:space="preserve">
+    <value>Save your district on the home page to get district and citywide announcements in the notification bell.</value>
+  </data>
+  <data name="City_Help" xml:space="preserve">
+    <value>Describe your issue and district or ask “Status #12” about your report.</value>
+  </data>
+  <data name="City_Hours" xml:space="preserve">
+    <value>hours</value>
+  </data>
+  <data name="City_How" xml:space="preserve">
+    <value>Add a photo, describe the issue, choose the location and category, then confirm.</value>
+  </data>
+  <data name="City_Invalid" xml:space="preserve">
+    <value>Check the title, message, district and duration.</value>
+  </data>
+  <data name="City_NoIssue" xml:space="preserve">
+    <value>No matching report was found in your account.</value>
+  </data>
+  <data name="City_Notices" xml:space="preserve">
+    <value>Institution announcements</value>
+  </data>
+  <data name="City_Number" xml:space="preserve">
+    <value>Report number</value>
+  </data>
+  <data name="City_Off" xml:space="preserve">
+    <value>District alerts off</value>
+  </data>
+  <data name="City_Photo" xml:space="preserve">
+    <value>Include the first photo when using Gemini</value>
+  </data>
+  <data name="City_Publish" xml:space="preserve">
+    <value>Publish and notify</value>
+  </data>
+  <data name="City_Received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="City_Review" xml:space="preserve">
+    <value>Administrator review</value>
+  </data>
+  <data name="City_Risk" xml:space="preserve">
+    <value>In an emergency, move to safety and call 112.</value>
+  </data>
+  <data name="City_Save" xml:space="preserve">
+    <value>Save preference</value>
+  </data>
+  <data name="City_Search" xml:space="preserve">
+    <value>Number, address or description</value>
+  </data>
+  <data name="City_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="City_Solved" xml:space="preserve">
+    <value>Resolved</value>
+  </data>
+  <data name="City_Speed" xml:space="preserve">
+    <value>Average resolution time</value>
+  </data>
+  <data name="City_Stars" xml:space="preserve">
+    <value>Satisfaction breakdown</value>
+  </data>
+  <data name="City_Status" xml:space="preserve">
+    <value>All statuses</value>
+  </data>
+  <data name="City_Suggest" xml:space="preserve">
+    <value>Suggest with Urban Assistant</value>
+  </data>
+  <data name="City_Title" xml:space="preserve">
+    <value>Announcement title</value>
+  </data>
+  <data name="City_Until" xml:space="preserve">
+    <value>Valid until</value>
+  </data>
+  <data name="City_Window" xml:space="preserve">
+    <value>Public reports resolved in the last 90 days</value>
+  </data>
+  <data name="City_Withdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="City_Year" xml:space="preserve">
+    <value>Year</value>
   </data>
   <data name="ComingSoon_Text" xml:space="preserve">
     <value>We are working on this page. It will be here very soon.</value>
@@ -1352,6 +1541,48 @@
   </data>
   <data name="Nav_SkipToContent" xml:space="preserve">
     <value>Skip to content</value>
+  </data>
+  <data name="Near_Accuracy" xml:space="preserve">
+    <value>Location accuracy</value>
+  </data>
+  <data name="Near_Alert" xml:space="preserve">
+    <value>There is an issue near you</value>
+  </data>
+  <data name="Near_Denied" xml:space="preserve">
+    <value>Location permission was denied. Allow access in your browser’s site settings.</value>
+  </data>
+  <data name="Near_Disable" xml:space="preserve">
+    <value>Turn off alerts</value>
+  </data>
+  <data name="Near_Empty" xml:space="preserve">
+    <value>No open reports from other people within 500 m.</value>
+  </data>
+  <data name="Near_Enable" xml:space="preserve">
+    <value>Enable nearby alerts</value>
+  </data>
+  <data name="Near_Error" xml:space="preserve">
+    <value>Reports could not be loaded. We will retry in one minute.</value>
+  </data>
+  <data name="Near_Found" xml:space="preserve">
+    <value>Open reports nearby</value>
+  </data>
+  <data name="Near_Help" xml:space="preserve">
+    <value>Check open public reports within 500 m every minute while this tab is visible. Your location is sent to the server for this check and is not saved.</value>
+  </data>
+  <data name="Near_Off" xml:space="preserve">
+    <value>Nearby alerts are off.</value>
+  </data>
+  <data name="Near_Secure" xml:space="preserve">
+    <value>Location requires HTTPS or localhost and a browser that supports geolocation.</value>
+  </data>
+  <data name="Near_Title" xml:space="preserve">
+    <value>Issues near me</value>
+  </data>
+  <data name="Near_Wait" xml:space="preserve">
+    <value>Checking your location…</value>
+  </data>
+  <data name="Near_Weak" xml:space="preserve">
+    <value>Location accuracy is too low. Check location services. We will retry in one minute.</value>
   </data>
   <data name="Notification_AllRead" xml:space="preserve">
     <value>All notifications marked as read.</value>

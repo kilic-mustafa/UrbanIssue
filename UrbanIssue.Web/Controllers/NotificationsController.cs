@@ -54,6 +54,8 @@ public class NotificationsController(NotificationService notifications, AppDbCon
     {
         var notification = await notifications.MarkReadAsync(id, User.GetUserId()!, ct);
         if (notification is null) return NotFound();
+        if (notification.AnnouncementId is int noticeId)
+            return LocalRedirect($"/Announcements/Details/{noticeId}");
         if (notification.IncidentId is not int incidentId) return RedirectToAction(nameof(Index));
 
         // An institution user whose institution no longer has the incident (it was transferred away) is told so instead of getting a 404 page.

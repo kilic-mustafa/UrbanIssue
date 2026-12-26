@@ -1,0 +1,52 @@
+@model UrbanIssue.Web.Services.CityBoard
+<section id="city" class="container py-4">
+    @if (User.IsInRole(AppRoles.Citizen)) { <partial name="_Nearby" /> }
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="ui-card p-4 h-100">
+                <h2 class="h4"><i class="bi bi-megaphone me-2"></i>@L["City_Notices"]</h2>
+                @if (User.IsInRole(AppRoles.Citizen))
+                {
+                    <form asp-controller="Announcements" asp-action="Follow" method="post" class="d-flex flex-wrap gap-2 my-3">
+                        <select name="district" class="form-select w-auto flex-grow-1" aria-label="@L["Field_District"]">
+                            <option value="">@L["City_Off"]</option>
+                            @foreach (var d in Model.Districts)
+                            {
+                                <option value="@d.Id" selected="@(d.Id == Model.Following)">@d.Name</option>
+                            }
+                        </select>
+                        <button class="btn btn-outline-dark btn-sm"><i class="bi bi-bell"></i>@L["City_Save"]</button>
+                    </form>
+                }
+                @if (Model.Notices.Count == 0) { <p class="text-muted mb-0">@L["City_Empty"]</p> }
+                <div style="max-height:22rem;overflow:auto">
+                    @foreach (var n in Model.Notices)
+                    {
+                        <article class="border-top py-3 text-break">
+                            @if (n.DemoKey != null) { <span class="badge text-bg-light me-1">@L["City_Demo"]</span> }
+        <small>@n.Institution.Name · @(n.District?.Name ?? L["City_All"].Value)</small>
+                            <h3 class="h6 mt-1 mb-0"><a asp-controller="Announcements" asp-action="Details" asp-route-id="@n.Id">@n.DisplayTitle</a></h3>
+                            <small class="text-muted">@L["City_Until"] @n.EndsAt.AddHours(3).ToString("g") (UTC+3)</small>
+                        </article>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="ui-card p-4 h-100">
+                <h2 class="h4"><i class="bi bi-stopwatch me-2"></i>@L["City_Speed"]</h2>
+                <div class="fs-3 fw-bold text-primary">@(Model.Average?.ToString("0.0") ?? "—") @L["City_Hours"]</div>
+                <p class="small text-muted">@L["City_Window"] · @Model.Count @L["City_Solved"]</p>
+                @foreach (var r in Model.Results)
+                {
+                    <div class="d-flex justify-content-between align-items-baseline gap-2 border-top py-2 small">
+                        <span>@r.Name <small>(@r.Count)</small>
+                        @if (r.Rating != null) { <span class="text-nowrap">★ @r.Rating.Value.ToString("0.0")/5</span> }
+                        </span>
+                        <strong class="text-nowrap">@r.Hours.ToString("0.0") @L["City_Hours"]</strong>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

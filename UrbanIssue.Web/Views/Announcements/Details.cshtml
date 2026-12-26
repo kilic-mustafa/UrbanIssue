@@ -1,0 +1,14 @@
+@model UrbanIssue.Web.Models.Announcement
+@{ ViewData["Title"] = Model.DisplayTitle; }
+<article class="container py-5 text-break" style="max-width:48rem">
+    <a href="/#city">← @L["City_Notices"]</a>
+    @if (Model.DemoKey != null) { <div class="alert alert-info mt-3">@L["City_DemoNote"]</div> }
+    <p class="mt-4">@Model.Institution.Name · @(Model.District?.Name ?? L["City_All"].Value)</p>
+    @if (ViewBag.Closed) { <div class="alert alert-secondary">@L["City_Closed"]</div> }
+    else
+    {
+        <h1>@Model.DisplayTitle</h1>
+        <p style="white-space:pre-line">@Model.DisplayBody</p>
+        <small>@L["City_Until"] @Model.EndsAt.AddHours(3).ToString("g") (UTC+3)</small>
+    }
+</article>
