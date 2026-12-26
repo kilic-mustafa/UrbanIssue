@@ -8,6 +8,9 @@ namespace UrbanIssue.Web.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
     public DbSet<Institution> Institutions => Set<Institution>();
+    public DbSet<AssistantTurn> AssistantTurns => Set<AssistantTurn>();
+    public DbSet<Announcement> Announcements => Set<Announcement>();
+    public DbSet<DistrictSubscription> DistrictSubscriptions => Set<DistrictSubscription>();
     public DbSet<City> Cities => Set<City>();
     public DbSet<District> Districts => Set<District>();
     public DbSet<Category> Categories => Set<Category>();
@@ -24,6 +27,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
+        b.Entity<AssistantTurn>().HasIndex(t => new { t.UserId, t.Id });
+        b.Entity<DistrictSubscription>().HasOne(s => s.User).WithOne()
+            .HasForeignKey<DistrictSubscription>(s => s.UserId);
+        b.Entity<Announcement>().HasIndex(a => a.DemoKey).IsUnique();
+        b.Entity<Announcement>().HasIndex(a => new { a.Withdrawn, a.EndsAt });
 
         b.Entity<ApplicationUser>(e =>
         {

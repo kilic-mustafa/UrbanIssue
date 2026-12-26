@@ -1,4 +1,4 @@
-﻿@* Public layout: top navbar, mobile bottom bar, footer (PROJECT_PLAN 8.3). *@
+@* Public layout: top navbar, mobile bottom bar, footer (PROJECT_PLAN 8.3). *@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
     var signedIn = User.Identity?.IsAuthenticated == true;
@@ -69,8 +69,26 @@
         </nav>
     }
 
+    @if (isCitizen && controller != "Messages") { <partial name="_UrbanAssistant" /> }
     <partial name="_Toasts" />
     <partial name="_Scripts" />
+    @if (isCitizen)
+    {
+        <script id="nearScript" src="~/js/nearby.js" asp-append-version="true"
+                data-owner="@User.GetUserId()" data-url="@Url.Action("Check", "Nearby")"
+                data-enable="@L["Near_Enable"]"
+                data-disable="@L["Near_Disable"]"
+                data-off="@L["Near_Off"]"
+                data-wait="@L["Near_Wait"]"
+                data-denied="@L["Near_Denied"]"
+                data-secure="@L["Near_Secure"]"
+                data-weak="@L["Near_Weak"]"
+                data-found="@L["Near_Found"]"
+                data-empty="@L["Near_Empty"]"
+                data-alert="@L["Near_Alert"]"
+                data-accuracy="@L["Near_Accuracy"]"
+                data-error="@L["Near_Error"]"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿@* Landing page (demo #home). *@
+@* Landing page (demo #home). *@
 @model UrbanIssue.Web.ViewModels.Home.HomeViewModel
 @using System.Text.Encodings.Web
 @inject HtmlEncoder Encoder
@@ -84,6 +84,7 @@
     </div>
 </section>
 
+@await Component.InvokeAsync("CityBoard")
 <section class="section pt-3">
     <div class="container">
         <div class="text-center mb-5"><span class="small-caps">@L["Home_HowEyebrow"]</span><h2 class="section-title mt-2">@L["Home_HowTitle"]</h2></div>

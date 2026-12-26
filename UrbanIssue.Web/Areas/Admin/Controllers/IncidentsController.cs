@@ -85,6 +85,10 @@ public class IncidentsController(
     // ---------------- Details ----------------
 
     [HttpGet]
+    public IActionResult Find([FromQuery] int id)
+        => id > 0 ? RedirectToAction(nameof(Details), new { id }) : BadRequest();
+
+    [HttpGet]
     public async Task<IActionResult> Details([FromRoute] int id, string? tab, CancellationToken ct = default)
     {
         var model = await BuildDetailsAsync(id, ct);

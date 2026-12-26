@@ -10,7 +10,7 @@
         [IncidentStatus.New] = "#2F6BFF", [IncidentStatus.UnderReview] = "#7C5CFF", [IncidentStatus.InProgress] = "#FFC531",
         [IncidentStatus.Solved] = "#12B886", [IncidentStatus.Rejected] = "#FF5C4D"
     };
-    var trendChart = ToJson(new { kind = "line", labels = Model.TrendDays.Select(d => d.ToString("d MMM", culture)), values = Model.Trend });
+    var trendChart = ToJson(new { kind = "line", labels = Model.TrendDays.Select(d => d.ToString("d MMM", culture)), values = Model.Trend, completed = Model.Completed, receivedLabel = L["City_Received"].Value, completedLabel = L["City_Solved"].Value });
     var statusChart = ToJson(new
     {
         kind = "bar",
@@ -108,6 +108,36 @@
                 <div class="p-3 text-muted small">@L["Panel_EmptyText"]</div>
             }
         </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-2">
+    <div class="col-lg-5">
+        <div class="ui-card p-4 h-100">
+            <h3 class="h5">@L["City_Stars"]</h3>
+            @for (var n = 5; n >= 1; n--)
+            {
+                <div class="d-flex gap-2 align-items-center my-2">
+                    <span>@n ★</span>
+                    <progress class="flex-grow-1" aria-label="@n ★" value="@Model.Stars[n-1]" max="@Math.Max(Model.RatingCount,1)"></progress>
+                    <span>@Model.Stars[n-1]</span>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <details class="ui-card p-4">
+            <summary class="fw-bold">@L["City_Activity"]</summary>
+            <div style="max-height:18rem;overflow:auto">
+                <table class="table table-sm"><thead><tr><th>@L["City_Date"]</th><th>@L["City_Received"]</th><th>@L["City_Solved"]</th></tr></thead>
+                <tbody>
+                    @for (var i = Model.TrendDays.Count - 1; i >= 0; i--)
+                    {
+                        <tr><td>@Model.TrendDays[i].ToString("d MMM")</td><td>@Model.Trend[i]</td><td>@Model.Completed[i]</td></tr>
+                    }
+                </tbody></table>
+            </div>
+        </details>
     </div>
 </div>
 

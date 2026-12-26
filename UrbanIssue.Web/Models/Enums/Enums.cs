@@ -55,7 +55,8 @@ public enum NotificationType
     /// <summary>To the incident owner.</summary>
     NewComment = 4,
     /// <summary>To the citizens who supported an incident, when it is solved (not to the owner; PROJECT_PLAN 6.5.1).</summary>
-    SupportedIncidentSolved = 5
+    SupportedIncidentSolved = 5,
+    Announcement = 6
 }
 
 /// <summary>Identity role names.</summary>

@@ -13,6 +13,8 @@ public static class NotificationTextBuilder
 {
     public static string Text(Notification notification, bool recipientIsCitizen, bool recipientIsAdmin, IStringLocalizer localizer)
     {
+        if (notification.Announcement is { } notice)
+            return localizer["City_Notices"] + " · " + notice.DisplayTitle;
         var incident = notification.Incident;
         var values = new Dictionary<string, string>
         {
@@ -36,6 +38,7 @@ public static class NotificationTextBuilder
     /// <summary>Bootstrap icon and theme tone of the type.</summary>
     public static (string Icon, string Tone) Look(NotificationType type) => type switch
     {
+        NotificationType.Announcement => ("bi-megaphone-fill", "blue"),
         NotificationType.IncidentAssigned => ("bi-inbox-fill", "blue"),
         NotificationType.StatusChanged => ("bi-arrow-repeat", "violet"),
         NotificationType.Transferred => ("bi-arrow-left-right", "sun"),

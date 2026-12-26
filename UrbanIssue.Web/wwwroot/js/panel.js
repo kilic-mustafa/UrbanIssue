@@ -409,7 +409,7 @@
 
     // Pins / density switch. The choice is remembered per browser (a convenience only, so every storage call is guarded).
     const storageKey = "urbanissue.panelMapMode";
-    const readMode = () => { try { return localStorage.getItem(storageKey) === "heat" ? "heat" : "pins"; } catch { return "pins"; } };
+    const readMode = () => { try { const saved = localStorage.getItem(storageKey); return ["heat", "both"].includes(saved) ? saved : "pins"; } catch { return "pins"; } };
     const saveMode = (value) => { try { localStorage.setItem(storageKey, value); } catch { /* ignore */ } };
     let mode = readMode();
     let pinLayer = null;
@@ -423,14 +423,15 @@
         button.classList.toggle("active", on);
         button.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      if (heatLegend) heatLegend.hidden = mode !== "heat";
+      if (heatLegend) heatLegend.hidden = mode === "pins";
       if (pinLegend) pinLegend.hidden = mode === "heat";
       if (!pinLayer) return; // the data has not arrived yet; applied again when it has
-      if (mode === "heat" && heatLayer) { map.removeLayer(pinLayer); heatLayer.addTo(map); }
+      if (mode === "both" && heatLayer) { heatLayer.addTo(map); pinLayer.addTo(map); }
+      else if (mode === "heat" && heatLayer) { map.removeLayer(pinLayer); heatLayer.addTo(map); }
       else { if (heatLayer) map.removeLayer(heatLayer); pinLayer.addTo(map); }
     };
     buttons.forEach((button) => button.addEventListener("click", () => {
-      mode = button.dataset.mapMode === "heat" ? "heat" : "pins";
+      mode = button.dataset.mapMode;
       saveMode(mode);
       applyMode();
     }));
@@ -501,8 +502,10 @@
       if (spec.kind === "line") {
         new Chart(canvas, {
           type: "line",
-          data: { labels: spec.labels, datasets: [{ data: spec.values, borderColor: "#2F6BFF", backgroundColor: "rgba(47,107,255,.08)", fill: true, tension: 0.35, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: "#2F6BFF", pointBorderColor: "#fff", pointBorderWidth: 2 }] },
+          data: { labels: spec.labels, datasets: [{ label: spec.receivedLabel || "", data: spec.values, borderColor: "#2F6BFF", backgroundColor: "rgba(47,107,255,.08)", fill: true, tension: 0.35, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: "#2F6BFF", pointBorderColor: "#fff", pointBorderWidth: 2 },
+            ...(spec.completed ? [{ label: spec.completedLabel, data: spec.completed, borderColor: "#098765", tension: 0.3, pointRadius: 0, borderWidth: 2 }] : [])] },
           options: {
+            plugins: { legend: { display: Boolean(spec.completed) } },
             responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
             scales: { x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 7, maxRotation: 0 } }, y: { grid, border: { display: false }, beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 5 } } }
           }

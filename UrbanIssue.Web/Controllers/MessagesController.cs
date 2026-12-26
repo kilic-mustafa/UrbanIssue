@@ -29,6 +29,32 @@ public class MessagesController(
     public async Task<IActionResult> Index(CancellationToken ct)
         => View(new MessagesViewModel { Threads = await ThreadsAsync(ct) });
 
+    [HttpGet]
+    public async Task<IActionResult> Assistant(CancellationToken ct)
+    {
+        var user = User.GetUserId()!;
+        var history = await db.AssistantTurns.AsNoTracking().Where(t => t.UserId == user)
+            .OrderByDescending(t => t.Id).Take(50).ToListAsync(ct);
+        history.Reverse();
+        return View(nameof(Index), new MessagesViewModel { Threads = await ThreadsAsync(ct), AssistantHistory = history });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AskAssistant([FromServices] AssistantChat chat, string? question, bool cloud, CancellationToken ct)
+    {
+        if (!ModelState.IsValid || string.IsNullOrWhiteSpace(question) || question.Length > 500) return BadRequest();
+        await chat.Send(User.GetUserId()!, question.Trim(), cloud, ct);
+        return RedirectToAction(nameof(Assistant));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ClearAssistant(CancellationToken ct)
+    {
+        var user = User.GetUserId()!;
+        await db.AssistantTurns.Where(t => t.UserId == user).ExecuteDeleteAsync(ct);
+        return RedirectToAction(nameof(Assistant));
+    }
+
     /// <summary>The conversation of one incident. Opening it reads its "new message" notifications.</summary>
     [HttpGet]
     public async Task<IActionResult> Thread(int id, CancellationToken ct)
