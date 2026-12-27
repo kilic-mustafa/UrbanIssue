@@ -48,6 +48,13 @@
                             <input class="form-control" id="fbText" name="comment" maxlength="@UrbanIssue.Web.Services.IncidentReportService.MaxFeedbackCommentLength" placeholder="@L["Feedback_CommentPh"]" autocomplete="off" style="max-width:360px;background:rgba(255,255,255,.8)" />
                             <button type="submit" class="btn btn-success">@L["Feedback_Submit"]</button>
                         </div>
+                        @if (Model.IsPublic)
+                        {
+                            <div class="form-check small mt-2">
+                                <input class="form-check-input" type="checkbox" name="share" value="true" id="fbShare" />
+                                <label class="form-check-label" for="fbShare">@L["Feedback_Share"]</label>
+                            </div>
+                        }
                         <div class="small mt-1 d-none" id="fbErr" role="alert" style="color:var(--ui-coral-ink)">@L["Feedback_RatingRequired"]</div>
                     </form>
                 }

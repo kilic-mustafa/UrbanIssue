@@ -64,29 +64,29 @@
                 <a asp-area="" asp-controller="Incidents" asp-action="Index" class="bn-item @(Active("Incidents") is { Length: > 0 } && ViewContext.RouteData.Values["action"]?.ToString() != "Create" ? "active" : null)"><i class="bi bi-inboxes"></i>@L["Nav_MyIssues"]</a>
                 <a asp-area="" asp-controller="Incidents" asp-action="Create" class="bn-item bn-report"><span class="plus"><i class="bi bi-plus-lg"></i></span><span>@L["Nav_ReportShort"]</span></a>
                 <a asp-area="" asp-controller="Messages" asp-action="Index" class="bn-item @Active("Messages")"><i class="bi bi-chat-dots"></i>@L["Nav_Messages"]<span class="count" data-msg-count hidden></span></a>
-                <a asp-area="" asp-controller="Profile" asp-action="Index" class="bn-item @Active("Profile")"><i class="bi bi-person-circle"></i>@L["Nav_Profile"]</a>
+                <a asp-area="" asp-controller="Announcements" asp-action="Index" class="bn-item @Active("Announcements")"><i class="bi bi-megaphone"></i>@L["City_Notices"]</a>
             </div>
         </nav>
     }
 
-    @if (isCitizen && controller != "Messages") { <partial name="_UrbanAssistant" /> }
+    @if ((isCitizen && controller != "Messages") || !signedIn) { <partial name="_UrbanAssistant" /> }
+    @if (isCitizen || !signedIn) { <script src="~/js/urban-chat.js" asp-append-version="true" defer></script> }
     <partial name="_Toasts" />
     <partial name="_Scripts" />
-    @if (isCitizen)
+    @if (isCitizen || !signedIn)
     {
         <script id="nearScript" src="~/js/nearby.js" asp-append-version="true"
-                data-owner="@User.GetUserId()" data-url="@Url.Action("Check", "Nearby")"
+                data-owner="@(User.GetUserId() ?? "guest")" data-url="@Url.Action("Check", "Nearby")"
                 data-enable="@L["Near_Enable"]"
                 data-disable="@L["Near_Disable"]"
-                data-off="@L["Near_Off"]"
                 data-wait="@L["Near_Wait"]"
                 data-denied="@L["Near_Denied"]"
                 data-secure="@L["Near_Secure"]"
                 data-weak="@L["Near_Weak"]"
                 data-found="@L["Near_Found"]"
                 data-empty="@L["Near_Empty"]"
+                data-mine="@L["Near_Mine"]"
                 data-alert="@L["Near_Alert"]"
-                data-accuracy="@L["Near_Accuracy"]"
                 data-error="@L["Near_Error"]"></script>
     }
     @await RenderSectionAsync("Scripts", required: false)

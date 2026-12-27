@@ -111,33 +111,64 @@
     </div>
 </div>
 
-<div class="row g-3 mt-2">
+@{
+    var received = Model.Trend.Sum();
+    var completed = Model.Completed.Sum();
+    // the 30 days in five blocks of six, oldest first
+    var blocks = Enumerable.Range(0, 5).Select(i => (
+        From: Model.TrendDays[i * 6], To: Model.TrendDays[i * 6 + 5],
+        In: Model.Trend.Skip(i * 6).Take(6).Sum(), Out: Model.Completed.Skip(i * 6).Take(6).Sum())).ToList();
+    var peak = Math.Max(1, blocks.Max(x => Math.Max(x.In, x.Out)));
+}
+<div class="row g-3 mt-1">
     <div class="col-lg-5">
-        <div class="ui-card p-4 h-100">
-            <h3 class="h5">@L["City_Stars"]</h3>
+        <div class="ui-card chart-card h-100">
+            <h3>@L["City_Stars"]</h3>
+            <div class="rating-head">
+                <span class="rating-big">@(Model.AverageRating is double average ? average.ToString("0.0", culture) : "–")</span>
+                <div>
+                    <div class="rating-stars" aria-hidden="true">
+                        @for (var n = 1; n <= 5; n++)
+                        {
+                            <i class="bi @(n <= Math.Round(Model.AverageRating ?? 0) ? "bi-star-fill" : "bi-star")"></i>
+                        }
+                    </div>
+                    <div class="small text-muted">@L.Named("Stats_RatingCount", new { n = Model.RatingCount })</div>
+                </div>
+            </div>
             @for (var n = 5; n >= 1; n--)
             {
-                <div class="d-flex gap-2 align-items-center my-2">
-                    <span>@n ★</span>
-                    <progress class="flex-grow-1" aria-label="@n ★" value="@Model.Stars[n-1]" max="@Math.Max(Model.RatingCount,1)"></progress>
-                    <span>@Model.Stars[n-1]</span>
+                var share = Model.Stars[n - 1] * 100 / Math.Max(Model.RatingCount, 1);
+                <div class="rating-row">
+                    <span>@n <i class="bi bi-star-fill" aria-hidden="true"></i></span>
+                    <span class="rating-track" role="img" aria-label="@n: @Model.Stars[n - 1]"><span style="width:@share%"></span></span>
+                    <span class="text-end">@Model.Stars[n - 1]</span>
                 </div>
             }
         </div>
     </div>
     <div class="col-lg-7">
-        <details class="ui-card p-4">
-            <summary class="fw-bold">@L["City_Activity"]</summary>
-            <div style="max-height:18rem;overflow:auto">
-                <table class="table table-sm"><thead><tr><th>@L["City_Date"]</th><th>@L["City_Received"]</th><th>@L["City_Solved"]</th></tr></thead>
-                <tbody>
-                    @for (var i = Model.TrendDays.Count - 1; i >= 0; i--)
-                    {
-                        <tr><td>@Model.TrendDays[i].ToString("d MMM")</td><td>@Model.Trend[i]</td><td>@Model.Completed[i]</td></tr>
-                    }
-                </tbody></table>
+        <div class="ui-card chart-card h-100">
+            <h3>@L["City_Summary"]</h3>
+            <div class="summary-numbers">
+                <div><strong>@received</strong><span>@L["City_Received"]</span></div>
+                <div><strong class="text-mint">@completed</strong><span>@L["City_Solved"]</span></div>
+                <div><strong>@(received == 0 ? "–" : ((double)Model.Last30Solved / received).ToString("P0"))</strong><span>@L["City_Rate"]</span></div>
             </div>
-        </details>
+            <div class="week-bars">
+                @foreach (var block in blocks)
+                {
+                    <div>
+                        <div class="week-pair">
+                            <span class="in" style="height:@(block.In * 100 / peak)%" title="@L["City_Received"]: @block.In"><em>@block.In</em></span>
+                            <span class="out" style="height:@(block.Out * 100 / peak)%" title="@L["City_Solved"]: @block.Out"><em>@block.Out</em></span>
+                        </div>
+                        <small>@block.From.ToString("d MMM", culture)</small>
+                    </div>
+                }
+            </div>
+            <div class="week-legend"><span class="in">@L["City_Received"]</span><span class="out">@L["City_Solved"]</span></div>
+        </div>
     </div>
 </div>
 

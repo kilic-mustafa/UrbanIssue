@@ -6,6 +6,9 @@ public class ApplicationUser : IdentityUser
 {
     public string FullName { get; set; } = string.Empty;
 
+    /// <summary>Profile picture, relative to wwwroot; null shows the initials.</summary>
+    public string? PhotoPath { get; set; }
+
     /// <summary>Only set for institution users. An institution user belongs to exactly one institution.</summary>
     public int? InstitutionId { get; set; }
     public Institution? Institution { get; set; }

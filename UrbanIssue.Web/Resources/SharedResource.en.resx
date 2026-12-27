@@ -429,20 +429,38 @@
   <data name="Admin_WholeCity" xml:space="preserve">
     <value>Whole city</value>
   </data>
+  <data name="Assistant_AskNearby" xml:space="preserve">
+    <value>How do I see problems near me?</value>
+  </data>
+  <data name="Assistant_AskTime" xml:space="preserve">
+    <value>How long does it take to solve a problem?</value>
+  </data>
+  <data name="Assistant_Bye" xml:space="preserve">
+    <value>See you! I am here if anything comes up.</value>
+  </data>
   <data name="Assistant_Clear" xml:space="preserve">
     <value>Delete chat</value>
   </data>
   <data name="Assistant_Confirm" xml:space="preserve">
     <value>Delete your entire Urban Assistant conversation?</value>
   </data>
-  <data name="Assistant_Consent" xml:space="preserve">
-    <value>Send this message and up to 6 previous Gemini exchanges to Gemini</value>
-  </data>
   <data name="Assistant_Hello" xml:space="preserve">
     <value>Hello! I’m Urban Assistant. How can I help you in Manisa today?</value>
   </data>
-  <data name="Assistant_Local" xml:space="preserve">
-    <value>Local reply</value>
+  <data name="Assistant_HideButton" xml:space="preserve">
+    <value>Hide the assistant button</value>
+  </data>
+  <data name="Assistant_HowAreYou" xml:space="preserve">
+    <value>I am well, thanks for asking! How are you, and is there anything in your neighbourhood we should look at?</value>
+  </data>
+  <data name="Assistant_Map" xml:space="preserve">
+    <value>The Map view of Explore shows every open report where it is.</value>
+  </data>
+  <data name="Assistant_Message" xml:space="preserve">
+    <value>Open one of your assigned reports and use “Message the institution” to start a conversation.</value>
+  </data>
+  <data name="Assistant_Nearby" xml:space="preserve">
+    <value>Turn on “Problems near me” on the Explore page to see open problems within 500 metres.</value>
   </data>
   <data name="Assistant_Notices" xml:space="preserve">
     <value>Where can I find announcements?</value>
@@ -450,29 +468,50 @@
   <data name="Assistant_Open" xml:space="preserve">
     <value>Open related page</value>
   </data>
+  <data name="Assistant_Password" xml:space="preserve">
+    <value>You can change your password on your Profile page. If you forgot it, write to us with the contact form.</value>
+  </data>
   <data name="Assistant_Pending" xml:space="preserve">
     <value>Urban Assistant is typing…</value>
   </data>
-  <data name="Assistant_Private" xml:space="preserve">
-    <value>This chat is not sent to institutions. Your latest 50 exchanges appear here. Avoid sharing personal details.</value>
+  <data name="Assistant_Photo" xml:space="preserve">
+    <value>A report can have up to 4 photos; on a phone you can take them with the camera.</value>
   </data>
-  <data name="Assistant_Ready" xml:space="preserve">
-    <value>Gemini available</value>
+  <data name="Assistant_Privacy" xml:space="preserve">
+    <value>Private reports are seen only by you, the institution in charge and the site administrator. Details are in the privacy notice at the bottom of the page.</value>
   </data>
   <data name="Assistant_Report" xml:space="preserve">
     <value>How do I report a problem?</value>
   </data>
+  <data name="Assistant_Route" xml:space="preserve">
+    <value>This sounds like “{category}”; {institution} takes care of it. You can report it right away.</value>
+  </data>
+  <data name="Assistant_RouteDistrict" xml:space="preserve">
+    <value>Tell me the district and I can name the institution precisely.</value>
+  </data>
+  <data name="Assistant_ShowButton" xml:space="preserve">
+    <value>Show the assistant button</value>
+  </data>
   <data name="Assistant_Status" xml:space="preserve">
     <value>What is the status of my report?</value>
+  </data>
+  <data name="Assistant_StatusReply" xml:space="preserve">
+    <value>Your report #{id} is: {status}.</value>
   </data>
   <data name="Assistant_Subtitle" xml:space="preserve">
     <value>Reports, updates and announcements</value>
   </data>
+  <data name="Assistant_Support" xml:space="preserve">
+    <value>If a problem affects you too, support it with the arrow on its card in Explore; well supported reports stand out.</value>
+  </data>
   <data name="Assistant_Thanks" xml:space="preserve">
     <value>You’re welcome! Is there anything else I can help with?</value>
   </data>
+  <data name="Assistant_Time" xml:space="preserve">
+    <value>It depends on the problem. The home page shows the average resolution times of the last 90 days.</value>
+  </data>
   <data name="Assistant_Welcome" xml:space="preserve">
-    <value>Hi, I’m Urban Assistant. Spotted a problem in Manisa? Tell me about it and we can find the right institution. You can also check an existing report by typing its number, such as #12.</value>
+    <value>Hi, I am Urban Assistant. Describe a problem and I will tell you who handles it, or ask about the status of your report.</value>
   </data>
   <data name="Auth_CitizenOnly" xml:space="preserve">
     <value>Citizen sign-up</value>
@@ -493,7 +532,7 @@
     <value>Incorrect email or password.</value>
   </data>
   <data name="Auth_Kvkk" xml:space="preserve">
-    <value>I have read and accept the processing of my personal data under the &lt;a href='/Home/Faq'&gt;privacy notice&lt;/a&gt;. &lt;span class='text-muted'&gt;(placeholder text)&lt;/span&gt;</value>
+    <value>I have read the &lt;a href='/Home/Privacy' target='_blank'&gt;privacy notice&lt;/a&gt; and I agree to my personal data being processed as described, including its transfer to a service provider abroad for the AI features.</value>
   </data>
   <data name="Auth_LockedOut" xml:space="preserve">
     <value>Too many failed attempts. Your account is locked for 5 minutes.</value>
@@ -558,20 +597,11 @@
   <data name="Chat_You" xml:space="preserve">
     <value>You</value>
   </data>
-  <data name="City_Activity" xml:space="preserve">
-    <value>Last 30 days · Received and resolved</value>
+  <data name="City_Active" xml:space="preserve">
+    <value>Live notices</value>
   </data>
   <data name="City_All" xml:space="preserve">
     <value>All districts</value>
-  </data>
-  <data name="City_Apply" xml:space="preserve">
-    <value>Apply suggestion</value>
-  </data>
-  <data name="City_Approx" xml:space="preserve">
-    <value>May vary by location</value>
-  </data>
-  <data name="City_Archive" xml:space="preserve">
-    <value>Archive</value>
   </data>
   <data name="City_Ask" xml:space="preserve">
     <value>How can I help?</value>
@@ -585,23 +615,20 @@
   <data name="City_Both" xml:space="preserve">
     <value>Both</value>
   </data>
+  <data name="City_Choose" xml:space="preserve">
+    <value>Choose</value>
+  </data>
+  <data name="City_ChooseDistrict" xml:space="preserve">
+    <value>Get notified about your district</value>
+  </data>
+  <data name="City_Chosen" xml:space="preserve">
+    <value>Chosen</value>
+  </data>
   <data name="City_Close" xml:space="preserve">
     <value>Close</value>
   </data>
   <data name="City_Closed" xml:space="preserve">
     <value>This announcement is no longer active.</value>
-  </data>
-  <data name="City_Cloud" xml:space="preserve">
-    <value>Send text to Gemini</value>
-  </data>
-  <data name="City_Date" xml:space="preserve">
-    <value>Date</value>
-  </data>
-  <data name="City_Demo" xml:space="preserve">
-    <value>Demo</value>
-  </data>
-  <data name="City_DemoNote" xml:space="preserve">
-    <value>This is a sample notice. It does not describe an actual service disruption.</value>
   </data>
   <data name="City_Duration" xml:space="preserve">
     <value>Duration (1–720 hours)</value>
@@ -616,16 +643,25 @@
     <value>Could not get a response. Please retry.</value>
   </data>
   <data name="City_Explain" xml:space="preserve">
-    <value>Describe the problem and district, for example “Broken street light in Yunusemre”.</value>
+    <value>I did not quite get that. Can you describe the problem and the district in a few words? For example “a street light is out in Yunusemre”.</value>
   </data>
   <data name="City_Find" xml:space="preserve">
     <value>Find</value>
   </data>
   <data name="City_FollowHelp" xml:space="preserve">
-    <value>Save your district on the home page to get district and citywide announcements in the notification bell.</value>
+    <value>The Announcements page lists current works; choose your district there to be notified.</value>
   </data>
-  <data name="City_Help" xml:space="preserve">
-    <value>Describe your issue and district or ask “Status #12” about your report.</value>
+  <data name="City_HappyCount" xml:space="preserve">
+    <value>ratings</value>
+  </data>
+  <data name="City_HappyRating" xml:space="preserve">
+    <value>average rating</value>
+  </data>
+  <data name="City_HappyShare" xml:space="preserve">
+    <value>satisfied</value>
+  </data>
+  <data name="City_HappyTitle" xml:space="preserve">
+    <value>Happy citizens</value>
   </data>
   <data name="City_Hours" xml:space="preserve">
     <value>hours</value>
@@ -636,23 +672,35 @@
   <data name="City_Invalid" xml:space="preserve">
     <value>Check the title, message, district and duration.</value>
   </data>
+  <data name="City_InvalidEnglish" xml:space="preserve">
+    <value>For an English announcement fill in both the title and the text, or leave both empty.</value>
+  </data>
+  <data name="City_New" xml:space="preserve">
+    <value>New notice</value>
+  </data>
   <data name="City_NoIssue" xml:space="preserve">
     <value>No matching report was found in your account.</value>
   </data>
   <data name="City_Notices" xml:space="preserve">
-    <value>Institution announcements</value>
+    <value>Announcements</value>
   </data>
-  <data name="City_Number" xml:space="preserve">
-    <value>Report number</value>
+  <data name="City_NoticesLead" xml:space="preserve">
+    <value>Ongoing works and notices from the institutions in your city.</value>
   </data>
   <data name="City_Off" xml:space="preserve">
-    <value>District alerts off</value>
+    <value>No district selected</value>
   </data>
-  <data name="City_Photo" xml:space="preserve">
-    <value>Include the first photo when using Gemini</value>
+  <data name="City_OneDay" xml:space="preserve">
+    <value>1 day</value>
+  </data>
+  <data name="City_OneHour" xml:space="preserve">
+    <value>1 hour</value>
   </data>
   <data name="City_Publish" xml:space="preserve">
     <value>Publish and notify</value>
+  </data>
+  <data name="City_Rate" xml:space="preserve">
+    <value>Solved of received</value>
   </data>
   <data name="City_Received" xml:space="preserve">
     <value>Received</value>
@@ -675,17 +723,17 @@
   <data name="City_Solved" xml:space="preserve">
     <value>Resolved</value>
   </data>
-  <data name="City_Speed" xml:space="preserve">
-    <value>Average resolution time</value>
+  <data name="City_SpeedTitle" xml:space="preserve">
+    <value>Average response time</value>
   </data>
   <data name="City_Stars" xml:space="preserve">
     <value>Satisfaction breakdown</value>
   </data>
-  <data name="City_Status" xml:space="preserve">
-    <value>All statuses</value>
+  <data name="City_Suggested" xml:space="preserve">
+    <value>Suggested category</value>
   </data>
-  <data name="City_Suggest" xml:space="preserve">
-    <value>Suggest with Urban Assistant</value>
+  <data name="City_Summary" xml:space="preserve">
+    <value>Last 30 days</value>
   </data>
   <data name="City_Title" xml:space="preserve">
     <value>Announcement title</value>
@@ -693,14 +741,11 @@
   <data name="City_Until" xml:space="preserve">
     <value>Valid until</value>
   </data>
-  <data name="City_Window" xml:space="preserve">
-    <value>Public reports resolved in the last 90 days</value>
-  </data>
   <data name="City_Withdraw" xml:space="preserve">
     <value>Withdraw</value>
   </data>
-  <data name="City_Year" xml:space="preserve">
-    <value>Year</value>
+  <data name="City_WithdrawConfirm" xml:space="preserve">
+    <value>The notice “{title}” will be withdrawn and citizens will no longer see it.</value>
   </data>
   <data name="ComingSoon_Text" xml:space="preserve">
     <value>We are working on this page. It will be here very soon.</value>
@@ -1140,6 +1185,9 @@
   <data name="Feedback_Saved" xml:space="preserve">
     <value>Thanks for your feedback!</value>
   </data>
+  <data name="Feedback_Share" xml:space="preserve">
+    <value>My comment may be shown on the home page with my shortened name and profile picture.</value>
+  </data>
   <data name="Feedback_Submit" xml:space="preserve">
     <value>Submit</value>
   </data>
@@ -1199,6 +1247,45 @@
   </data>
   <data name="Field_Subject" xml:space="preserve">
     <value>Subject</value>
+  </data>
+  <data name="Guest_AskHow" xml:space="preserve">
+    <value>How does the app work?</value>
+  </data>
+  <data name="Guest_AskRegister" xml:space="preserve">
+    <value>How do I sign up?</value>
+  </data>
+  <data name="Guest_AskReport" xml:space="preserve">
+    <value>How do I report a problem?</value>
+  </data>
+  <data name="Guest_AskWithoutAccount" xml:space="preserve">
+    <value>What can I do without an account?</value>
+  </data>
+  <data name="Guest_Default" xml:space="preserve">
+    <value>I can help with signing up, signing in and using the app. The FAQ may help too.</value>
+  </data>
+  <data name="Guest_How" xml:space="preserve">
+    <value>You photograph the problem and mark its place; the report goes to the responsible institution and you follow its status step by step.</value>
+  </data>
+  <data name="Guest_Login" xml:space="preserve">
+    <value>Sign in with your e-mail and password. If you forgot your password, write to us with the contact form.</value>
+  </data>
+  <data name="Guest_Register" xml:space="preserve">
+    <value>Use “Sign up”: your name, e-mail address and a password are enough.</value>
+  </data>
+  <data name="Guest_Report" xml:space="preserve">
+    <value>Reporting needs an account. After signing up, “Report a problem” asks for a photo, a description, the location and a category.</value>
+  </data>
+  <data name="Guest_Status" xml:space="preserve">
+    <value>Sign in to see the status of your own reports.</value>
+  </data>
+  <data name="Guest_TooMany" xml:space="preserve">
+    <value>That was a bit fast. Could you ask again in a minute?</value>
+  </data>
+  <data name="Guest_Welcome" xml:space="preserve">
+    <value>Hello! Ask me about signing up or how UrbanIssue works.</value>
+  </data>
+  <data name="Guest_WithoutAccount" xml:space="preserve">
+    <value>You can browse public problems and the map in Explore, and read the announcements and the FAQ.</value>
   </data>
   <data name="History_AdminAssigned" xml:space="preserve">
     <value>Assigned by administrator</value>
@@ -1542,9 +1629,6 @@
   <data name="Nav_SkipToContent" xml:space="preserve">
     <value>Skip to content</value>
   </data>
-  <data name="Near_Accuracy" xml:space="preserve">
-    <value>Location accuracy</value>
-  </data>
   <data name="Near_Alert" xml:space="preserve">
     <value>There is an issue near you</value>
   </data>
@@ -1552,25 +1636,25 @@
     <value>Location permission was denied. Allow access in your browser’s site settings.</value>
   </data>
   <data name="Near_Disable" xml:space="preserve">
-    <value>Turn off alerts</value>
+    <value>Hide</value>
   </data>
   <data name="Near_Empty" xml:space="preserve">
-    <value>No open reports from other people within 500 m.</value>
+    <value>There is no open problem within 500 metres.</value>
   </data>
   <data name="Near_Enable" xml:space="preserve">
-    <value>Enable nearby alerts</value>
+    <value>Show</value>
   </data>
   <data name="Near_Error" xml:space="preserve">
     <value>Reports could not be loaded. We will retry in one minute.</value>
   </data>
   <data name="Near_Found" xml:space="preserve">
-    <value>Open reports nearby</value>
+    <value>{n} open problems near you</value>
   </data>
   <data name="Near_Help" xml:space="preserve">
-    <value>Check open public reports within 500 m every minute while this tab is visible. Your location is sent to the server for this check and is not saved.</value>
+    <value>See the open problems within 500 metres and hear about new ones.</value>
   </data>
-  <data name="Near_Off" xml:space="preserve">
-    <value>Nearby alerts are off.</value>
+  <data name="Near_Mine" xml:space="preserve">
+    <value>Your report</value>
   </data>
   <data name="Near_Secure" xml:space="preserve">
     <value>Location requires HTTPS or localhost and a browser that supports geolocation.</value>
@@ -1634,6 +1718,15 @@
   </data>
   <data name="Notification_Unread" xml:space="preserve">
     <value>Unread</value>
+  </data>
+  <data name="Notify_Invite" xml:space="preserve">
+    <value>Hear about the announcements for your district.</value>
+  </data>
+  <data name="Notify_Settings" xml:space="preserve">
+    <value>Notification settings</value>
+  </data>
+  <data name="Notify_Setup" xml:space="preserve">
+    <value>Set up alerts</value>
   </data>
   <data name="Panel_Account" xml:space="preserve">
     <value>Account</value>
@@ -1806,6 +1899,73 @@
   <data name="Photo_TooLarge" xml:space="preserve">
     <value>file is larger than 5 MB.</value>
   </data>
+  <data name="Privacy_Ai" xml:space="preserve">
+    <value>AI features and transfer abroad</value>
+  </data>
+  <data name="Privacy_AiText" xml:space="preserve">
+    <value>Urban Assistant and the category suggestion may use Google’s Gemini service. In that case, without a further prompt:
+• the message you write to the assistant and up to six earlier exchanges (including questions asked without signing in),
+• the description you write in the report wizard and a resized copy of the first photo without its capture data
+are sent to Google (servers abroad). Questions about the status of your reports are not sent. Do not type sensitive data such as ID numbers there.</value>
+  </data>
+  <data name="Privacy_Controller" xml:space="preserve">
+    <value>Data controller</value>
+  </data>
+  <data name="Privacy_ControllerText" xml:space="preserve">
+    <value>The team that runs the UrbanIssue platform. You can reach us with the contact form or at the e-mail address below.</value>
+  </data>
+  <data name="Privacy_Cookies" xml:space="preserve">
+    <value>Cookies and location</value>
+  </data>
+  <data name="Privacy_CookiesText" xml:space="preserve">
+    <value>Only the cookies needed for signing in and remembering your language are used; there are no advertising or tracking cookies. While “Problems near me” is on, your location is sent with each check and is not stored.</value>
+  </data>
+  <data name="Privacy_Data" xml:space="preserve">
+    <value>Data we process</value>
+  </data>
+  <data name="Privacy_DataText" xml:space="preserve">
+    <value>• Account data: name, e-mail, phone and profile picture (optional), language and a one-way hash of your password.
+• Report data: description, photos, location and address, category, visibility.
+• Interactions: comments, supports, messages with institutions, ratings, the district you follow.
+• Your chats with Urban Assistant and what you write in the contact form.
+• Information written inside uploaded photos (location, device, date) is removed before they are stored.</value>
+  </data>
+  <data name="Privacy_Lead" xml:space="preserve">
+    <value>Information under the Turkish Personal Data Protection Law no. 6698 (KVKK).</value>
+  </data>
+  <data name="Privacy_Public" xml:space="preserve">
+    <value>Who can see it</value>
+  </data>
+  <data name="Privacy_PublicText" xml:space="preserve">
+    <value>For public reports the photos, description, location and your shortened name are visible to everyone; your comments appear with your shortened name. Private reports are seen only by you, the institution in charge and the site administrator. Please do not include faces, number plates or other people’s details.</value>
+  </data>
+  <data name="Privacy_Purpose" xml:space="preserve">
+    <value>Purpose and legal basis</value>
+  </data>
+  <data name="Privacy_PurposeText" xml:space="preserve">
+    <value>Your data is used to run your account, send your report to the institution in charge, show you its progress and keep the service secure. Basis: necessity for providing the service, legitimate interest and, where needed, your explicit consent.</value>
+  </data>
+  <data name="Privacy_Retention" xml:space="preserve">
+    <value>Retention</value>
+  </data>
+  <data name="Privacy_RetentionText" xml:space="preserve">
+    <value>Data is kept while your account is open and while it is needed to follow your report. You can ask us to delete it. Assistant conversations are deleted automatically after 90 days; you can delete them earlier on the Settings page or with the bin icon in the assistant window.</value>
+  </data>
+  <data name="Privacy_Rights" xml:space="preserve">
+    <value>Your rights (KVKK article 11)</value>
+  </data>
+  <data name="Privacy_RightsText" xml:space="preserve">
+    <value>You may ask whether your data is processed, request information, correction or deletion, learn who received it, object, and claim compensation for damage. Apply with the contact form or by e-mail; we answer within 30 days at the latest.</value>
+  </data>
+  <data name="Privacy_Services" xml:space="preserve">
+    <value>Other service providers</value>
+  </data>
+  <data name="Privacy_ServicesText" xml:space="preserve">
+    <value>Maps and address lookup use OpenStreetMap / Nominatim, the font comes from Google Fonts and the panel charts from jsDelivr. When your browser connects to them your IP address is sent, and for address lookup also the location you picked.</value>
+  </data>
+  <data name="Privacy_Title" xml:space="preserve">
+    <value>Privacy notice</value>
+  </data>
   <data name="Profile_EmailFixed" xml:space="preserve">
     <value>Email address can't be changed.</value>
   </data>
@@ -1850,6 +2010,42 @@
   </data>
   <data name="Role_SuperAdmin" xml:space="preserve">
     <value>Administrator</value>
+  </data>
+  <data name="Settings_AssistantHelp" xml:space="preserve">
+    <value>You can delete your conversations with the assistant.</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_Notifications" xml:space="preserve">
+    <value>Announcement notifications</value>
+  </data>
+  <data name="Settings_Photo" xml:space="preserve">
+    <value>Profile picture</value>
+  </data>
+  <data name="Settings_PhotoConfirm" xml:space="preserve">
+    <value>Do you really want to remove your profile picture?</value>
+  </data>
+  <data name="Settings_PhotoHelp" xml:space="preserve">
+    <value>JPG, PNG or WebP, at most 5 MB.</value>
+  </data>
+  <data name="Settings_PhotoInvalid" xml:space="preserve">
+    <value>The picture could not be uploaded. It must be JPG, PNG or WebP and at most 5 MB.</value>
+  </data>
+  <data name="Settings_PhotoPick" xml:space="preserve">
+    <value>Choose file</value>
+  </data>
+  <data name="Settings_PhotoRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Settings_PhotoUpload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Settings_Saved" xml:space="preserve">
+    <value>Your settings are saved.</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
   </data>
   <data name="Share_Copied" xml:space="preserve">
     <value>Link copied to clipboard.</value>

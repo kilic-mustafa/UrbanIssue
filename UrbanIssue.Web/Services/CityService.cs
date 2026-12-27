@@ -1,13 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using UrbanIssue.Web.Data;
+using UrbanIssue.Web.Helpers;
 using UrbanIssue.Web.Models;
 using UrbanIssue.Web.Models.Enums;
 
 namespace UrbanIssue.Web.Services;
 
 public record CityBoard(List<Announcement> Notices, List<District> Districts, int? Following,
-    List<Resolution> Results, int Count, double? Average);
-public record Resolution(string Name, int Count, double Hours, double? Rating);
+    List<Resolution> Results, int Count, double? Average, Satisfaction Happy);
+public record Resolution(int Id, string Name, string? LogoPath, int Count, double Hours, double? Rating);
+/// <summary>What citizens said about solved public reports: all ratings in numbers, and the comments their authors shared.</summary>
+public record Satisfaction(int Ratings, double Average, int HappyPercent, List<Praise> Comments);
+public record Praise(string Author, string? PhotoPath, string Comment, int Rating);
 
 public class CityService(AppDbContext db, TimeProvider time)
 {
@@ -27,7 +31,22 @@ public class CityService(AppDbContext db, TimeProvider time)
         var results = await ResolutionQuery(db, now, institution).ToListAsync(ct);
         var count = results.Sum(r => r.Count);
         return new(list, await Districts(ct), following, results.OrderBy(r => r.Hours).ToList(),
-            count, count == 0 ? null : results.Sum(r => r.Hours * r.Count) / count);
+            count, count == 0 ? null : results.Sum(r => r.Hours * r.Count) / count, await Happiness(ct));
+    }
+
+    private async Task<Satisfaction> Happiness(CancellationToken ct)
+    {
+        var rated = db.Incidents.AsNoTracking().Where(i => i.IsPublic && i.Status == IncidentStatus.Solved && i.Rating != null);
+        var total = await rated.CountAsync(ct);
+        if (total == 0) return new(0, 0, 0, []);
+        var average = await rated.AverageAsync(i => (double)i.Rating!, ct);
+        var happy = await rated.CountAsync(i => i.Rating >= 4, ct);
+        var comments = await rated.Where(i => i.FeedbackShared && i.FeedbackComment != null && i.Rating >= 4
+                && i.Citizen.IsActive)
+            .OrderByDescending(i => i.FeedbackAt).ThenByDescending(i => i.Id).Take(3)
+            .Select(i => new { i.Citizen.FullName, i.Citizen.PhotoPath, i.FeedbackComment, i.Rating }).ToListAsync(ct);
+        return new(total, average, Math.Min(99, (int)Math.Round(100.0 * happy / total)),
+            comments.Select(c => new Praise(StatusHelper.ShortName(c.FullName), c.PhotoPath, c.FeedbackComment!, c.Rating!.Value)).ToList());
     }
 
     public static IQueryable<Resolution> ResolutionQuery(AppDbContext db, DateTime now, int? institution)
@@ -36,9 +55,16 @@ public class CityService(AppDbContext db, TimeProvider time)
         var solved = db.Incidents.Where(i => i.Status == IncidentStatus.Solved && i.IsPublic &&
             i.SolvedAt >= since && i.SolvedAt <= now && i.SolvedAt >= i.CreatedAt && i.InstitutionId != null);
         if (institution != null) solved = solved.Where(i => i.InstitutionId == institution);
-        return solved.GroupBy(i => new { i.InstitutionId, i.Institution!.Name })
-            .Select(g => new Resolution(g.Key.Name, g.Count(),
-                g.Average(i => (i.SolvedAt!.Value - i.CreatedAt).TotalHours), g.Average(i => (double?)i.Rating)));
+        // a transferred report counts from the day it reached this institution
+        return solved.Select(i => new
+            {
+                i.InstitutionId, i.Institution!.Name, i.Institution.LogoPath, i.Rating, SolvedAt = i.SolvedAt!.Value,
+                Received = i.History.Where(h => h.Type == HistoryType.Transferred && h.ToInstitutionId == i.InstitutionId)
+                    .Max(h => (DateTime?)h.CreatedAt) ?? i.CreatedAt
+            })
+            .GroupBy(i => new { i.InstitutionId, i.Name, i.LogoPath })
+            .Select(g => new Resolution(g.Key.InstitutionId!.Value, g.Key.Name, g.Key.LogoPath, g.Count(),
+                g.Average(i => (i.SolvedAt - i.Received).TotalHours), g.Average(i => (double?)i.Rating)));
     }
 
     public async Task<bool> Follow(string user, int? district, CancellationToken ct)

@@ -85,15 +85,14 @@
     </div>
 </section>
 
-@await Component.InvokeAsync("CityBoard")
 <section class="section pt-3">
     <div class="container">
-        <div class="text-center mb-5"><span class="small-caps">@L["Home_HowEyebrow"]</span><h2 class="section-title mt-2">@L["Home_HowTitle"]</h2></div>
+        <div class="text-center mb-5" data-reveal><span class="small-caps">@L["Home_HowEyebrow"]</span><h2 class="section-title mt-2">@L["Home_HowTitle"]</h2></div>
         <div class="row g-4">
             @for (var i = 0; i < steps.Length; i++)
             {
                 var (tone, icon, key) = steps[i];
-                <div class="col-md-4">
+                <div class="col-md-4" data-reveal style="--reveal-delay:@(i * 100)ms">
                     <div class="step-card tone-@tone">
                         <span class="num">@(i + 1)</span>
                         <span class="icon-circle lg vivid-@tone mb-4"><i class="bi @icon"></i></span>
@@ -109,12 +108,12 @@
 <section class="section">
     <div class="container">
         <div class="row g-4 align-items-center">
-            <div class="col-lg-5"><span class="small-caps">@L["Home_WhyEyebrow"]</span><h2 class="section-title mt-2 mb-3">@L["Home_WhyTitle"]</h2><p class="text-muted">@L["Home_WhyText"]</p></div>
+            <div class="col-lg-5" data-reveal><span class="small-caps">@L["Home_WhyEyebrow"]</span><h2 class="section-title mt-2 mb-3">@L["Home_WhyTitle"]</h2><p class="text-muted">@L["Home_WhyText"]</p></div>
             <div class="col-lg-7">
                 <div class="row g-3">
-                    @foreach (var (tone, icon, key) in features)
+                    @foreach (var ((tone, icon, key), i) in features.Select((feature, i) => (feature, i)))
                     {
-                        <div class="col-sm-6">
+                        <div class="col-sm-6" data-reveal style="--reveal-delay:@(i * 80)ms">
                             <div class="ui-card ui-card-pad h-100">
                                 <span class="icon-circle tone-@tone mb-3"><i class="bi @icon"></i></span>
                                 <h3 class="h6 fw-bold">@L["Home_Feat" + key]</h3>
@@ -128,18 +127,20 @@
     </div>
 </section>
 
+@await Component.InvokeAsync("CityBoard")
+
 @if (Model.Recent.Count > 0)
 {
     <section class="section">
         <div class="container">
-            <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+            <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2" data-reveal>
                 <div><span class="small-caps">@L["Home_RecentEyebrow"]</span><h2 class="section-title mt-2 mb-0">@L["Home_RecentTitle"]</h2></div>
                 <a asp-controller="Explore" asp-action="Index" asp-route-tab="solved" class="btn btn-outline-dark">@L["Home_SeeAll"]<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
             <div class="row g-4">
-                @foreach (var card in Model.Recent)
+                @foreach (var (card, i) in Model.Recent.Select((card, i) => (card, i)))
                 {
-                    <div class="col-md-6 col-lg-4"><partial name="_IssueCard" model="card" /></div>
+                    <div class="col-md-6 col-lg-4" data-reveal style="--reveal-delay:@(i % 3 * 100)ms"><partial name="_IssueCard" model="card" /></div>
                 }
             </div>
         </div>
@@ -151,7 +152,7 @@
 {
     <section class="section">
         <div class="container">
-            <div class="cta-band">
+            <div class="cta-band" data-reveal>
                 <div class="blob" style="width:260px;height:260px;background:rgba(47,107,255,.35);right:-60px;top:-80px"></div>
                 <div class="blob" style="width:140px;height:140px;background:rgba(255,197,49,.25);right:180px;bottom:-60px"></div>
                 <div class="row align-items-center g-4 position-relative">
@@ -172,4 +173,5 @@
 
 @section Scripts {
     <script src="~/js/explore.js" asp-append-version="true"></script>
+    <script src="~/js/reveal.js" asp-append-version="true"></script>
 }

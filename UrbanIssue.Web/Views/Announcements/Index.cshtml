@@ -1,0 +1,63 @@
+@model UrbanIssue.Web.Controllers.AnnouncementsPage
+@{
+    ViewData["Title"] = L["City_Notices"].Value;
+}
+<div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <h1>@L["City_Notices"]</h1>
+            <p class="text-muted mb-0 mt-1">@L["City_NoticesLead"]</p>
+        </div>
+    </div>
+
+    <form asp-action="Index" method="get" class="ui-card follow-bar mb-4">
+        <select name="district" class="form-select" data-dd data-dd-icon="bi-geo-alt" data-autosubmit aria-label="@L["Field_District"]">
+            <option value="">@L["City_All"]</option>
+            @foreach (var d in Model.Districts)
+            {
+                <option value="@d.Id" selected="@(d.Id == Model.District)">@d.Name</option>
+            }
+        </select>
+        <select name="institution" class="form-select" data-dd data-dd-icon="bi-building" data-autosubmit aria-label="@L["Panel_Col_Institution"]">
+            <option value="">@L["Admin_AllInstitutions"]</option>
+            @foreach (var i in Model.Institutions)
+            {
+                <option value="@i.Id" selected="@(i.Id == Model.Institution)">@i.Name</option>
+            }
+        </select>
+        <noscript><button type="submit" class="btn btn-sm btn-primary">@L["Common_Confirm"]</button></noscript>
+        @if (User.IsInRole(AppRoles.Citizen))
+        {
+            <a asp-controller="Settings" asp-action="Index" class="btn btn-outline-dark ms-auto"><i class="bi bi-bell" aria-hidden="true"></i> @L["Notify_Settings"]</a>
+        }
+    </form>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <div class="ui-card p-3 mb-4"><partial name="_NotifyInvite" /></div>
+    }
+
+    @if (Model.Notices.Count == 0)
+    {
+        <div class="ui-card"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-megaphone", "City_Empty", "City_NoticesLead")' /></div>
+    }
+    <div class="row g-4 mb-4">
+        @foreach (var n in Model.Notices)
+        {
+            <div class="col-md-6 col-lg-4">
+                <a asp-action="Details" asp-route-id="@n.Id" class="ui-card ui-card-hover notice-card">
+                    <span class="d-flex align-items-center gap-2 mb-2">
+                        <partial name="_InstitutionLogo" model="new InstitutionLogoViewModel(n.Institution.Name, n.Institution.LogoPath, 36, n.InstitutionId)" />
+                        <span class="small fw-bold min-w-0 text-truncate">@n.Institution.Name</span>
+                    </span>
+                    <span class="badge-pill tone-blue align-self-start mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i>@(n.District?.Name ?? L["City_All"].Value)</span>
+                    <h2 class="h6 fw-bold">@n.DisplayTitle</h2>
+                    <p class="small text-muted notice-text">@n.DisplayBody</p>
+                    <span class="small text-muted mt-auto"><i class="bi bi-clock" aria-hidden="true"></i> @L["City_Until"]: @DateTimeHelper.Format(n.EndsAt, withTime: true)</span>
+                </a>
+            </div>
+        }
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+}

@@ -37,6 +37,9 @@ public class AppFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
         builder.UseSetting("Seed:DemoData", "true");
         builder.UseSetting("Seed:DemoPassword", DemoPassword);
+        // tests never call the AI service, whatever key the developer has configured
+        builder.UseSetting("Ai:ApiKey", "");
+        builder.UseSetting("GEMINI_API_KEY", "");
         builder.UseSetting("Seed:DemoPhotosPath", Path.Combine(TestDatabase.RepoRoot, "docs", "ui-demo", "img", "photos"));
 
         builder.ConfigureServices(services =>

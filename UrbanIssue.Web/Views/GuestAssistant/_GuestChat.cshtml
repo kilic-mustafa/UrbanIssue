@@ -1,0 +1,22 @@
+@* The chat box of a visitor: urban-chat.js adds each question and answer to the log, nothing is stored. *@
+<div class="thread-head d-flex align-items-center gap-2 mb-3">
+    <span class="icon-circle tone-blue"><i class="bi bi-robot" aria-hidden="true"></i></span>
+    <strong class="flex-grow-1 min-w-0">@L["City_Assistant"]</strong>
+    <button type="button" class="btn btn-icon btn-outline-dark" data-chat-close title="@L["Common_Close"]" aria-label="@L["Common_Close"]"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+</div>
+<div class="chat assistant-log" id="chat" role="log" aria-label="@L["City_Assistant"]">
+    <div class="bubble them">@L["Guest_Welcome"]</div>
+</div>
+<div class="chat-prompts">
+    @foreach (var key in new[] { "Guest_AskRegister", "Guest_AskHow", "Guest_AskReport", "Guest_AskWithoutAccount" })
+    {
+        <button type="button" class="chat-prompt" data-chat-prompt>@L[key]</button>
+    }
+</div>
+<form asp-controller="GuestAssistant" asp-action="Ask" asp-area="" method="post" id="assistantForm" data-guest data-typing="@L["Assistant_Pending"]" data-busy-text="@L["Guest_TooMany"]">
+    <div class="d-flex align-items-end gap-2">
+        <textarea class="form-control" rows="1" maxlength="500" name="question" required id="assistantText"
+                  aria-label="@L["City_Ask"]" placeholder="@L["City_Ask"]"></textarea>
+        <button type="submit" class="btn btn-primary btn-icon" aria-label="@L["Common_Send"]"><i class="bi bi-send-fill" aria-hidden="true"></i></button>
+    </div>
+</form>

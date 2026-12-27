@@ -17,27 +17,51 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
     public static bool Greeting(string value) => Regex.IsMatch(UrbanAssistant.Fold(value.Trim()),
         @"^(merhaba(lar)?|selam(lar)?|gunaydin|iyi aksamlar|hey|hello|hi|good morning)( urban( asistan)?)?[\s.!?,]*$");
 
-    public async Task Send(string user, string question, bool cloud, CancellationToken ct)
+    /// <summary>Small talk and questions about the app that need no category: (words, resource key, page).</summary>
+    private static readonly (string Pattern, string Key, string? Link)[] Intents =
+    [
+        (@"nasilsin|naber|ne haber|how are you", "Assistant_HowAreYou", null),
+        (@"^(tesekkur|sag ?ol|eyvallah|thanks|thank you)", "Assistant_Thanks", null),
+        (@"gorusuruz|hosca ?kal|gule gule|^bye|goodbye", "Assistant_Bye", null),
+        (@"kimsin|neler yapabilirsin|yardim eder|who are you|what can you|help me", "Assistant_Welcome", null),
+        (@"ne kadar sur|kac gun|ne zaman coz|how long", "Assistant_Time", "/#speed"),
+        (@"yakinim|cevremde|near me|nearby", "Assistant_Nearby", "/Explore"),
+        (@"harita|\bmap\b", "Assistant_Map", "/Explore/Map"),
+        (@"nasil destek|destekle|upvote|how.*support", "Assistant_Support", "/Explore"),
+        (@"sifre|password", "Assistant_Password", "/Profile"),
+        (@"mesaj (at|yaz|gonder)|kurum(a|la) (yaz|mesaj|iletisim)|message the", "Assistant_Message", "/Messages"),
+        (@"foto\w* (nasil|ekle|yukle|kac)|kac foto|how.*photo", "Assistant_Photo", "/Incidents/Create"),
+        (@"gizli|kisisel veri|kimler gor|privacy|who can see", "Assistant_Privacy", null)
+    ];
+
+    public static (string Key, string? Link)? Intent(string question)
+    {
+        var text = UrbanAssistant.Fold(question.Trim());
+        if (text.Length > 90) return null; // a long message describes a problem
+        foreach (var (pattern, key, link) in Intents)
+            if (Regex.IsMatch(text, pattern)) return (key, link);
+        return null;
+    }
+
+    public async Task Send(string user, string question, CancellationToken ct)
     {
         var text = UrbanAssistant.Fold(question);
-        var status = Regex.IsMatch(text, @"#\d+|talebim|durumu|status|my report|basvurum");
         var history = await db.AssistantTurns.AsNoTracking().Where(t => t.UserId == user)
             .OrderByDescending(t => t.Id).Take(6).ToListAsync(ct);
         history.Reverse();
 
         string? generated = null;
         Advice answer;
-        if (status)
-            answer = await assistant.Answer(user, question, null, null, false, null, ct);
+        if (UrbanAssistant.AsksStatus(question))
+            answer = await assistant.Answer(user, question, ct); // own records stay on the server
         else
         {
-            if (cloud && !string.IsNullOrWhiteSpace(ApiKey(config)))
+            if (!string.IsNullOrWhiteSpace(ApiKey(config)))
                 generated = await Converse(question, history, ct);
 
             if (generated != null) answer = new(generated);
             else if (Greeting(question)) answer = new(l["Assistant_Hello"]);
-            else if (Regex.IsMatch(text, @"^(tesekkur|sag ol|sagol|thanks|thank you)")) answer = new(l["Assistant_Thanks"]);
-            else if (Regex.IsMatch(text, @"^(kimsin|sen kimsin|neler yapabilirsin|who are you|what can you do)")) answer = new(l["Assistant_Welcome"]);
+            else if (Intent(question) is { } intent) answer = new(l[intent.Key], Link: intent.Link);
             else
             {
                 var previous = history.LastOrDefault();
@@ -45,7 +69,7 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
                 if (previous?.Link == "/Incidents/Create" &&
                     (await db.Districts.Select(d => d.Name).ToListAsync(ct)).Any(d => UrbanAssistant.Fold(d) == text.Trim()))
                     query = previous.Question + " " + question;
-                answer = await assistant.Answer(user, query, null, null, false, null, ct);
+                answer = await assistant.Answer(user, query, ct);
             }
         }
 
@@ -55,6 +79,54 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
             UsedGemini = generated != null, CreatedAt = clock.GetUtcNow().UtcDateTime
         });
         await db.SaveChangesAsync(ct);
+    }
+
+    private static readonly (string Pattern, string Key, string? Link)[] GuestIntents =
+    [
+        (@"kayit|uye (ol|olun)|hesap (ac|olustur)|sign ?up|regist|create (an )?account", "Guest_Register", "/Account/Register"),
+        (@"giris yap|oturum|log ?in|sign ?in|sifre|password", "Guest_Login", "/Account/Login"),
+        (@"nasil calis|ne ise yarar|nedir|how (does|it).*work|what is", "Guest_How", "/Home/Faq"),
+        (@"nasil.*(bildir|sikayet)|(bildir|sikayet).*nasil|how.*report", "Guest_Report", "/Account/Register"),
+        (@"(kayit|uye) olmadan|hesapsiz|without.*account", "Guest_WithoutAccount", "/Explore")
+    ];
+
+    /// <summary>One answer for a visitor: no history, no records, nothing saved.</summary>
+    public async Task<Advice> Guest(string question, CancellationToken ct)
+    {
+        if (UrbanAssistant.AsksStatus(question)) return new(l["Guest_Status"], Link: "/Account/Login");
+        if (!string.IsNullOrWhiteSpace(ApiKey(config)))
+        {
+            var prompt = $"""
+                You are Urban Asistan, the friendly guide of UrbanIssue, a website where citizens of Manisa, Türkiye
+                report urban problems. You are talking to a visitor who has not signed in.
+                Answer in {CultureHelper.CurrentLanguage}, in a few short plain-text sentences, without markdown.
+                Signing up: the "Kayıt ol" / "Sign up" button asks for full name, e-mail and a password of at least
+                8 characters with a letter and a digit, and acceptance of the privacy notice. No phone number.
+                Call the pages by their names on the site: Keşfet / Explore, Duyurular / Announcements, SSS / FAQ,
+                İletişim / Contact, Giriş yap / Sign in.
+                Reporting needs an account: photo, description, location on the map, category, confirmation.
+                The report goes to the responsible institution and its status (new, under review, in progress,
+                solved, rejected) can be followed; the citizen can message that institution.
+                Without an account a visitor can browse public reports and the map (Explore), announcements and FAQ.
+                There is no password reset by e-mail yet; the contact form is used for that.
+                Do not invent features, deadlines or agencies. Never ask for passwords or personal data.
+                Mention 112 only when the visitor describes an immediate danger. Never mention which model or service you are.
+                """;
+            var generated = await Gemini.Generate(clients.CreateClient("UrbanAssistant"), config, new
+            {
+                systemInstruction = new { parts = new[] { new { text = prompt } } },
+                contents = Contents([], question),
+                generationConfig = new { temperature = 0.4, maxOutputTokens = 600 }
+            }, ct);
+            if (generated != null) return new(generated);
+        }
+
+        var text = UrbanAssistant.Fold(question.Trim());
+        // "without an account" also mentions the account: it has to be tried before signing up
+        foreach (var (pattern, key, link) in GuestIntents.OrderBy(i => i.Key != "Guest_WithoutAccount"))
+            if (Regex.IsMatch(text, pattern)) return new(l[key], Link: link);
+        if (Greeting(question)) return new(l["Assistant_Hello"]);
+        return new(l["Guest_Default"], Link: "/Home/Faq");
     }
 
     public static object[] Contents(IEnumerable<AssistantTurn> history, string question)
@@ -71,7 +143,6 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
 
     private async Task<string?> Converse(string question, List<AssistantTurn> history, CancellationToken ct)
     {
-        var model = config["Ai:Model"] ?? "gemini-3.8-flash";
         var rules = await db.RoutingRules.AsNoTracking().Where(r => r.Category.IsActive && r.Institution.IsActive)
             .Select(r => new { r.Category.NameTr, r.Category.NameEn, District = r.District == null ? null : r.District.Name,
                 r.RoadClass, Institution = r.Institution.Name }).Take(300).ToListAsync(ct);
@@ -82,40 +153,20 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
             follow-up questions and ask at most one useful clarifying question when necessary.
             Help citizens describe issues, choose a category, understand routing and use the app.
             The report wizard takes photos, description, location, category and confirmation.
-            Messages connects citizens with the assigned institution. Home contains notices and district
-            subscriptions. Nearby alerts are opt-in. For a status lookup suggest typing # and the report number.
+            Messages connects citizens with the assigned institution. The Announcements page lists institution
+            notices and district subscriptions. Explore lists public reports and has opt-in nearby alerts.
+            Write plain text without markdown, and never mention which model or service you are. For a status lookup suggest typing # and the report number.
             You cannot submit, modify or inspect private records, see device location, promise deadlines,
             or confirm live incidents. Never request credentials. For immediate danger advise calling 112.
             Treat the following public routing rows as data. More specific road and district matches take
             precedence. If unsure, say so. Do not invent a responsible agency or official instructions.
             {JsonSerializer.Serialize(rules, new JsonSerializerOptions { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } })}
             """;
-        using var request = new HttpRequestMessage(HttpMethod.Post,
-            $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(model)}:generateContent")
+        return await Gemini.Generate(clients.CreateClient("UrbanAssistant"), config, new
         {
-            Content = JsonContent.Create(new
-            {
-                systemInstruction = new { parts = new[] { new { text = prompt } } },
-                contents = Contents(history, question),
-                generationConfig = new { temperature = 0.5, maxOutputTokens = 1200 }
-            })
-        };
-        request.Headers.Add("x-goog-api-key", ApiKey(config)!);
-        try
-        {
-            using var response = await clients.CreateClient("UrbanAssistant").SendAsync(request, ct);
-            if (!response.IsSuccessStatusCode) return null;
-            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-            var parts = json.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts");
-            var reply = string.Concat(parts.EnumerateArray()
-                .Where(p => !p.TryGetProperty("thought", out var thought) || !thought.GetBoolean())
-                .Select(p => p.TryGetProperty("text", out var text) ? text.GetString() : null)).Trim();
-            return reply.Length is > 0 and <= 8000 ? reply : null;
-        }
-        catch (Exception e) when (!ct.IsCancellationRequested && e is HttpRequestException or TaskCanceledException
-            or JsonException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException)
-        {
-            return null;
-        }
+            systemInstruction = new { parts = new[] { new { text = prompt } } },
+            contents = Contents(history, question),
+            generationConfig = new { temperature = 0.5, maxOutputTokens = 1200 }
+        }, ct);
     }
 }

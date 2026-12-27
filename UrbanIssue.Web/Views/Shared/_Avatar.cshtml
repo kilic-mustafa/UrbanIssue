@@ -2,4 +2,11 @@
 @{
     var style = Model.Size is int size ? $"width:{size}px;height:{size}px;font-size:{Math.Round(size * 0.3)}px" : null;
 }
-<span class="avatar tone-@StatusHelper.AvatarTone(Model.Name) @Model.ExtraClass" style="@style" aria-hidden="true">@StatusHelper.Initials(Model.Name)</span>
+@if (string.IsNullOrEmpty(Model.PhotoPath))
+{
+    <span class="avatar tone-@StatusHelper.AvatarTone(Model.Name) @Model.ExtraClass" style="@style" aria-hidden="true">@StatusHelper.Initials(Model.Name)</span>
+}
+else
+{
+    <img class="avatar avatar-photo @Model.ExtraClass" style="@style" src="~/@Model.PhotoPath" alt="" />
+}

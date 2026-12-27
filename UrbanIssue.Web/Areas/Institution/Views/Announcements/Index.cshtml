@@ -1,42 +1,71 @@
 @model CityBoard
-@{ ViewData["Title"] = L["City_Notices"].Value; }
-<div class="panel-head"><h1>@L["City_Notices"]</h1></div>
-<form asp-action="Publish" method="post" class="ui-card p-4 mb-4">
-    @if (!ViewData.ModelState.IsValid) { <div role="alert" class="alert alert-danger">@L["City_Invalid"]</div> }
-    <label class="form-label" for="title">@L["City_Title"]</label>
-    <input class="form-control mb-3" name="title" id="title" required maxlength="120"/>
-    <label class="form-label" for="body">@L["City_Body"]</label>
-    <textarea class="form-control mb-3" name="body" id="body" required maxlength="1200" rows="4"></textarea>
-    <details class="mb-3">
-        <summary class="fw-bold">@L["City_English"]</summary>
-        <label class="form-label mt-2" for="titleEn">@L["City_Title"] (EN)</label>
-        <input class="form-control mb-2" name="titleEn" id="titleEn" maxlength="120" lang="en"/>
-        <label class="form-label" for="bodyEn">@L["City_Body"] (EN)</label>
-        <textarea class="form-control" name="bodyEn" id="bodyEn" maxlength="1200" rows="4" lang="en"></textarea>
-    </details>
-    <div class="row g-3">
-        <div class="col-sm-6">
-            <label class="form-label" for="district">@L["Field_District"]</label>
-            <select id="district" name="district" class="form-select">
-                <option value="">@L["City_All"]</option>
-                @foreach (var d in Model.Districts) { <option value="@d.Id">@d.Name</option> }
-            </select>
-        </div>
-        <div class="col-sm-6">
-            <label class="form-label" for="hours">@L["City_Duration"]</label>
-            <input type="number" class="form-control" id="hours" name="hours" min="1" max="720" required value="24"/>
-        </div>
-    </div>
-    <button class="btn btn-primary mt-3">@L["City_Publish"]</button>
-</form>
-@foreach (var n in Model.Notices)
-{
-    <article class="ui-card p-3 mb-3 text-break">
-        @if (n.DemoKey != null) { <span class="badge text-bg-light me-1">@L["City_Demo"]</span> }
-        <small>@(n.District?.Name ?? L["City_All"].Value) · @L["City_Until"] @n.EndsAt.AddHours(3).ToString("g") (UTC+3)</small>
-        <h2 class="h5">@n.DisplayTitle</h2><p>@n.DisplayBody</p>
-        <form asp-action="Withdraw" asp-route-id="@n.Id" method="post">
-            <button class="btn btn-outline-danger btn-sm">@L["City_Withdraw"]</button>
+@{
+    ViewData["Title"] = L["City_Notices"].Value;
+    // after a refused publish the form comes back with everything that was typed
+    var sent = Context.Request.HasFormContentType ? Context.Request.Form : null;
+    string Sent(string name) => sent?[name].ToString() ?? string.Empty;
+    var error = ViewData.ModelState[""]?.Errors.FirstOrDefault()?.ErrorMessage ?? "City_Invalid";
+}
+<div class="panel-head"><div><h1>@L["City_Notices"]</h1></div></div>
+<div class="row g-3">
+    <div class="col-xl-8">
+        <form asp-action="Publish" method="post" class="ui-card p-4">
+            <h2 class="h6 fw-bold mb-3">@L["City_New"]</h2>
+            @if (!ViewData.ModelState.IsValid) { <div role="alert" class="alert alert-danger rounded-4">@L[error]</div> }
+            <label class="form-label" for="title">@L["City_Title"]</label>
+            <input class="form-control mb-3" name="title" id="title" required maxlength="120" value="@Sent("title")" />
+            <label class="form-label" for="body">@L["City_Body"]</label>
+            <textarea class="form-control mb-3" name="body" id="body" required maxlength="1200" rows="8">@Sent("body")</textarea>
+            <details class="mb-3" open="@(Sent("titleEn").Length + Sent("bodyEn").Length > 0)">
+                <summary class="fw-bold small">@L["City_English"]</summary>
+                <label class="form-label mt-2" for="titleEn">@L["City_Title"] (EN)</label>
+                <input class="form-control mb-2" name="titleEn" id="titleEn" maxlength="120" lang="en" value="@Sent("titleEn")" />
+                <label class="form-label" for="bodyEn">@L["City_Body"] (EN)</label>
+                <textarea class="form-control" name="bodyEn" id="bodyEn" maxlength="1200" rows="8" lang="en">@Sent("bodyEn")</textarea>
+            </details>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label" for="district">@L["Field_District"]</label>
+                    <select id="district" name="district" class="form-select">
+                        <option value="">@L["City_All"]</option>
+                        @foreach (var d in Model.Districts) { <option value="@d.Id" selected="@(Sent("district") == d.Id.ToString())">@d.Name</option> }
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="hours">@L["City_Duration"]</label>
+                    <input type="number" class="form-control" id="hours" name="hours" min="1" max="720" required value="@(sent == null ? "24" : Sent("hours"))" />
+                </div>
+            </div>
+            <button class="btn btn-primary w-100 mt-3"><i class="bi bi-send" aria-hidden="true"></i> @L["City_Publish"]</button>
         </form>
-    </article>
+    </div>
+    <div class="col-xl-4">
+        <h2 class="h6 fw-bold mb-3">@L["City_Active"] (@Model.Notices.Count)</h2>
+        @if (Model.Notices.Count == 0)
+        {
+            <div class="ui-card"><partial name="_EmptyState" model='new EmptyStateViewModel("bi-megaphone", "City_Empty", "City_NoticesLead")' /></div>
+        }
+        @foreach (var n in Model.Notices)
+        {
+            <article class="ui-card p-3 mb-3 text-break">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div class="min-w-0">
+                        <span class="badge-pill tone-blue mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i>@(n.District?.Name ?? L["City_All"].Value)</span>
+                        <h3 class="h6 fw-bold mb-1">@n.DisplayTitle</h3>
+                        <p class="small mb-2">@n.DisplayBody</p>
+                        <span class="small text-muted"><i class="bi bi-clock" aria-hidden="true"></i> @L["City_Until"]: @DateTimeHelper.Format(n.EndsAt, withTime: true)</span>
+                    </div>
+                    <form asp-action="Withdraw" asp-route-id="@n.Id" method="post" class="flex-shrink-0" data-confirm="@L.Named("City_WithdrawConfirm", new { title = n.DisplayTitle })">
+                        <button class="btn btn-soft-danger btn-sm">@L["City_Withdraw"]</button>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
+</div>
+
+<partial name="_ConfirmModal" />
+
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
 }

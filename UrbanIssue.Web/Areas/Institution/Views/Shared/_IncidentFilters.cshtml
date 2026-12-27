@@ -15,7 +15,12 @@
         return Url.Action(action, values)!;
     }
 }
-<form method="get" asp-action="@(Model.Mode == "map" ? "Map" : "Index")" class="ui-card filter-bar">
+<form method="get" asp-action="@(Model.Mode == "map" ? "Map" : "Index")" class="ui-card filter-bar list-filters">
+    <div class="filter-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" name="q" value="@Model.Query" maxlength="@IncidentSearch.MaxLength" placeholder="@L["City_Search"]" aria-label="@L["City_Search"]" />
+        <button type="submit" class="btn btn-primary btn-sm">@L["City_Find"]</button>
+    </div>
     <div class="seg" id="stateTabs">
         <a href="@StateUrl(Model.Mode == "map" ? "Map" : "Index", IncidentSort.StateActive)" class="@(Model.IsSolvedState ? null : "active")" aria-current="@(Model.IsSolvedState ? null : "page")"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i>@L["Explore_Tab_open"]</a>
         <a href="@StateUrl(Model.Mode == "map" ? "Map" : "Index", IncidentSort.StateSolved)" class="@(Model.IsSolvedState ? "active" : null)" aria-current="@(Model.IsSolvedState ? "page" : null)"><i class="bi bi-check2-circle" aria-hidden="true"></i>@L["Panel_TabClosed"]</a>
@@ -38,10 +43,10 @@
             <option value="@status" selected="@(Model.Status == status)">@L[StatusHelper.ResourceKey(status)]</option>
         }
     </select>
-    <div class="d-flex align-items-center gap-1">
-        <input type="date" name="from" value="@Model.From" class="form-control" data-autosubmit aria-label="@L["Panel_DateFrom"]" style="min-width:140px" />
+    <div class="filter-dates">
+        <input type="date" name="from" value="@Model.From" class="form-control" data-autosubmit aria-label="@L["Panel_DateFrom"]" />
         <span class="text-muted">–</span>
-        <input type="date" name="to" value="@Model.To" class="form-control" data-autosubmit aria-label="@L["Panel_DateTo"]" style="min-width:140px" />
+        <input type="date" name="to" value="@Model.To" class="form-control" data-autosubmit aria-label="@L["Panel_DateTo"]" />
     </div>
     @if (Model.Mode == "list" && !Model.IsSolvedState)
     {

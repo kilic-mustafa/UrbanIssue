@@ -10,17 +10,11 @@ The project plan, business rules, roles and task list are in [`docs/PROJECT_PLAN
 
 After the database configuration below, run `start.cmd` from this repository. It selects the x64 SDK, stops any existing Debug app from this checkout in the current Windows session, builds the web project, runs pending migrations in Development and opens http://localhost:5106 after startup. For the existing local urbanissue database on port 5432, the launcher checks the schema before migration and starts PostgreSQL 18 from %USERPROFILE%\pgdata if the connection is refused. It leaves other clusters alone. For a fresh database, use the manual setup below first. Stop the server with Ctrl+C.
 
-The floating shortcut opens a pinned conversation at `/Messages/Assistant`. The AssistantConversations migration stores the private history separately from institution messages. The latest 50 exchanges are displayed. With consent, Gemini receives the question and up to six prior Gemini exchanges with public routing rules. Status lookups stay local.
+The floating robot button opens the assistant in a chat box over the current page; the same conversation is pinned in Messages at `/Messages/Assistant`.
 
-Urban Assistant works locally by default. To enable optional Gemini suggestions set `Ai__ApiKey` and optionally `Ai__Model` in the process environment before launching. Never commit a key. The user must opt in to sending text, and separately opt in to sending a resized first photo. Status queries use the signed-in account. Recommendations do not submit reports or override the routing rules.
+To let the assistant and the category suggestion use Gemini, put the key in the git-ignored `UrbanIssue.Web/appsettings.Development.json` as `"Ai": { "ApiKey": "..." }` (or set the `GEMINI_API_KEY` environment variable). Never commit a key. With a key, the chat text, and in the report wizard the description and a resized first photo, are sent to Google without a per-message prompt; without a key everything is answered locally. `Ai:Model` changes the model.
 
-Institution staff can publish or withdraw notices under Announcements. Citizens can subscribe to one district from the home page. Selecting the off option and saving removes the subscription. The archive is available from either panel's incident list.
-
-## Nearby alerts and demo notices
-
-Citizens can opt in on Home or Notifications. While a public-layout tab is visible, the browser checks once per minute. Coordinates are used for that request only. Session storage holds report IDs for duplicate suppression. Accuracy must be within 100 m. The list excludes private, closed and self-reported issues. Phone geolocation requires a secure context such as HTTPS. The localhost launcher is for the host computer.
-
-Development with `Seed:DemoData` adds six labelled bilingual sample notices after applying the BilingualNotices migration. Publishing an English version is optional. Run `node --test UrbanIssue.Tests/nearby.test.cjs` for browser logic tests with simulated location readings.
+Institutions publish notices in their panel; citizens read them on the Announcements page and can follow one district. "Problems near me" is on the Explore page and needs HTTPS or localhost. Run `node --test UrbanIssue.Tests/nearby.test.cjs` for its browser logic tests.
 
 ## Technology
 

@@ -26,9 +26,9 @@ public class IncidentsController(
     // ---------------- List and map ----------------
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? tab, int? institutionId, int? categoryId, string? status, string? sort, string? state, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? tab, int? institutionId, int? categoryId, string? status, string? sort, string? state, string? q, string? from, string? to, int page = 1, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("list", tab, institutionId, categoryId, status, sort, state, ct);
+        var filter = await BuildFilterAsync("list", tab, institutionId, categoryId, status, sort, state, q, from, to, ct);
         var rows = IncidentSort.Apply(Filtered(filter), filter.Sort)
             .Select(i => new AdminIncidentRow(
                 i.Id, i.Description,
@@ -45,9 +45,9 @@ public class IncidentsController(
     }
 
     [HttpGet]
-    public async Task<IActionResult> Map(string? tab, int? institutionId, int? categoryId, string? status, string? sort, string? state, CancellationToken ct = default)
+    public async Task<IActionResult> Map(string? tab, int? institutionId, int? categoryId, string? status, string? sort, string? state, string? q, string? from, string? to, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("map", tab, institutionId, categoryId, status, sort, state, ct);
+        var filter = await BuildFilterAsync("map", tab, institutionId, categoryId, status, sort, state, q, from, to, ct);
         var values = filter.ToRouteValues().Where(p => !string.IsNullOrEmpty(p.Value)).ToDictionary(p => p.Key, p => (object?)p.Value);
         return View(new AdminIncidentMapViewModel
         {
@@ -61,9 +61,9 @@ public class IncidentsController(
 
     /// <summary>JSON pins for the map (at most 500).</summary>
     [HttpGet]
-    public async Task<IActionResult> MapData(string? tab, int? institutionId, int? categoryId, string? status, string? sort, string? state, CancellationToken ct = default)
+    public async Task<IActionResult> MapData(string? tab, int? institutionId, int? categoryId, string? status, string? sort, string? state, string? q, string? from, string? to, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("map", tab, institutionId, categoryId, status, sort, state, ct);
+        var filter = await BuildFilterAsync("map", tab, institutionId, categoryId, status, sort, state, q, from, to, ct);
         var english = CultureHelper.IsEnglish;
         var items = await Filtered(filter)
             .OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
@@ -83,10 +83,6 @@ public class IncidentsController(
     }
 
     // ---------------- Details ----------------
-
-    [HttpGet]
-    public IActionResult Find([FromQuery] int id)
-        => id > 0 ? RedirectToAction(nameof(Details), new { id }) : BadRequest();
 
     [HttpGet]
     public async Task<IActionResult> Details([FromRoute] int id, string? tab, CancellationToken ct = default)
@@ -203,11 +199,11 @@ public class IncidentsController(
         else if (filter.InstitutionId is int institutionId) query = query.Where(i => i.InstitutionId == institutionId);
         if (filter.CategoryId is int categoryId) query = query.Where(i => i.CategoryId == categoryId);
         if (filter.Status is IncidentStatus status) query = query.Where(i => i.Status == status);
-        return query;
+        return query.CreatedBetween(filter.From, filter.To).Matching(filter.Query);
     }
 
     private async Task<AdminIncidentFilterViewModel> BuildFilterAsync(
-        string mode, string? tab, int? institutionId, int? categoryId, string? status, string? sort, string? state, CancellationToken ct)
+        string mode, string? tab, int? institutionId, int? categoryId, string? status, string? sort, string? state, string? q, string? from, string? to, CancellationToken ct)
     {
         var english = CultureHelper.IsEnglish;
         var categories = await db.Categories.AsNoTracking().OrderBy(c => c.SortOrder)
@@ -233,6 +229,9 @@ public class IncidentsController(
             Status = parsedStatus,
             Sort = parsedSort,
             State = parsedState,
+            From = IncidentSearch.Field(from),
+            To = IncidentSearch.Field(to),
+            Query = IncidentSearch.Normalize(q),
             UnassignedCount = await db.Incidents.CountAsync(i => i.InstitutionId == null, ct),
             Institutions = institutions,
             Categories = categories

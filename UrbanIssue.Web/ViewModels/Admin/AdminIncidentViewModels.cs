@@ -29,6 +29,11 @@ public class AdminIncidentFilterViewModel
     public string Tab { get; init; } = TabAll;
     public int? InstitutionId { get; init; }
     public int? CategoryId { get; init; }
+    public string? From { get; init; }
+    public string? To { get; init; }
+
+    /// <summary>Request number, or words of the address or description.</summary>
+    public string? Query { get; init; }
     public IncidentStatus? Status { get; init; }
 
     /// <summary>"priority" (default) or "newest" (<see cref="IncidentSort"/>). Only the list page applies it.</summary>
@@ -49,7 +54,8 @@ public class AdminIncidentFilterViewModel
     public bool IsUnassignedTab => Tab == TabUnassigned;
 
     /// <summary>Anything beyond the plain "all" tab is a filter the "clear" link can remove.</summary>
-    public bool IsActive => IsUnassignedTab || InstitutionId is not null || CategoryId is not null || Status is not null;
+    public bool IsActive => IsUnassignedTab || InstitutionId is not null || CategoryId is not null || Status is not null
+        || From is not null || To is not null || Query is not null;
 
     /// <summary>The status filter offers the statuses of the chosen state.</summary>
     public IEnumerable<IncidentStatus> StatusChoices => IncidentSort.StatusChoices(State);
@@ -60,6 +66,9 @@ public class AdminIncidentFilterViewModel
         ["institutionId"] = InstitutionId?.ToString(System.Globalization.CultureInfo.InvariantCulture),
         ["categoryId"] = CategoryId?.ToString(System.Globalization.CultureInfo.InvariantCulture),
         ["status"] = Status?.ToString(),
+        ["from"] = From,
+        ["to"] = To,
+        ["q"] = Query,
         ["sort"] = Sort == IncidentSort.Newest && !IsSolvedState ? Sort : null,
         ["state"] = IsSolvedState ? State : null
     };

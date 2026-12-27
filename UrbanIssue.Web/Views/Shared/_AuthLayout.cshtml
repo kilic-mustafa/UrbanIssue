@@ -14,6 +14,11 @@
         @RenderBody()
     </main>
     <partial name="_Footer" />
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <partial name="_UrbanAssistant" />
+        <script src="~/js/urban-chat.js" asp-append-version="true" defer></script>
+    }
     <partial name="_Toasts" />
     <partial name="_Scripts" />
     @await RenderSectionAsync("Scripts", required: false)

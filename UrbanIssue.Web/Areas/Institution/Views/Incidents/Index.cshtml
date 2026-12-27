@@ -8,7 +8,6 @@
     </div>
 </div>
 
-<partial name="_FindIncident" />
 <partial name="_IncidentFilters" model="Model.Filter" />
 
 <div class="ui-card overflow-hidden">
@@ -38,7 +37,7 @@
                             </div>
                         </td>
                         <td data-label="@L["Field_Category"]"><partial name="_CategoryLine" model="new CategoryLineViewModel(row.CategoryIcon, row.CategoryTone, row.CategoryName)" /></td>
-                        <td data-label="@L["Field_District"]">@row.DistrictName</td>
+                        <td data-label="@L["Field_District"]" class="text-nowrap">@row.DistrictName</td>
                         <td data-label="@L["Panel_Col_Status"]"><partial name="_StatusBadge" model="row.Status" /></td>
                         <td data-label="@L["Panel_Col_Support"]"><partial name="_SupportCount" model="row.SupportCount" /></td>
                         <td data-label="@L["Panel_Col_Date"]" class="small text-muted text-nowrap">

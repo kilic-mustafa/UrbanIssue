@@ -14,32 +14,3 @@
     });
   }
 })();
-
-(() => {
-    const form = document.getElementById("assistantForm");
-    if (!form) return;
-    const input = document.getElementById("assistantText");
-    const send = form.querySelector("button[type=submit]");
-    const clear = document.getElementById("clearAssistant");
-    clear?.addEventListener("submit", event => {
-        if (!window.confirm(clear.dataset.confirm)) event.preventDefault();
-    });
-    document.querySelectorAll("[data-chat-prompt]").forEach(button => {
-        button.onclick = () => { input.value = button.textContent.trim(); input.focus(); };
-    });
-    input.addEventListener("keydown", event => {
-        if (event.key === "Enter" && !event.shiftKey && !event.isComposing && !matchMedia("(pointer: coarse)").matches) {
-            event.preventDefault();
-            if (!send.disabled) form.requestSubmit();
-        }
-    });
-    form.addEventListener("submit", event => {
-        if (!input.value.trim() || send.disabled) { event.preventDefault(); return; }
-        send.disabled = true;
-        document.getElementById("assistantPending").hidden = false;
-    });
-    window.addEventListener("pageshow", () => {
-        send.disabled = false;
-        document.getElementById("assistantPending").hidden = true;
-    });
-})();

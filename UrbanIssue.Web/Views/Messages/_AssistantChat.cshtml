@@ -1,38 +1,32 @@
 @model List<UrbanIssue.Web.Models.AssistantTurn>
-@inject Microsoft.Extensions.Configuration.IConfiguration Settings
+@* The assistant conversation: in the Messages page and in the floating chat box (urban-chat.js drives both). *@
 @{
-    var available = !string.IsNullOrWhiteSpace(UrbanIssue.Web.Services.AssistantChat.ApiKey(Settings));
+    var popup = ViewData["Popup"] is true;
 }
 <div class="thread-head d-flex align-items-center gap-2 mb-3">
-    <a asp-action="Index" class="btn btn-icon btn-outline-dark d-md-none" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left"></i></a>
-    <span class="icon-circle tone-blue"><i class="bi bi-stars"></i></span>
-    <div class="min-w-0 flex-grow-1">
-        <strong>@L["City_Assistant"]</strong>
-        <div class="small text-muted">@(available ? L["Assistant_Ready"] : L["Assistant_Local"])</div>
-    </div>
+    @if (!popup)
+    {
+        <a asp-action="Index" class="btn btn-icon btn-outline-dark d-md-none" aria-label="@L["Common_Back"]"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+    }
+    <span class="icon-circle tone-blue"><i class="bi bi-robot" aria-hidden="true"></i></span>
+    <strong class="flex-grow-1 min-w-0">@L["City_Assistant"]</strong>
     @if (Model.Count > 0)
     {
         <form asp-action="ClearAssistant" method="post" id="clearAssistant" data-confirm="@L["Assistant_Confirm"]">
-            <button class="btn btn-icon btn-outline-dark" title="@L["Assistant_Clear"]" aria-label="@L["Assistant_Clear"]"><i class="bi bi-trash3"></i></button>
+            <button class="btn btn-icon btn-outline-dark" title="@L["Assistant_Clear"]" aria-label="@L["Assistant_Clear"]"><i class="bi bi-trash3" aria-hidden="true"></i></button>
         </form>
+    }
+    @if (popup)
+    {
+        <button type="button" class="btn btn-icon btn-outline-dark" data-chat-close title="@L["Common_Close"]" aria-label="@L["Common_Close"]"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     }
 </div>
 <div class="chat assistant-log" id="chat" role="log" aria-label="@L["City_Assistant"]">
-    @if (Model.Count == 0)
-    {
-        <div class="bubble them">@L["Assistant_Welcome"]</div>
-        <div class="d-flex flex-wrap gap-2">
-            @foreach (var key in new[] { "Assistant_Report", "Assistant_Status", "Assistant_Notices" })
-            {
-                <button type="button" class="btn btn-sm btn-outline-primary" data-chat-prompt>@L[key]</button>
-            }
-        </div>
-    }
+    <div class="bubble them">@L["Assistant_Welcome"]</div>
     @foreach (var turn in Model)
     {
-        <div class="bubble me"><div class="who">@L["Chat_You"]</div><span>@turn.Question</span></div>
+        <div class="bubble me"><span>@turn.Question</span></div>
         <div class="bubble them">
-            <div class="who">@L["City_Assistant"] · @(turn.UsedGemini ? "Gemini" : L["Assistant_Local"].Value)</div>
             <span>@turn.Reply</span>
             @if (turn.Link != null && Url.IsLocalUrl(turn.Link))
             {
@@ -42,16 +36,16 @@
         </div>
     }
 </div>
-<form asp-action="AskAssistant" method="post" id="assistantForm" class="mt-3">
-    <div class="d-flex align-items-end gap-2">
-        <textarea class="form-control" rows="2" maxlength="500" name="question" required id="assistantText"
-                  aria-label="@L["City_Ask"]" placeholder="@L["City_Ask"]"></textarea>
-        <button type="submit" class="btn btn-primary btn-icon" aria-label="@L["Common_Send"]"><i class="bi bi-send-fill"></i></button>
-    </div>
-    @if (available)
+<div class="chat-prompts" aria-label="@L["Assistant_Subtitle"]">
+    @foreach (var key in new[] { "Assistant_Report", "Assistant_Status", "Assistant_Notices", "Assistant_AskTime", "Assistant_AskNearby" })
     {
-        <label class="small mt-2"><input type="checkbox" name="cloud" value="true" id="assistantCloud" /> @L["Assistant_Consent"]</label>
+        <button type="button" class="chat-prompt" data-chat-prompt>@L[key]</button>
     }
-    <div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>@L["Assistant_Private"]</div>
-    <div role="status" class="small mt-1" id="assistantPending" hidden>@L["Assistant_Pending"]</div>
+</div>
+<form asp-action="AskAssistant" method="post" id="assistantForm" data-typing="@L["Assistant_Pending"]" data-busy-text="@L["Guest_TooMany"]">
+    <div class="d-flex align-items-end gap-2">
+        <textarea class="form-control" rows="1" maxlength="500" name="question" required id="assistantText"
+                  aria-label="@L["City_Ask"]" placeholder="@L["City_Ask"]"></textarea>
+        <button type="submit" class="btn btn-primary btn-icon" aria-label="@L["Common_Send"]"><i class="bi bi-send-fill" aria-hidden="true"></i></button>
+    </div>
 </form>

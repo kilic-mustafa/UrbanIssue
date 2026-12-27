@@ -48,6 +48,10 @@ public class HomeController(UserManager<ApplicationUser> userManager, AppDbConte
     /// <summary>FAQ: eight questions in an accordion (texts from the resource files).</summary>
     public IActionResult Faq() => View();
 
+    /// <summary>The personal data notice (KVKK) that the registration form and the footer link to.</summary>
+    [HttpGet]
+    public IActionResult Privacy() => View(model: configuration["Contact:Email"] ?? string.Empty);
+
     /// <summary>Contact page: the form and the e-mail card. After a sent message the page shows the thank-you card.</summary>
     [HttpGet]
     public IActionResult Contact()

@@ -8,7 +8,7 @@
 }
 <div class="dropdown">
     <button class="btn p-0 border-0 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@L["Nav_Account"]">
-        <partial name="_Avatar" model="new AvatarViewModel(name)" />
+        <partial name="_Avatar" model="new AvatarViewModel(name, PhotoPath: User.GetPhotoPath())" />
         <span class="d-none @(inPanel ? "d-lg-inline" : "d-xl-inline") text-start lh-sm">
             <span class="d-block fw-bold small">@name</span>
             <span class="d-block" style="font-size:11px;opacity:.7">@L[role]</span>
@@ -27,8 +27,9 @@
         }
         else
         {
-            @* citizens: on phones the profile is in the bottom bar, so this menu offers only the logout there (Profile appears on desktop) *@
-            <li class="d-none d-lg-block"><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>@L["Nav_Profile"]</a></li>
+            <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>@L["Nav_Profile"]</a></li>
+            <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="ChangePassword"><i class="bi bi-shield-lock"></i>@L["Nav_ChangePassword"]</a></li>
+            <li><a class="dropdown-item" asp-area="" asp-controller="Settings" asp-action="Index"><i class="bi bi-gear"></i>@L["Settings_Title"]</a></li>
         }
         <li><hr class="dropdown-divider"></li>
         <li>

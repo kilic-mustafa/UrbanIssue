@@ -39,6 +39,7 @@ public class DbSeeder(
         {
             await SeedDemoDataAsync(admin, ct);
             await DemoAnnouncements.SeedAsync(db, Now, ct);
+            await RefreshDemoDataAsync(ct);
         }
     }
 
@@ -227,6 +228,61 @@ public class DbSeeder(
         await db.SaveChangesAsync(ct);
         logger.LogInformation("Demo data seeded: {Institutions} institutions, {Users} users, {Incidents} incidents.",
             institutions.Count, people.Count, incidents.Count);
+    }
+
+    /// <summary>Brings a database that was seeded earlier up to the current demo data: solve times, ratings,
+    /// shared comments and the pictures of the demo citizens. Only rows that still are the demo's own are touched.</summary>
+    private async Task RefreshDemoDataAsync(CancellationToken ct)
+    {
+        var data = DemoDataFile.Load(env.ContentRootPath);
+        var solved = data.Incidents.Where(d => d.Status == nameof(IncidentStatus.Solved) && d.SolvedDaysAgo != null)
+            .ToDictionary(d => d.Description);
+        var rows = await db.Incidents.Include(i => i.History).Where(i => solved.Keys.Contains(i.Description)).ToListAsync(ct);
+        foreach (var incident in rows)
+        {
+            var demo = solved[incident.Description];
+            var duration = TimeSpan.FromDays(demo.CreatedDaysAgo - demo.SolvedDaysAgo!.Value);
+            if (incident.Status == IncidentStatus.InProgress && incident.SolvedAt == null)
+            {
+                var last = demo.History[^1];
+                var user = await db.Users.Where(u => u.InstitutionId == incident.InstitutionId).Select(u => u.Id).FirstOrDefaultAsync(ct);
+                if (user == null) continue;
+                incident.Status = IncidentStatus.Solved;
+                incident.SolvedAt = incident.CreatedAt + duration;
+                incident.History.Add(new IncidentHistory
+                {
+                    Type = HistoryType.StatusChanged, OldStatus = IncidentStatus.InProgress, NewStatus = IncidentStatus.Solved,
+                    Note = last.Note, UserId = user, CreatedAt = incident.SolvedAt.Value
+                });
+            }
+            if (incident.Status != IncidentStatus.Solved || incident.SolvedAt == null) continue;
+
+            var shorter = incident.CreatedAt + duration;
+            var old = incident.SolvedAt.Value - incident.CreatedAt;
+            if (incident.SolvedAt.Value - shorter > TimeSpan.FromHours(1))
+            {
+                // the steps in between keep their order inside the shorter time
+                foreach (var step in incident.History.Where(h => h.CreatedAt > incident.CreatedAt))
+                {
+                    var share = Math.Min(1, (step.CreatedAt - incident.CreatedAt) / old);
+                    step.CreatedAt = incident.CreatedAt + duration * share;
+                }
+                incident.SolvedAt = shorter;
+                incident.UpdatedAt = shorter;
+            }
+            if (demo.Rating is int rating && (incident.Rating == null || incident.FeedbackComment == demo.FeedbackComment))
+            {
+                incident.Rating = rating;
+                incident.FeedbackAt ??= incident.SolvedAt;
+            }
+            if (demo.Rating >= 4 && demo.FeedbackComment != null && incident.FeedbackComment == demo.FeedbackComment)
+                incident.FeedbackShared = true;
+        }
+
+        foreach (var (email, file) in new[] { ("elif@example.com", "elif"), ("can@example.com", "can"), ("zeynep@example.com", "zeynep") })
+            await db.Users.Where(u => u.Email == email && (u.PhotoPath == null || u.PhotoPath == $"img/avatars/{file}.svg"))
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.PhotoPath, $"img/avatars/{file}.jpg"), ct);
+        await db.SaveChangesAsync(ct);
     }
 
     private async Task<Incident> BuildIncidentAsync(
