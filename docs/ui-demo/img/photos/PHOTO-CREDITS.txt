@@ -13,7 +13,7 @@ incident-1043  Richard R                incident-1043-after  Zoshua Colah
 incident-1044  Lukas Stoermer           incident-1044-after  sq lim
 incident-1045  Pixel Shot               incident-1046        Elliott Blair
 incident-1047  Meadow Marie             incident-1048        Zoshua Colah
-incident-1049  Khanh Do                 incident-1050        Judy Beth Morris
+incident-1049  Khanh Do                 incident-1050        photo supplied by the project team
 incident-1051  Will Porada              incident-1051-after  Joshua Hoehne
 incident-1053        ACatInABox
 Category sample photos (download-sample-photos.bat)
@@ -43,3 +43,7 @@ trash-3  Rong                       trash-4  Annie Spratt                trash-5
 trash-6  Jandra Sutton                  sidewalk-3  Richard Heinen           sidewalk-4  boris misevic
 road-4  Andrew Yu                    water-4  Egor Myznik                 water-5  Alexander Van Steenberge
 incident-1052  news photo of a sinkhole supplied by the project team
+
+landing page background (UrbanIssue.Web/wwwroot/img/hero-bg.jpg):
+"Manisa Kuş bakışı görüntü" by SusamCocuk, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), resized and faded
+https://commons.wikimedia.org/wiki/File:Manisa_Ku%C5%9F_bak%C4%B1%C5%9F%C4%B1_g%C3%B6r%C3%BCnt%C3%BC.webp

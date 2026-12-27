@@ -26,7 +26,6 @@
         </div>
     }
 
-    @if (User.IsInRole(AppRoles.Citizen)) { <partial name="_Nearby" /> }
     @if (Model.Items.Count > 0)
     {
         <div class="ui-card overflow-hidden">

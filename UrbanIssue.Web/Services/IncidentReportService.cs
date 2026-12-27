@@ -242,7 +242,7 @@ public class IncidentReportService(
     /// The owner rates a solved incident once, with an optional comment (6.6). The "only once" rule is enforced in the update itself,
     /// so two quick requests cannot both succeed.
     /// </summary>
-    public async Task<FeedbackOutcome> GiveFeedbackAsync(string citizenId, int incidentId, int rating, string? comment, CancellationToken ct = default)
+    public async Task<FeedbackOutcome> GiveFeedbackAsync(string citizenId, int incidentId, int rating, string? comment, CancellationToken ct = default, bool share = false)
     {
         var incident = await db.Incidents.AsNoTracking().Where(i => i.Id == incidentId && i.CitizenId == citizenId)
             .Select(i => new { i.Status, i.Rating }).FirstOrDefaultAsync(ct);
@@ -255,7 +255,8 @@ public class IncidentReportService(
 
         var now = time.GetUtcNow().UtcDateTime;
         var saved = await db.Incidents.Where(i => i.Id == incidentId && i.CitizenId == citizenId && i.Rating == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(i => i.Rating, rating).SetProperty(i => i.FeedbackComment, text).SetProperty(i => i.FeedbackAt, now), ct);
+            .ExecuteUpdateAsync(s => s.SetProperty(i => i.Rating, rating).SetProperty(i => i.FeedbackComment, text).SetProperty(i => i.FeedbackAt, now)
+                .SetProperty(i => i.FeedbackShared, share && text != null), ct);
         return saved == 1 ? FeedbackOutcome.Saved : FeedbackOutcome.AlreadyGiven;
     }
 }

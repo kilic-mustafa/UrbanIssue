@@ -36,6 +36,9 @@ public class Incident
     /// <summary>1-5, only after the incident is solved.</summary>
     public int? Rating { get; set; }
     public string? FeedbackComment { get; set; }
+
+    /// <summary>The citizen allowed the comment to be shown on the landing page with their shortened name.</summary>
+    public bool FeedbackShared { get; set; }
     public DateTime? FeedbackAt { get; set; }
 
     public List<IncidentPhoto> Photos { get; set; } = [];

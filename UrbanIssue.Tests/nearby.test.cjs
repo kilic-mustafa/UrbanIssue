@@ -42,7 +42,7 @@ test("no automatic location request, denial and inaccurate readings send nothing
     app.fail({ code:1 });
     assert.equal(nodes.nearStatus.textContent,"denied");
     nodes.nearToggle.click();
-    await app.ok({coords:{accuracy:250}});
+    await app.ok({coords:{accuracy:800}});
     assert.equal(nodes.nearStatus.textContent,"weak");
     assert.equal(app.sent,undefined);
 });

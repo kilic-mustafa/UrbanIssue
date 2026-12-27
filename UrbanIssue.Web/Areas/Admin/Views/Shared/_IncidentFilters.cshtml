@@ -32,7 +32,12 @@
         return Url.Action(target, values)!;
     }
 }
-<form method="get" asp-action="@action" class="ui-card filter-bar">
+<form method="get" asp-action="@action" class="ui-card filter-bar list-filters list-filters-admin">
+    <div class="filter-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" name="q" value="@Model.Query" maxlength="@IncidentSearch.MaxLength" placeholder="@L["City_Search"]" aria-label="@L["City_Search"]" />
+        <button type="submit" class="btn btn-primary btn-sm">@L["City_Find"]</button>
+    </div>
     <div class="seg">
         <a href="@UrlFor(action, AdminIncidentFilterViewModel.TabAll)" class="@(Model.IsUnassignedTab ? null : "active")" aria-current="@(Model.IsUnassignedTab ? null : "page")">@L["Common_All"]</a>
         <a href="@UrlFor(action, AdminIncidentFilterViewModel.TabUnassigned)" class="@(Model.IsUnassignedTab ? "active" : null)" aria-current="@(Model.IsUnassignedTab ? "page" : null)"><i class="bi bi-exclamation-circle"></i>@L["Common_Unassigned"]<span class="n">@Model.UnassignedCount</span></a>
@@ -73,6 +78,11 @@
             <option value="@status" selected="@(Model.Status == status)">@L[StatusHelper.ResourceKey(status)]</option>
         }
     </select>
+    <div class="filter-dates">
+        <input type="date" name="from" value="@Model.From" class="form-control" data-autosubmit aria-label="@L["Panel_DateFrom"]" />
+        <span class="text-muted">–</span>
+        <input type="date" name="to" value="@Model.To" class="form-control" data-autosubmit aria-label="@L["Panel_DateTo"]" />
+    </div>
     @if (Model.Mode == "list" && !Model.IsSolvedState)
     {
         <select name="sort" class="form-select ms-auto" data-dd data-dd-icon="bi-sort-down" data-autosubmit aria-label="@L["Panel_Sort"]" style="width:auto;min-width:170px">

@@ -16,7 +16,7 @@
     <div class="msg-layout @(selected is null && !assistant ? null : "has-thread")">
         <div class="msg-list ui-card overflow-hidden">
             <a asp-action="Assistant" class="thread assistant-thread @(assistant ? "active" : null)" aria-current="@(assistant ? "page" : null)">
-                <span class="icon-circle tone-blue"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                <span class="icon-circle tone-blue"><i class="bi bi-robot" aria-hidden="true"></i></span>
                 <span class="min-w-0"><strong class="d-block">@L["City_Assistant"]</strong><span class="small text-muted">@L["Assistant_Subtitle"]</span></span>
             </a>
             @if (Model.Threads.Count == 0)
@@ -47,7 +47,7 @@
             }
         </div>
 
-        <div class="msg-thread ui-card ui-card-pad">
+        <div class="msg-thread ui-card ui-card-pad" data-assistant-page="@(assistant ? "1" : null)">
             @if (Model.AssistantHistory is { } turns)
             {
                 <partial name="_AssistantChat" model="turns" />

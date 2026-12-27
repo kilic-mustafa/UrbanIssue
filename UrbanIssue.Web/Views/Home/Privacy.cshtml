@@ -1,0 +1,26 @@
+@model string
+@* Personal data notice (KVKK). The texts are in the resource files; it must be reviewed by a lawyer before the site goes public. *@
+@{
+    ViewData["Title"] = L["Privacy_Title"].Value;
+    var sections = new[] { "Controller", "Data", "Purpose", "Public", "Ai", "Services", "Retention", "Cookies", "Rights" };
+}
+<div class="container py-4" style="max-width:48rem">
+    <h1>@L["Privacy_Title"]</h1>
+    <p class="text-muted">@L["Privacy_Lead"]</p>
+    <div class="ui-card p-4">
+        @foreach (var key in sections)
+        {
+            <section class="mb-4">
+                <h2 class="h5 fw-bold">@L["Privacy_" + key]</h2>
+                <p class="mb-0" style="white-space:pre-line">@L["Privacy_" + key + "Text"]</p>
+            </section>
+        }
+        <p class="mb-0">
+            <a asp-controller="Home" asp-action="Contact">@L["Nav_Contact"]</a>
+            @if (Model.Length > 0)
+            {
+                <span> · <a href="mailto:@Model">@Model</a></span>
+            }
+        </p>
+    </div>
+</div>

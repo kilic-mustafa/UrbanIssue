@@ -130,7 +130,7 @@ public class SeederTests(AppFactory factory)
 
             // 13 solved incidents, 5 of them with an "after" photo
             Assert.Equal(5, incidents.Count(i => i.Photos.Any(p => p.Type == PhotoType.After)));
-            Assert.Equal(13, incidents.Count(i => i.Status == IncidentStatus.Solved));
+            Assert.Equal(14, incidents.Count(i => i.Status == IncidentStatus.Solved));
 
             // every incident has its own photo (no photo is used twice); one has a second "before" photo (arrows and the photos icon on the detail pages)
             Assert.Equal(1, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 2));
@@ -186,8 +186,8 @@ public class SeederTests(AppFactory factory)
 
             // messages: institution side and citizen side
             Assert.Equal(36, await db.Messages.CountAsync(m => m.IsFromInstitution));
-            // feedback (rating) of twelve solved incidents
-            Assert.Equal(12, await db.Incidents.CountAsync(i => i.Rating != null));
+            // feedback (rating) of thirteen solved incidents
+            Assert.Equal(13, await db.Incidents.CountAsync(i => i.Rating != null));
         });
     }
 

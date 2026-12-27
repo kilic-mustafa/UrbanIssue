@@ -25,6 +25,9 @@ public class InstitutionDashboardStats
     public int[] Stars { get; init; } = new int[5];
     public int[] Completed { get; init; } = new int[30];
 
+    /// <summary>How many of the reports counted in <see cref="Last30Days"/> are solved by now.</summary>
+    public int Last30Solved { get; init; }
+
     /// <summary>Incidents that came in during the last 30 days.</summary>
     public int Last30Days { get; init; }
 
@@ -91,6 +94,10 @@ public class StatsService(AppDbContext db, TimeProvider time)
 
         var (days, trend) = await TrendAsync(mine, ct);
 
+        var sinceDay = time.GetUtcNow().UtcDateTime.AddDays(-(TrendDayCount + 1));
+        var newlySolved = await mine.Where(i => i.CreatedAt >= sinceDay && i.Status == IncidentStatus.Solved)
+            .Select(i => i.CreatedAt).ToListAsync(ct);
+
         var byCategory = await mine.GroupBy(i => new { i.Category.NameTr, i.Category.NameEn })
             .Select(g => new { g.Key.NameTr, g.Key.NameEn, Count = g.Count() })
             .ToListAsync(ct);
@@ -111,6 +118,7 @@ public class StatsService(AppDbContext db, TimeProvider time)
             Stars = Enumerable.Range(1, 5).Select(n => ratings.Count(r => r == n)).ToArray(),
             Completed = days.Select(d => solved.Count(i => DateOnly.FromDateTime(DateTimeHelper.ToLocal(i.SolvedAt)) == d)).ToArray(),
             Last30Days = trend.Sum(),
+            Last30Solved = newlySolved.Count(c => DateOnly.FromDateTime(DateTimeHelper.ToLocal(c)) >= days[0]),
             Trend = trend,
             TrendDays = days,
             ByCategory = byCategory.OrderByDescending(c => c.Count).ThenBy(c => c.NameTr)

@@ -34,26 +34,38 @@
         list?.replaceChildren();
         show(message);
     }
-    function render(rows, accuracy) {
-        const fresh = rows.filter(row => !previous?.includes(row.id));
+    function render(rows) {
+        const fresh = rows.filter(row => !row.mine && !previous?.includes(row.id));
         if (fresh.length) {
             const closest = fresh[0];
             window.UrbanIssue.toast(cfg.alert + " · " + closest.title + " · " + closest.meters + " m", "info");
         }
         previous = rows.map(r => r.id);
         save(previous);
-        show((rows.length ? cfg.found + " " + rows.length : cfg.empty) + " · " + cfg.accuracy + " ±" + Math.ceil(accuracy) + " m");
+        show(rows.length ? cfg.found.replace("{n}", rows.length) : cfg.empty);
         if (!list) return;
         list.replaceChildren();
         for (const row of rows) {
             const a = document.createElement("a");
-            a.href = "/Explore/Details/" + row.id;
+            a.href = (row.mine ? "/Incidents/Details/" : "/Explore/Details/") + row.id;
             a.className = "near-row";
+            const chip = document.createElement("span");
+            chip.className = "cat-chip tone-" + row.tone;
+            const icon = document.createElement("i");
+            icon.className = "bi " + row.icon;
+            icon.setAttribute("aria-hidden", "true");
+            chip.append(icon);
+            const text = document.createElement("span");
+            text.className = "near-text";
             const title = document.createElement("span");
-            title.textContent = row.title + " · " + row.district + " #" + row.id;
+            title.className = "fw-bold d-block";
+            title.textContent = row.title;
+            const place = document.createElement("small");
+            place.textContent = row.district + " · #" + row.id + (row.mine ? " · " + cfg.mine : "");
+            text.append(title, place);
             const distance = document.createElement("strong");
             distance.textContent = row.meters + " m";
-            a.append(title, distance);
+            a.append(chip, text, distance);
             list.append(a);
         }
     }
@@ -66,7 +78,7 @@
         navigator.geolocation.getCurrentPosition(async ({ coords }) => {
             if (run !== generation) return;
             try {
-                if (!Number.isFinite(coords.accuracy) || coords.accuracy > 100) {
+                if (!Number.isFinite(coords.accuracy) || coords.accuracy > 500) {
                     list?.replaceChildren();
                     show(cfg.weak);
                     return;
@@ -79,7 +91,7 @@
                 });
                 if (!response.ok || response.redirected) throw new Error();
                 const rows = await response.json();
-                if (run === generation) render(rows, coords.accuracy);
+                if (run === generation) render(rows);
             } catch {
                 if (run === generation) { list?.replaceChildren(); show(cfg.error); }
             } finally {
@@ -94,7 +106,7 @@
         }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 20000 });
     }
     button?.addEventListener("click", () => {
-        if (active) return stop(cfg.off);
+        if (active) return stop("");
         active = true;
         check();
     });

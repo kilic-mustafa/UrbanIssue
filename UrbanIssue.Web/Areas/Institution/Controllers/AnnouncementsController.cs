@@ -16,7 +16,8 @@ public class AnnouncementsController(CityService city, AppDbContext db) : Instit
     {
         if (!ModelState.IsValid || !await city.Publish(CurrentInstitutionId, district, title, body, hours, ct, titleEn, bodyEn))
         {
-            ModelState.AddModelError("", "City_Invalid");
+            var halfEnglish = string.IsNullOrWhiteSpace(titleEn) != string.IsNullOrWhiteSpace(bodyEn);
+            ModelState.AddModelError("", halfEnglish ? "City_InvalidEnglish" : "City_Invalid");
             return View("Index", await city.Board(null, CurrentInstitutionId, ct));
         }
         return RedirectToAction(nameof(Index));

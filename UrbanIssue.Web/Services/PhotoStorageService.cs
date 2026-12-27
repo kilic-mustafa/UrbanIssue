@@ -1,3 +1,5 @@
+using UrbanIssue.Web.Helpers;
+
 namespace UrbanIssue.Web.Services;
 
 public enum PhotoKind
@@ -5,7 +7,9 @@ public enum PhotoKind
     /// <summary>Incident photo: wwwroot/uploads/incidents/{yyyy}/{MM}/{guid}{ext}</summary>
     Incident,
     /// <summary>Institution logo: wwwroot/uploads/logos/{guid}{ext}</summary>
-    Logo
+    Logo,
+    /// <summary>Profile picture: wwwroot/uploads/avatars/{guid}{ext}</summary>
+    Avatar
 }
 
 public enum PhotoValidationResult
@@ -48,6 +52,9 @@ public class PhotoStorageService(IWebHostEnvironment env, TimeProvider time)
     public Task<PhotoSaveResult> SaveLogoAsync(IFormFile file, CancellationToken ct = default)
         => SaveAsync(file, PhotoKind.Logo, ct);
 
+    public Task<PhotoSaveResult> SaveAvatarAsync(IFormFile file, CancellationToken ct = default)
+        => SaveAsync(file, PhotoKind.Avatar, ct);
+
     /// <summary>Checks extension and content type together, the size and the file signature.</summary>
     public async Task<PhotoValidationResult> ValidateAsync(IFormFile file, CancellationToken ct = default)
     {
@@ -71,8 +78,7 @@ public class PhotoStorageService(IWebHostEnvironment env, TimeProvider time)
         if (validation != PhotoValidationResult.Ok) return new PhotoSaveResult(validation, null);
 
         await using var stream = file.OpenReadStream();
-        var relative = await WriteAsync(stream, Path.GetExtension(file.FileName).ToLowerInvariant(), kind, ct);
-        return new PhotoSaveResult(PhotoValidationResult.Ok, relative);
+        return await WriteAsync(stream, Path.GetExtension(file.FileName).ToLowerInvariant(), kind, ct);
     }
 
     /// <summary>Copies an existing file (used by the seeder for the demo photos and logos). Same rules as uploads.</summary>
@@ -89,8 +95,7 @@ public class PhotoStorageService(IWebHostEnvironment env, TimeProvider time)
         if (!await HasValidSignatureAsync(stream, extension, ct)) return new PhotoSaveResult(PhotoValidationResult.InvalidType, null);
 
         stream.Position = 0;
-        var relative = await WriteAsync(stream, extension, kind, ct);
-        return new PhotoSaveResult(PhotoValidationResult.Ok, relative);
+        return await WriteAsync(stream, extension, kind, ct);
     }
 
     /// <summary>Deletes a stored file. Paths outside the uploads folder are ignored.</summary>
@@ -108,20 +113,26 @@ public class PhotoStorageService(IWebHostEnvironment env, TimeProvider time)
         return full is not null && File.Exists(full);
     }
 
-    private async Task<string> WriteAsync(Stream source, string extension, PhotoKind kind, CancellationToken ct)
+    /// <summary>Stores the picture without the personal data inside it (position, device, date): see <see cref="ImageMetadata"/>.</summary>
+    private async Task<PhotoSaveResult> WriteAsync(Stream source, string extension, PhotoKind kind, CancellationToken ct)
     {
+        using var buffer = new MemoryStream();
+        await source.CopyToAsync(buffer, ct);
+        var content = ImageMetadata.Strip(buffer.ToArray(), extension);
+        if (content is null) return new PhotoSaveResult(PhotoValidationResult.InvalidType, null);
+
         var now = time.GetUtcNow();
         var folder = kind == PhotoKind.Incident
             ? $"{UploadsFolder}/incidents/{now:yyyy}/{now:MM}"
-            : $"{UploadsFolder}/logos";
+            : $"{UploadsFolder}/{(kind == PhotoKind.Logo ? "logos" : "avatars")}";
         var relative = $"{folder}/{Guid.NewGuid():N}{extension}";
 
         var full = Path.Combine(WebRoot, relative.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
 
         await using var target = new FileStream(full, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        await source.CopyToAsync(target, ct);
-        return relative;
+        await target.WriteAsync(content, ct);
+        return new PhotoSaveResult(PhotoValidationResult.Ok, relative);
     }
 
     private string? ResolveInsideUploads(string relativePath)

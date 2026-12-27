@@ -27,9 +27,9 @@ public class IncidentsController(
     // ---------------- List and map ----------------
 
     [HttpGet]
-    public async Task<IActionResult> Index(int? categoryId, string? status, string? from, string? to, string? sort, string? state, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(int? categoryId, string? status, string? from, string? to, string? sort, string? state, string? q, int page = 1, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("list", categoryId, status, from, to, sort, state, ct);
+        var filter = await BuildFilterAsync("list", categoryId, status, from, to, sort, state, q, ct);
         var rows = IncidentSort.Apply(Filtered(filter), filter.Sort)
             .Select(i => new IncidentRow(
                 i.Id, i.Description,
@@ -46,9 +46,9 @@ public class IncidentsController(
     }
 
     [HttpGet]
-    public async Task<IActionResult> Map(int? categoryId, string? status, string? from, string? to, string? sort, string? state, CancellationToken ct = default)
+    public async Task<IActionResult> Map(int? categoryId, string? status, string? from, string? to, string? sort, string? state, string? q, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("map", categoryId, status, from, to, sort, state, ct);
+        var filter = await BuildFilterAsync("map", categoryId, status, from, to, sort, state, q, ct);
         return View(new IncidentMapViewModel
         {
             Filter = filter,
@@ -62,9 +62,9 @@ public class IncidentsController(
 
     /// <summary>JSON pins for the map (at most 500).</summary>
     [HttpGet]
-    public async Task<IActionResult> MapData(int? categoryId, string? status, string? from, string? to, string? sort, string? state, CancellationToken ct = default)
+    public async Task<IActionResult> MapData(int? categoryId, string? status, string? from, string? to, string? sort, string? state, string? q, CancellationToken ct = default)
     {
-        var filter = await BuildFilterAsync("map", categoryId, status, from, to, sort, state, ct);
+        var filter = await BuildFilterAsync("map", categoryId, status, from, to, sort, state, q, ct);
         var english = CultureHelper.IsEnglish;
         var items = await Filtered(filter)
             .OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
@@ -84,10 +84,6 @@ public class IncidentsController(
     }
 
     // ---------------- Details ----------------
-
-    [HttpGet]
-    public IActionResult Find([FromQuery] int id)
-        => id > 0 ? RedirectToAction(nameof(Details), new { id }) : BadRequest();
 
     [HttpGet]
     public async Task<IActionResult> Details([FromRoute] int id, string? tab, CancellationToken ct = default)
@@ -189,20 +185,11 @@ public class IncidentsController(
         var query = IncidentSort.ApplyState(Mine(), filter.State);
         if (filter.CategoryId is int categoryId) query = query.Where(i => i.CategoryId == categoryId);
         if (filter.Status is IncidentStatus status) query = query.Where(i => i.Status == status);
-        if (ParseDate(filter.From) is DateOnly from)
-        {
-            var start = LocalDayStartUtc(from);
-            query = query.Where(i => i.CreatedAt >= start);
-        }
-        if (ParseDate(filter.To) is DateOnly to)
-        {
-            var end = LocalDayStartUtc(to.AddDays(1));
-            query = query.Where(i => i.CreatedAt < end);
-        }
+        query = query.CreatedBetween(filter.From, filter.To).Matching(filter.Query);
         return query;
     }
 
-    private async Task<IncidentFilterViewModel> BuildFilterAsync(string mode, int? categoryId, string? status, string? from, string? to, string? sort, string? state, CancellationToken ct)
+    private async Task<IncidentFilterViewModel> BuildFilterAsync(string mode, int? categoryId, string? status, string? from, string? to, string? sort, string? state, string? q, CancellationToken ct)
     {
         var english = CultureHelper.IsEnglish;
         var categories = await db.Categories.AsNoTracking().OrderBy(c => c.SortOrder)
@@ -222,20 +209,11 @@ public class IncidentsController(
             Status = parsedStatus,
             Sort = parsedSort,
             State = parsedState,
-            From = ParseDate(from)?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            To = ParseDate(to)?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            From = IncidentSearch.Field(from),
+            To = IncidentSearch.Field(to),
+            Query = IncidentSearch.Normalize(q),
             Categories = categories
         };
-    }
-
-    private static DateOnly? ParseDate(string? value)
-        => DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
-
-    /// <summary>Start of a local (Istanbul) day as UTC.</summary>
-    private static DateTime LocalDayStartUtc(DateOnly day)
-    {
-        var guess = DateTime.SpecifyKind(day.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
-        return guess - (DateTimeHelper.ToLocal(guess) - guess);
     }
 
     private Task<string> InstitutionNameAsync(CancellationToken ct)

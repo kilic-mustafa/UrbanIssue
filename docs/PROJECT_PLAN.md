@@ -756,7 +756,7 @@ Bootstrap'in `--bs-primary` vb. değişkenleri bu palete eşlenir; renkler view 
 - Şifre politikası: en az 8 karakter, harf + rakam. 5 hatalı denemede geçici kilit.
 - Pasif (`IsActive = false`) kullanıcı giriş yapamaz.
 - Gizli bilgiler (bağlantı dizesi, yönetici tohum şifresi) üretimde ortam değişkenlerinden okunur.
-- Kayıt formunda kişisel verilerin işlenmesine dair bilgilendirme metni + onay kutusu (KVKK için yer tutucu; hukuki metin sonradan eklenir).
+- Kayıt formunda onay kutusu ve `/Home/Privacy` aydınlatma metni (KVKK; alt bilgide de bağlantı vardır). Metin taslaktır: yayından önce hukukçu incelemeli; yapay zekâ için yurt dışına aktarım ayrıca değerlendirilmelidir.
 - Sayfalama: tüm listelerde sayfa başına 20 kayıt (istisna: Keşfet akışı 12 kart, bkz. 6.5); harita JSON'ları en çok 500 kayıt.
 - Vatandaştan gelen `RoadClass` değeri yalnızca enum olarak kabul edilir; yönlendirme sonucu (kurum, `RoutedVia`) **her zaman sunucuda** hesaplanır, formdan alınmaz.
 
@@ -1037,19 +1037,23 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 ---
 
-### 12. Ek geliştirmeler (26 Aralık 2026)
+### 12. Ek geliştirmeler (26–27 Aralık 2026)
 
-- Urban Asistan simgesi Mesajlar içindeki sabit sohbete gider. AssistantConversations migration'ı vatandaşın asistan geçmişini kurum mesajlarından ayrı tutar. Yalnızca sahibi görüntüler ve temizler. Son 50 yazışma gösterilir. Gemini seçilmişse yeni soru, en fazla altı önceki Gemini yazışması ve genel yönlendirme kuralları gönderilir. Talep durumu yerel olarak sorgulanır.
+- **Urban Asistan:** sağ alttaki robot düğmesi sayfanın üstünde sohbet kutusu açar; aynı sohbet Mesajlar içinde sabittir ve kurum mesajlarından ayrı tutulur (son 50 yazışma, yalnızca sahibi görür ve siler). Gemini anahtarı tanımlıysa yanıtlar kullanıcıya sorulmadan Gemini'den gelir (`gemini-3.5-flash-lite`, yanıt alınamazsa `gemini-flash-lite-latest`); yoksa hazır yerel yanıtlar kullanılır. Kullanıcıya hangisinin yanıtladığı gösterilmez. Talep durumu her zaman yerel olarak sorgulanır. Yanıt 1–2 saniyelik "yazıyor" göstergesinden sonra görünür; hazır soru düğmesi soruyu doğrudan gönderir.
+- **Kategori önerisi:** sihirbazın kategori adımı açılınca açıklama ve ilk fotoğraf (küçültülmüş, EXIF'siz) kullanılarak öneri kartı gösterilir; karta dokunmak kategoriyi seçer. Kurumu yine RoutingService belirler.
+- **Duyurular:** vatandaş tarafında ayrı sayfa (`/Announcements`) ve menü bağlantısı; ilçe aboneliği oradadır. Kurum duyuruları 1–720 saat yayında kalır ve geri çekilebilir. İngilizce çeviri isteğe bağlıdır. Geliştirme ortamında altı başlangıç duyurusu eklenir ve arayüzde ayrıca işaretlenmez.
+- **Yakınımdaki sorunlar:** Keşfet sayfasındadır. Görünür sekmede dakikada bir konum alınır, 100 metreden kötü doğrulukta sorgu gönderilmez; sunucu koordinatı saklamadan 500 metre içindeki herkese açık ve aktif kayıtları listeler. HTTPS veya localhost gerekir.
+- **Çözüm süreleri:** ana sayfada "Keşfet'ten" bölümünün üstünde, son 90 günde çözülen herkese açık taleplerin kurum bazında süresi ve puanı.
+- **Kurum paneli:** panoda memnuniyet dağılımı ve son 30 günün gelen/çözülen özeti; kurum ve yönetici sorun listelerinde (ve haritalarında) numara, adres veya açıklama ile arama ve tarih aralığı filtresi vardır; ayrı bir arşiv sayfası yoktur, kapanan kayıtlar “Kapananlar” sekmesindedir. Haritada işaretçi ve yoğunluk birlikte açılabilir.
+- Windows için `start.cmd` geliştirme ortamında migration'ları otomatik uygular.
 
-- BilingualNotices migration'ı İngilizce başlık ve metin ile örnek duyuru anahtarını ekler. Geliştirme ortamında örnek veri açıksa altı kurumun duyuruları birer kez eklenir. Örnekler etiketlidir, bildirim üretmez. Geri çekilen örnek yenilenmez. Çeviri girilmemiş gerçek duyurularda kaynak metin gösterilir.
-- Vatandaş ana sayfadan veya bildirimlerden yakınlık uyarılarını açabilir. Görünür sekmede dakikada bir konum alınır. 100 metreden kötü doğrulukta sorgu gönderilmez. Sunucu koordinatları saklamadan 500 metre içindeki diğer vatandaşların herkese açık ve aktif kayıtlarını mesafeye göre sıralar. Bu özellik 150 metrelik mükerrer kayıt kontrolünden bağımsızdır.
-- Konum özelliği HTTPS veya localhost gerektirir. Tarayıcı kapalıyken bildirim gönderilmez. Küçük ekranlarda filtreler, duyurular, alt gezinme, harita ve bildirim formu için ayrı düzenler kullanılır.
-
-- Kurum duyuruları 1–720 saat yayında kalır. Yayınlayan kurum geri çekebilir. İlçe tercihi yapan vatandaşlar ilçelerinin ve şehir genelinin duyurularını alır. Duyurular mevcut bildirim listesinde yer alır.
-- Ana sayfada son 90 günde çözülen, kurumu belli, herkese açık taleplerin ortalama çözüm süresi ve puanları gösterilir. Kurum panelinde son 30 günün gelen ve çözülen talepleri ile puan dağılımı bulunur.
-- Arşivde kurum kullanıcıları kendi kurumlarına atanmış kayıtları görür. Haritalarda işaretçiler ve yoğunluk aynı anda açılabilir.
-- Urban Asistan vatandaşların kendi taleplerini sorgular. Kategori önerisi yerel kurallarla çalışır. Yapılandırılmışsa kullanıcı onayıyla Gemini metin ve isteğe bağlı fotoğraf desteği verir. Son seçim vatandaşındır. Kurumu RoutingService belirler.
-- CityAnnouncements migration'ı duyuruları, ilçe aboneliklerini ve bildirim bağlantısını ekler. Windows için start.cmd geliştirme ortamında migration'ları otomatik uygular.
+---
+- Yüklenen fotoğraflardaki çekim bilgileri (konum, cihaz, tarih) kaydedilmeden silinir; yalnızca yön bilgisi kalır.
+- Ana sayfa: kurumların ortalama dönüş süresi (logolu kartlar) ve “Memnun kullanıcılar” bölümü. Yorum yalnızca sahibi izin verirse kısaltılmış adıyla yayımlanır.
+- Giriş yapmamış ziyaretçi de asistanı (kayıt/kullanım soruları, kayıt tutulmaz, IP başına dakikada 10 soru) ve “Yakınımdaki sorunlar” kartını kullanır.
+- Duyurular ilçe ve kuruma göre süzülür; ilçe bildirimi tercihi vatandaşın “Ayarlar” sayfasındadır.
+- Profil resmi: kullanıcı Ayarlar sayfasından JPG/PNG/WebP yükler veya kaldırır; hesap menüsünde ve yayımlanan yorumlarda görünür. Yakınımdaki sorunlar kendi bildirimlerini de listeler. Ana sayfadaki memnuniyet oranı en fazla %99 gösterilir.
+- Ayarlar, profil sayfasının üçüncü sekmesidir (yalnız vatandaş); yakınımdaki sorunlar Keşfet’tedir. Asistan düğmesi kapatılabilir, Ayarlar’dan geri açılır. Mobil alt barda Profil yerine Duyurular vardır.
 
 ## 13. Sonraki sürümler için fikirler (şimdi yapılmayacak)
 

@@ -19,7 +19,7 @@ else
     <div class="row g-4">
         <div class="col-lg-4">
             <div class="ui-card ui-card-pad text-center h-100">
-                <partial name="_Avatar" model='new AvatarViewModel(Model.DisplayName, "d-flex mx-auto", 84)' />
+                <partial name="_Avatar" model='new AvatarViewModel(Model.DisplayName, "d-flex mx-auto", 84, User.GetPhotoPath())' />
                 <div class="fw-bold fs-5 mt-3">@Model.DisplayName</div>
                 <div class="text-muted small">@Model.Email</div>
                 <span class="badge-pill tone-blue mt-2">@L["Role_" + Model.Role]</span>

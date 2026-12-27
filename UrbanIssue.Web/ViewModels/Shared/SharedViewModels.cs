@@ -29,7 +29,7 @@ public record PhotoBoxViewModel(string? Path, string CategoryIcon, string Catego
 public record SupportButtonViewModel(int IncidentId, int Count, bool IsSupported, bool Large = false, bool IsClosed = false);
 
 /// <summary>Round avatar with initials (partial _Avatar).</summary>
-public record AvatarViewModel(string Name, string? ExtraClass = null, int? Size = null);
+public record AvatarViewModel(string Name, string? ExtraClass = null, int? Size = null, string? PhotoPath = null);
 
 /// <summary>Empty list screen (partial _EmptyState). Texts are resource keys.</summary>
 public record EmptyStateViewModel(string Icon, string TitleKey, string TextKey);

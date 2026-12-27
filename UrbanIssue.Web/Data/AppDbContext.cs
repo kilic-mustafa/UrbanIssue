@@ -36,6 +36,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         b.Entity<ApplicationUser>(e =>
         {
             e.Property(x => x.FullName).HasMaxLength(100).IsRequired();
+            e.Property(x => x.PhotoPath).HasMaxLength(260);
             e.Property(x => x.PreferredLanguage).HasMaxLength(5).IsRequired().HasDefaultValue("tr");
             e.HasOne(x => x.Institution).WithMany(x => x.Users).HasForeignKey(x => x.InstitutionId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => x.InstitutionId);

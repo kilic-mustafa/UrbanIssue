@@ -13,15 +13,16 @@ public class NearbyTests
     public void Rejects_missing_out_of_range_or_imprecise_locations()
     {
         Assert.True(NearbyController.Valid(new(38.61, 27.42, 10)));
+        Assert.True(NearbyController.Valid(new(38.61, 27.42, 400)));
         Assert.False(NearbyController.Valid(new(null, 27, 10)));
         Assert.False(NearbyController.Valid(new(91, 27, 10)));
         Assert.False(NearbyController.Valid(new(38, 181, 10)));
-        Assert.False(NearbyController.Valid(new(38, 27, 101)));
+        Assert.False(NearbyController.Valid(new(38, 27, 501)));
         Assert.False(NearbyController.Valid(new(38, 27, double.NaN)));
     }
 
     [Fact]
-    public void Only_public_open_reports_from_others_inside_the_circle_are_eligible()
+    public void Open_reports_inside_the_circle_are_eligible_and_private_ones_only_for_their_author()
     {
         Incident Sample(int id) => new() { Id = id, Latitude = 38.61, Longitude = 27.42, CitizenId = "other" };
         var items = Enumerable.Range(1, 9).Select(Sample).ToArray();
@@ -37,7 +38,7 @@ public class NearbyTests
         items[8].Longitude += .004;
         var eligible = NearbyController.Candidates(items.AsQueryable(), "me", 38.61, 27.42)
             .AsEnumerable().Where(i => GeoHelper.DistanceMeters(38.61, 27.42, i.Latitude, i.Longitude) <= NearbyController.Radius);
-        Assert.Equal(new[] { 1, 7, 8 }, eligible.Select(i => i.Id));
+        Assert.Equal(new[] { 1, 3, 7, 8 }, eligible.Select(i => i.Id)); // 3 is my own, 4 is private and someone else's
     }
 
     [Fact]

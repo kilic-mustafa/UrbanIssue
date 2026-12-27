@@ -1,4 +1,11 @@
-<div class="urban-help">
-    <a asp-area="" asp-controller="Messages" asp-action="Assistant" id="urbanToggle" class="btn btn-primary shadow"
-       title="@L["City_Assistant"]" aria-label="@L["City_Assistant"]"><i class="bi bi-stars" aria-hidden="true"></i></a>
+@{
+    var guest = User.Identity?.IsAuthenticated != true;
+}
+@* The assistant button of the citizen and of a visitor. It opens a chat box over the page (urban-chat.js); without scripts it is a link to the full conversation. *@
+<div class="urban-help" data-guest="@(guest ? "true" : "false")">
+    <button type="button" class="urban-hide" data-assistant-hide title="@L["Assistant_HideButton"]" aria-label="@L["Assistant_HideButton"]"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    <a href="@(guest ? Url.Action("Faq", "Home", new { area = "" }) : Url.Action("Assistant", "Messages", new { area = "" }))" id="urbanToggle" class="btn btn-primary shadow"
+       data-panel="@(guest ? Url.Action("Panel", "GuestAssistant", new { area = "" }) : Url.Action("AssistantPanel", "Messages", new { area = "" }))" data-error="@L["City_Error"]" aria-expanded="false" aria-controls="urbanPanel"
+       title="@L["City_Assistant"]" aria-label="@L["City_Assistant"]"><i class="bi bi-robot" aria-hidden="true"></i></a>
 </div>
+<div id="urbanPanel" class="urban-panel ui-card" role="dialog" aria-label="@L["City_Assistant"]" hidden></div>

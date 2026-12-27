@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using UrbanIssue.Web.Data;
@@ -39,12 +40,26 @@ public class MessagesController(
         return View(nameof(Index), new MessagesViewModel { Threads = await ThreadsAsync(ct), AssistantHistory = history });
     }
 
-    [HttpPost]
-    public async Task<IActionResult> AskAssistant([FromServices] AssistantChat chat, string? question, bool cloud, CancellationToken ct)
+    /// <summary>The same conversation as a fragment, for the chat box that opens over any page (urban-chat.js).</summary>
+    [HttpGet]
+    public async Task<IActionResult> AssistantPanel(CancellationToken ct)
+    {
+        var user = User.GetUserId()!;
+        var history = await db.AssistantTurns.AsNoTracking().Where(t => t.UserId == user)
+            .OrderByDescending(t => t.Id).Take(50).ToListAsync(ct);
+        history.Reverse();
+        ViewData["Popup"] = Request.Headers["X-Chat-Popup"] != "0"; // the Messages page asks for its own look
+        return PartialView("_AssistantChat", history);
+    }
+
+    private bool FromChatBox => Request.Headers.XRequestedWith == "XMLHttpRequest";
+
+    [HttpPost, EnableRateLimiting(AssistantController.RateLimit)]
+    public async Task<IActionResult> AskAssistant([FromServices] AssistantChat chat, string? question, CancellationToken ct)
     {
         if (!ModelState.IsValid || string.IsNullOrWhiteSpace(question) || question.Length > 500) return BadRequest();
-        await chat.Send(User.GetUserId()!, question.Trim(), cloud, ct);
-        return RedirectToAction(nameof(Assistant));
+        await chat.Send(User.GetUserId()!, question.Trim(), ct);
+        return FromChatBox ? await AssistantPanel(ct) : RedirectToAction(nameof(Assistant));
     }
 
     [HttpPost]
@@ -52,7 +67,7 @@ public class MessagesController(
     {
         var user = User.GetUserId()!;
         await db.AssistantTurns.Where(t => t.UserId == user).ExecuteDeleteAsync(ct);
-        return RedirectToAction(nameof(Assistant));
+        return FromChatBox ? await AssistantPanel(ct) : RedirectToAction(nameof(Assistant));
     }
 
     /// <summary>The conversation of one incident. Opening it reads its "new message" notifications.</summary>

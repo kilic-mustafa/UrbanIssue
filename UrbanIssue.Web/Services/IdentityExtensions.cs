@@ -19,6 +19,7 @@ public class AppUserClaimsPrincipalFactory(
     {
         var identity = await base.GenerateClaimsAsync(user);
         identity.AddClaim(new Claim(AppClaimTypes.FullName, user.FullName));
+        if (user.PhotoPath is { } photo) identity.AddClaim(new Claim(AppClaimTypes.Photo, photo));
         if (user.InstitutionId is int institutionId)
         {
             identity.AddClaim(new Claim(AppClaimTypes.InstitutionId, institutionId.ToString(System.Globalization.CultureInfo.InvariantCulture)));

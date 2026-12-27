@@ -17,6 +17,8 @@
 
     <partial name="_ExploreFilters" model="Model" />
 
+    @if (User.Identity?.IsAuthenticated != true || User.IsInRole(AppRoles.Citizen)) { <partial name="_Nearby" /> }
+
     <div class="small text-muted fw-semibold mb-3" id="exCount">@L.Named("Explore_Count", new { n = Model.Total }) · @hint</div>
 
     @if (Model.Cards.Count == 0)

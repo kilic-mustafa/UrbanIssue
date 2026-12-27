@@ -24,6 +24,9 @@ public class IncidentFilterViewModel
     public string? From { get; init; }
     public string? To { get; init; }
 
+    /// <summary>Request number, or words of the address or description.</summary>
+    public string? Query { get; init; }
+
     /// <summary>"priority" (default) or "newest" (<see cref="IncidentSort"/>). Only the list page applies it.</summary>
     public string Sort { get; init; } = IncidentSort.Priority;
 
@@ -35,7 +38,7 @@ public class IncidentFilterViewModel
     public string Mode { get; init; } = "list";
     public List<SelectListItem> Categories { get; init; } = [];
 
-    public bool IsActive => CategoryId is not null || Status is not null || From is not null || To is not null;
+    public bool IsActive => CategoryId is not null || Status is not null || From is not null || To is not null || Query is not null;
 
     /// <summary>The status filter offers the statuses of the chosen state.</summary>
     public IEnumerable<IncidentStatus> StatusChoices => IncidentSort.StatusChoices(State);
@@ -46,6 +49,7 @@ public class IncidentFilterViewModel
         ["status"] = Status?.ToString(),
         ["from"] = From,
         ["to"] = To,
+        ["q"] = Query,
         ["sort"] = Sort == IncidentSort.Newest && !IsSolvedState ? Sort : null,
         ["state"] = IsSolvedState ? State : null
     };

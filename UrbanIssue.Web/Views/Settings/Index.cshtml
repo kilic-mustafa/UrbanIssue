@@ -1,0 +1,74 @@
+@model UrbanIssue.Web.Services.CityBoard
+@{
+    ViewData["Title"] = L["Settings_Title"].Value;
+}
+<div class="container container-narrow"><div class="page-head"><h1>@L["Profile_Title"]</h1></div></div>
+<div class="container container-narrow settings-page">
+    <partial name="~/Views/Profile/_ProfileTabs.cshtml" model='"settings"' />
+
+    <div class="ui-card p-3 mb-3 settings-row">
+        <div class="d-flex align-items-center gap-3">
+            <partial name="_Avatar" model="new AvatarViewModel(User.GetFullName(), null, 72, User.GetPhotoPath())" />
+            <div>
+                <h2 class="h5 mb-1">@L["Settings_Photo"]</h2>
+                <p class="small text-muted mb-0">@L["Settings_PhotoHelp"]</p>
+            </div>
+        </div>
+        <div class="photo-actions">
+            <form asp-action="Photo" method="post" enctype="multipart/form-data" class="photo-actions">
+                <label class="btn btn-outline-dark mb-0">
+                    <input type="file" name="photo" class="visually-hidden" accept="image/jpeg,image/png,image/webp" required data-photo-input />
+                    <i class="bi bi-check2 d-none" aria-hidden="true"></i> @L["Settings_PhotoPick"]
+                </label>
+                <button class="btn btn-primary">@L["Settings_PhotoUpload"]</button>
+            </form>
+            @if (User.GetPhotoPath() != null)
+            {
+                <form asp-action="RemovePhoto" method="post" data-confirm="@L["Settings_PhotoConfirm"]">
+                    <button class="btn btn-outline-danger">@L["Settings_PhotoRemove"]</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <form asp-action="Follow" method="post" class="ui-card p-3 mb-3">
+        <h2 class="h5 mb-1">@L["Settings_Notifications"]</h2>
+        <p class="small text-muted">@L["City_ChooseDistrict"]</p>
+        <div class="follow-bar p-0">
+            <select name="district" id="district" class="form-select" data-dd data-dd-icon="bi-geo-alt" aria-label="@L["Field_District"]">
+                <option value="">@L["City_Off"]</option>
+                @foreach (var d in Model.Districts)
+                {
+                    <option value="@d.Id" selected="@(d.Id == Model.Following)">@d.Name</option>
+                }
+            </select>
+            <button class="btn btn-primary">@L["City_Save"]</button>
+        </div>
+    </form>
+
+    <div class="ui-card p-3 mb-3 settings-row">
+        <div><h2 class="h5 mb-0">@L["Settings_Language"]</h2></div>
+        <partial name="_LanguageSwitch" />
+    </div>
+    <div class="ui-card p-3 mb-4 settings-row">
+        <div>
+            <h2 class="h5 mb-1">@L["City_Assistant"]</h2>
+            <p class="small text-muted mb-0">@L["Settings_AssistantHelp"]</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-dark" data-assistant-visibility data-show="@L["Assistant_ShowButton"]" data-hide="@L["Assistant_HideButton"]" hidden></button>
+            <form asp-controller="Messages" asp-action="ClearAssistant" method="post" data-confirm="@L["Assistant_Confirm"]">
+                <button class="btn btn-outline-danger"><i class="bi bi-trash3" aria-hidden="true"></i> @L["Assistant_Clear"]</button>
+            </form>
+        </div>
+    </div>
+</div>
+<partial name="~/Areas/Admin/Views/Shared/_ConfirmModal.cshtml" />
+@section Scripts {
+    <script src="~/js/panel.js" asp-append-version="true"></script>
+    <script>
+        // the chosen file is not named on the page; a tick on the button shows that one is chosen
+        document.querySelector("[data-photo-input]").addEventListener("change", (event) =>
+            event.target.parentElement.querySelector(".bi-check2").classList.toggle("d-none", !event.target.files.length));
+    </script>
+}

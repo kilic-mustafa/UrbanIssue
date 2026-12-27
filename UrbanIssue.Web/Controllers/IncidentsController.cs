@@ -89,9 +89,9 @@ public class IncidentsController(
 
     /// <summary>Rating and comment for the citizen's own solved incident; once only.</summary>
     [HttpPost]
-    public async Task<IActionResult> Feedback(int id, int rating, string? comment, CancellationToken ct)
+    public async Task<IActionResult> Feedback(int id, int rating, string? comment, bool share, CancellationToken ct)
     {
-        switch (await reports.GiveFeedbackAsync(User.GetUserId()!, id, rating, comment, ct))
+        switch (await reports.GiveFeedbackAsync(User.GetUserId()!, id, rating, comment, ct, share))
         {
             case FeedbackOutcome.NotFound:
                 return NotFound();

@@ -1,3 +1,6 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using UrbanIssue.Web.Controllers;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -119,6 +122,20 @@ builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddCitizenModule();
 builder.Services.AddPanelModule();
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(GuestAssistantController.RateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = GuestAssistantController.RequestsPerMinute, Window = TimeSpan.FromMinutes(1) }));
+    options.AddPolicy(NearbyController.RateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = NearbyController.RequestsPerMinute, Window = TimeSpan.FromMinutes(1) }));
+    options.AddPolicy(AssistantController.RateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.GetUserId() ?? "anonymous",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = AssistantController.RequestsPerMinute, Window = TimeSpan.FromMinutes(1) }));
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Urban:LocalPostgres"))
@@ -158,6 +175,7 @@ app.UseRouting();
 app.UseRequestLocalization();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapStaticAssets();
 

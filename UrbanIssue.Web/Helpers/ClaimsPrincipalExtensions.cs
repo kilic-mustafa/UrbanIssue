@@ -7,6 +7,7 @@ public static class AppClaimTypes
 {
     public const string InstitutionId = "urbanissue:institution_id";
     public const string FullName = "urbanissue:full_name";
+    public const string Photo = "urbanissue:photo";
 }
 
 public static class ClaimsPrincipalExtensions
@@ -19,6 +20,8 @@ public static class ClaimsPrincipalExtensions
 
     public static string GetFullName(this ClaimsPrincipal user)
         => user.FindFirstValue(AppClaimTypes.FullName) ?? user.Identity?.Name ?? string.Empty;
+
+    public static string? GetPhotoPath(this ClaimsPrincipal user) => user.FindFirstValue(AppClaimTypes.Photo);
 
     /// <summary>Home page of a user after sign in, by role.</summary>
     public static string GetHomePath(this ClaimsPrincipal user)
