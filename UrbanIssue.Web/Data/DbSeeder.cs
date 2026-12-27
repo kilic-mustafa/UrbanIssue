@@ -38,6 +38,7 @@ public class DbSeeder(
         if (env.IsDevelopment() && config.GetValue<bool>("Seed:DemoData"))
         {
             await SeedDemoDataAsync(admin, ct);
+            await DemoAnnouncements.SeedAsync(db, Now, ct);
         }
     }
 

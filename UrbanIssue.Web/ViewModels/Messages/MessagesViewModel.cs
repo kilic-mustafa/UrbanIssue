@@ -24,5 +24,6 @@ public class ThreadView
 public class MessagesViewModel
 {
     public List<ThreadRow> Threads { get; set; } = [];
+    public List<UrbanIssue.Web.Models.AssistantTurn>? AssistantHistory { get; set; }
     public ThreadView? Selected { get; set; }
 }

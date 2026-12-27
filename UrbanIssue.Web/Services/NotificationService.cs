@@ -77,6 +77,7 @@ public class NotificationService(AppDbContext db, TimeProvider time)
             .Where(n => n.UserId == userId)
             .OrderByDescending(n => n.CreatedAt).ThenByDescending(n => n.Id)
             .Skip((Math.Max(page, 1) - 1) * pageSize).Take(pageSize)
+            .Include(n => n.Announcement)
             .Include(n => n.Incident).ThenInclude(i => i!.Category)
             .ToListAsync(ct);
 

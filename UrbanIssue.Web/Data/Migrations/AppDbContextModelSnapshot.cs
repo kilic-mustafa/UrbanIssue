@@ -154,6 +154,65 @@ namespace UrbanIssue.Web.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("UrbanIssue.Web.Models.Announcement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1200)
+                        .HasColumnType("character varying(1200)");
+
+                    b.Property<string>("BodyEn")
+                        .HasMaxLength(1200)
+                        .HasColumnType("character varying(1200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DemoKey")
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)");
+
+                    b.Property<int?>("DistrictId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("TitleEn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<bool>("Withdrawn")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DemoKey")
+                        .IsUnique();
+
+                    b.HasIndex("DistrictId");
+
+                    b.HasIndex("InstitutionId");
+
+                    b.HasIndex("Withdrawn", "EndsAt");
+
+                    b.ToTable("Announcements");
+                });
+
             modelBuilder.Entity("UrbanIssue.Web.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -239,6 +298,43 @@ namespace UrbanIssue.Web.Data.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("UrbanIssue.Web.Models.AssistantTurn", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Link")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Reply")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("UsedGemini")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Id");
+
+                    b.ToTable("AssistantTurns");
                 });
 
             modelBuilder.Entity("UrbanIssue.Web.Models.Category", b =>
@@ -399,6 +495,21 @@ namespace UrbanIssue.Web.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Districts");
+                });
+
+            modelBuilder.Entity("UrbanIssue.Web.Models.DistrictSubscription", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("DistrictId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("DistrictId");
+
+                    b.ToTable("DistrictSubscriptions");
                 });
 
             modelBuilder.Entity("UrbanIssue.Web.Models.Incident", b =>
@@ -657,6 +768,9 @@ namespace UrbanIssue.Web.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AnnouncementId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -677,6 +791,8 @@ namespace UrbanIssue.Web.Data.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AnnouncementId");
 
                     b.HasIndex("IncidentId");
 
@@ -796,6 +912,23 @@ namespace UrbanIssue.Web.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UrbanIssue.Web.Models.Announcement", b =>
+                {
+                    b.HasOne("UrbanIssue.Web.Models.District", "District")
+                        .WithMany()
+                        .HasForeignKey("DistrictId");
+
+                    b.HasOne("UrbanIssue.Web.Models.Institution", "Institution")
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("District");
+
+                    b.Navigation("Institution");
+                });
+
             modelBuilder.Entity("UrbanIssue.Web.Models.ApplicationUser", b =>
                 {
                     b.HasOne("UrbanIssue.Web.Models.Institution", "Institution")
@@ -804,6 +937,17 @@ namespace UrbanIssue.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Institution");
+                });
+
+            modelBuilder.Entity("UrbanIssue.Web.Models.AssistantTurn", b =>
+                {
+                    b.HasOne("UrbanIssue.Web.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("UrbanIssue.Web.Models.Category", b =>
@@ -844,6 +988,25 @@ namespace UrbanIssue.Web.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("City");
+                });
+
+            modelBuilder.Entity("UrbanIssue.Web.Models.DistrictSubscription", b =>
+                {
+                    b.HasOne("UrbanIssue.Web.Models.District", "District")
+                        .WithMany()
+                        .HasForeignKey("DistrictId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UrbanIssue.Web.Models.ApplicationUser", "User")
+                        .WithOne()
+                        .HasForeignKey("UrbanIssue.Web.Models.DistrictSubscription", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("District");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("UrbanIssue.Web.Models.Incident", b =>
@@ -953,6 +1116,10 @@ namespace UrbanIssue.Web.Data.Migrations
 
             modelBuilder.Entity("UrbanIssue.Web.Models.Notification", b =>
                 {
+                    b.HasOne("UrbanIssue.Web.Models.Announcement", "Announcement")
+                        .WithMany()
+                        .HasForeignKey("AnnouncementId");
+
                     b.HasOne("UrbanIssue.Web.Models.Incident", "Incident")
                         .WithMany("Notifications")
                         .HasForeignKey("IncidentId")
@@ -963,6 +1130,8 @@ namespace UrbanIssue.Web.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Announcement");
 
                     b.Navigation("Incident");
 

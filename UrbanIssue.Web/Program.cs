@@ -121,6 +121,20 @@ builder.Services.AddPanelModule();
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Urban:LocalPostgres"))
+{
+    try
+    {
+        await LocalPostgres.EnsureReadyAsync(connectionString);
+    }
+    catch (Exception e) when (e is Npgsql.NpgsqlException or IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+    {
+        Console.Error.WriteLine($"PostgreSQL startup failed: {e.Message} ({e.GetBaseException().Message})");
+        Environment.ExitCode = 1;
+        return;
+    }
+}
+
 // Create or update the database (Development convenience) and add the start data
 await using (var scope = app.Services.CreateAsyncScope())
 {
@@ -155,6 +169,17 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Urban:OpenBrowser"))
+{
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        var url = app.Urls.FirstOrDefault(u => u == "http://localhost:5106");
+        if (url == null) return;
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { app.Logger.LogWarning("Open {Url} in your browser.", url); }
+    });
+}
 
 app.Run();
 

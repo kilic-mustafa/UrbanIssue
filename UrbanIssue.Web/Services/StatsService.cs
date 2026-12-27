@@ -22,6 +22,8 @@ public class InstitutionDashboardStats
     public double? AverageSolveDays { get; init; }
     public double? AverageRating { get; init; }
     public int RatingCount { get; init; }
+    public int[] Stars { get; init; } = new int[5];
+    public int[] Completed { get; init; } = new int[30];
 
     /// <summary>Incidents that came in during the last 30 days.</summary>
     public int Last30Days { get; init; }
@@ -106,6 +108,8 @@ public class StatsService(AppDbContext db, TimeProvider time)
             AverageSolveDays = averageSolve,
             AverageRating = ratings.Count == 0 ? null : ratings.Average(),
             RatingCount = ratings.Count,
+            Stars = Enumerable.Range(1, 5).Select(n => ratings.Count(r => r == n)).ToArray(),
+            Completed = days.Select(d => solved.Count(i => DateOnly.FromDateTime(DateTimeHelper.ToLocal(i.SolvedAt)) == d)).ToArray(),
             Last30Days = trend.Sum(),
             Trend = trend,
             TrendDays = days,

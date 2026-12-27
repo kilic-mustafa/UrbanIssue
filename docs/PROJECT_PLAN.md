@@ -814,7 +814,9 @@ dotnet test --project UrbanIssue.Tests
 | GDZ Elektrik Dağıtım | Sokak Aydınlatması → Manisa (tümü) |
 
   - Kategorilerin koordinatör kurumu: Terk Edilmiş Araç ve Diğer → Manisa Büyükşehir. Diğer kategorilerde boş.
-  - **Örnek sorunlar demoyla birebir aynıdır** (`demo-data.json`, `docs/ui-demo/js/data.js` ile aynı içerik): 23 sorun (11 vatandaş/kurum/yönetici kullanıcısı), 39 fotoğraf (23 ana "önce", 11 ikinci "önce" — `extraBeforePhotos`, böylece bazı sorunlarda birden çok fotoğraf, ok ve "birden çok fotoğraf" simgesi görülür — ve 5 "sonra"), 58 geçmiş kaydı, 3 mesaj, 8 yorum, 8 destek, 20 bildirim (yöneticiye giden iki okunmuş "atanacak sorun" bildirimi dahil) ve 3 iletişim mesajı. Demo verisi değişirse JSON da aynı değişiklikle güncellenir. Seed yalnızca boş veritabanında çalışır; mevcut bir geliştirme veritabanına yeni örnek veriyi yüklemek için veritabanı silinip yeniden oluşturulur.
+  - **İlk 23 örnek sorun demoyla birebir aynıdır** (`demo-data.json`, `docs/ui-demo/js/data.js` ile aynı içerik); üzerine aktarma, yönetici atama/yeniden atama, atanmamış kuyruk ve diğer durumlar için 19 ek sorun (fotoğraf no 1054–1072) ve daha fazla örnek için 24 ek sorun (1073–1096) eklenmiştir, toplam **66 sorun**. Toplamlar: 72 fotoğraf (66 ana "önce", 1 ikinci "önce" — `extraBeforePhotos` — ve 5 "sonra"), 57 mesaj, 116 yorum, 418 destek ve 85 bildirim (demo kullanıcılarına giden), 7 iletişim mesajı. Demo verisi değişirse JSON ve `SeederTests` sayıları aynı değişiklikle güncellenir. Seed yalnızca boş veritabanında çalışır; mevcut bir geliştirme veritabanına yeni örnek veriyi yüklemek için veritabanı silinip yeniden oluşturulur.
+
+
   - Ayrıca her kuruma birer kullanıcı, 4 vatandaş ve farklı durumlarda ~20 örnek sorun eklenir (Manisa içi koordinatlarla).
   - Örnek e-posta adresleri: vatandaşlar `@example.com` (ör. `elif@example.com`), kurum kullanıcıları `@<kurum-kısaltması>.urbanissue.io` (ör. `ahmet@mbb.urbanissue.io`). Yönetici e-postası yapılandırmadan gelir.
   - Örnek sorunlar şu yolları kapsar:
@@ -822,7 +824,7 @@ dotnet test --project UrbanIssue.Tests
     - koordinatör kuruma düşüp ilçe belediyesine aktarılan
     - devlet yolu kuralıyla Karayolları'na giden
     - **Gürültü** kategorisinde kural ve koordinatör olmadığı için "Atanmamış" kuyruğunda kalan
-  - Örnek senaryolar `docs/ui-demo/js/data.js` içindekilerle aynıdır. Farklar: (1) Demoda Turgutlu ve Salihli'deki iki sorun "atanmamış" görünüyordu; bu planda o iki sorun merkez ilçelere taşınmıştır (Turgutlu'daki çöp sorunu Şehzadeler'e, Salihli'deki kaldırım sorunu Yunusemre'ye) ve kendi ilçe belediyesine atanır, "Atanmamış" kuyruğunda yalnızca Gürültü sorunu kalır. (2) Demodaki "destek sayısı" sabit bir sayıydı; veritabanında destek yalnızca gerçek kullanıcılardan gelir (8 kayıt).
+  - Örnek senaryolar `docs/ui-demo/js/data.js` içindekilerle aynıdır. Farklar: (1) Demoda Turgutlu ve Salihli'deki iki sorun "atanmamış" görünüyordu; bu planda o iki sorun merkez ilçelere taşınmıştır (Turgutlu'daki çöp sorunu Şehzadeler'e, Salihli'deki kaldırım sorunu Yunusemre'ye) ve kendi ilçe belediyesine atanır, "Atanmamış" kuyruğunda yalnızca Gürültü sorunu kalır. (2) Demodaki "destek sayısı" sabit bir sayıydı; veritabanında destek yalnızca gerçek kullanıcılardan gelir (ilk 23 sorunda 8 kayıt; ek sorunlarla toplam 418).
   - **Karar (belediyeler):** Demo veride yalnızca merkez ilçelerin belediyeleri vardır: Manisa Büyükşehir, Şehzadeler ve Yunusemre. Diğer 15 ilçeye belediye, kural veya kullanıcı eklenmez. İlçeler (`cities.json`) coğrafya olarak kayıtlı kalır; bu ilçelerden gelen bir sorun kategoriye göre koordinatör kuruma (Büyükşehir) ya da "Atanmamış" kuyruğuna düşer. İleride yeni bir belediye yönetici panelinden eklenir.
   - Örnek veri `Data/Seed/demo-data.json` dosyasındadır (anahtarlar İngilizce); yalnızca `ASPNETCORE_ENVIRONMENT=Development` ve `Seed:DemoData=true` iken eklenir ve kurum tablosu boş değilse atlanır.
   - **Fotoğraflar:** Örnek sorunlar tohum dosyasında demodaki numaralarıyla (1031–1053) ve ek örneklerle (1054–1072 kategori bazlı yedek fotoğraflarla, 1073–1096 bu numarayla adlandırılmış Unsplash fotoğraflarıyla; toplam 66 sorun) tanımlanır. Seeder `docs/ui-demo/img/photos/incident-<numara>.jpg` dosyasını "önce", varsa `incident-<numara>-after.jpg` dosyasını "sonra" fotoğrafı olarak `PhotoStorageService` ile `wwwroot/uploads/` altına GUID adla kopyalar ve `IncidentPhoto` kayıtlarını oluşturur. Klasör yolu yapılandırmadan gelir (`Seed:DemoPhotosPath`, varsayılan `../docs/ui-demo/img/photos`). Numara yalnızca dosyayı bulmak içindir; veritabanında saklanmaz. Böylece uygulama ilk açılışta demodaki gibi görünür.
@@ -1035,9 +1037,23 @@ Proje iki kişiyle geliştirilir. **Mustafa** ortak iskeleti ve vatandaş taraf�
 
 ---
 
+### 12. Ek geliştirmeler (26 Aralık 2026)
+
+- Urban Asistan simgesi Mesajlar içindeki sabit sohbete gider. AssistantConversations migration'ı vatandaşın asistan geçmişini kurum mesajlarından ayrı tutar. Yalnızca sahibi görüntüler ve temizler. Son 50 yazışma gösterilir. Gemini seçilmişse yeni soru, en fazla altı önceki Gemini yazışması ve genel yönlendirme kuralları gönderilir. Talep durumu yerel olarak sorgulanır.
+
+- BilingualNotices migration'ı İngilizce başlık ve metin ile örnek duyuru anahtarını ekler. Geliştirme ortamında örnek veri açıksa altı kurumun duyuruları birer kez eklenir. Örnekler etiketlidir, bildirim üretmez. Geri çekilen örnek yenilenmez. Çeviri girilmemiş gerçek duyurularda kaynak metin gösterilir.
+- Vatandaş ana sayfadan veya bildirimlerden yakınlık uyarılarını açabilir. Görünür sekmede dakikada bir konum alınır. 100 metreden kötü doğrulukta sorgu gönderilmez. Sunucu koordinatları saklamadan 500 metre içindeki diğer vatandaşların herkese açık ve aktif kayıtlarını mesafeye göre sıralar. Bu özellik 150 metrelik mükerrer kayıt kontrolünden bağımsızdır.
+- Konum özelliği HTTPS veya localhost gerektirir. Tarayıcı kapalıyken bildirim gönderilmez. Küçük ekranlarda filtreler, duyurular, alt gezinme, harita ve bildirim formu için ayrı düzenler kullanılır.
+
+- Kurum duyuruları 1–720 saat yayında kalır. Yayınlayan kurum geri çekebilir. İlçe tercihi yapan vatandaşlar ilçelerinin ve şehir genelinin duyurularını alır. Duyurular mevcut bildirim listesinde yer alır.
+- Ana sayfada son 90 günde çözülen, kurumu belli, herkese açık taleplerin ortalama çözüm süresi ve puanları gösterilir. Kurum panelinde son 30 günün gelen ve çözülen talepleri ile puan dağılımı bulunur.
+- Arşivde kurum kullanıcıları kendi kurumlarına atanmış kayıtları görür. Haritalarda işaretçiler ve yoğunluk aynı anda açılabilir.
+- Urban Asistan vatandaşların kendi taleplerini sorgular. Kategori önerisi yerel kurallarla çalışır. Yapılandırılmışsa kullanıcı onayıyla Gemini metin ve isteğe bağlı fotoğraf desteği verir. Son seçim vatandaşındır. Kurumu RoutingService belirler.
+- CityAnnouncements migration'ı duyuruları, ilçe aboneliklerini ve bildirim bağlantısını ekler. Windows için start.cmd geliştirme ortamında migration'ları otomatik uygular.
+
 ## 13. Sonraki sürümler için fikirler (şimdi yapılmayacak)
 
-- **Yapay zekâ:** fotoğraf + açıklamadan kategori önerisi (form 4. adımda "Önerilen kategori"; fotoğraf ve açıklama bu adımdan önce alındığı için girdi hazır), mükerrer sorun tespitinin yapay zekâlı sürümü (fotoğraf ve açıklama benzerliği; yakın konum + aynı kategori kuralı 6.5.1 ile M1'de zaten vardır), açıklama özetleme, yanlış yönlendirme tahmini. Entegrasyon noktası hazır: `RoutingService` ve formun kategori adımı.
+- **Yapay zekâ:** mükerrer sorun tespitinin yapay zekâlı sürümü (fotoğraf ve açıklama benzerliği; yakın konum + aynı kategori kuralı 6.5.1 ile M1'de zaten vardır), açıklama özetleme, yanlış yönlendirme tahmini. Entegrasyon noktası hazır: `RoutingService` ve formun kategori adımı.
 - Yol türünü Nominatim yerine OSM yol geometrisinden (Overpass veya yerel veri) daha kesin belirleme.
 - E-posta bildirimleri, e-posta doğrulama, şifre sıfırlama
 - SignalR ile canlı mesajlaşma ve bildirim

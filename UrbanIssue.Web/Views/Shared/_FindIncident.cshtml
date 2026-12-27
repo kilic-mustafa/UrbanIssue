@@ -1,0 +1,5 @@
+<form asp-controller="Incidents" asp-action="Find" method="get" class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <input class="form-control w-auto" name="id" min="1" max="2147483647" required type="number" aria-label="@L["City_Number"]" placeholder="@L["City_Number"]"/>
+    <button class="btn btn-outline-dark btn-sm"><i class="bi bi-search"></i>@L["City_Find"]</button>
+    <a asp-area="" asp-controller="Archive" asp-action="Index" class="btn btn-light btn-sm"><i class="bi bi-archive"></i>@L["City_Archive"]</a>
+</form>
