@@ -211,6 +211,69 @@ public class InstitutionPanelTests(AppFactory factory)
     }
 
     [Fact]
+    public async Task The_solution_photo_can_be_replaced_removed_and_added_again()
+    {
+        await using var scope = await AdminTestScope.CreateAsync(factory);
+        var (a, _, clientA, clientB) = await TwoInstitutionsAsync(scope);
+        using var _ = clientA; using var __ = clientB;
+        var incident = await scope.AddIncidentAsync(a.Id, IncidentStatus.InProgress);
+        var url = $"/Institution/Incidents/Details/{incident.Id}";
+        var set = $"/Institution/Incidents/SetAfterPhoto/{incident.Id}";
+        var remove = $"/Institution/Incidents/RemoveAfterPhoto/{incident.Id}";
+        var photo = ("afterPhoto", "after.png", "image/png", LogoFiles.Png);
+        var none = new Dictionary<string, string>();
+
+        // not offered and not accepted while the request is still open
+        Assert.DoesNotContain("SetAfterPhoto", await AdminHttp.TextAsync(await clientA.GetAsync(url)));
+        await AdminHttp.PostMultipartAsync(clientA, url, set, none, photo);
+        Assert.Empty((await LoadAsync(incident.Id)).Photos);
+
+        await AdminHttp.PostMultipartAsync(clientA, url, $"/Institution/Incidents/UpdateStatus/{incident.Id}",
+            new Dictionary<string, string> { ["statusForm.Status"] = "Solved" });
+        // closed without a photo: the reader is told none was added, not that one is on its way
+        var detail = $"/Explore/Details/{incident.Id}";
+        var closed = await AdminHttp.TextAsync(await factory.CreateClient().GetAsync(detail));
+        Assert.Contains("Çözüm fotoğrafı eklenmedi", closed);
+        Assert.DoesNotContain("Çözüm fotoğrafı bekleniyor", closed);
+        Assert.DoesNotContain("Önce/sonra", closed);
+
+        var page = await AdminHttp.TextAsync(await clientA.GetAsync(url));
+        Assert.Contains("SetAfterPhoto", page);
+        Assert.DoesNotContain("RemoveAfterPhoto", page);
+
+        Assert.Equal(HttpStatusCode.Redirect, (await AdminHttp.PostMultipartAsync(clientA, url, set, none, photo)).StatusCode);
+        var first = Assert.Single((await LoadAsync(incident.Id)).Photos);
+        Assert.Equal(PhotoType.After, first.Type);
+
+        // with a photo there is only "remove": the upload comes back after it
+        var withPhoto = await AdminHttp.TextAsync(await clientA.GetAsync(url));
+        Assert.DoesNotContain("SetAfterPhoto", withPhoto);
+        Assert.Contains("RemoveAfterPhoto", withPhoto);
+
+        await AdminHttp.PostMultipartAsync(clientA, url, set, none, photo);
+        var second = Assert.Single((await LoadAsync(incident.Id)).Photos);
+        Assert.NotEqual(first.FilePath, second.FilePath);
+        Assert.False(File.Exists(Path.Combine(factory.UploadsRoot, first.FilePath)));
+        Assert.True(File.Exists(Path.Combine(factory.UploadsRoot, second.FilePath)));
+
+        // a rejected file changes nothing
+        await AdminHttp.PostMultipartAsync(clientA, url, set, none, ("afterPhoto", "notes.txt", "text/plain", "hello"u8.ToArray()));
+        Assert.Equal(second.FilePath, Assert.Single((await LoadAsync(incident.Id)).Photos).FilePath);
+
+        // another institution can neither replace nor remove it
+        Assert.Equal(HttpStatusCode.NotFound, (await AdminHttp.PostMultipartAsync(clientB, "/Institution/Incidents", set, none, photo)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await HttpHelpers.PostFormAsync(clientB, "/Institution/Incidents", remove, none)).StatusCode);
+        Assert.Single((await LoadAsync(incident.Id)).Photos);
+
+        Assert.Equal(HttpStatusCode.Redirect, (await HttpHelpers.PostFormAsync(clientA, url, remove, none)).StatusCode);
+        Assert.Empty((await LoadAsync(incident.Id)).Photos);
+        Assert.False(File.Exists(Path.Combine(factory.UploadsRoot, second.FilePath)));
+
+        await AdminHttp.PostMultipartAsync(clientA, url, set, none, photo);
+        Assert.Single((await LoadAsync(incident.Id)).Photos);
+    }
+
+    [Fact]
     public async Task Transferring_in_the_browser_flow_removes_the_request_from_the_list_and_adds_it_to_the_other_one()
     {
         await using var scope = await AdminTestScope.CreateAsync(factory);

@@ -235,6 +235,8 @@ public class DbSeeder(
     private async Task RefreshDemoDataAsync(CancellationToken ct)
     {
         var data = DemoDataFile.Load(env.ContentRootPath);
+        await AddLaterDemoIncidentsAsync(data, ct);
+        var solvedOrDemo = data.Incidents.Select(d => d.Description).ToList();
         var solved = data.Incidents.Where(d => d.Status == nameof(IncidentStatus.Solved) && d.SolvedDaysAgo != null)
             .ToDictionary(d => d.Description);
         var rows = await db.Incidents.Include(i => i.History).Where(i => solved.Keys.Contains(i.Description)).ToListAsync(ct);
@@ -282,7 +284,45 @@ public class DbSeeder(
         foreach (var (email, file) in new[] { ("elif@example.com", "elif"), ("can@example.com", "can"), ("zeynep@example.com", "zeynep") })
             await db.Users.Where(u => u.Email == email && (u.PhotoPath == null || u.PhotoPath == $"img/avatars/{file}.svg"))
                 .ExecuteUpdateAsync(s => s.SetProperty(u => u.PhotoPath, $"img/avatars/{file}.jpg"), ct);
+        foreach (var open in await db.Incidents.Where(i => !i.PriorityByStaff && i.Priority == IncidentPriority.Normal
+                     && i.Status != IncidentStatus.Solved && i.Status != IncidentStatus.Rejected && solvedOrDemo.Contains(i.Description)).ToListAsync(ct))
+            open.Priority = IncidentTriage.RulePriority(open.Description);
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>The samples added later, once: nothing happens when one of them is already there, so a sample the
+    /// administrator deleted does not come back.</summary>
+    private async Task AddLaterDemoIncidentsAsync(DemoDataFile data, CancellationToken ct)
+    {
+        var later = data.Incidents.Where(d => d.AddedLater).ToList();
+        var texts = later.Select(d => d.Description).ToList();
+        if (later.Count == 0 || await db.Incidents.AnyAsync(i => texts.Contains(i.Description), ct)) return;
+
+        var city = await db.Cities.Include(c => c.Districts).FirstAsync(c => c.Name == "Manisa", ct);
+        var districts = city.Districts.ToDictionary(d => d.Name);
+        var categories = await db.Categories.ToDictionaryAsync(c => c.SortOrder, ct);
+        var institutions = new Dictionary<string, Institution>();
+        foreach (var d in data.Institutions)
+            if (await db.Institutions.FirstOrDefaultAsync(i => i.Name == d.Name, ct) is { } found) institutions[d.Key] = found;
+        var people = new Dictionary<string, ApplicationUser>();
+        foreach (var d in data.Users)
+            if (await userManager.FindByEmailAsync(d.Email) is { } found) people[d.Key] = found;
+
+        // a database whose demo accounts or institutions were removed is left alone
+        if (later.Any(d => !people.ContainsKey(d.Citizen) || d.History.Any(h => !people.ContainsKey(h.User))
+                || (d.Institution != null && !institutions.ContainsKey(d.Institution)) || !categories.ContainsKey(d.CategorySortOrder))) return;
+
+        var photosDir = ResolvePath(config["Seed:DemoPhotosPath"] ?? "../docs/ui-demo/img/photos");
+        var added = new Dictionary<int, Incident>();
+        foreach (var d in later)
+            added[d.PhotoNumber] = await BuildIncidentAsync(d, city, districts, categories, institutions, people, photosDir, ct);
+        foreach (var c in data.Comments.Where(c => added.ContainsKey(c.PhotoNumber) && people.ContainsKey(c.User)))
+            added[c.PhotoNumber].Comments.Add(new Comment { UserId = people[c.User].Id, Body = c.Body, CreatedAt = Ago(c.DaysAgo) });
+        foreach (var x in data.Supports.Where(x => added.ContainsKey(x.PhotoNumber) && people.ContainsKey(x.User)))
+            added[x.PhotoNumber].Supports.Add(new Support { UserId = people[x.User].Id, CreatedAt = Ago(0.2) });
+        db.Incidents.AddRange(added.Values);
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Added {Count} newer demo incidents.", added.Count);
     }
 
     private async Task<Incident> BuildIncidentAsync(

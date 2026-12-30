@@ -429,6 +429,12 @@
   <data name="Admin_WholeCity" xml:space="preserve">
     <value>İlin tamamı</value>
   </data>
+  <data name="Ai_Institution" xml:space="preserve">
+    <value>Yapay zekâ önerisi: {name}. Kontrol edip siz atayın.</value>
+  </data>
+  <data name="Ai_Summary" xml:space="preserve">
+    <value>Yapay zekâ özeti</value>
+  </data>
   <data name="Assistant_AskNearby" xml:space="preserve">
     <value>Yakınımdaki sorunları nasıl görürüm?</value>
   </data>
@@ -900,6 +906,9 @@
   <data name="Detail_After" xml:space="preserve">
     <value>Sonra</value>
   </data>
+  <data name="Detail_AfterMissing" xml:space="preserve">
+    <value>Çözüm fotoğrafı eklenmedi</value>
+  </data>
   <data name="Detail_AfterWaiting" xml:space="preserve">
     <value>Çözüm fotoğrafı bekleniyor</value>
   </data>
@@ -960,6 +969,9 @@
   <data name="Detail_SolvedPublic" xml:space="preserve">
     <value>{inst} bu sorunu çözdü. Önce/sonra fotoğraflarına göz atın.</value>
   </data>
+  <data name="Detail_SolvedPublicNoPhoto" xml:space="preserve">
+    <value>{inst} bu sorunu çözdü.</value>
+  </data>
   <data name="Detail_SolvedTitle" xml:space="preserve">
     <value>Sorun çözüldü!</value>
   </data>
@@ -1009,7 +1021,7 @@
     <value>{n} m uzakta</value>
   </data>
   <data name="Duplicate_Lead" xml:space="preserve">
-    <value>Yakınında, aynı kategoride açık bir sorun var. Yeni kayıt açmak yerine destekleyebilirsin.</value>
+    <value>Yakınında buna benzeyen açık bir sorun var. Yeni kayıt açmak yerine destekleyebilirsin.</value>
   </data>
   <data name="Duplicate_NotSame" xml:space="preserve">
     <value>Hayır, farklı bir sorun</value>
@@ -1452,6 +1464,12 @@
   <data name="Manage_AfterPhoto" xml:space="preserve">
     <value>Çözüm (sonra) fotoğrafı</value>
   </data>
+  <data name="Manage_AfterRemoved" xml:space="preserve">
+    <value>Çözüm fotoğrafı kaldırıldı.</value>
+  </data>
+  <data name="Manage_AfterSaved" xml:space="preserve">
+    <value>Çözüm fotoğrafı kaydedildi.</value>
+  </data>
   <data name="Manage_AutoUnderReview" xml:space="preserve">
     <value>Talep ilk kez açıldı ve “İncelemede” olarak işaretlendi.</value>
   </data>
@@ -1475,6 +1493,12 @@
   </data>
   <data name="Manage_PickStatus" xml:space="preserve">
     <value>Yeni durumu seçin:</value>
+  </data>
+  <data name="Manage_RemoveAfter" xml:space="preserve">
+    <value>Çözüm fotoğrafını kaldır</value>
+  </data>
+  <data name="Manage_RemoveAfterConfirm" xml:space="preserve">
+    <value>Çözüm (sonra) fotoğrafı kaldırılsın mı?</value>
   </data>
   <data name="Manage_Reopen" xml:space="preserve">
     <value>Yeniden aç</value>
@@ -1899,14 +1923,37 @@
   <data name="Photo_TooLarge" xml:space="preserve">
     <value>dosya 5 MB'tan büyük.</value>
   </data>
+  <data name="Priority_Confirm" xml:space="preserve">
+    <value>Öncelik “{button}” olarak değiştirilsin mi?</value>
+  </data>
+  <data name="Priority_High" xml:space="preserve">
+    <value>Yüksek</value>
+  </data>
+  <data name="Priority_Label" xml:space="preserve">
+    <value>Öncelik</value>
+  </data>
+  <data name="Priority_Low" xml:space="preserve">
+    <value>Düşük</value>
+  </data>
+  <data name="Priority_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Priority_Saved" xml:space="preserve">
+    <value>Öncelik güncellendi.</value>
+  </data>
+  <data name="Priority_Urgent" xml:space="preserve">
+    <value>Acil</value>
+  </data>
   <data name="Privacy_Ai" xml:space="preserve">
     <value>Yapay zekâ özellikleri ve yurt dışına aktarım</value>
   </data>
   <data name="Privacy_AiText" xml:space="preserve">
-    <value>Urban Asistan ve kategori önerisi için Google’ın Gemini hizmeti kullanılabilir. Bu durumda, ayrıca sorulmadan:
+    <value>Urban Asistan, kategori önerisi ve bildirimlerin sıralanması için Google’ın Gemini hizmeti kullanılabilir. Bu durumda, ayrıca sorulmadan:
 • asistana yazdığınız mesaj ve önceki en fazla altı yazışma (giriş yapmadan yazdığınız sorular dahil),
-• bildirim sihirbazında yazdığınız açıklama ve ilk fotoğrafın küçültülmüş, çekim bilgileri çıkarılmış kopyası
-Google’a (yurt dışındaki sunuculara) gönderilir. Talep durumu sorularınız gönderilmez. Bu alanlara kimlik numarası gibi hassas bilgiler yazmayın.</value>
+• bildirim sihirbazında yazdığınız açıklama ve ilk fotoğrafın küçültülmüş, çekim bilgileri çıkarılmış kopyası,
+• aynı sorunun daha önce bildirilip bildirilmediğini anlamak için açıklamanız ve yakındaki herkese açık bildirimlerin açıklamaları,
+• gönderdiğiniz bildirimin öncelik, özet ve sorumlu kurum önerisi için kategorisi, ilçesi ve açıklaması (herkese açık olmayan bildirimler dahil)
+Google’a (yurt dışındaki sunuculara) gönderilir. Adınız, e-postanız ve telefonunuz gönderilmez. Talep durumu sorularınız gönderilmez. Bu alanlara kimlik numarası gibi hassas bilgiler yazmayın.</value>
   </data>
   <data name="Privacy_Controller" xml:space="preserve">
     <value>Veri sorumlusu</value>
@@ -2200,9 +2247,6 @@ Google’a (yurt dışındaki sunuculara) gönderilir. Talep durumu sorularını
   <data name="Wizard_ConfirmTitle" xml:space="preserve">
     <value>Kontrol et ve gönder</value>
   </data>
-  <data name="Wizard_DefaultText" xml:space="preserve">
-    <value>Bu konum için özel bir kural yok; sorun kategorinin koordinatör kurumuna iletilecek, gerekirse o kurum doğru kuruma aktaracak.</value>
-  </data>
   <data name="Wizard_DescPlaceholder" xml:space="preserve">
     <value>Örn. Okul girişinin karşısında yaklaşık 1 metre genişliğinde bir çukur var…</value>
   </data>
@@ -2222,7 +2266,7 @@ Google’a (yurt dışındaki sunuculara) gönderilir. Talep durumu sorularını
     <value>Seçtiğiniz kategori artık kullanılamıyor. Lütfen başka bir kategori seçin.</value>
   </data>
   <data name="Wizard_ErrorDescription" xml:space="preserve">
-    <value>Açıklama boş olamaz ve en fazla 500 karakter olabilir.</value>
+    <value>Açıklama boş olamaz ve en fazla 1000 karakter olabilir (boşluklar sayılmaz).</value>
   </data>
   <data name="Wizard_ErrorPhotoCount" xml:space="preserve">
     <value>Bir ile dört arasında fotoğraf eklemelisiniz.</value>
@@ -2283,9 +2327,6 @@ Google’a (yurt dışındaki sunuculara) gönderilir. Talep durumu sorularını
   </data>
   <data name="Wizard_RoadWhy" xml:space="preserve">
     <value>Bu kategoride sorumlu kurum yolun türüne göre değişiyor; yanlışsa düzeltin.</value>
-  </data>
-  <data name="Wizard_RuleText" xml:space="preserve">
-    <value>Kategori ve konuma göre otomatik belirlendi.</value>
   </data>
   <data name="Wizard_Sending" xml:space="preserve">
     <value>Gönderiliyor…</value>

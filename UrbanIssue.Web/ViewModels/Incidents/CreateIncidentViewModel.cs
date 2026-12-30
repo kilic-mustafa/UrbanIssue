@@ -19,9 +19,14 @@ public record MapSettings(double Lat, double Lng, int Zoom, MapBounds Bounds);
 public class CreateIncidentViewModel
 {
     [Required(ErrorMessage = "Validation_Required")]
-    [StringLength(IncidentReportService.MaxDescriptionLength, ErrorMessage = "Validation_MaxLength")]
-    [Display(Name = "Field_Description")]
-    public string Description { get; set; } = string.Empty;
+    [Display(Name = "Field_Description")] // the length is checked by the service, which does not count spaces
+    public string Description
+    {
+        get => description;
+        set => description = value?.Replace("\r\n", "\n") ?? string.Empty;
+    }
+
+    private string description = string.Empty;
 
     public bool IsPublic { get; set; } = true;
 

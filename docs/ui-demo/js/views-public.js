@@ -385,7 +385,7 @@
       return `<div class="container">
         ${UI.detailTop(inc, "explore")}
         ${UI.detailBar(supportBtn + shareBtn)}
-        ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t("Detail_SolvedPublic", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
+        ${inc.status === "Solved" ? `<div class="celebrate mt-4">${UI.celebrateSVG(84)}<div class="flex-grow-1"><h2 class="h4 mb-1">${t("Detail_SolvedTitle")}</h2><div class="text-muted">${t(inc.photos.some(p => p.type === "After") ? "Detail_SolvedPublic" : "Detail_SolvedPublicNoPhoto", { inst: esc(UI.instName(inc.institutionId)) })}</div></div><button class="btn btn-success" data-share><i class="bi bi-share-fill"></i>${t("Detail_ShareSolution")}</button></div>` : ""}
         ${UI.detailBody(inc, false)}
         ${isOwner ? UI.detailStack(`<a href="#issue-${inc.id}" class="btn btn-mine btn-lg"><i class="bi bi-person-lines-fill me-2"></i>${t("Detail_OpenMine")}</a>`) : ""}
         ${similar.length ? `<section class="mt-5" id="similar"><h2 class="h5 fw-bold mb-3">${t("Detail_Similar")}</h2><div class="row g-4">${similar.map(i => `<div class="col-sm-6 col-lg-3">${UI.issueCard(i)}</div>`).join("")}</div></section>` : ""}

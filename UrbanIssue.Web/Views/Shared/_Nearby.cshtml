@@ -8,9 +8,5 @@
         <button type="button" class="btn btn-primary" id="nearToggle" aria-pressed="false">@L["Near_Enable"]</button>
     </div>
     <div id="nearStatus" class="small fw-semibold mt-3" role="status"></div>
-    <div id="nearList"></div>
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <partial name="_NotifyInvite" />
-    }
 </section>
+<div class="row g-4 mb-4" id="nearList"></div>

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -11,7 +12,7 @@ namespace UrbanIssue.Web.Controllers;
 
 /// <summary>Open public reports around the given position, for visitors too. The position is not stored.</summary>
 [AllowAnonymous]
-public class NearbyController(AppDbContext db) : Controller
+public class NearbyController(AppDbContext db, IStringLocalizer<SharedResource> text) : Controller
 {
     public const int Radius = 500;
     /// <summary>Computers without GPS are only this exact; a worse position says nothing about the surroundings.</summary>
@@ -39,15 +40,27 @@ public class NearbyController(AppDbContext db) : Controller
         if (!ModelState.IsValid || !Valid(position)) return BadRequest();
         var lat = position!.Latitude!.Value;
         var lng = position.Longitude!.Value;
-        var rows = await Candidates(db.Incidents.AsNoTracking(), User.GetUserId() ?? string.Empty, lat, lng)
-            .Select(i => new { i.Id, i.Latitude, i.Longitude, i.Category.NameTr, i.Category.NameEn, i.Category.Icon, i.Category.ColorKey, i.District.Name, i.CitizenId })
+        var user = User.GetUserId() ?? string.Empty;
+        var rows = await Candidates(db.Incidents.AsNoTracking(), user, lat, lng)
+            .Select(i => new
+            {
+                i.Id, i.Latitude, i.Longitude, i.Category.NameTr, i.Category.NameEn, i.Category.Icon, i.Category.ColorKey,
+                District = i.District.Name, City = i.City.Name, i.CitizenId, i.Description, i.Status, i.CreatedAt,
+                Cover = i.Photos.Where(p => p.Type == PhotoType.Before).OrderBy(p => p.Id).Select(p => p.FilePath).FirstOrDefault(),
+                Supports = i.Supports.Count, Supported = i.Supports.Any(s => s.UserId == user)
+            })
             .ToListAsync(ct);
-        var nearby = rows.Select(i => new
-        {
-            id = i.Id, title = CultureHelper.IsEnglish ? i.NameEn : i.NameTr, district = i.Name, icon = i.Icon, tone = i.ColorKey, mine = i.CitizenId == User.GetUserId(),
-            distance = GeoHelper.DistanceMeters(lat, lng, i.Latitude, i.Longitude)
-        }).Where(i => i.distance <= Radius).OrderBy(i => i.distance).ThenBy(i => i.id)
-            .Select(i => new { i.id, i.title, i.district, i.icon, i.tone, i.mine, meters = (int)Math.Round(i.distance) });
+        var nearby = rows.Select(i => new { Row = i, Distance = GeoHelper.DistanceMeters(lat, lng, i.Latitude, i.Longitude) })
+            .Where(x => x.Distance <= Radius).OrderBy(x => x.Distance).ThenBy(x => x.Row.Id)
+            .Select(x => new
+            {
+                id = x.Row.Id, title = CultureHelper.IsEnglish ? x.Row.NameEn : x.Row.NameTr, district = x.Row.District, city = x.Row.City,
+                icon = x.Row.Icon, tone = x.Row.ColorKey, mine = x.Row.CitizenId == user, meters = (int)Math.Round(x.Distance),
+                description = x.Row.Description.Length > 140 ? x.Row.Description[..140] + "…" : x.Row.Description,
+                cover = x.Row.Cover == null ? null : Url.Content("~/" + x.Row.Cover),
+                status = x.Row.Status.ToString(), statusIcon = StatusHelper.Icon(x.Row.Status), statusLabel = text[StatusHelper.ResourceKey(x.Row.Status)].Value,
+                time = DateTimeHelper.Relative(x.Row.CreatedAt, text), supports = x.Row.Supports, supported = x.Row.Supported
+            });
         return Json(nearby);
     }
 }

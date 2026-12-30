@@ -174,7 +174,7 @@ public partial class ExploreTests(AppFactory factory) : IAsyncLifetime
     [Fact]
     public async Task A_filter_without_matches_shows_the_empty_state()
     {
-        var districtId = await factory.WithDbAsync(db => db.Districts.OrderBy(d => d.Id).Select(d => d.Id).LastAsync());
+        var districtId = await factory.WithDbAsync(db => db.Districts.Where(d => !db.Incidents.Any(i => i.DistrictId == d.Id)).OrderBy(d => d.Id).Select(d => d.Id).FirstAsync());
         var categoryId = await factory.WithDbAsync(db => db.Categories.OrderBy(c => c.Id).Select(c => c.Id).LastAsync());
         await factory.WithDbAsync(async db =>
         {

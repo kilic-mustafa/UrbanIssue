@@ -12,6 +12,10 @@ public static class CitizenModule
         services.AddScoped<UrbanAssistant>();
         services.AddScoped<AssistantChat>();
         services.AddHostedService<AssistantCleanup>();
+        services.AddSingleton<TriageQueue>();
+        services.AddScoped<IncidentTriage>();
+        services.AddHostedService<TriageWorker>();
+        services.AddScoped<DuplicateFinder>();
         services.AddScoped<CityService>();
         services.AddScoped<RoutingService>();
         services.AddScoped<IncidentReportService>();

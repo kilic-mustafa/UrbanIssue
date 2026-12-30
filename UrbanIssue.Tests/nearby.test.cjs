@@ -18,7 +18,7 @@ function browser() {
     const app = {
         document: {
             getElementById: id => nodes[id], addEventListener(n,f) { events[n]=f; },
-            createElement: () => ({ append() {} })
+            createElement: () => ({ children: [], setAttribute() {}, append(...nodes) { this.children.push(...nodes); } })
         },
         navigator: { geolocation: { getCurrentPosition(ok, fail) { app.ok = ok; app.fail = fail; } } },
         sessionStorage: { getItem: k => saved.get(k), setItem: (k,v) => saved.set(k,v), removeItem: k => saved.delete(k) },
@@ -53,7 +53,7 @@ test("one alert per new report, no location storage, no stale callback after dis
     const coords={latitude:38.61,longitude:27.42,accuracy:10};
     await app.ok({coords});
     assert.deepEqual(app.sent,coords);
-    assert.equal(nodes.nearList.rows[0].href,"/Explore/Details/7");
+    assert.equal(nodes.nearList.rows[0].children[0].href,"/Explore/Details/7");
     assert.equal(saved.get("urban.near.user"),"[7]");
     app.next();
     await app.ok({coords});

@@ -14,7 +14,8 @@ namespace UrbanIssue.Web.ViewModels.Institution;
 /// <summary>One row of the request list.</summary>
 public record IncidentRow(
     int Id, string Description, string? CoverPhotoPath, string CategoryName, string CategoryIcon, string CategoryTone,
-    string DistrictName, IncidentStatus Status, DateTime CreatedAt, int SupportCount);
+    string DistrictName, IncidentStatus Status, DateTime CreatedAt, int SupportCount,
+    IncidentPriority Priority, string? Summary);
 
 /// <summary>The filters of the list and map pages (query string). Dates are yyyy-MM-dd in the local (Istanbul) time.</summary>
 public class IncidentFilterViewModel
@@ -112,6 +113,8 @@ public class TransferFormViewModel
 
 public class IncidentDetailsViewModel
 {
+    public IncidentPriority Priority { get; init; }
+    public string? Summary { get; init; }
     public int Id { get; init; }
     public string CategoryName { get; init; } = string.Empty;
     public string CategoryIcon { get; init; } = string.Empty;

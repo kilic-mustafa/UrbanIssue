@@ -125,6 +125,54 @@ public class IncidentManagementService(
         return new ManageResult(ManageStatus.Ok);
     }
 
+    /// <summary>Puts a new "after" photo on a solved incident in place of the one(s) it has.</summary>
+    public async Task<ManageResult> SetAfterPhotoAsync(int incidentId, int institutionId, IFormFile file, CancellationToken ct = default)
+    {
+        var incident = await FindAsync(incidentId, institutionId, ct);
+        if (incident is null) return new ManageResult(ManageStatus.NotFound);
+        if (incident.Status != IncidentStatus.Solved) return new ManageResult(ManageStatus.InvalidTransition);
+
+        var saved = await photos.SaveIncidentPhotoAsync(file, ct);
+        if (!saved.Succeeded)
+        {
+            return new ManageResult(saved.Result == PhotoValidationResult.TooLarge ? ManageStatus.PhotoTooLarge : ManageStatus.PhotoInvalidType);
+        }
+
+        var old = await AfterPhotosAsync(incidentId, ct);
+        db.IncidentPhotos.RemoveRange(old);
+        incident.Photos.Add(new IncidentPhoto { FilePath = saved.Path!, Type = PhotoType.After, CreatedAt = Now });
+        incident.UpdatedAt = Now;
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch
+        {
+            photos.Delete(saved.Path);
+            throw;
+        }
+        foreach (var photo in old) photos.Delete(photo.FilePath);
+        return new ManageResult(ManageStatus.Ok);
+    }
+
+    /// <summary>Takes the "after" photo(s) off an incident, also off a reopened one; the files go with them.</summary>
+    public async Task<ManageResult> RemoveAfterPhotoAsync(int incidentId, int institutionId, CancellationToken ct = default)
+    {
+        var incident = await FindAsync(incidentId, institutionId, ct);
+        if (incident is null) return new ManageResult(ManageStatus.NotFound);
+
+        var old = await AfterPhotosAsync(incidentId, ct);
+        if (old.Count == 0) return new ManageResult(ManageStatus.InvalidTransition);
+        db.IncidentPhotos.RemoveRange(old);
+        incident.UpdatedAt = Now;
+        await db.SaveChangesAsync(ct);
+        foreach (var photo in old) photos.Delete(photo.FilePath);
+        return new ManageResult(ManageStatus.Ok);
+    }
+
+    private Task<List<IncidentPhoto>> AfterPhotosAsync(int incidentId, CancellationToken ct)
+        => db.IncidentPhotos.Where(p => p.IncidentId == incidentId && p.Type == PhotoType.After).ToListAsync(ct);
+
     /// <summary>
     /// Sends an open incident to another active institution. A note is required. The incident leaves this institution's list,
     /// goes back to "New" and the citizen and the users of the new institution are notified.

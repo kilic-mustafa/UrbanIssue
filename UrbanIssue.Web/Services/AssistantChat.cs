@@ -24,7 +24,7 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
         (@"^(tesekkur|sag ?ol|eyvallah|thanks|thank you)", "Assistant_Thanks", null),
         (@"gorusuruz|hosca ?kal|gule gule|^bye|goodbye", "Assistant_Bye", null),
         (@"kimsin|neler yapabilirsin|yardim eder|who are you|what can you|help me", "Assistant_Welcome", null),
-        (@"ne kadar sur|kac gun|ne zaman coz|how long", "Assistant_Time", "/#speed"),
+        (@"ne kadar sur(er|ede)|kac gunde|ne zaman coz|how long (does|will|do)", "Assistant_Time", "/#speed"),
         (@"yakinim|cevremde|near me|nearby", "Assistant_Nearby", "/Explore"),
         (@"harita|\bmap\b", "Assistant_Map", "/Explore/Map"),
         (@"nasil destek|destekle|upvote|how.*support", "Assistant_Support", "/Explore"),
@@ -43,6 +43,10 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
         return null;
     }
 
+    /// <summary>A text that names a kind of problem is a report being described: it goes to the AI, not to a ready answer.</summary>
+    private async Task<bool> NamesProblem(string question, CancellationToken ct)
+        => UrbanAssistant.Match(question, await db.Categories.AsNoTracking().ToListAsync(ct)) != null;
+
     public async Task Send(string user, string question, CancellationToken ct)
     {
         var text = UrbanAssistant.Fold(question);
@@ -54,6 +58,9 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
         Advice answer;
         if (UrbanAssistant.AsksStatus(question))
             answer = await assistant.Answer(user, question, ct); // own records stay on the server
+        // greetings and the usual questions about the app are answered at once, without asking the AI
+        else if (Greeting(question)) answer = new(l["Assistant_Hello"]);
+        else if (Intent(question) is { } known && !await NamesProblem(question, ct)) answer = new(l[known.Key], Link: known.Link);
         else
         {
             if (!string.IsNullOrWhiteSpace(ApiKey(config)))
@@ -85,7 +92,7 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
     [
         (@"kayit|uye (ol|olun)|hesap (ac|olustur)|sign ?up|regist|create (an )?account", "Guest_Register", "/Account/Register"),
         (@"giris yap|oturum|log ?in|sign ?in|sifre|password", "Guest_Login", "/Account/Login"),
-        (@"nasil calis|ne ise yarar|nedir|how (does|it).*work|what is", "Guest_How", "/Home/Faq"),
+        (@"nasil calis|ne ise yarar|(urbanissue|site|uygulama).*nedir|how (does|it).*work|what is (urbanissue|this)", "Guest_How", "/Home/Faq"),
         (@"nasil.*(bildir|sikayet)|(bildir|sikayet).*nasil|how.*report", "Guest_Report", "/Account/Register"),
         (@"(kayit|uye) olmadan|hesapsiz|without.*account", "Guest_WithoutAccount", "/Explore")
     ];
@@ -94,6 +101,10 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
     public async Task<Advice> Guest(string question, CancellationToken ct)
     {
         if (UrbanAssistant.AsksStatus(question)) return new(l["Guest_Status"], Link: "/Account/Login");
+        if (Greeting(question)) return new(l["Assistant_Hello"]);
+        var ready = GuestAnswer(question);
+        if (ready != null && question.Trim().Length <= 90 && !await NamesProblem(question, ct)) return ready;
+
         if (!string.IsNullOrWhiteSpace(ApiKey(config)))
         {
             var prompt = $"""
@@ -121,12 +132,16 @@ public class AssistantChat(AppDbContext db, UrbanAssistant assistant, IHttpClien
             if (generated != null) return new(generated);
         }
 
+        return ready ?? new(l["Guest_Default"], Link: "/Home/Faq");
+    }
+
+    private Advice? GuestAnswer(string question)
+    {
         var text = UrbanAssistant.Fold(question.Trim());
         // "without an account" also mentions the account: it has to be tried before signing up
         foreach (var (pattern, key, link) in GuestIntents.OrderBy(i => i.Key != "Guest_WithoutAccount"))
             if (Regex.IsMatch(text, pattern)) return new(l[key], Link: link);
-        if (Greeting(question)) return new(l["Assistant_Hello"]);
-        return new(l["Guest_Default"], Link: "/Home/Faq");
+        return null;
     }
 
     public static object[] Contents(IEnumerable<AssistantTurn> history, string question)

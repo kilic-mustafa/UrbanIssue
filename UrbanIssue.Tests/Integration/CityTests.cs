@@ -98,8 +98,8 @@ public class CityTests(AppFactory factory)
 
         var home = await visitor.GetStringAsync("/");
 
-        Assert.Contains(shared, home);
-        Assert.DoesNotContain(kept, home);
+        Assert.Contains(shared!, home);
+        Assert.DoesNotContain(kept!, home);
         Assert.Contains("id=\"happy\"", home);
     }
 

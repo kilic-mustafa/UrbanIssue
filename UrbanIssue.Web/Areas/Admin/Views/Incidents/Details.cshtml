@@ -16,7 +16,7 @@
 </div>
 
 <div class="row g-4">
-    <div class="col-xl-7">
+    <div class="col-xl-8">
         <div class="status-strip tone-@Model.StatusTone">
             <span class="icon-circle sm vivid-@Model.StatusTone"><i class="bi @StatusHelper.Icon(Model.Status)"></i></span>
             <div class="flex-grow-1">
@@ -28,6 +28,8 @@
 
         <div class="ui-card ui-card-pad mt-3">
             <div class="info-grid">
+                <div class="k">@L["Priority_Label"]</div>
+                <div class="v"><partial name="_PriorityForm" model="(Model.Id, Model.Priority)" /></div>
                 <div class="k">@L["Field_Category"]</div>
                 <div class="v"><partial name="_CategoryLine" model="new CategoryLineViewModel(Model.CategoryIcon, Model.CategoryTone, Model.CategoryName)" /></div>
                 <div class="k">@L["Panel_Col_Institution"]</div>
@@ -101,6 +103,10 @@
 
         <div class="ui-card ui-card-pad mt-3">
             <h2 class="h6 fw-bold mb-2">@L["Detail_Description"]</h2>
+            @if (Model.Summary is not null)
+            {
+                <div class="rounded-3 tone-blue p-2 mb-2 small"><strong><i class="bi bi-stars" aria-hidden="true"></i> @L["Ai_Summary"]:</strong> @Model.Summary</div>
+            }
             <p class="mb-0" style="line-height:1.6">@Model.Description</p>
         </div>
 
@@ -141,7 +147,7 @@
         </div>
     </div>
 
-    <div class="col-xl-5">
+    <div class="col-xl-4">
         <div class="manage-card">
             <div class="ui-card ui-card-pad">
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -177,6 +183,10 @@
                               data-confirm="@(Model.IsUnassigned ? null : L["Admin_AssignConfirm"].Value)" data-confirm-select="assignForm.InstitutionId"
                               data-required-msg="@L["Validation_Required"]">
                             <div class="small text-muted mb-3">@L[Model.IsUnassigned ? "Admin_AssignHint" : "Admin_ReassignHint"]</div>
+                            @if (Model.SuggestedInstitution is not null)
+                            {
+                                <div class="small mb-3 p-2 rounded-3 tone-blue"><i class="bi bi-stars me-1" aria-hidden="true"></i>@L.Named("Ai_Institution", new { name = Model.SuggestedInstitution })</div>
+                            }
                             <label class="form-label" for="assignTarget">@L["Manage_TargetInst"]</label>
                             <select id="assignTarget" name="assignForm.InstitutionId" class="form-select">
                                 <option value="">@L["Common_Select"]</option>

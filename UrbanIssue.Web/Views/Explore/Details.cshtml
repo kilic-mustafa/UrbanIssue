@@ -35,7 +35,7 @@
             <partial name="_Celebrate" model="84" />
             <div class="flex-grow-1">
                 <h2 class="h4 mb-1">@L["Detail_SolvedTitle"]</h2>
-                <div class="text-muted">@L.Named("Detail_SolvedPublic", new { inst = Model.InstitutionName })</div>
+                <div class="text-muted">@L.Named(Model.FirstAfter is null ? "Detail_SolvedPublicNoPhoto" : "Detail_SolvedPublic", new { inst = Model.InstitutionName })</div>
             </div>
             <button type="button" class="btn btn-success" data-share><i class="bi bi-share-fill" aria-hidden="true"></i>@L["Detail_ShareSolution"]</button>
         </div>

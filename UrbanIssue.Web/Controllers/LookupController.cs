@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using UrbanIssue.Web.Data;
@@ -64,7 +65,17 @@ public class LookupController(AppDbContext db, RoutingService routing, IncidentR
     [HttpGet, Authorize(Roles = AppRoles.Citizen)]
     public async Task<IActionResult> NearbyIncidents(double lat, double lng, int categoryId, CancellationToken ct)
     {
-        var nearby = await reports.FindNearbyAsync(lat, lng, categoryId, User.GetUserId()!, ct);
+        return Card(await reports.FindNearbyAsync(lat, lng, categoryId, User.GetUserId()!, ct));
+    }
+
+    /// <summary>The same question with the written description, which the AI compares (POST: the text must not end up in addresses).</summary>
+    [HttpPost, Authorize(Roles = AppRoles.Citizen), EnableRateLimiting(AssistantController.RateLimit)]
+    public async Task<IActionResult> Duplicates([FromQuery] double lat, [FromQuery] double lng, [FromQuery] int categoryId, [FromForm] string? description,
+        [FromServices] DuplicateFinder finder, CancellationToken ct)
+        => Card(await finder.FindAsync(lat, lng, categoryId, User.GetUserId()!, description, ct));
+
+    private JsonResult Card(List<NearbyIncident> nearby)
+    {
         return Json(nearby.Select(n => new
         {
             id = n.Id,

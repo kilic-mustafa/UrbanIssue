@@ -88,7 +88,7 @@
             try {
                 const [response] = await Promise.all([
                     fetch(form.action, { method: "POST", body: data, headers, credentials: "same-origin" }),
-                    pause(asking ? 1200 + Math.random() * 900 : 0)
+                    pause(asking ? 400 : 0)
                 ]);
                 if (response.status === 429 && typing) { typing.className = "bubble them"; typing.textContent = form.dataset.busyText; input.value = question; }
                 else if (form.hasAttribute("data-guest")) await answerGuest(root, response, typing, form);

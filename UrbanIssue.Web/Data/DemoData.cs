@@ -100,6 +100,9 @@ public class DemoIncident
     public double? SolvedDaysAgo { get; set; }
     public bool HasAfterPhoto { get; set; }
 
+    /// <summary>Added after the first demo set: a database seeded earlier receives these on its next start.</summary>
+    public bool AddedLater { get; set; }
+
     /// <summary>File names (in the demo photo folder) of further "before" photos, in order, so some incidents have several photos like in the demo.</summary>
     public List<string> ExtraBeforePhotos { get; set; } = [];
     public int? Rating { get; set; }

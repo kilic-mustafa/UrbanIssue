@@ -143,7 +143,16 @@
 
   // ---------- 2 description and visibility ----------
   const description = $("wDesc");
-  const countDescription = () => { $("wCount").textContent = description.value.length + " / 500"; };
+  const countDescription = () => {
+    // spaces and line breaks do not count; whatever goes past the limit is cut off, like maxlength would
+    let used = 0;
+    let end = 0;
+    for (; end < description.value.length; end++) {
+      if (!/\s/.test(description.value[end]) && ++used > 1000) { used--; break; }
+    }
+    if (end < description.value.length) description.value = description.value.slice(0, end);
+    $("wCount").textContent = used + " / 1000";
+  };
   description.addEventListener("input", () => { description.classList.remove("is-invalid"); countDescription(); });
   countDescription();
 
@@ -227,7 +236,31 @@
     $("fCategory").value = state.categoryId || "";
   }
 
-  const duplicateKey = () => state.categoryId + "|" + state.lat.toFixed(5) + "|" + state.lng.toFixed(5);
+  const duplicateKey = () => state.categoryId + "|" + state.lat.toFixed(5) + "|" + state.lng.toFixed(5) + "|" + $("wDesc").value.trim();
+  let duplicateAnswer = null; // the last question and its answer, so that the same thing is not asked twice
+  let duplicateChecked = null; // the key whose answer is on the screen
+
+  // with the description the AI judges; without an answer (limit, error) the same-category rule
+  function findDuplicates(key) {
+    if (duplicateAnswer?.key !== key) duplicateAnswer = { key, items: askDuplicates() };
+    return duplicateAnswer.items;
+  }
+
+  async function askDuplicates() {
+    const data = new FormData();
+    data.set("__RequestVerificationToken", window.UrbanIssue.csrfToken());
+    data.set("description", $("wDesc").value.trim());
+    let items;
+    try {
+      const pin = new URLSearchParams({ lat: state.lat, lng: state.lng, categoryId: state.categoryId }); // in the address: form numbers follow the page language
+      const response = await fetch(cfg.urls.duplicates + "?" + pin, { method: "POST", body: data, credentials: "same-origin" });
+      if (!response.ok) throw new Error(String(response.status));
+      items = await response.json();
+    } catch {
+      items = await getJson(cfg.urls.nearby, { lat: state.lat, lng: state.lng, categoryId: state.categoryId });
+    }
+    return items;
+  }
   let duplicateRequest = 0;
 
   function duplicateItem(item) {
@@ -281,11 +314,13 @@
     const hide = () => { box.classList.add("d-none"); box.replaceChildren(); };
     if (!state.categoryId || state.duplicateSkip === duplicateKey()) { hide(); return; }
 
+    const key = duplicateKey();
     let items = [];
     try {
-      items = await getJson(cfg.urls.nearby, { lat: state.lat, lng: state.lng, categoryId: state.categoryId });
-    } catch { items = []; }
+      items = await findDuplicates(key);
+    } catch { duplicateAnswer = null; }
     if (request !== duplicateRequest) return; // a newer choice replaced this one
+    duplicateChecked = key;
     if (!items.length) { hide(); return; }
 
     const card = element("div", "ui-card ui-card-pad duplicate-card");
@@ -390,9 +425,6 @@
         routeBox.className = "route-box mt-3 tone-blue";
         routeBox.appendChild(institutionLogo(result.institution));
         text.appendChild(element("div", "fw-bold", result.institution.name));
-        const note = element("div", "small", result.source === "Rule" ? T.ruleText : T.defaultText);
-        note.style.opacity = ".85";
-        text.appendChild(note);
       } else {
         routeBox.innerHTML = '<span class="icon-circle vivid-sun"><i class="bi bi-hourglass-split"></i></span>';
         text.appendChild(element("div", "fw-bold", T.noRule));
@@ -452,6 +484,17 @@
   form.addEventListener("submit", (e) => {
     if (state.sending) { e.preventDefault(); return; }
     if (!validStep()) { e.preventDefault(); return; }
+    // pressing "next" before the answer is there: wait for it, and stay when a similar report turns up
+    if (state.step === 4 && state.duplicateSkip !== duplicateKey() && duplicateChecked !== duplicateKey()) {
+      e.preventDefault();
+      const next = $("wNext");
+      next.disabled = true;
+      renderDuplicate(true).then(() => {
+        next.disabled = false;
+        if (state.step === 4 && $("wDuplicate").classList.contains("d-none")) { state.step++; show(); }
+      });
+      return;
+    }
     if (state.step < STEPS) { e.preventDefault(); state.step++; show(); return; }
     // last step: the form is posted as it is; the button cannot be pressed twice
     state.sending = true;

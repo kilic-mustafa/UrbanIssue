@@ -17,7 +17,8 @@ namespace UrbanIssue.Web.ViewModels.Admin;
 public record AdminIncidentRow(
     int Id, string Description, string? CoverPhotoPath, string CategoryName, string CategoryIcon, string CategoryTone,
     string DistrictName, int? InstitutionId, string? InstitutionName, string? InstitutionLogoPath, bool IsPublic,
-    IncidentStatus Status, DateTime CreatedAt, int SupportCount);
+    IncidentStatus Status, DateTime CreatedAt, int SupportCount,
+    IncidentPriority Priority, string? Summary);
 
 /// <summary>The filters of the admin list and map (query string).</summary>
 public class AdminIncidentFilterViewModel
@@ -119,6 +120,11 @@ public class AdminStatusFormViewModel
 
 public class AdminIncidentDetailsViewModel
 {
+    public IncidentPriority Priority { get; init; }
+    public string? Summary { get; init; }
+
+    /// <summary>The AI idea when no routing rule fitted; null when there is none.</summary>
+    public string? SuggestedInstitution { get; init; }
     public int Id { get; init; }
     public string CategoryName { get; init; } = string.Empty;
     public string CategoryIcon { get; init; } = string.Empty;

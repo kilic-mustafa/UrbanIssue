@@ -544,8 +544,8 @@ namespace UrbanIssue.Web.Data.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)");
 
                     b.Property<int>("DistrictId")
                         .HasColumnType("integer");
@@ -572,6 +572,14 @@ namespace UrbanIssue.Web.Data.Migrations
                     b.Property<double>("Longitude")
                         .HasColumnType("double precision");
 
+                    b.Property<int>("Priority")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
+                    b.Property<bool>("PriorityByStaff")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("Rating")
                         .HasColumnType("integer");
 
@@ -586,6 +594,13 @@ namespace UrbanIssue.Web.Data.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
+
+                    b.Property<int?>("SuggestedInstitutionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");

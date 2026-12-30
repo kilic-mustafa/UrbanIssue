@@ -28,6 +28,18 @@ public class Incident
     /// <summary>Null = not assigned / assigned by an admin.</summary>
     public RoutingSource? RoutedVia { get; set; }
     public bool IsPublic { get; set; } = true;
+
+    /// <summary>Suggested by the AI, or by word rules when it does not answer; the staff can change it.</summary>
+    public IncidentPriority Priority { get; set; } = IncidentPriority.Normal;
+
+    /// <summary>A person chose the priority: the AI no longer overwrites it.</summary>
+    public bool PriorityByStaff { get; set; }
+
+    /// <summary>Short AI summary of a long description, for the staff.</summary>
+    public string? Summary { get; set; }
+
+    /// <summary>The AI's idea for the institution when no routing rule fitted; the admin decides.</summary>
+    public int? SuggestedInstitutionId { get; set; }
     public IncidentStatus Status { get; set; } = IncidentStatus.New;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
