@@ -33,12 +33,14 @@
     const text = document.getElementById("confirmModalText");
     const ok = document.getElementById("confirmModalOk");
     let pending = null;
+    let pendingButton = null;
 
     document.addEventListener("submit", (e) => {
       const form = e.target;
       if (!(form instanceof HTMLFormElement) || !form.dataset.confirm || form.dataset.confirmed === "1") return;
       e.preventDefault();
       pending = form;
+      pendingButton = e.submitter; // a form with several submit buttons sends the value of the one pressed
       let message = form.dataset.confirm;
       // "{inst}" is replaced by the text of the selected option of the named select (transfer form)
       const selectName = form.dataset.confirmSelect;
@@ -46,6 +48,8 @@
         const selected = form.elements[selectName].selectedOptions[0];
         message = message.replace("{inst}", selected ? selected.textContent : "");
       }
+      // "{button}" is replaced by the label of the pressed button (priority pills)
+      message = message.replace("{button}", e.submitter ? e.submitter.textContent.trim() : "");
       text.textContent = message;
       modal.show();
     });
@@ -56,7 +60,7 @@
       pending = null;
       form.dataset.confirmed = "1";
       modal.hide();
-      form.requestSubmit();
+      form.requestSubmit(pendingButton);
     });
     modalEl.addEventListener("hidden.bs.modal", () => { pending = null; });
   })();

@@ -11,6 +11,7 @@
     </div>
 
     <form asp-action="Index" method="get" class="ui-card follow-bar mb-4">
+        <select class="form-select" data-dd data-dd-icon="bi-buildings" aria-label="@L["Field_City"]" disabled><option>@Model.Districts.FirstOrDefault()?.City.Name</option></select>
         <select name="district" class="form-select" data-dd data-dd-icon="bi-geo-alt" data-autosubmit aria-label="@L["Field_District"]">
             <option value="">@L["City_All"]</option>
             @foreach (var d in Model.Districts)

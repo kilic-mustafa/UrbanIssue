@@ -76,9 +76,14 @@ public class IncidentReportService(
     IncidentHistoryService history,
     NotificationService notifications,
     IConfiguration configuration,
-    TimeProvider time)
+    TimeProvider time,
+    TriageQueue triage)
 {
-    public const int MaxDescriptionLength = 500;
+    /// <summary>Characters of a description, spaces and line breaks not counted.</summary>
+    public const int MaxDescriptionLength = 1000;
+
+    /// <summary>Everything that is stored, spaces included.</summary>
+    public const int MaxDescriptionStored = 3000;
     public const int MaxAddressLength = 300;
     public const int NearbyRadiusMeters = 150;
     public const int NearbyMaxResults = 3;
@@ -96,7 +101,8 @@ public class IncidentReportService(
     {
         var description = request.Description?.Trim() ?? string.Empty;
         var address = request.Address?.Trim() ?? string.Empty;
-        if (description.Length == 0 || description.Length > MaxDescriptionLength) return Fail(CreateIncidentError.DescriptionInvalid);
+        if (description.Length == 0 || description.Length > MaxDescriptionStored
+            || description.Count(c => !char.IsWhiteSpace(c)) > MaxDescriptionLength) return Fail(CreateIncidentError.DescriptionInvalid);
         if (address.Length == 0 || address.Length > MaxAddressLength) return Fail(CreateIncidentError.AddressInvalid);
 
         if (!await db.Categories.AnyAsync(c => c.Id == request.CategoryId && c.IsActive, ct)) return Fail(CreateIncidentError.CategoryNotFound);
@@ -127,6 +133,7 @@ public class IncidentReportService(
             DistrictId = request.DistrictId,
             RoadClass = request.RoadClass,
             IsPublic = request.IsPublic,
+            Priority = IncidentTriage.RulePriority(description),
             Status = IncidentStatus.New,
             CreatedAt = now,
             UpdatedAt = now
@@ -160,6 +167,7 @@ public class IncidentReportService(
             throw;
         }
 
+        triage.Add(incident.Id); // the AI looks at it in the background
         return new CreateIncidentResult(incident, CreateIncidentError.None);
     }
 
@@ -211,13 +219,13 @@ public class IncidentReportService(
     /// Open public incidents of the same category within <see cref="NearbyRadiusMeters"/>, nearest first, at most
     /// <see cref="NearbyMaxResults"/>. The citizen's own incidents are left out (6.5.1).
     /// </summary>
-    public async Task<List<NearbyIncident>> FindNearbyAsync(double latitude, double longitude, int categoryId, string citizenId, CancellationToken ct = default)
+    public async Task<List<NearbyIncident>> FindNearbyAsync(double latitude, double longitude, int? categoryId, string citizenId, CancellationToken ct = default, int max = NearbyMaxResults)
     {
         if (!IsFinite(latitude, longitude)) return [];
         var box = GeoHelper.BoundingBox(latitude, longitude, NearbyRadiusMeters);
 
         var candidates = await db.Incidents.AsNoTracking()
-            .Where(i => i.IsPublic && i.CategoryId == categoryId && i.CitizenId != citizenId
+            .Where(i => i.IsPublic && (categoryId == null || i.CategoryId == categoryId) && i.CitizenId != citizenId
                         && i.Status != IncidentStatus.Solved && i.Status != IncidentStatus.Rejected
                         && i.Latitude >= box.MinLat && i.Latitude <= box.MaxLat && i.Longitude >= box.MinLng && i.Longitude <= box.MaxLng)
             .Select(i => new
@@ -233,7 +241,7 @@ public class IncidentReportService(
             .Select(i => (Item: i, Meters: GeoHelper.DistanceMeters(latitude, longitude, i.Latitude, i.Longitude)))
             .Where(x => x.Meters <= NearbyRadiusMeters)
             .OrderBy(x => x.Meters)
-            .Take(NearbyMaxResults)
+            .Take(max)
             .Select(x => new NearbyIncident(x.Item.Id, x.Item.Description, x.Item.Address, (int)Math.Round(x.Meters), x.Item.Status, x.Item.SupportCount, x.Item.Cover, x.Item.IsSupported))
             .ToList();
     }

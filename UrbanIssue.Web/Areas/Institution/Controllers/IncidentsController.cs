@@ -26,6 +26,15 @@ public class IncidentsController(
 {
     // ---------------- List and map ----------------
 
+    [HttpPost]
+    public async Task<IActionResult> SetPriority(int id, IncidentPriority priority, [FromServices] IncidentTriage triage, CancellationToken ct)
+    {
+        // only reports of the own institution; a foreign id looks like a missing one
+        if (User.GetInstitutionId() is not int own || !await triage.SetByStaffAsync(id, priority, own, ct)) return NotFound();
+        this.SetToast("Priority_Saved");
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Index(int? categoryId, string? status, string? from, string? to, string? sort, string? state, string? q, int page = 1, CancellationToken ct = default)
     {
@@ -35,7 +44,7 @@ public class IncidentsController(
                 i.Id, i.Description,
                 i.Photos.Where(p => p.Type == PhotoType.Before).OrderBy(p => p.Id).Select(p => p.FilePath).FirstOrDefault(),
                 CultureHelper.IsEnglish ? i.Category.NameEn : i.Category.NameTr, i.Category.Icon, i.Category.ColorKey,
-                i.District.Name, i.Status, i.CreatedAt, i.Supports.Count));
+                i.District.Name, i.Status, i.CreatedAt, i.Supports.Count, i.Priority, i.Summary));
 
         return View(new IncidentListViewModel
         {
@@ -160,6 +169,35 @@ public class IncidentsController(
         return await ShowAsync(id, "transfer", transfer: form, ct: ct);
     }
 
+    [HttpPost]
+    public async Task<IActionResult> SetAfterPhoto([FromRoute] int id, IFormFile? afterPhoto, CancellationToken ct = default)
+    {
+        if (afterPhoto is null)
+        {
+            this.SetToast("Validation_Required", "warn");
+            return RedirectToAction(nameof(Details), new { id });
+        }
+        var result = await management.SetAfterPhotoAsync(id, CurrentInstitutionId, afterPhoto, ct);
+        if (result.Status == ManageStatus.NotFound) return NotFound();
+        this.SetToast(result.Status switch
+        {
+            ManageStatus.Ok => "Manage_AfterSaved",
+            ManageStatus.PhotoTooLarge => "Photo_TooLarge",
+            ManageStatus.PhotoInvalidType => "Photo_InvalidType",
+            _ => "Validation_Invalid"
+        }, result.Succeeded ? "ok" : "warn");
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RemoveAfterPhoto([FromRoute] int id, CancellationToken ct = default)
+    {
+        var result = await management.RemoveAfterPhotoAsync(id, CurrentInstitutionId, ct);
+        if (result.Status == ManageStatus.NotFound) return NotFound();
+        this.SetToast(result.Succeeded ? "Manage_AfterRemoved" : "Validation_Invalid", result.Succeeded ? "ok" : "warn");
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     // ---------------- Helpers ----------------
 
     /// <summary>Re-shows the details page after a failed form, keeping what was typed.</summary>
@@ -258,6 +296,8 @@ public class IncidentsController(
             IsPublic = incident.IsPublic,
             SupportCount = await db.Supports.CountAsync(s => s.IncidentId == incident.Id, ct),
             Description = incident.Description,
+            Priority = incident.Priority,
+            Summary = incident.Summary,
             Photos = incident.Photos.OrderBy(p => p.Type).ThenBy(p => p.Id).Select(p => new PhotoItem(p.FilePath, p.Type)).ToList(),
             CitizenName = incident.Citizen.FullName,
             CitizenEmail = incident.Citizen.Email ?? string.Empty,

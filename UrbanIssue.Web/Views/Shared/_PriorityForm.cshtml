@@ -1,0 +1,15 @@
+@model (int Id, IncidentPriority Priority)
+@* The four levels as the pills the lists show; a tap on another one asks first, then saves it (panel.js). The selected one does nothing. *@
+<form asp-action="SetPriority" asp-route-id="@Model.Id" method="post" class="priority-form" role="group" aria-label="@L["Priority_Label"]" data-confirm="@L["Priority_Confirm"]">
+    @foreach (var level in Enum.GetValues<IncidentPriority>().Reverse())
+    {
+        var (tone, icon) = level switch
+        {
+            IncidentPriority.Urgent => ("tone-coral", "bi-exclamation-triangle-fill"),
+            IncidentPriority.High => ("tone-sun", "bi-exclamation-circle-fill"),
+            IncidentPriority.Normal => ("tone-blue", "bi-dash-circle"),
+            _ => ("tone-mint", "bi-arrow-down-circle")
+        };
+        <button type="@(level == Model.Priority ? "button" : "submit")" name="priority" value="@level" class="badge-pill priority-choice @(level == Model.Priority ? tone + " on" : null)" aria-pressed="@(level == Model.Priority ? "true" : "false")"><i class="bi @icon" aria-hidden="true"></i>@L["Priority_" + level]</button>
+    }
+</form>

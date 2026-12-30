@@ -124,28 +124,28 @@ public class SeederTests(AppFactory factory)
                 .Include(i => i.Photos).Include(i => i.History).ThenInclude(h => h.User).Include(i => i.Institution).Include(i => i.Category)
                 .ToListAsync();
 
-            Assert.Equal(66, incidents.Count);
+            Assert.Equal(102, incidents.Count);
             Assert.All(incidents, i => Assert.Contains(i.Photos, p => p.Type == PhotoType.Before));
             Assert.All(incidents, i => Assert.Equal(HistoryType.Created, i.History.OrderBy(h => h.CreatedAt).First().Type));
 
-            // 13 solved incidents, 5 of them with an "after" photo
+            // 17 solved incidents, 5 of them with an "after" photo
             Assert.Equal(5, incidents.Count(i => i.Photos.Any(p => p.Type == PhotoType.After)));
-            Assert.Equal(14, incidents.Count(i => i.Status == IncidentStatus.Solved));
+            Assert.Equal(17, incidents.Count(i => i.Status == IncidentStatus.Solved));
 
             // every incident has its own photo (no photo is used twice); one has a second "before" photo (arrows and the photos icon on the detail pages)
             Assert.Equal(1, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 2));
-            Assert.Equal(65, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 1));
+            Assert.Equal(101, incidents.Count(i => i.Photos.Count(p => p.Type == PhotoType.Before) == 1));
 
             // rule routed, coordinator routed, transferred, state road, unassigned
             Assert.Contains(incidents, i => i.RoutedVia == RoutingSource.CategoryDefault && i.Category.NameTr == "Terk Edilmiş Araç");
             Assert.Equal(10, incidents.Count(i => i.History.Any(h => h.Type == HistoryType.Transferred)));
             var stateRoads = incidents.Where(i => i.RoadClass == RoadClass.State).ToList();
-            Assert.Equal(2, stateRoads.Count);
+            Assert.Equal(3, stateRoads.Count);
             Assert.All(stateRoads, i => Assert.Equal("Karayolları Manisa Şube Şefliği", i.Institution!.Name));
 
-            // the admin queue: noise has no routing rule, so four requests wait for an assignment
+            // the admin queue: noise has no routing rule, so five requests wait for an assignment
             var unassigned = incidents.Where(i => i.InstitutionId == null).ToList();
-            Assert.Equal(4, unassigned.Count);
+            Assert.Equal(5, unassigned.Count);
             Assert.All(unassigned, i =>
             {
                 Assert.Equal("Gürültü", i.Category.NameTr);
@@ -163,7 +163,7 @@ public class SeederTests(AppFactory factory)
     {
         var paths = await factory.WithDbAsync(db => db.IncidentPhotos.Select(p => p.FilePath).ToListAsync());
 
-        Assert.Equal(72, paths.Count); // 66 main + 1 second "before" photo + 5 "after"
+        Assert.Equal(108, paths.Count); // 102 main + 1 second "before" photo + 5 "after"
         Assert.All(paths, path =>
         {
             Assert.Matches(@"^uploads/incidents/\d{4}/\d{2}/[0-9a-f]{32}\.jpg$", path);
@@ -177,8 +177,8 @@ public class SeederTests(AppFactory factory)
         await factory.WithDbAsync(async db =>
         {
             Assert.Equal(57, await db.Messages.CountAsync());
-            Assert.Equal(116, await db.Comments.CountAsync());
-            Assert.Equal(418, await db.Supports.CountAsync());
+            Assert.Equal(124, await db.Comments.CountAsync());
+            Assert.Equal(523, await db.Supports.CountAsync());
             // 85 notifications of the demo data (83 + the two read "to assign" notices of the administrator); counted for the demo users only,
             // because other tests (registration, counters) add users and notifications of their own to the shared database
             Assert.Equal(85, await db.Notifications.CountAsync(n => DemoUserEmails.Contains(n.User.Email!)));
@@ -189,6 +189,34 @@ public class SeederTests(AppFactory factory)
             // feedback (rating) of thirteen solved incidents
             Assert.Equal(13, await db.Incidents.CountAsync(i => i.Rating != null));
         });
+    }
+
+    [Fact]
+    public async Task A_database_seeded_earlier_receives_the_later_samples_once()
+    {
+        var later = DemoDataFile.Load(Path.Combine(TestDatabase.RepoRoot, "UrbanIssue.Web")).Incidents.Where(d => d.AddedLater).Select(d => d.Description).ToList();
+        Assert.Equal(36, later.Count);
+        Assert.Equal(later.Count, later.Distinct().Count());
+        // as if this database had been seeded before these samples existed
+        await factory.WithDbAsync(db => db.Incidents.Where(i => later.Contains(i.Description)).ExecuteDeleteAsync());
+
+        await SeedAgainAsync();
+        Assert.Equal(36, await factory.WithDbAsync(db => db.Incidents.CountAsync(i => later.Contains(i.Description))));
+
+        // one removed by an administrator stays removed
+        await factory.WithDbAsync(db => db.Incidents.Where(i => i.Description == later[0]).ExecuteDeleteAsync());
+        await SeedAgainAsync();
+        Assert.Equal(35, await factory.WithDbAsync(db => db.Incidents.CountAsync(i => later.Contains(i.Description))));
+
+        // put the set back for the other tests
+        await factory.WithDbAsync(db => db.Incidents.Where(i => later.Contains(i.Description)).ExecuteDeleteAsync());
+        await SeedAgainAsync();
+    }
+
+    private async Task SeedAgainAsync()
+    {
+        using var scope = factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<DbSeeder>().SeedAsync();
     }
 
     [Fact]

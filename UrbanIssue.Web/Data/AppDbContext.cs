@@ -1,3 +1,4 @@
+using UrbanIssue.Web.Models.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -90,9 +91,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
         b.Entity<Incident>(e =>
         {
-            e.Property(x => x.Description).HasMaxLength(500).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(3000).IsRequired();
             e.Property(x => x.Address).HasMaxLength(300).IsRequired();
             e.Property(x => x.FeedbackComment).HasMaxLength(500);
+            e.Property(x => x.Summary).HasMaxLength(200);
+            e.Property(x => x.Priority).HasDefaultValue(IncidentPriority.Normal).HasSentinel(IncidentPriority.Normal);
             e.HasOne(x => x.Citizen).WithMany().HasForeignKey(x => x.CitizenId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Institution).WithMany().HasForeignKey(x => x.InstitutionId).OnDelete(DeleteBehavior.Restrict);

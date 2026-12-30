@@ -49,7 +49,7 @@
             {
                 <div class="ba-panel" style="cursor:default">
                     <span class="ba-label">@afterLabel</span>
-                    <div class="ba-wait"><i class="bi bi-camera" aria-hidden="true"></i>@L["Detail_AfterWaiting"]</div>
+                    <div class="ba-wait"><i class="bi bi-camera" aria-hidden="true"></i>@L[d.Status is IncidentStatus.Solved or IncidentStatus.Rejected ? "Detail_AfterMissing" : "Detail_AfterWaiting"]</div>
                 </div>
             }
         </div>

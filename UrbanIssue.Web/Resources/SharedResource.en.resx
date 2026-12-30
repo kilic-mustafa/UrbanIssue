@@ -429,6 +429,12 @@
   <data name="Admin_WholeCity" xml:space="preserve">
     <value>Whole city</value>
   </data>
+  <data name="Ai_Institution" xml:space="preserve">
+    <value>AI suggestion: {name}. Check it and assign yourself.</value>
+  </data>
+  <data name="Ai_Summary" xml:space="preserve">
+    <value>AI summary</value>
+  </data>
   <data name="Assistant_AskNearby" xml:space="preserve">
     <value>How do I see problems near me?</value>
   </data>
@@ -900,6 +906,9 @@
   <data name="Detail_After" xml:space="preserve">
     <value>After</value>
   </data>
+  <data name="Detail_AfterMissing" xml:space="preserve">
+    <value>No solution photo was added</value>
+  </data>
   <data name="Detail_AfterWaiting" xml:space="preserve">
     <value>Waiting for the solution photo</value>
   </data>
@@ -960,6 +969,9 @@
   <data name="Detail_SolvedPublic" xml:space="preserve">
     <value>{inst} solved this issue. Take a look at the before/after photos.</value>
   </data>
+  <data name="Detail_SolvedPublicNoPhoto" xml:space="preserve">
+    <value>{inst} solved this issue.</value>
+  </data>
   <data name="Detail_SolvedTitle" xml:space="preserve">
     <value>Issue solved!</value>
   </data>
@@ -1009,7 +1021,7 @@
     <value>{n} m away</value>
   </data>
   <data name="Duplicate_Lead" xml:space="preserve">
-    <value>There is an open issue of the same category nearby. You can support it instead of opening a new report.</value>
+    <value>There is a similar open issue nearby. You can support it instead of opening a new report.</value>
   </data>
   <data name="Duplicate_NotSame" xml:space="preserve">
     <value>No, it's a different issue</value>
@@ -1452,6 +1464,12 @@
   <data name="Manage_AfterPhoto" xml:space="preserve">
     <value>Solution (after) photo</value>
   </data>
+  <data name="Manage_AfterRemoved" xml:space="preserve">
+    <value>The solution photo was removed.</value>
+  </data>
+  <data name="Manage_AfterSaved" xml:space="preserve">
+    <value>The solution photo was saved.</value>
+  </data>
   <data name="Manage_AutoUnderReview" xml:space="preserve">
     <value>Request opened for the first time and marked as “Under review”.</value>
   </data>
@@ -1475,6 +1493,12 @@
   </data>
   <data name="Manage_PickStatus" xml:space="preserve">
     <value>Choose the new status:</value>
+  </data>
+  <data name="Manage_RemoveAfter" xml:space="preserve">
+    <value>Remove the solution photo</value>
+  </data>
+  <data name="Manage_RemoveAfterConfirm" xml:space="preserve">
+    <value>Remove the solution (after) photo?</value>
   </data>
   <data name="Manage_Reopen" xml:space="preserve">
     <value>Reopen</value>
@@ -1899,14 +1923,37 @@
   <data name="Photo_TooLarge" xml:space="preserve">
     <value>file is larger than 5 MB.</value>
   </data>
+  <data name="Priority_Confirm" xml:space="preserve">
+    <value>Change the priority to “{button}”?</value>
+  </data>
+  <data name="Priority_High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Priority_Label" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Priority_Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Priority_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Priority_Saved" xml:space="preserve">
+    <value>Priority updated.</value>
+  </data>
+  <data name="Priority_Urgent" xml:space="preserve">
+    <value>Urgent</value>
+  </data>
   <data name="Privacy_Ai" xml:space="preserve">
     <value>AI features and transfer abroad</value>
   </data>
   <data name="Privacy_AiText" xml:space="preserve">
-    <value>Urban Assistant and the category suggestion may use Google’s Gemini service. In that case, without a further prompt:
+    <value>Urban Assistant, the category suggestion and the sorting of reports may use Google’s Gemini service. In that case, without a further prompt:
 • the message you write to the assistant and up to six earlier exchanges (including questions asked without signing in),
-• the description you write in the report wizard and a resized copy of the first photo without its capture data
-are sent to Google (servers abroad). Questions about the status of your reports are not sent. Do not type sensitive data such as ID numbers there.</value>
+• the description you write in the report wizard and a resized copy of the first photo without its capture data,
+• to find out whether the same problem was already reported, your description and the descriptions of public reports nearby,
+• for the priority, summary and institution suggestion of a submitted report, its category, district and description (also for reports that are not public)
+are sent to Google (servers abroad). Your name, e-mail and phone number are not sent. Questions about the status of your reports are not sent. Do not type sensitive data such as ID numbers there.</value>
   </data>
   <data name="Privacy_Controller" xml:space="preserve">
     <value>Data controller</value>
@@ -2200,9 +2247,6 @@ are sent to Google (servers abroad). Questions about the status of your reports 
   <data name="Wizard_ConfirmTitle" xml:space="preserve">
     <value>Review and send</value>
   </data>
-  <data name="Wizard_DefaultText" xml:space="preserve">
-    <value>There's no specific rule for this location; the report goes to the category's fallback institution, which forwards it if needed.</value>
-  </data>
   <data name="Wizard_DescPlaceholder" xml:space="preserve">
     <value>e.g. There's a pothole about 1 metre wide opposite the school entrance…</value>
   </data>
@@ -2222,7 +2266,7 @@ are sent to Google (servers abroad). Questions about the status of your reports 
     <value>The category you chose is no longer available. Please choose another one.</value>
   </data>
   <data name="Wizard_ErrorDescription" xml:space="preserve">
-    <value>The description cannot be empty and can be at most 500 characters.</value>
+    <value>The description cannot be empty and can be at most 1000 characters, spaces not counted.</value>
   </data>
   <data name="Wizard_ErrorPhotoCount" xml:space="preserve">
     <value>Please add between one and four photos.</value>
@@ -2283,9 +2327,6 @@ are sent to Google (servers abroad). Questions about the status of your reports 
   </data>
   <data name="Wizard_RoadWhy" xml:space="preserve">
     <value>For this category the responsible institution depends on the road type; correct it if it's wrong.</value>
-  </data>
-  <data name="Wizard_RuleText" xml:space="preserve">
-    <value>Determined automatically from category and location.</value>
   </data>
   <data name="Wizard_Sending" xml:space="preserve">
     <value>Sending…</value>

@@ -23,6 +23,14 @@ public class IncidentsController(
     IStringLocalizer<SharedResource> L,
     IConfiguration config) : AdminBaseController
 {
+    [HttpPost]
+    public async Task<IActionResult> SetPriority(int id, IncidentPriority priority, [FromServices] IncidentTriage triage, CancellationToken ct)
+    {
+        if (!await triage.SetByStaffAsync(id, priority, null, ct)) return NotFound();
+        this.SetToast("Priority_Saved");
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     // ---------------- List and map ----------------
 
     [HttpGet]
@@ -35,7 +43,7 @@ public class IncidentsController(
                 i.Photos.Where(p => p.Type == PhotoType.Before).OrderBy(p => p.Id).Select(p => p.FilePath).FirstOrDefault(),
                 CultureHelper.IsEnglish ? i.Category.NameEn : i.Category.NameTr, i.Category.Icon, i.Category.ColorKey,
                 i.District.Name, i.InstitutionId, i.Institution != null ? i.Institution.Name : null,
-                i.Institution != null ? i.Institution.LogoPath : null, i.IsPublic, i.Status, i.CreatedAt, i.Supports.Count));
+                i.Institution != null ? i.Institution.LogoPath : null, i.IsPublic, i.Status, i.CreatedAt, i.Supports.Count, i.Priority, i.Summary));
 
         return View(new AdminIncidentListViewModel
         {
@@ -276,6 +284,10 @@ public class IncidentsController(
             IsPublic = incident.IsPublic,
             SupportCount = await db.Supports.CountAsync(s => s.IncidentId == incident.Id, ct),
             Description = incident.Description,
+            Priority = incident.Priority,
+            Summary = incident.Summary,
+            SuggestedInstitution = incident.SuggestedInstitutionId is int hint && hint != incident.InstitutionId
+                ? targets.FirstOrDefault(t => t.Value == hint.ToString(CultureInfo.InvariantCulture))?.Text : null,
             Photos = incident.Photos.OrderBy(p => p.Type).ThenBy(p => p.Id).Select(p => new PhotoItem(p.FilePath, p.Type)).ToList(),
             InstitutionId = incident.InstitutionId,
             InstitutionName = incident.Institution?.Name,

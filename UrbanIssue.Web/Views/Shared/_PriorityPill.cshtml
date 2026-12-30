@@ -1,0 +1,6 @@
+@model IncidentPriority
+@* Shown to the staff only when a report is more urgent than usual. *@
+@if (Model >= IncidentPriority.High)
+{
+    <span class="badge-pill @(Model == IncidentPriority.Urgent ? "tone-coral" : "tone-sun")"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>@L["Priority_" + Model]</span>
+}

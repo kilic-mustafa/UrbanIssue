@@ -75,13 +75,13 @@ public class CityPagesTests(AppFactory factory)
     }
 
     [Fact]
-    public async Task A_visitor_gets_the_assistant_the_nearby_card_and_an_invitation_to_alerts()
+    public async Task A_visitor_gets_the_assistant_and_the_nearby_card_without_an_alert_invitation()
     {
         using var visitor = factory.CreateClient();
         var explore = await visitor.GetStringAsync("/Explore");
         Assert.Contains("urbanToggle", explore);
         Assert.Contains("id=\"nearby\"", explore);
-        Assert.Contains("notify-invite", explore);
+        Assert.DoesNotContain("notify-invite", explore);
         Assert.Contains("urbanToggle", await visitor.GetStringAsync("/Account/Register"));
         Assert.Contains("data-guest", await visitor.GetStringAsync("/GuestAssistant/Panel"));
 

@@ -5,7 +5,7 @@ namespace UrbanIssue.Web.Helpers;
 
 /// <summary>
 /// The two orders of the request lists in the institution and admin panels (PROJECT_PLAN 6.5.1):
-/// "priority" (default) lists only the open requests, most supported first, newest first among equals;
+/// "priority" (default) lists only the open requests, most urgent first, then most supported, newest first among equals;
 /// "newest" lists every status, newest first. The same code serves both panels so they cannot drift apart.
 /// </summary>
 public static class IncidentSort
@@ -19,7 +19,7 @@ public static class IncidentSort
     public static IQueryable<Incident> Apply(IQueryable<Incident> query, string sort)
         => sort == Priority
             ? query.Where(i => i.Status == IncidentStatus.New || i.Status == IncidentStatus.UnderReview || i.Status == IncidentStatus.InProgress)
-                .OrderByDescending(i => i.Supports.Count).ThenByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
+                .OrderByDescending(i => i.Priority).ThenByDescending(i => i.Supports.Count).ThenByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
             : query.OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id);
 
     public const string StateActive = "active";

@@ -264,7 +264,7 @@ public class MyIncidentsTests(AppFactory factory) : IAsyncLifetime
         Assert.DoesNotContain("Çözüm fotoğrafı bekleniyor", solvedHtml);
         Assert.Contains("data-share", solvedHtml);   // the celebration block of a solved incident
         Assert.DoesNotContain("data-share", rejectedHtml);
-        Assert.Contains("Çözüm fotoğrafı bekleniyor", rejectedHtml);
+        Assert.Contains("Çözüm fotoğrafı eklenmedi", rejectedHtml);
     }
 
     [Fact]

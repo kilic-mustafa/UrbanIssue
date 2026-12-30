@@ -14,7 +14,7 @@
     return `<div class="ba-header" id="baHeader">
       <div class="ba-panel" data-ba="0" data-ba-group="before" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_Before")}</span><div class="ba-photo">${UI.photo(before[0], { alt: t("Detail_Before") })}</div>${arrows(before.length)}${counter(before.length)}</div>
       ${after.length ? `<div class="ba-panel" data-ba="${before.length}" data-ba-group="after" role="button" tabindex="0" aria-label="${t("Detail_OpenPhoto")}"><span class="ba-label">${t("Detail_After")}</span><div class="ba-photo">${UI.photo(after[0], { alt: t("Detail_After") })}</div>${arrows(after.length)}${counter(after.length)}</div>`
-        : `<div class="ba-panel" style="cursor:default"><span class="ba-label">${t("Detail_After")}</span><div class="ba-wait"><i class="bi bi-camera"></i>${t("Detail_AfterWaiting")}</div></div>`}
+        : `<div class="ba-panel" style="cursor:default"><span class="ba-label">${t("Detail_After")}</span><div class="ba-wait"><i class="bi bi-camera"></i>${t(inc.status === "Solved" || inc.status === "Rejected" ? "Detail_AfterMissing" : "Detail_AfterWaiting")}</div></div>`}
       ${overlay || ""}
     </div>`;
   };
@@ -254,8 +254,8 @@
           <section class="wiz-step" data-step="2">
             <h1 class="h3 mt-3">${t("Wizard_DetailTitle")}</h1><p class="text-muted">${t("Wizard_DetailLead")}</p>
             <label class="form-label" for="wDesc">${t("Field_Description")}</label>
-            <textarea class="form-control" id="wDesc" rows="5" maxlength="500" placeholder="${t("Wizard_DescPlaceholder")}"></textarea>
-            <div class="d-flex justify-content-between mt-1"><div class="invalid-msg">${t("Validation_Required")}</div><span class="small text-muted ms-auto" id="wCount">0 / 500</span></div>
+            <textarea class="form-control" id="wDesc" rows="7" maxlength="3000" placeholder="${t("Wizard_DescPlaceholder")}"></textarea>
+            <div class="d-flex justify-content-between mt-1"><div class="invalid-msg">${t("Validation_Required")}</div><span class="small text-muted ms-auto" id="wCount">0 / 1000</span></div>
             <div class="form-label mt-4">${t("Wizard_Visibility")}</div>
             <div class="row g-3">
               <div class="col-sm-6"><div class="visibility-opt" data-vis="1" role="radio" tabindex="0"><span class="icon-circle tone-mint"><i class="bi bi-globe2"></i></span><div><div class="fw-bold">${t("Visibility_Public")}</div><div class="small text-muted">${t("Visibility_PublicText")}</div></div></div></div>
@@ -369,7 +369,7 @@
 
       // Details
       $("wDesc").value = W.description;
-      const cnt = () => { $("wCount").textContent = `${$("wDesc").value.length} / 500`; };
+      const cnt = () => { $("wCount").textContent = `${$("wDesc").value.replace(/\s/g, "").length} / 1000`; };
       $("wDesc").oninput = e => { W.description = e.target.value; cnt(); e.target.classList.remove("is-invalid"); };
       cnt();
       const drawVis = () => document.querySelectorAll("[data-vis]").forEach(el => { const on = (el.dataset.vis === "1") === W.isPublic; el.classList.toggle("selected", on); el.setAttribute("aria-checked", on); });
@@ -380,7 +380,6 @@
         const c = UI.cat(W.categoryId), d = UI.district(W.districtId);
         const route = UI.resolveRoute(W.categoryId, 45, W.districtId, W.roadClass);
         const instId = route.institutionId;
-        const routeText = route.via === "rule" ? t("Wizard_RuleText") : route.via === "default" ? t("Wizard_DefaultText") : t("Wizard_NoRuleText");
         $("wSummary").innerHTML = `
           <div class="d-flex gap-2 mb-3 overflow-auto">${W.photos.map(p => `<div style="width:96px;height:96px;border-radius:16px;overflow:hidden;flex-shrink:0">${UI.photo(p)}</div>`).join("")}</div>
           <div class="ui-card px-4 py-2">
@@ -390,7 +389,7 @@
             <div class="summary-row"><div class="k">${t("Wizard_Visibility")}</div><div class="v">${W.isPublic ? `<span class="badge-pill tone-mint"><i class="bi bi-globe2"></i>${t("Visibility_Public")}</span>` : `<span class="badge-pill tone-violet"><i class="bi bi-lock-fill"></i>${t("Visibility_Private")}</span>`}</div></div>
           </div>
           <div class="route-box mt-3 ${instId ? "tone-blue" : "tone-sun"}">${instId ? UI.instLogo(UI.inst(instId), 44) : `<span class="icon-circle vivid-sun"><i class="bi bi-hourglass-split"></i></span>`}
-            <div><div class="small fw-semibold" style="opacity:.8">${t("Wizard_ResponsibleInst")}</div><div class="fw-bold">${instId ? esc(UI.instName(instId)) : t("Wizard_NoRule")}</div><div class="small" style="opacity:.85">${routeText}</div></div></div>`;
+            <div><div class="small fw-semibold" style="opacity:.8">${t("Wizard_ResponsibleInst")}</div><div class="fw-bold">${instId ? esc(UI.instName(instId)) : t("Wizard_NoRule")}</div>${instId ? "" : `<div class="small">${t("Wizard_NoRuleText")}</div>`}</div></div>`;
       };
 
       const show = () => {

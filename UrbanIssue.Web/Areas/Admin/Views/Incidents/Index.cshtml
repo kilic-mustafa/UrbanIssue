@@ -44,14 +44,14 @@
                                 <div class="tbl-thumb"><partial name="_PhotoBox" model="new PhotoBoxViewModel(row.CoverPhotoPath, row.CategoryIcon, row.CategoryTone, row.Description)" /></div>
                                 <div style="min-width:0;max-width:340px">
                                     <div class="track-no small">
-                                        #@row.Id
+                                        #@row.Id <partial name="_PriorityPill" model="row.Priority" />
                                         @if (!row.IsPublic)
                                         {
                                             <i class="bi bi-lock-fill ms-1" style="color:var(--ui-violet-ink)" title="@L["Visibility_Private"]"></i>
                                             <span class="visually-hidden">@L["Visibility_Private"]</span>
                                         }
                                     </div>
-                                    <a asp-action="Details" asp-route-id="@row.Id" class="fw-semibold text-truncate d-block text-reset text-decoration-none">@row.Description</a>
+                                    <a asp-action="Details" asp-route-id="@row.Id" class="fw-semibold text-truncate d-block text-reset text-decoration-none">@(row.Summary ?? row.Description)</a>
                                     <div class="small text-muted">@row.DistrictName</div>
                                 </div>
                             </div>

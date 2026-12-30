@@ -196,6 +196,9 @@ public class IncidentReportServiceTests(AppFactory factory) : IAsyncLifetime
         Assert.Equal(CreateIncidentError.OutsideServiceArea, izmir.Error);
         Assert.Equal(CreateIncidentError.OutsideServiceArea, notANumber.Error);
         Assert.Equal(before, await IncidentCountAsync());
+
+        var spaced = await CreateAsync(await RequestAsync(description: string.Join(" ", Enumerable.Repeat("abcde", 200)))); // 1000 letters
+        Assert.Equal(CreateIncidentError.None, spaced.Error);
     }
 
     [Fact]

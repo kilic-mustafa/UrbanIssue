@@ -25,12 +25,13 @@ public static partial class HttpHelpers
         return await client.PostAsync(postUrl, new FormUrlEncodedContent(data));
     }
 
-    /// <summary>POST without a body for the JSON endpoints: the anti-forgery token travels in the header, as site.js sends it.</summary>
-    public static async Task<HttpResponseMessage> PostJsonAsync(HttpClient client, string pageUrl, string postUrl)
+    /// <summary>POST (JSON body optional) for the JSON endpoints: the anti-forgery token travels in the header, as site.js sends it.</summary>
+    public static async Task<HttpResponseMessage> PostJsonAsync(HttpClient client, string pageUrl, string postUrl, object? body = null)
     {
         var page = await client.GetAsync(pageUrl);
         var request = new HttpRequestMessage(HttpMethod.Post, postUrl);
         request.Headers.Add("RequestVerificationToken", ExtractToken(await page.Content.ReadAsStringAsync()));
+        if (body != null) request.Content = System.Net.Http.Json.JsonContent.Create(body);
         return await client.SendAsync(request);
     }
 

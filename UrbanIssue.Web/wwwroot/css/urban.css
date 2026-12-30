@@ -3,13 +3,12 @@
 @media(max-width:991px) { .urban-help { bottom:calc(5.3rem + env(safe-area-inset-bottom)); } }
 
 /* District notices and opt-in proximity checks. */
-.near-head, .near-row { display:flex; align-items:center; gap:1rem; }
-.near-head > div, .near-row span { min-width:0; overflow-wrap:anywhere; }
+.near-head { display:flex; align-items:center; gap:1rem; }
+.near-head > div { min-width:0; overflow-wrap:anywhere; }
 .near-icon { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:14px; color:var(--ui-blue-ink); background:var(--ui-blue-soft); font-size:1.4rem; }
-#nearToggle, .near-row strong { flex:none; }
+#nearToggle { flex:none; }
 #nearToggle[aria-pressed=true] { border-color:var(--ui-blue); color:var(--ui-blue-ink); background:var(--ui-blue-soft); }
 #nearStatus:empty { display:none; }
-#nearList { max-height:22rem; overflow:auto; }
 .panel-main .ui-card { min-width:0; overflow-wrap:anywhere; }
 #nearby { scroll-margin-top:80px; }
 @media (max-width:1199.98px) {
@@ -21,8 +20,8 @@
     .panel-main, .panel-top, .panel-top .top-ctx, .row > *, .ui-card, .site-nav .inner > .ms-auto { min-width:0; }
     .panel-top .top-ctx { overflow:hidden; }
     .panel-top .top-ctx > span:not(.inst-logo) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .near-head { flex-wrap:wrap; gap:.75rem; }
-    .near-head > div { flex:1 1 60%; }
+    .near-head { gap:.6rem; }
+    #nearToggle { padding-inline:.85rem; }
     .hero .row.g-5 { --bs-gutter-x:1.5rem; --bs-gutter-y:1.5rem; }
     .hero { padding-block:2rem 1rem; }
     .hero-visual { min-height:560px; }
@@ -186,18 +185,12 @@
 @media (max-width:991px) { :is(.layout-auth, .layout-site:not(.has-bottom-nav)) .urban-help { bottom:calc(1rem + env(safe-area-inset-bottom)); } }
 /* problems near me */
 .near-card { border-radius:var(--ui-radius-card); }
-#nearList { display:grid; gap:.5rem; }
-#nearList:not(:empty) { margin-top:.75rem; }
-.near-row { display:flex; align-items:center; gap:.75rem; padding:.65rem .8rem; border:1px solid var(--ui-border); border-radius:16px; color:inherit; text-decoration:none; }
-.near-row:hover { border-color:var(--ui-blue); background:var(--ui-blue-soft); }
-.near-text { flex:1; min-width:0; overflow-wrap:anywhere; }
-.near-text small { display:block; color:var(--ui-muted); }
-.near-row strong { flex:none; font-size:.8rem; padding:.2rem .65rem; border-radius:var(--ui-radius-pill); background:var(--ui-blue-soft); color:var(--ui-blue-ink); }
 /* notification invite of a visitor, and the settings page */
 .notify-invite { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
-.near-card .notify-invite { margin-top:.75rem; padding-top:.75rem; border-top:1px solid var(--ui-border); }
 .notify-invite > i { color:var(--ui-blue-ink); font-size:1.2rem; }
-.settings-page { max-width:760px; }
+.settings-page .follow-bar { align-items:stretch; }
+.settings-page .follow-bar .dd-toggle { height:100%; min-height:2.75rem; }
+html { scrollbar-gutter:stable; }
 .settings-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
 @media (max-width:991px) { .layout-auth main { padding-bottom:4.5rem; } }
 .avatar-photo { object-fit:cover; background:var(--ui-bg); }
@@ -210,4 +203,27 @@
 @media (max-width:575.98px) {
     .profile-tabs :is(a) { padding:.4rem .6rem; font-size:.78rem; }
     .profile-tabs i { display:none; }
+}
+.cat-opt.suggested { position:relative; }
+.cat-opt.suggested::after { content:var(--suggested-label); position:absolute; top:.5rem; right:.5rem; font-size:.65rem; font-weight:800; color:#fff; background:var(--ui-blue); border-radius:var(--ui-radius-pill); padding:.1rem .45rem; }
+.priority-form { display:flex; flex-wrap:wrap; gap:.4rem; margin:0; }
+.priority-choice { border:1px solid var(--ui-border); cursor:pointer; min-height:2.25rem; }
+.priority-choice:not(.on) { background:#fff; color:var(--ui-muted); }
+.priority-choice.on { border-color:currentColor; }
+@media (max-width:575.98px) {
+    .priority-form { flex-wrap:nowrap; gap:.25rem; }
+    .priority-choice { flex:1 1 auto; justify-content:center; gap:.2rem; padding-inline:.3rem; font-size:.74rem; white-space:nowrap; }
+}
+
+.near-distance { position:absolute; top:12px; right:12px; z-index:2; background:rgba(16,25,53,.75); color:#fff; border-radius:99px; padding:3px 9px; font-size:.75rem; font-weight:700; }
+
+/* wide screens are shown at 90%, like the browser zoomed out; phones and tablets stay at full size.
+   Heights tied to the screen are divided back, as zoom shrinks vh units too. */
+@media (min-width:992px) {
+    html { zoom:.9; }
+    .panel-shell, .auth-wrap { min-height:calc(100vh / .9); }
+    .panel-side { height:calc(100vh / .9 - 68px); }
+    .map.tall { height:calc(100vh / .9 - 230px); }
+    .panel-main .map.tall { height:calc(100vh / .9 - 290px); }
+    .viewer .stage { height:calc(100vh / .9 - 120px); }
 }

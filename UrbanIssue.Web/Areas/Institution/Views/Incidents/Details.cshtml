@@ -6,6 +6,8 @@
     var tabs = new[] { ("status", "bi-arrow-repeat", "Manage_TabStatus"), ("transfer", "bi-arrow-left-right", "Manage_TabTransfer") };
     var activeTab = Model.Tab == "transfer" ? "transfer" : "status";
     var statusText = L[StatusHelper.ResourceKey(Model.Status)].Value;
+    var hasAfter = Model.Photos.Any(p => p.Type == PhotoType.After);
+    var canSetAfter = Model.Status == IncidentStatus.Solved;
 }
 @section Styles {
     <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true" />
@@ -17,7 +19,7 @@
 </div>
 
 <div class="row g-4">
-    <div class="col-xl-7">
+    <div class="col-xl-8">
         <div class="status-strip tone-@Model.StatusTone">
             <span class="icon-circle sm vivid-@Model.StatusTone"><i class="bi @StatusHelper.Icon(Model.Status)"></i></span>
             <div class="flex-grow-1">
@@ -29,6 +31,8 @@
 
         <div class="ui-card ui-card-pad mt-3">
             <div class="info-grid">
+                <div class="k">@L["Priority_Label"]</div>
+                <div class="v"><partial name="_PriorityForm" model="(Model.Id, Model.Priority)" /></div>
                 <div class="k">@L["Field_Category"]</div>
                 <div class="v"><partial name="_CategoryLine" model="new CategoryLineViewModel(Model.CategoryIcon, Model.CategoryTone, Model.CategoryName)" /></div>
                 <div class="k">@L["Panel_Col_Status"]</div>
@@ -88,6 +92,10 @@
 
         <div class="ui-card ui-card-pad mt-3">
             <h2 class="h6 fw-bold mb-2">@L["Detail_Description"]</h2>
+            @if (Model.Summary is not null)
+            {
+                <div class="rounded-3 tone-blue p-2 mb-2 small"><strong><i class="bi bi-stars" aria-hidden="true"></i> @L["Ai_Summary"]:</strong> @Model.Summary</div>
+            }
             <p class="mb-0" style="line-height:1.6">@Model.Description</p>
         </div>
 
@@ -104,7 +112,7 @@
         </div>
     </div>
 
-    <div class="col-xl-5">
+    <div class="col-xl-4">
         <div class="manage-card">
             <div class="ui-card ui-card-pad">
                 <h2 class="h5 fw-bold mb-3">@L["Manage_Title"]</h2>
@@ -120,6 +128,26 @@
 
                 @* ---- Status ---- *@
                 <div data-pane="status" role="tabpanel" hidden="@(activeTab != "status")">
+                    @* The solution photo of a solved request is added or removed here, without touching the status *@
+                    @if (canSetAfter || hasAfter)
+                    {
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="form-label">@L["Manage_AfterPhoto"]</div>
+                            @if (canSetAfter && !hasAfter)
+                            {
+                                <form asp-action="SetAfterPhoto" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="m-0">
+                                    <label class="mini-drop d-block mb-0" for="afterReplace"><i class="bi bi-camera me-1" aria-hidden="true"></i>@L["Manage_AddAfter"]</label>
+                                    <input type="file" id="afterReplace" name="afterPhoto" class="visually-hidden" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-autosubmit />
+                                </form>
+                            }
+                            @if (hasAfter)
+                            {
+                                <form asp-action="RemoveAfterPhoto" asp-route-id="@Model.Id" method="post" class="m-0" data-confirm="@L["Manage_RemoveAfterConfirm"]">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-trash3" aria-hidden="true"></i>@L["Manage_RemoveAfter"]</button>
+                                </form>
+                            }
+                        </div>
+                    }
                     <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" novalidate
                           data-status-form data-note-required-msg="@L["Manage_NoteRequiredMsg"]" data-pick-msg="@L["Validation_Required"]"
                           data-hint-optional="@L["Manage_NoteOptional"]" data-hint-required="@L["Manage_NoteRequired"]">

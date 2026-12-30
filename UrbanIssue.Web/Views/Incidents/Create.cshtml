@@ -22,7 +22,7 @@
         ["category"] = L["Field_Category"].Value, ["location"] = L["Field_Location"].Value, ["description"] = L["Field_Description"].Value,
         ["visibility"] = L["Wizard_Visibility"].Value, ["public"] = L["Visibility_Public"].Value, ["private"] = L["Visibility_Private"].Value,
         ["responsible"] = L["Wizard_ResponsibleInst"].Value, ["noRule"] = L["Wizard_NoRule"].Value,
-        ["ruleText"] = L["Wizard_RuleText"].Value, ["defaultText"] = L["Wizard_DefaultText"].Value, ["noRuleText"] = L["Wizard_NoRuleText"].Value,
+        ["noRuleText"] = L["Wizard_NoRuleText"].Value,
         ["select"] = L["Common_Select"].Value
     };
     var config = new
@@ -35,6 +35,7 @@
             roadClass = Url.Action("RoadClass", "Lookup"),
             resolve = Url.Action("ResolveInstitution", "Lookup"),
             nearby = Url.Action("NearbyIncidents", "Lookup"),
+            duplicates = Url.Action("Duplicates", "Lookup"),
             support = Url.Action("Support", "Explore", new { id = "__ID__" }),
             supported = Url.Action("Supported", "Incidents", new { id = "__ID__" })
         },
@@ -107,8 +108,8 @@
             <section class="wiz-step" data-step="2" data-title="@L["Wizard_Step_Details"]">
                 <h1 class="h3 mt-3">@L["Wizard_DetailTitle"]</h1><p class="text-muted">@L["Wizard_DetailLead"]</p>
                 <label class="form-label" for="wDesc">@L["Field_Description"]</label>
-                <textarea class="form-control" id="wDesc" name="Description" rows="5" maxlength="500" placeholder="@L["Wizard_DescPlaceholder"]">@Model.Description</textarea>
-                <div class="d-flex justify-content-between mt-1"><div class="invalid-msg">@L["Validation_Required"]</div><span class="small text-muted ms-auto" id="wCount">0 / 500</span></div>
+                <textarea class="form-control" id="wDesc" name="Description" rows="7" maxlength="3000" placeholder="@L["Wizard_DescPlaceholder"]">@Model.Description</textarea>
+                <div class="d-flex justify-content-between mt-1"><div class="invalid-msg">@L["Validation_Required"]</div><span class="small text-muted ms-auto" id="wCount">0 / 1000</span></div>
                 <div class="form-label mt-4">@L["Wizard_Visibility"]</div>
                 <div class="row g-3">
                     <div class="col-sm-6"><div class="visibility-opt" data-vis="1" role="radio" tabindex="0"><span class="icon-circle tone-mint"><i class="bi bi-globe2"></i></span><div><div class="fw-bold">@L["Visibility_Public"]</div><div class="small text-muted">@L["Visibility_PublicText"]</div></div></div></div>
@@ -165,7 +166,7 @@
                     </span>
                     <span class="ai-suggest-action"></span>
                 </button>
-                <div class="cat-grid" role="radiogroup" aria-label="@L["Field_Category"]">
+                <div class="cat-grid" role="radiogroup" aria-label="@L["Field_Category"]" style="--suggested-label:'@L["City_Suggested"]'">
                     @foreach (var c in Model.Categories)
                     {
                         <button type="button" class="cat-opt" role="radio" data-cat="@c.Id">
